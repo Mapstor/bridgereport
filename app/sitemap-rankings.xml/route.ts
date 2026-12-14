@@ -4,13 +4,14 @@
  */
 
 import { NextResponse } from 'next/server';
+import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { getAllStateAbbrs } from '@/lib/data';
 
 const BASE_URL = 'https://www.bridgereport.org';
 
 export async function GET() {
   const states = getAllStateAbbrs();
-  const today = new Date().toISOString().split('T')[0];
+  const today = CONTENT_LASTMOD;
 
   // Static ranking pages
   const rankingPages = [

@@ -3,6 +3,7 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Analytics from '@/components/Analytics';
+import Clarity from '@/components/Clarity';
 import { AdProvider, StickyFooterAd } from '@/components/ads';
 
 // Canonical domain is www.bridgereport.org (not non-www)
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
   verification: {
     google: 'google12f8c2f9c03913a3',
     other: {
-      'msvalidate.01': '25FEF679FDC5F0B6D248CF985B524BA1',
+      'msvalidate.01': ['25FEF679FDC5F0B6D248CF985B524BA1', '57C407E8336C4915E2D28EEA649C8078'],
     },
   },
 };
@@ -132,6 +133,7 @@ export default function RootLayout({
           <Footer />
           <StickyFooterAd />
         </AdProvider>
+        <Clarity />
       </body>
     </html>
   );

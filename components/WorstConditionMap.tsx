@@ -87,7 +87,7 @@ export default function WorstConditionMap({ bridges, height = 500 }: WorstCondit
       mapRef.current = map;
 
       // Add OpenStreetMap tile layer (free)
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
       }).addTo(map);

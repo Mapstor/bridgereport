@@ -6,6 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { getBridgeIdsForState, getAllStateAbbrs } from '@/lib/data';
 
 const BASE_URL = 'https://www.bridgereport.org';
@@ -24,7 +25,7 @@ export async function GET(
   }
 
   const bridgeIds = getBridgeIdsForState(stateAbbr);
-  const today = new Date().toISOString().split('T')[0];
+  const today = CONTENT_LASTMOD;
   const stateLower = stateAbbr.toLowerCase();
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

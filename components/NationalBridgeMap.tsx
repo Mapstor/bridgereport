@@ -51,6 +51,10 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
   const mapRef = useRef<any>(null);
   const geoJsonLayerRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
+  const stateDataRef = useRef<Map<string, StateData>>(new Map());
+  useEffect(() => {
+    stateDataRef.current = stateData;
+  }, [stateData]);
 
   // US center (shifted slightly for better view with Alaska/Hawaii)
   const usCenter: [number, number] = [39.8283, -98.5795];
@@ -123,15 +127,13 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
 
         mapRef.current = map;
 
-        // Add Voyager basemap for context
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          subdomains: 'abcd',
-          maxZoom: 20,
-        }).addTo(map);
+        // No raster basemap: the state choropleth carries the picture on its own.
+        // (CARTO now watermarks keyless tiles with "API KEY REQUIRED".)
+        map.attributionControl.setPrefix(false);
+        map.attributionControl.addAttribution('Boundaries: U.S. Census Bureau · Data: FHWA NBI');
 
         // Fetch US states GeoJSON
-        const geoJsonResponse = await fetch('https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json');
+        const geoJsonResponse = await fetch('/geo/us-states.json');
         const geoJsonData = await geoJsonResponse.json();
 
         if (!isMounted) return;
@@ -141,7 +143,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
           style: (feature) => {
             const stateName = feature?.properties?.name;
             const stateAbbr = STATE_ABBR[stateName];
-            const data = stateData.get(stateAbbr);
+            const data = stateDataRef.current.get(stateAbbr);
             const poorPct = data?.poorPct || 0;
 
             return {
@@ -166,7 +168,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
                 });
                 layer.bringToFront();
 
-                const data = stateData.get(stateAbbr);
+                const data = stateDataRef.current.get(stateAbbr);
                 if (data) {
                   setHoveredState(data);
                   // Get mouse position relative to container
@@ -221,7 +223,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
         mapRef.current = null;
       }
     };
-  }, [stateData]);
+  }, []);
 
   // Update GeoJSON styles when state data changes
   useEffect(() => {
@@ -260,7 +262,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
       <div
         ref={containerRef}
         className="rounded-lg"
-        style={{ height: '100%', width: '100%' }}
+        style={{ height: '100%', width: '100%', background: '#f1f5f9' }}
       />
 
       {/* Loading overlay */}
