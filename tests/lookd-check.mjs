@@ -1,0 +1,86 @@
+// Look D cross-browser check: the eleven redesigned pages in Chromium, Firefox and WebKit
+// (Safari's engine), desktop and phone. Run against a dev or preview server:
+//   node tests/lookd-check.mjs http://localhost:3000
+import { chromium, firefox, webkit, devices } from 'playwright';
+import fs from 'fs';
+
+const BASE = process.argv[2] || 'http://localhost:3000';
+const OUT = 'lookd-shots';
+fs.mkdirSync(OUT, { recursive: true });
+
+const PAGES = [
+  { path: '/', expect: ['America has 623,218 highway bridges'], img: true },
+  { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1'] },
+  { path: '/longest-span-bridges', expect: ['Verrazzano-Narrows Bridge', '4,224'] },
+  { path: '/most-trafficked-bridges', expect: ['busiest long bridges'] },
+  { path: '/historic-bridges', expect: ["Roebling's Delaware Aqueduct"] },
+  { path: '/covered-bridges', expect: ['timber truss'] },
+  { path: '/methodology', expect: ['National Bridge Inventory', 'Corrections'] },
+  { path: '/bridges-near-me', expect: ['The nearest is'], near: true },
+  { path: '/state/tx', expect: ['Texas has 56,729 highway bridges'], img: true },
+  { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor'], img: true },
+  { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
+  { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
+];
+
+const RUNS = [
+  { name: 'chromium-desktop', type: chromium, ctx: { viewport: { width: 1280, height: 900 } } },
+  { name: 'firefox-desktop', type: firefox, ctx: { viewport: { width: 1280, height: 900 } } },
+  { name: 'webkit-desktop', type: webkit, ctx: { viewport: { width: 1280, height: 900 } } },
+  { name: 'webkit-iphone', type: webkit, ctx: { ...devices['iPhone 13'] } },
+  { name: 'chromium-android', type: chromium, ctx: { ...devices['Pixel 7'] } },
+];
+
+const results = [];
+let failures = 0;
+for (const run of RUNS) {
+  const browser = await run.type.launch();
+  for (const pg of PAGES) {
+    const ctx = await browser.newContext({ ...run.ctx, geolocation: { latitude: 41.5868, longitude: -93.625 }, permissions: ['geolocation'] });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 160)); });
+    const row = { run: run.name, path: pg.path, ok: true, notes: [] };
+    try {
+      const resp = await page.goto(BASE + pg.path, { waitUntil: 'load', timeout: 240000 });
+      row.status = resp?.status();
+      if (row.status !== 200) { row.ok = false; row.notes.push('status ' + row.status); }
+      if (pg.near) {
+        await page.getByRole('button', { name: 'Use my location' }).click();
+        await page.waitForSelector('text=The nearest is', { timeout: 60000 });
+      }
+      await page.waitForTimeout(5000);
+      const text = await page.evaluate(() => document.body.innerText);
+      for (const e of pg.expect) if (!text.includes(e)) { row.ok = false; row.notes.push('missing text: ' + e); }
+      const m = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        h1: document.querySelectorAll('h1').length,
+        brokenImgs: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.loading !== 'lazy').map((i) => i.src).slice(0, 3),
+        font: getComputedStyle(document.querySelector('h1')).fontFamily.slice(0, 60),
+      }));
+      if (m.overflow > 2) { row.ok = false; row.notes.push('sideways overflow ' + m.overflow + 'px'); }
+      if (m.h1 !== 1) { row.ok = false; row.notes.push('h1 count ' + m.h1); }
+      if (m.brokenImgs.length) { row.ok = false; row.notes.push('broken images ' + m.brokenImgs.join(' ')); }
+      if (pg.img) {
+        const ink = await page.evaluate(() => [...document.images].filter((i) => i.src.includes('/maps/')).map((i) => i.naturalWidth));
+        if (!ink.length || ink.some((w) => !w)) { row.ok = false; row.notes.push('ink map images ' + JSON.stringify(ink)); }
+      }
+      const real = errors.filter((e) => !/clarity|googletagmanager|gtag|favicon|tile\.openstreetmap|ERR_NAME|net::|Failed to load resource/i.test(e));
+      if (real.length) { row.ok = false; row.notes.push(...real.slice(0, 3)); }
+      row.font = m.font;
+      const file = `${OUT}/${run.name}${pg.path.replace(/[^a-z0-9]+/gi, '_') || '_home'}.jpg`;
+      await page.screenshot({ path: file, quality: 55, type: 'jpeg', fullPage: run.name === 'webkit-iphone' || run.name === 'webkit-desktop' });
+    } catch (e) {
+      row.ok = false; row.notes.push('error: ' + e.message.slice(0, 200));
+    }
+    if (!row.ok) failures++;
+    results.push(row);
+    console.log(`${row.ok ? 'PASS' : 'FAIL'} ${run.name} ${pg.path} ${row.status ?? ''} ${row.notes.join(' | ')}`);
+    await ctx.close();
+  }
+  await browser.close();
+}
+fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));
+console.log(`\n${results.length - failures}/${results.length} passed`);
+process.exit(failures ? 1 : 0);
