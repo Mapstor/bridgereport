@@ -116,6 +116,7 @@ const nextConfig: NextConfig = {
   // and for city pages which read place names + per-city bridge JSONs)
   outputFileTracingIncludes: {
     '/bridge/[state]/[id]': ['./data/states/**/*.json', './data/rankings/**/*.json'],
+    '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json'],
     // Per-state city index (53 files) instead of per-city files (21K files) — 21K files
     // exceeded Vercel's tracing capacity and silently dropped from the bundle. Built by
     // scripts/build-cities-index.js as a prebuild step.

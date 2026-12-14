@@ -93,3 +93,8 @@
 /* hero dot maps: dots drop in on load */
 .popIn { transform-box: fill-box; transform-origin: center; animation: pop 0.4s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .popIn { animation: none; } }
+
+/* waffle rows fill in from the top */
+.rowIn { animation: rowIn 0.45s ease-out both; }
+@keyframes rowIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rowIn { animation: none; } }

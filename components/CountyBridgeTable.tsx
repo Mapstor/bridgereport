@@ -114,15 +114,15 @@ export default function CountyBridgeTable({
     const isActive = sortField === field;
     return (
       <th
-        className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-slate-100 transition-colors select-none ${
+        className={`px-4 py-3 text-[15px] font-semibold cursor-pointer hover:bg-[#f5f7f9] select-none ${
           align === 'right' ? 'text-right' : 'text-left'
-        } ${isActive ? 'text-blue-600' : 'text-slate-500'}`}
+        } ${isActive ? 'text-pencil' : 'text-ink'}`}
         onClick={() => handleSort(field)}
       >
         <span className="inline-flex items-center gap-1">
           {label}
           {isActive && (
-            <span className="text-blue-600">
+            <span className="text-pencil">
               {sortDirection === 'asc' ? '↑' : '↓'}
             </span>
           )}
@@ -133,7 +133,7 @@ export default function CountyBridgeTable({
 
   if (bridges.length === 0) {
     return (
-      <div className="text-center py-8 text-slate-500">
+      <div className="py-8 text-center text-ink-2">
         No bridges found in this county.
       </div>
     );
@@ -148,9 +148,9 @@ export default function CountyBridgeTable({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left">
-        <thead className="bg-slate-50 border-b border-slate-200">
+        <thead className="border-b-2 border-ink">
           <tr>
-            <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <th className="px-4 py-3 text-[15px] font-semibold text-ink">
               Bridge
             </th>
             <SortHeader field="condition" label="Condition" />
@@ -160,47 +160,44 @@ export default function CountyBridgeTable({
             <SortHeader field="adt" label="ADT" align="right" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-rule">
           {visibleBridges.map((bridge) => (
-            <tr key={bridge.id} className="hover:bg-slate-50 transition-colors">
+            <tr key={bridge.id} className="hover:bg-[#f5f7f9]">
               <td className="px-4 py-3">
-                <Link
-                  href={`/bridge/${state.toLowerCase()}/${bridge.id}`}
-                  className="group"
-                >
-                  <p className="text-sm font-medium text-slate-900 group-hover:text-blue-600 transition-colors">
-                    {bridge.facilityCarried || 'Unknown Road'}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    over {bridge.featuresIntersected || 'Unknown'}
-                  </p>
-                  {bridge.location && (
-                    <p className="text-xs text-slate-400 mt-0.5">
-                      {bridge.location}
-                    </p>
-                  )}
-                </Link>
+                {(bridge as BridgeSlim & { hasPage?: boolean }).hasPage === false ? (
+                  <div>
+                    <p className="text-sm font-medium text-ink">{bridge.facilityCarried || 'Unknown Road'}</p>
+                    <p className="text-xs text-ink-2">over {bridge.featuresIntersected || 'Unknown'}</p>
+                  {bridge.location && <p className="mt-0.5 text-xs text-ink-3">{bridge.location}</p>}
+                  </div>
+                ) : (
+                  <Link href={`/bridge/${state.toLowerCase()}/${encodeURIComponent(bridge.id)}`} className="group">
+                    <p className="text-sm font-medium text-ink underline decoration-1 underline-offset-2 group-hover:text-pencil">{bridge.facilityCarried || 'Unknown Road'}</p>
+                    <p className="text-xs text-ink-2">over {bridge.featuresIntersected || 'Unknown'}</p>
+                  {bridge.location && <p className="mt-0.5 text-xs text-ink-3">{bridge.location}</p>}
+                  </Link>
+                )}
               </td>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-2">
                   <ConditionBadge condition={bridge.conditionCategory} size="sm" />
                   {bridge.lowestRating !== null && (
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-xs text-ink-3">
                       ({bridge.lowestRating})
                     </span>
                   )}
                 </div>
               </td>
-              <td className="px-4 py-3 text-sm font-mono text-slate-600">
+              <td className="px-4 py-3 text-[15px] tabular-nums text-ink">
                 {bridge.yearBuilt || '—'}
               </td>
-              <td className="px-4 py-3 text-sm text-slate-600">
+              <td className="px-4 py-3 text-[15px] text-ink-2">
                 {bridge.materialName || '—'}
               </td>
-              <td className="px-4 py-3 text-sm font-mono text-slate-600 text-right">
+              <td className="px-4 py-3 text-right text-[15px] tabular-nums text-ink">
                 {bridge.lengthFt ? `${formatNumber(Math.round(bridge.lengthFt))} ft` : '—'}
               </td>
-              <td className="px-4 py-3 text-sm font-mono text-slate-600 text-right">
+              <td className="px-4 py-3 text-right text-[15px] tabular-nums text-ink">
                 {bridge.adt ? formatNumber(bridge.adt) : '—'}
               </td>
             </tr>
@@ -208,24 +205,24 @@ export default function CountyBridgeTable({
         </tbody>
       </table>
       {hiddenCount > 0 ? (
-        <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
-          <span className="text-xs text-slate-500">
+        <div className="px-4 py-3 border-t border-rule flex items-center justify-between gap-3 flex-wrap">
+          <span className="text-xs text-ink-2">
             Showing {formatNumber(visibleBridges.length)} of {formatNumber(knownTotal)} bridges
             {fetchError && (
-              <span className="ml-2 text-red-600">· Failed to load — retry?</span>
+              <span className="ml-2 text-pencil">· Failed to load — retry?</span>
             )}
           </span>
           <button
             type="button"
             onClick={handleShowAll}
             disabled={loading}
-            className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline disabled:text-slate-400 disabled:cursor-wait"
+            className="font-cond text-lg font-bold text-ink underline decoration-1 underline-offset-2 hover:text-pencil disabled:text-ink-3 disabled:cursor-wait"
           >
             {loading ? 'Loading…' : `Show all ${formatNumber(knownTotal)} →`}
           </button>
         </div>
       ) : (
-        <div className="px-4 py-2 text-xs text-slate-400 border-t border-slate-100">
+        <div className="px-4 py-2 text-xs text-ink-3 border-t border-rule">
           Showing {formatNumber(knownTotal)} bridges. Click column headers to sort.
         </div>
       )}
