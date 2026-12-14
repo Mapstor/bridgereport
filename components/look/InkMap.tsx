@@ -20,9 +20,10 @@ interface InkMapProps {
   label?: { x: number; y: number; text: string; sub?: string };
   priority?: boolean;
   markDelay?: number; // seconds before the first mark drops in (after the sweep by default)
+  regions?: { key: string; d: string; href: string; title: string }[]; // clickable outlines (states)
 }
 
-export default function InkMap({ map, alt, marks = [], showPoor = true, label, priority = false, markDelay = 3.9 }: InkMapProps) {
+export default function InkMap({ map, alt, marks = [], showPoor = true, label, priority = false, markDelay = 3.9, regions = [] }: InkMapProps) {
   const { key, w, h } = map;
   const left = label ? label.x > w * 0.62 : false;
   return (
@@ -45,10 +46,20 @@ export default function InkMap({ map, alt, marks = [], showPoor = true, label, p
           <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${s.scan}`} />
         </>
       )}
+      {regions.length > 0 && (
+        <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full" role="group" aria-label="States">
+          {regions.map((r) => (
+            <a key={r.key} href={r.href} aria-label={r.title}>
+              <title>{r.title}</title>
+              <path d={r.d} className={s.region} />
+            </a>
+          ))}
+        </svg>
+      )}
       {(marks.length > 0 || label) && (
-        <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full overflow-visible" role={marks.length ? 'group' : undefined} aria-label={marks.length ? 'Marked bridges' : undefined} aria-hidden={marks.length ? undefined : true}>
+        <svg viewBox={`0 0 ${w} ${h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" role={marks.length ? 'group' : undefined} aria-label={marks.length ? 'Marked bridges' : undefined} aria-hidden={marks.length ? undefined : true}>
           {marks.map((m, i) => (
-            <a key={m.key} href={m.href} aria-label={m.title}>
+            <a key={m.key} href={m.href} aria-label={m.title} className="pointer-events-auto">
               <title>{m.title}</title>
               <circle
                 className={s.mark}

@@ -14,6 +14,7 @@ export function PageHead({ crumbs, title, lede, children }: { crumbs: Crumb[]; t
   return (
     <header className={s.grid}>
       <div className="mx-auto flex max-w-[1180px] flex-col gap-[18px] px-6 pb-9 pt-8">
+        {crumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="text-[15px] text-ink-2">
           {crumbs.map((c, i) => (
             <span key={c.label}>
@@ -28,6 +29,7 @@ export function PageHead({ crumbs, title, lede, children }: { crumbs: Crumb[]; t
             </span>
           ))}
         </nav>
+        )}
         <h1 className="m-0 max-w-[1040px] font-cond text-[36px] font-bold leading-[1.02] md:text-[60px]">{title}</h1>
         {lede && <div className="m-0 max-w-[820px] text-[19px] leading-normal text-ink-2 md:text-[20px]">{lede}</div>}
         {children}

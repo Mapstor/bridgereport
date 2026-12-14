@@ -112,3 +112,17 @@ export function getRegionLand(file: string) {
     landPath: toPath(rings, 2),
   };
 }
+
+/** Each state outline as an SVG path in a given projection (for clickable overlays). */
+export function statePaths(project: (lon: number, lat: number) => [number, number], eps = 0.8, only?: (name: string) => boolean) {
+  const geo = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'geo', 'us-states.json'), 'utf-8'));
+  const out: { name: string; d: string }[] = [];
+  for (const f of geo.features as { properties: { name: string }; geometry: { type: string; coordinates: unknown } }[]) {
+    if (only && !only(f.properties.name)) continue;
+    const g = f.geometry;
+    const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates) as LonLat[][][];
+    const rings = polys.map((p) => simplifyRing(p[0].map(([lon, lat]) => project(lon, lat)), eps));
+    out.push({ name: f.properties.name, d: toPath(rings, 1) });
+  }
+  return out;
+}
