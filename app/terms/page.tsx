@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHead } from '@/components/look/Sheet';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -91,22 +92,22 @@ export default function TermsPage() {
       <TermsJsonLd />
       <main className="min-h-screen bg-white">
         {/* Hero Section */}
-      <section className="bg-gradient-to-b from-slate-900 to-slate-800 text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Terms of Use</h1>
-          <p className="text-xl text-slate-300">
-            Please read these terms carefully before using BridgeReport.org.
+      <PageHead
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Terms of Use' }]}
+        title={<>Terms of Use</>}
+        lede={
+          <p className="m-0">
+            Please read these terms carefully before using BridgeReport.org. Last updated: {lastUpdated}.
           </p>
-          <p className="text-sm text-slate-400 mt-4">Last Updated: {lastUpdated}</p>
-        </div>
-      </section>
+        }
+      />
 
       {/* Content */}
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <article className="mx-auto max-w-[1180px] px-6 pb-12 [&>*]:max-w-[860px]">
         {/* Agreement */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Agreement to Terms</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Agreement to Terms</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;you&quot; or &quot;your&quot;) and BridgeReport.org (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) governing your access to and use of the BridgeReport.org website located at bridgereport.org, including any subdomains, and all associated services, features, content, and functionality (collectively, the &quot;Website&quot;).
             </p>
@@ -121,8 +122,8 @@ export default function TermsPage() {
 
         {/* Description of Service */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Description of Service</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Description of Service</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               BridgeReport.org is an informational website that provides access to data about highway bridges in the United States. Our Website presents information derived from the National Bridge Inventory (NBI), a database maintained by the Federal Highway Administration (FHWA) within the U.S. Department of Transportation, along with supplementary data from other public sources.
             </p>
@@ -145,8 +146,8 @@ export default function TermsPage() {
 
         {/* Acceptable Use */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Acceptable Use</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Acceptable Use</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               You agree to use the Website only for lawful purposes and in accordance with these Terms. You agree not to use the Website:
             </p>
@@ -168,8 +169,8 @@ export default function TermsPage() {
 
         {/* Data Use and Attribution */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Data Use and Attribution</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Data Use and Attribution</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               The bridge data presented on BridgeReport.org is derived from publicly available government data sources, primarily the National Bridge Inventory (NBI) maintained by the Federal Highway Administration. This underlying data is in the public domain.
             </p>
@@ -196,15 +197,15 @@ export default function TermsPage() {
               <li>Misrepresent the source or accuracy of the data</li>
             </ul>
             <p>
-              For bulk data needs, we recommend accessing the original NBI data directly from the FHWA at <a href="https://www.fhwa.dot.gov/bridge/nbi.cfm" target="_blank" rel="noopener noreferrer" className="text-blue-600">fhwa.dot.gov/bridge/nbi.cfm</a>.
+              For bulk data needs, we recommend accessing the original NBI data directly from the FHWA at <a href="https://www.fhwa.dot.gov/bridge/nbi.cfm" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">fhwa.dot.gov/bridge/nbi.cfm</a>.
             </p>
           </div>
         </section>
 
         {/* Intellectual Property */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Intellectual Property Rights</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Intellectual Property Rights</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               The Website and its entire contents, features, and functionality (including but not limited to all information, software, text, displays, images, video, and audio, and the design, selection, and arrangement thereof) are owned by BridgeReport.org, its licensors, or other providers of such material and are protected by United States and international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws.
             </p>
@@ -229,23 +230,23 @@ export default function TermsPage() {
 
         {/* Disclaimers */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Disclaimers</h2>
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-6">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Disclaimers</h2>
+          <div className="mb-6 border-l-4 border-pencil bg-[#fbeaea] p-5">
             <div className="flex">
-              <svg className="h-6 w-6 text-amber-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="mt-0.5 h-6 w-6 flex-shrink-0 text-pencil" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
               <div className="ml-3">
-                <h3 className="text-lg font-semibold text-amber-900 mb-2">Important Notice</h3>
-                <p className="text-amber-800">
+                <h3 className="mb-2 font-cond text-[22px] font-bold text-ink">Important Notice</h3>
+                <p className="text-ink-2">
                   The information on this Website is provided for general informational purposes only. It is not intended to be and should not be used as professional engineering advice, safety assessment, or the sole basis for any decision affecting public safety.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="prose prose-lg max-w-none text-slate-700">
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">No Safety Guarantees</h3>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">No Safety Guarantees</h3>
             <p>
               The bridge condition information displayed on this Website reflects data from federal inspection records that may be up to 24 months old or older. Bridge conditions can change between inspections due to deterioration, damage, maintenance activities, or reconstruction. A bridge rated &quot;Good&quot; in our data may have deteriorated since its last inspection, and a bridge rated &quot;Poor&quot; may have been improved or replaced.
             </p>
@@ -253,7 +254,7 @@ export default function TermsPage() {
               <strong>We make no representations or warranties regarding the current safety of any bridge.</strong> All bridges listed as open in the National Bridge Inventory have been determined by their owners to be safe for public use under their posted conditions. However, you should always exercise caution, observe all posted signs and restrictions, and report any concerns to local authorities.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Data Accuracy</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Data Accuracy</h3>
             <p>
               While we strive for accuracy, we cannot guarantee that all information on the Website is complete, accurate, or current. The data is derived from government sources and may contain errors, omissions, or outdated information. We process and present this data as provided and do not independently verify each record.
             </p>
@@ -268,7 +269,7 @@ export default function TermsPage() {
               <li>Data processing errors may occasionally occur</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">&quot;As Is&quot; Basis</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">&quot;As Is&quot; Basis</h3>
             <p>
               THE WEBSITE AND ITS CONTENT ARE PROVIDED ON AN &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; BASIS, WITHOUT ANY WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. BRIDGEREPORT.ORG DISCLAIMS ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
             </p>
@@ -276,7 +277,7 @@ export default function TermsPage() {
               BRIDGEREPORT.ORG DOES NOT WARRANT THAT THE WEBSITE WILL BE UNINTERRUPTED, SECURE, OR ERROR-FREE, THAT DEFECTS WILL BE CORRECTED, OR THAT THE WEBSITE OR THE SERVER THAT MAKES IT AVAILABLE ARE FREE OF VIRUSES OR OTHER HARMFUL COMPONENTS.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Not Professional Advice</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Not Professional Advice</h3>
             <p>
               The information on this Website does not constitute professional engineering, legal, financial, or other professional advice. You should consult with qualified professionals before making any decisions based on the information provided. Do not rely solely on this Website for any purpose that requires professional judgment or expertise.
             </p>
@@ -285,8 +286,8 @@ export default function TermsPage() {
 
         {/* Limitation of Liability */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Limitation of Liability</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Limitation of Liability</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL BRIDGEREPORT.ORG, ITS AFFILIATES, LICENSORS, SERVICE PROVIDERS, EMPLOYEES, AGENTS, OFFICERS, OR DIRECTORS BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO:
             </p>
@@ -312,8 +313,8 @@ export default function TermsPage() {
 
         {/* Indemnification */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Indemnification</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Indemnification</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               You agree to defend, indemnify, and hold harmless BridgeReport.org, its affiliates, licensors, and service providers, and its and their respective officers, directors, employees, contractors, agents, licensors, suppliers, successors, and assigns from and against any claims, liabilities, damages, judgments, awards, losses, costs, expenses, or fees (including reasonable attorneys&apos; fees) arising out of or relating to:
             </p>
@@ -332,8 +333,8 @@ export default function TermsPage() {
 
         {/* Third-Party Links */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Third-Party Links and Content</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Third-Party Links and Content</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               The Website may contain links to third-party websites, services, or resources that are not owned or controlled by BridgeReport.org. We provide these links only as a convenience and are not responsible for the content, products, or services on or available from those third-party websites or resources.
             </p>
@@ -348,8 +349,8 @@ export default function TermsPage() {
 
         {/* Modifications */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Modifications to the Website and Terms</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Modifications to the Website and Terms</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We reserve the right to modify, suspend, or discontinue the Website (in whole or in part) at any time, with or without notice. We shall not be liable to you or any third party for any modification, suspension, or discontinuance of the Website.
             </p>
@@ -364,8 +365,8 @@ export default function TermsPage() {
 
         {/* Termination */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Termination</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Termination</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We may terminate or suspend your access to the Website immediately, without prior notice or liability, for any reason whatsoever, including without limitation if you breach these Terms.
             </p>
@@ -377,8 +378,8 @@ export default function TermsPage() {
 
         {/* Governing Law */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Governing Law and Jurisdiction</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Governing Law and Jurisdiction</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               These Terms and your use of the Website shall be governed by and construed in accordance with the laws of the State of Delaware, United States, without regard to its conflict of law provisions.
             </p>
@@ -390,8 +391,8 @@ export default function TermsPage() {
 
         {/* Dispute Resolution */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Dispute Resolution</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Dispute Resolution</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               Any dispute, controversy, or claim arising out of or relating to these Terms, including the validity, invalidity, breach, or termination thereof, shall be resolved by binding arbitration in accordance with the American Arbitration Association&apos;s rules. The arbitration shall be conducted in English, and the arbitrator&apos;s decision shall be final and binding.
             </p>
@@ -406,8 +407,8 @@ export default function TermsPage() {
 
         {/* Waiver and Severability */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Waiver and Severability</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Waiver and Severability</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               No waiver by BridgeReport.org of any term or condition set out in these Terms shall be deemed a further or continuing waiver of such term or condition or a waiver of any other term or condition, and any failure of BridgeReport.org to assert a right or provision under these Terms shall not constitute a waiver of such right or provision.
             </p>
@@ -419,32 +420,32 @@ export default function TermsPage() {
 
         {/* Entire Agreement */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Entire Agreement</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Entire Agreement</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
-              These Terms, together with our <Link href="/privacy" className="text-blue-600 hover:text-blue-800">Privacy Policy</Link>, constitute the sole and entire agreement between you and BridgeReport.org regarding the Website and supersede all prior and contemporaneous understandings, agreements, representations, and warranties, both written and oral, regarding the Website.
+              These Terms, together with our <Link href="/privacy" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">Privacy Policy</Link>, constitute the sole and entire agreement between you and BridgeReport.org regarding the Website and supersede all prior and contemporaneous understandings, agreements, representations, and warranties, both written and oral, regarding the Website.
             </p>
           </div>
         </section>
 
         {/* Contact */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Contact Information</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Contact Information</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               If you have any questions about these Terms of Use, please contact us:
             </p>
           </div>
-          <div className="mt-4 bg-slate-50 rounded-xl p-6">
-            <p className="text-slate-700 mb-2">
+          <div className="mt-4 border-l-4 border-ink bg-[#f5f7f9] p-5">
+            <p className="mb-2 text-ink-2">
               <strong>Email:</strong>{' '}
-              <a href="mailto:info@bridgereport.org" className="text-blue-600 hover:text-blue-800">
+              <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
                 info@bridgereport.org
               </a>
             </p>
-            <p className="text-slate-700">
+            <p className="text-ink-2">
               <strong>Website:</strong>{' '}
-              <Link href="/contact" className="text-blue-600 hover:text-blue-800">
+              <Link href="/contact" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
                 bridgereport.org/contact
               </Link>
             </p>
@@ -452,13 +453,13 @@ export default function TermsPage() {
         </section>
 
         {/* Footer Navigation */}
-        <section className="mt-12 pt-8 border-t border-slate-200">
-          <div className="flex flex-wrap gap-4 justify-center text-sm text-slate-600">
-            <Link href="/about" className="hover:text-blue-600">About Us</Link>
-            <span className="text-slate-300">|</span>
-            <Link href="/contact" className="hover:text-blue-600">Contact</Link>
-            <span className="text-slate-300">|</span>
-            <Link href="/privacy" className="hover:text-blue-600">Privacy Policy</Link>
+        <section className="mt-12 border-t-2 border-ink pt-8">
+          <div className="flex flex-wrap gap-4 justify-center text-[15px] text-ink-2">
+            <Link href="/about" className="underline decoration-1 underline-offset-2 hover:text-pencil">About Us</Link>
+            <span className="text-ink-2">|</span>
+            <Link href="/contact" className="underline decoration-1 underline-offset-2 hover:text-pencil">Contact</Link>
+            <span className="text-ink-2">|</span>
+            <Link href="/privacy" className="underline decoration-1 underline-offset-2 hover:text-pencil">Privacy Policy</Link>
           </div>
         </section>
       </article>

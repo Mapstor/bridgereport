@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageHead } from '@/components/look/Sheet';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -91,22 +92,22 @@ export default function PrivacyPage() {
       <PrivacyJsonLd />
       <main className="min-h-screen bg-white">
         {/* Hero Section */}
-      <section className="bg-gradient-to-b from-slate-900 to-slate-800 text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">Privacy Policy</h1>
-          <p className="text-xl text-slate-300">
-            Your privacy matters to us. This policy explains how we handle your information.
+      <PageHead
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }]}
+        title={<>Privacy Policy</>}
+        lede={
+          <p className="m-0">
+            Your privacy matters to us. This policy explains how we handle your information. Last updated: {lastUpdated}.
           </p>
-          <p className="text-sm text-slate-400 mt-4">Last Updated: {lastUpdated}</p>
-        </div>
-      </section>
+        }
+      />
 
       {/* Content */}
-      <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <article className="mx-auto max-w-[1180px] px-6 pb-12 [&>*]:max-w-[860px]">
         {/* Introduction */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Introduction</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Introduction</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               Welcome to BridgeReport.org (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We are committed to protecting your privacy and being transparent about how we collect, use, and share information when you visit our website at bridgereport.org (the &quot;Website&quot;) and use our services.
             </p>
@@ -121,13 +122,13 @@ export default function PrivacyPage() {
 
         {/* Information We Collect */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Information We Collect</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Information We Collect</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We collect several types of information from and about users of our Website. The types of information we may collect include:
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Information You Provide Directly</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Information You Provide Directly</h3>
             <p>
               When you contact us via email, submit feedback, or otherwise communicate with us, you may provide us with:
             </p>
@@ -140,7 +141,7 @@ export default function PrivacyPage() {
               We only collect personal information that you voluntarily provide to us. We do not require registration or account creation to use the main features of our Website.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Information Collected Automatically</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Information Collected Automatically</h3>
             <p>
               When you visit our Website, we and our third-party service providers may automatically collect certain information about your device and your visit, including:
             </p>
@@ -151,21 +152,22 @@ export default function PrivacyPage() {
               <li><strong>IP Address:</strong> Your Internet Protocol (IP) address, which may be used to estimate your general location and for security purposes.</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Location Data for &quot;Bridges Near Me&quot;</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Location Data for &quot;Bridges Near Me&quot;</h3>
             <p>
               If you choose to use our &quot;Bridges Near Me&quot; feature, we may request access to your device&apos;s location services. This location data is:
             </p>
             <ul>
               <li>Only collected when you explicitly grant permission through your browser</li>
               <li>Used solely to show you bridges near your current location</li>
-              <li>Processed locally in your browser and not stored on our servers</li>
+              <li>Rounded to two decimal places (about a kilometre) and sent to our server only to look up the bridges within 50 miles; distances are then worked out in your browser</li>
+              <li>Not stored by us; like any website, our host keeps standard request logs, which include the rounded position, for a short time</li>
               <li>Not combined with any other personal information</li>
             </ul>
             <p>
               You can deny location access and still use other features of our Website. You can also revoke location permission at any time through your browser settings.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Cookies and Similar Technologies</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Cookies and Similar Technologies</h3>
             <p>
               We and our third-party service providers use cookies, web beacons, pixels, and similar technologies to collect information about your browsing activities. These technologies help us:
             </p>
@@ -193,13 +195,13 @@ export default function PrivacyPage() {
 
         {/* How We Use Your Information */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">How We Use Your Information</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">How We Use Your Information</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We use the information we collect for various purposes, including:
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Providing and Improving Our Services</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Providing and Improving Our Services</h3>
             <ul>
               <li>To operate and maintain the Website</li>
               <li>To provide you with the bridge data and information you request</li>
@@ -209,14 +211,14 @@ export default function PrivacyPage() {
               <li>To fix technical issues and bugs</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Communication</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Communication</h3>
             <ul>
               <li>To respond to your emails and inquiries</li>
               <li>To send you technical notices, updates, and administrative messages</li>
               <li>To provide information you have requested</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Analytics and Research</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Analytics and Research</h3>
             <ul>
               <li>To analyze trends, administer the Website, and gather demographic information</li>
               <li>To understand which pages and features are most popular</li>
@@ -224,14 +226,14 @@ export default function PrivacyPage() {
               <li>To measure the effectiveness of our content</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Advertising</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Advertising</h3>
             <ul>
               <li>To display relevant advertisements that may be of interest to you</li>
               <li>To measure and analyze the effectiveness of our advertising</li>
               <li>To compensate our advertising partners based on ad performance</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Legal and Safety Purposes</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Legal and Safety Purposes</h3>
             <ul>
               <li>To comply with applicable laws, regulations, and legal processes</li>
               <li>To protect the rights, privacy, safety, or property of BridgeReport.org, our users, or others</li>
@@ -243,13 +245,13 @@ export default function PrivacyPage() {
 
         {/* How We Share Your Information */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">How We Share Your Information</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">How We Share Your Information</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We do not sell your personal information. We may share information as follows:
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Service Providers</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Service Providers</h3>
             <p>
               We may share information with third-party vendors, consultants, and service providers who perform services on our behalf, such as:
             </p>
@@ -263,7 +265,7 @@ export default function PrivacyPage() {
               These service providers are contractually bound to use your information only for the purposes of providing their services to us and in accordance with this Privacy Policy.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Advertising Partners</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Advertising Partners</h3>
             <p>
               We work with advertising partners to display advertisements on our Website. These partners may collect information about your visits to our Website and other websites to provide relevant advertisements. Our advertising partners include:
             </p>
@@ -272,10 +274,10 @@ export default function PrivacyPage() {
               <li>Analytics providers that help measure ad performance</li>
             </ul>
             <p>
-              You may opt out of interest-based advertising through various industry programs, including the Digital Advertising Alliance (&quot;DAA&quot;) at <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-blue-600">optout.aboutads.info</a> and the Network Advertising Initiative (&quot;NAI&quot;) at <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer" className="text-blue-600">optout.networkadvertising.org</a>.
+              You may opt out of interest-based advertising through various industry programs, including the Digital Advertising Alliance (&quot;DAA&quot;) at <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.aboutads.info</a> and the Network Advertising Initiative (&quot;NAI&quot;) at <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.networkadvertising.org</a>.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Legal Requirements</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Legal Requirements</h3>
             <p>
               We may disclose information if we believe in good faith that such disclosure is necessary to:
             </p>
@@ -286,12 +288,12 @@ export default function PrivacyPage() {
               <li>Detect, prevent, or address fraud, security, or technical issues</li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Business Transfers</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Business Transfers</h3>
             <p>
               If we are involved in a merger, acquisition, financing, reorganization, bankruptcy, or sale of our assets, your information may be transferred as part of that transaction. We will notify you of any change in ownership or uses of your personal information.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Aggregated or De-identified Information</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Aggregated or De-identified Information</h3>
             <p>
               We may share aggregated or de-identified information that cannot reasonably be used to identify you. For example, we may share statistics about overall Website usage or general trends in bridge conditions without identifying individual users.
             </p>
@@ -300,31 +302,31 @@ export default function PrivacyPage() {
 
         {/* Third-Party Services */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Third-Party Services</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Third-Party Services</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               Our Website may contain links to third-party websites, services, and resources that are not operated by us. We are not responsible for the privacy practices of these third parties. We encourage you to review the privacy policies of any third-party websites you visit.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Google Analytics</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Google Analytics</h3>
             <p>
               We use Google Analytics to help us understand how visitors interact with our Website. Google Analytics uses cookies to collect information about your use of the Website, including your IP address. This information is transmitted to and stored by Google. Google may use this information to evaluate your use of the Website, compile reports on website activity, and provide other services relating to website activity and internet usage.
             </p>
             <p>
-              You can opt out of Google Analytics by installing the Google Analytics Opt-out Browser Add-on, available at <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-blue-600">tools.google.com/dlpage/gaoptout</a>.
+              You can opt out of Google Analytics by installing the Google Analytics Opt-out Browser Add-on, available at <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">tools.google.com/dlpage/gaoptout</a>.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Microsoft Clarity</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Microsoft Clarity</h3>
             <p>
               We use Microsoft Clarity to see how visitors use the Website, through behavioral metrics, heatmaps and session replays, so we can find and fix pages that are hard to use. Clarity collects usage data with first-party and third-party cookies and similar technologies, and masks text you type into forms. The data is processed by Microsoft, which may also use it to improve its products and advertising. Details are in the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Microsoft Privacy Statement</a>.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Maps and Location Services</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Maps and Location Services</h3>
             <p>
               Our Website may use mapping services to display interactive maps. These services may collect information about your device and location in accordance with their own privacy policies.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Social Media</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Social Media</h3>
             <p>
               If you interact with social media features on our Website (such as share buttons), those features may collect your IP address, which page you are visiting, and may set a cookie. Social media features are governed by the privacy policies of the companies providing them.
             </p>
@@ -333,8 +335,8 @@ export default function PrivacyPage() {
 
         {/* Data Security */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Data Security</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Data Security</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We implement appropriate technical and organizational measures to protect the information we collect and store. These measures are designed to provide a level of security appropriate to the risk of processing your personal information. Our security measures include:
             </p>
@@ -352,8 +354,8 @@ export default function PrivacyPage() {
 
         {/* Data Retention */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Data Retention</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Data Retention</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We retain information for as long as necessary to fulfill the purposes for which it was collected, including to satisfy legal, accounting, or reporting requirements. The retention period may vary depending on the context of the processing and our legal obligations.
             </p>
@@ -370,48 +372,48 @@ export default function PrivacyPage() {
 
         {/* Your Rights and Choices */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Your Rights and Choices</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Your Rights and Choices</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               You have several choices regarding the information we collect and how it is used:
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Cookie Preferences</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Cookie Preferences</h3>
             <p>
               Most web browsers allow you to manage your cookie preferences. You can set your browser to refuse cookies, delete cookies, or alert you when cookies are being sent. Note that disabling cookies may affect the functionality of our Website.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Location Services</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Location Services</h3>
             <p>
               You can control location access through your browser settings. You can grant, deny, or revoke location permission at any time. Our &quot;Bridges Near Me&quot; feature is optional and works only with your explicit consent.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Do Not Track</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Do Not Track</h3>
             <p>
               Some browsers have a &quot;Do Not Track&quot; feature that signals to websites that you do not want to have your online activity tracked. Due to the lack of a common standard for interpreting Do Not Track signals, our Website does not currently respond to Do Not Track browser signals.
             </p>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Opt-Out of Interest-Based Advertising</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Opt-Out of Interest-Based Advertising</h3>
             <p>
               You can opt out of interest-based advertising from participating companies through:
             </p>
             <ul>
-              <li>Digital Advertising Alliance: <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-blue-600">optout.aboutads.info</a></li>
-              <li>Network Advertising Initiative: <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer" className="text-blue-600">optout.networkadvertising.org</a></li>
-              <li>European users: <a href="https://www.youronlinechoices.eu" target="_blank" rel="noopener noreferrer" className="text-blue-600">youronlinechoices.eu</a></li>
+              <li>Digital Advertising Alliance: <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.aboutads.info</a></li>
+              <li>Network Advertising Initiative: <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.networkadvertising.org</a></li>
+              <li>European users: <a href="https://www.youronlinechoices.eu" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">youronlinechoices.eu</a></li>
             </ul>
 
-            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Access and Deletion</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Access and Deletion</h3>
             <p>
-              If you have provided us with personal information through email or other communication, you may request access to, correction of, or deletion of that information by contacting us at <a href="mailto:info@bridgereport.org" className="text-blue-600">info@bridgereport.org</a>. We will respond to your request within a reasonable timeframe.
+              If you have provided us with personal information through email or other communication, you may request access to, correction of, or deletion of that information by contacting us at <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">info@bridgereport.org</a>. We will respond to your request within a reasonable timeframe.
             </p>
           </div>
         </section>
 
         {/* California Privacy Rights */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">California Privacy Rights</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">California Privacy Rights</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               If you are a California resident, you may have additional rights under the California Consumer Privacy Act (CCPA) and the California Privacy Rights Act (CPRA). These rights include:
             </p>
@@ -423,7 +425,7 @@ export default function PrivacyPage() {
               <li><strong>Right to Non-Discrimination:</strong> We will not discriminate against you for exercising any of your privacy rights.</li>
             </ul>
             <p>
-              To exercise any of these rights, please contact us at <a href="mailto:info@bridgereport.org" className="text-blue-600">info@bridgereport.org</a>. We may need to verify your identity before processing your request.
+              To exercise any of these rights, please contact us at <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">info@bridgereport.org</a>. We may need to verify your identity before processing your request.
             </p>
             <p>
               <strong>Notice of Financial Incentive:</strong> We do not offer financial incentives or price differences in exchange for the retention or sale of personal information.
@@ -433,8 +435,8 @@ export default function PrivacyPage() {
 
         {/* International Users */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">International Users</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">International Users</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               BridgeReport.org is operated from the United States. If you are accessing our Website from outside the United States, please be aware that information may be transferred to, stored, and processed in the United States where our servers are located. The data protection laws of the United States may differ from those in your country.
             </p>
@@ -446,18 +448,18 @@ export default function PrivacyPage() {
 
         {/* Children's Privacy */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Children&apos;s Privacy</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Children&apos;s Privacy</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
-              Our Website is not intended for children under the age of 13 (or under the age of 16 for children in the European Economic Area). We do not knowingly collect personal information from children under these ages. If you are a parent or guardian and believe that your child has provided us with personal information, please contact us immediately at <a href="mailto:info@bridgereport.org" className="text-blue-600">info@bridgereport.org</a>, and we will take steps to delete such information from our records.
+              Our Website is not intended for children under the age of 13 (or under the age of 16 for children in the European Economic Area). We do not knowingly collect personal information from children under these ages. If you are a parent or guardian and believe that your child has provided us with personal information, please contact us immediately at <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">info@bridgereport.org</a>, and we will take steps to delete such information from our records.
             </p>
           </div>
         </section>
 
         {/* Changes to Privacy Policy */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Changes to This Privacy Policy</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Changes to This Privacy Policy</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               We may update this Privacy Policy from time to time to reflect changes in our practices, technology, legal requirements, or other factors. When we make material changes to this Privacy Policy, we will:
             </p>
@@ -474,22 +476,22 @@ export default function PrivacyPage() {
 
         {/* Contact Information */}
         <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">Contact Us</h2>
-          <div className="prose prose-lg max-w-none text-slate-700">
+          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Contact Us</h2>
+          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
               If you have any questions, concerns, or requests regarding this Privacy Policy or our privacy practices, please contact us:
             </p>
           </div>
-          <div className="mt-4 bg-slate-50 rounded-xl p-6">
-            <p className="text-slate-700 mb-2">
+          <div className="mt-4 border-l-4 border-ink bg-[#f5f7f9] p-5">
+            <p className="mb-2 text-ink-2">
               <strong>Email:</strong>{' '}
-              <a href="mailto:info@bridgereport.org" className="text-blue-600 hover:text-blue-800">
+              <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
                 info@bridgereport.org
               </a>
             </p>
-            <p className="text-slate-700">
+            <p className="text-ink-2">
               <strong>Website:</strong>{' '}
-              <Link href="/contact" className="text-blue-600 hover:text-blue-800">
+              <Link href="/contact" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
                 bridgereport.org/contact
               </Link>
             </p>
@@ -502,13 +504,13 @@ export default function PrivacyPage() {
         </section>
 
         {/* Footer Navigation */}
-        <section className="mt-12 pt-8 border-t border-slate-200">
-          <div className="flex flex-wrap gap-4 justify-center text-sm text-slate-600">
-            <Link href="/about" className="hover:text-blue-600">About Us</Link>
-            <span className="text-slate-300">|</span>
-            <Link href="/contact" className="hover:text-blue-600">Contact</Link>
-            <span className="text-slate-300">|</span>
-            <Link href="/terms" className="hover:text-blue-600">Terms of Use</Link>
+        <section className="mt-12 border-t-2 border-ink pt-8">
+          <div className="flex flex-wrap gap-4 justify-center text-[15px] text-ink-2">
+            <Link href="/about" className="underline decoration-1 underline-offset-2 hover:text-pencil">About Us</Link>
+            <span className="text-ink-2">|</span>
+            <Link href="/contact" className="underline decoration-1 underline-offset-2 hover:text-pencil">Contact</Link>
+            <span className="text-ink-2">|</span>
+            <Link href="/terms" className="underline decoration-1 underline-offset-2 hover:text-pencil">Terms of Use</Link>
           </div>
         </section>
       </article>
