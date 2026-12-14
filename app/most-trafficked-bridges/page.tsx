@@ -1,349 +1,206 @@
 import dynamicImport from 'next/dynamic';
 import Link from 'next/link';
-import { getBridgeRanking, formatNumber } from '@/lib/data';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import RankingJsonLd from '@/components/RankingJsonLd';
-import TraffickedBridgesMapWrapper from '@/components/TraffickedBridgesMapWrapper';
-import TrafficComparisonChart from '@/components/TrafficComparisonChart';
-import DataSourceFooter from '@/components/DataSourceFooter';
 import type { Metadata } from 'next';
+import { getBridgeRanking, formatNumber } from '@/lib/data';
+import { getUsMap } from '@/lib/albers';
+import RankingJsonLd from '@/components/RankingJsonLd';
+import DataSourceFooter from '@/components/DataSourceFooter';
+import TrafficHero from '@/components/look/TrafficHero';
+import ToScaleRows, { type ScaleRow } from '@/components/look/ToScaleRows';
+import DotMap, { type MapDot } from '@/components/look/DotMap';
+import StateBars from '@/components/look/StateBars';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import s from '@/components/look/look.module.css';
+import type { RankingBridge } from '@/types';
 
 const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
-  loading: () => (
-    <div className="animate-pulse space-y-2">
-      <div className="h-10 bg-slate-100 rounded" />
-      {[...Array(10)].map((_, i) => (
-        <div key={i} className="h-14 bg-slate-50 rounded" />
-      ))}
-    </div>
-  ),
+  loading: () => <div className="h-96 animate-pulse bg-[#f5f7f9]" />,
 });
 
+const URL = 'https://www.bridgereport.org/most-trafficked-bridges';
+// The hero counts at the rate of this record: Interstate 405 over Pico and Exposition boulevards, Los Angeles.
+const HERO_ID = 'CA-53 0704';
+
 export const metadata: Metadata = {
-  title: 'Most Trafficked Bridges in America — Highest ADT Rankings',
+  title: { absolute: 'Most Trafficked Bridges in the US: The 500 Busiest Long Bridges' },
   description:
-    'Explore the busiest highway bridges in the United States, ranked by average daily traffic (ADT). These bridges carry hundreds of thousands of vehicles daily.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org/most-trafficked-bridges',
-  },
+    'The 500 busiest US highway bridges 500 feet and longer, ranked by average daily traffic from the National Bridge Inventory. California holds 148 of them.',
+  alternates: { canonical: URL },
   openGraph: {
-    title: 'Most Trafficked Bridges in America',
-    description:
-      'The busiest highway bridges in the United States, ranked by average daily traffic.',
+    title: 'Most Trafficked Bridges in the US',
+    description: 'The 500 busiest US highway bridges 500 feet and longer, ranked by average daily traffic.',
     type: 'website',
-    url: 'https://www.bridgereport.org/most-trafficked-bridges',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Most Trafficked Bridges in America - BridgeReport.org',
-      },
-    ],
+    url: URL,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Most trafficked bridges in the US - BridgeReport.org' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Most Trafficked Bridges in America',
-    description: 'The busiest highway bridges in the United States, ranked by daily traffic.',
+    title: 'Most Trafficked Bridges in the US',
+    description: 'The 500 busiest US highway bridges 500 feet and longer, ranked by average daily traffic.',
     images: ['/og-image.png'],
   },
 };
 
+const href = (b: RankingBridge) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
+
+// What the record itself says about what is being counted
+function scope(b: RankingBridge) {
+  const f = (b.facilityCarried || '').toUpperCase();
+  if (/\b(RP|RAMP|RMP|ENTR|EXIT|CONN)\b/.test(f)) return 'ramp or connector';
+  if (/\b(NB|SB|EB|WB)\b/.test(f) || /\b(NORTHBOUND|SOUTHBOUND|EASTBOUND|WESTBOUND)\b/.test(f)) return 'one direction';
+  return undefined;
+}
+
 export default function MostTraffickedBridgesPage() {
   const bridges = getBridgeRanking('most_trafficked');
+  const N = bridges.length;
+  const hero = bridges.find((b) => b.id === HERO_ID) ?? bridges[0];
+  const top = bridges[0];
+  const stateName: Record<string, string> = {};
+  for (const b of bridges) stateName[b.state] = b.stateName;
+  const stateCounts = Object.entries(bridges.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]);
+  const [lead, leadCount] = stateCounts[0];
+  const over200 = bridges.filter((b) => (b.adt ?? 0) >= 200000).length;
+  // Caltrans locations carry a district-county-route postmile code; -LA- is Los Angeles County
+  const laCounty = bridges.filter((b) => b.state === 'CA' && /-LA-/.test(b.location || '')).length;
+  const minAdt = bridges[N - 1]?.adt ?? 0;
+  const poor = bridges.filter((b) => b.conditionCategory === 'poor').length;
+  const years = bridges.map((b) => b.yearBuilt).filter((y): y is number => !!y).sort((a, b) => a - b);
+  const medianYear = years[Math.floor(years.length / 2)];
+  const ten = bridges.slice(0, 10);
+  const tenIds = new Set(ten.map((b) => b.id));
 
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Most Trafficked Bridges' },
-  ];
+  const rows: ScaleRow[] = ten.map((b, i) => ({
+    rank: i + 1,
+    name: `${b.facilityCarried} over ${b.featuresIntersected}`,
+    state: b.stateName,
+    miles: (b.adt ?? 0) / 5280,
+    feet: b.adt ?? 0,
+    href: href(b),
+    note: scope(b),
+  }));
 
-  // Calculate statistics
-  const highestAdt = bridges.length > 0 && bridges[0].adt ? bridges[0].adt : 0;
-  const totalDailyCrossings = bridges.reduce((sum, b) => sum + (b.adt || 0), 0);
-
-  // Count by traffic category (based on actual data distribution)
-  const over500k = bridges.filter(b => b.adt && b.adt >= 500000).length;
-  const over300k = bridges.filter(b => b.adt && b.adt >= 300000 && b.adt < 500000).length;
-  const over200k = bridges.filter(b => b.adt && b.adt >= 200000 && b.adt < 300000).length;
-  const under200k = bridges.filter(b => b.adt && b.adt < 200000).length;
-
-  // Count by state for insights
-  const stateCount = new Map<string, number>();
-  bridges.forEach(b => {
-    stateCount.set(b.state, (stateCount.get(b.state) || 0) + 1);
-  });
-  const topStates = [...stateCount.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
+  const usMap = getUsMap();
+  const off = new Set(['AK', 'HI', 'PR', 'GU', 'VI']);
+  const dots: MapDot[] = bridges
+    .map((b, i) => ({ b, rank: i + 1 }))
+    .filter(({ b }) => b.lat != null && b.lon != null && !off.has(b.state))
+    .map(({ b, rank }) => {
+      const [x, y] = usMap.project(b.lon as number, b.lat as number);
+      return {
+        key: b.id,
+        href: href(b),
+        title: `${b.facilityCarried} over ${b.featuresIntersected}, ${b.stateName}: ${formatNumber(b.adt ?? 0)} vehicles a day`,
+        x,
+        y,
+        r: 1.2 + Math.sqrt((b.adt ?? 0) / 100000) * 2.4,
+        highlight: tenIds.has(b.id),
+        enter: ((N - rank) / N) * 70,
+      };
+    })
+    .reverse();
+  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Most Trafficked Bridges' }];
 
   return (
     <>
       <RankingJsonLd
-        headline="Most Trafficked Bridges in America"
-        description="The busiest highway bridges in the United States, ranked by average daily traffic (ADT). These critical infrastructure assets carry hundreds of thousands of vehicles every day across major metropolitan areas."
-        canonicalUrl="https://www.bridgereport.org/most-trafficked-bridges"
+        headline="Most Trafficked Bridges in the United States"
+        description={`The ${N} busiest US highway bridges 500 feet and longer, ranked by average daily traffic in the National Bridge Inventory.`}
+        canonicalUrl={URL}
         items={bridges}
-        listName="Most Trafficked Bridges in America"
-        listDescription={`Top ${bridges.length} busiest highway bridges in the United States by average daily traffic`}
+        listName="Most Trafficked Bridges in the United States"
+        listDescription={`Top ${N} US highway bridges 500 feet and longer by average daily traffic`}
         itemListOrder="Descending"
         breadcrumbItems={breadcrumbItems}
       />
 
-      {/* Hero Section */}
-      <section className="bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Breadcrumbs items={breadcrumbItems} className="mb-6" />
-
-          <h1 className="text-4xl font-bold mb-4">Most Trafficked Bridges in America</h1>
-
-          <p className="text-xl text-slate-300 mb-8 max-w-3xl">
-            The busiest highway bridges in the United States, ranked by average daily traffic
-            (ADT). These critical infrastructure assets carry hundreds of thousands of vehicles
-            every day across major metropolitan areas.
+      <PageHead
+        crumbs={breadcrumbItems}
+        title={
+          <>
+            {stateName[lead]} has {leadCount} of the {N} busiest long bridges in the United States{lead === 'CA' && laCounty ? `, ${laCounty} of them in Los Angeles County` : ''}.
+          </>
+        }
+        lede={
+          <p className="m-0">
+            Ranked by average daily traffic in the 2024 National Bridge Inventory, among bridges 500 feet and longer. {over200} carry 200,000 vehicles a
+            day or more. Read the top rows with care: the first, {top.facilityCarried} over {top.featuresIntersected} in {top.stateName}, is filed at{' '}
+            {formatNumber(top.adt ?? 0)} vehicles a day for {scope(top) ?? 'the whole crossing'}.
           </p>
+        }
+      >
+        <TrafficHero adt={hero.adt ?? 0} name="Interstate 405 over Pico and Exposition boulevards" place="Los Angeles" />
+      </PageHead>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-red-900/50 border border-red-700 rounded-lg p-4">
-              <p className="text-3xl font-bold text-red-300">{formatNumber(over500k)}</p>
-              <p className="text-red-200 text-sm">Over 500k/day</p>
-            </div>
-            <div className="bg-orange-800/40 border border-orange-600 rounded-lg p-4">
-              <p className="text-3xl font-bold text-orange-300">{formatNumber(over300k)}</p>
-              <p className="text-orange-200 text-sm">300k-500k/day</p>
-            </div>
-            <div className="bg-yellow-800/40 border border-yellow-600 rounded-lg p-4">
-              <p className="text-3xl font-bold text-yellow-300">{formatNumber(over200k)}</p>
-              <p className="text-yellow-200 text-sm">200k-300k/day</p>
-            </div>
-            <div className="bg-lime-800/40 border border-lime-600 rounded-lg p-4">
-              <p className="text-3xl font-bold text-lime-300">{formatNumber(under200k)}</p>
-              <p className="text-lime-200 text-sm">Under 200k/day</p>
-            </div>
+      <Band
+        title="The ten highest counts, drawn to one scale"
+        lede={<p className="m-0">As filed. Where a record covers one direction of a divided highway or a ramp, it says so.</p>}
+      >
+        <ToScaleRows rows={rows} unit="a day" />
+      </Band>
+
+      <section className="border-t-2 border-ink">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 pb-2 pt-10">
+          <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">Where the traffic is</h2>
+          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">Each dot is one of the {N}, sized by daily traffic. Red dots are the ten highest counts.</p>
+        </div>
+        <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pt-2`}>
+          <DotMap width={usMap.width} height={usMap.height} statesPath={usMap.statesPath} dots={dots} ariaLabel={`Map of the contiguous United States with ${dots.length} busy bridges as dots, clustered in Los Angeles, Houston, New York and the Bay Area`} />
+          <figcaption className="pb-2 pt-2.5 text-[15px] text-ink-2">{N - dots.length} records outside the contiguous states are not drawn.</figcaption>
+        </figure>
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-3.5 px-6 pb-11 pt-7">
+          <h3 className="m-0 font-cond text-[28px] font-bold">Which states hold them</h3>
+          <div className="max-w-[720px]">
+            <StateBars bars={stateCounts.slice(0, 6).map(([st, count]) => ({ name: stateName[st], href: `/state/${st.toLowerCase()}`, count, highlight: st === lead }))} />
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Interactive Map */}
-        <section className="mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <h2 className="text-xl font-semibold text-slate-900">Bridge Locations by Traffic Volume</h2>
-            <p className="text-sm text-slate-500">
-              Click markers for bridge details. Color indicates daily traffic.
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-            <TraffickedBridgesMapWrapper bridges={bridges} height={500} />
-          </div>
-        </section>
+      <Band panel title="General notes">
+        <Notes
+          items={[
+            <>
+              The {N}th busiest still carries <Fig>{formatNumber(minAdt)}</Fig> vehicles a day.
+            </>,
+            <>
+              <Fig>{over200}</Fig> records carry 200,000 vehicles a day or more.
+            </>,
+            <>
+              Half of these bridges were built in <Fig>{medianYear}</Fig> or earlier.
+            </>,
+            <>
+              <Fig>{poor}</Fig> of the {N} were rated poor at their last inspection.
+            </>,
+          ]}
+        />
+      </Band>
 
-        {/* Traffic Comparison Chart */}
-        <section className="mb-12">
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">Top 10 Busiest Bridges</h2>
-            <p className="text-slate-500 text-sm mb-6">
-              Daily traffic comparison for America&apos;s highest-volume bridges
-            </p>
-            <TrafficComparisonChart bridges={bridges} count={10} />
-          </div>
-        </section>
+      <Band title={`All ${N} records`} lede={<p className="m-0">Busiest first, as filed. Search by road, crossing, place or state.</p>}>
+        <RankingTable bridges={bridges} valueColumn="adt" valueLabel="Vehicles a day" formatType="number" sortAscending={false} showDescription={true} descriptionType="trafficked" />
+      </Band>
 
-        {/* State Distribution */}
-        <section className="mb-12">
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4">Traffic by State</h2>
-            <p className="text-slate-600 mb-4">
-              High-traffic bridges concentrate in states with major urban centers and interstate highways.
-              California dominates due to Los Angeles and Bay Area traffic, while Texas, New York, and
-              Florida also have numerous high-volume crossings.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {topStates.map(([state, count]) => (
-                <Link
-                  key={state}
-                  href={`/state/${state.toLowerCase()}`}
-                  className="px-4 py-2 bg-green-50 text-green-800 rounded-lg hover:bg-green-100 border border-green-200 transition-colors"
-                >
-                  {state}: {count} bridges
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* About Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">
-            Understanding America&apos;s Busiest Bridges
-          </h2>
-          <div className="prose prose-slate max-w-none">
-            <p className="text-slate-600 leading-relaxed mb-4">
-              The busiest bridges in America carry traffic volumes that would have seemed unimaginable
-              to the engineers who designed our original interstate highway system. Average Daily Traffic
-              (ADT) counts exceeding 300,000 vehicles are concentrated in major metropolitan areas where
-              interstate highways cross rivers, bays, and urban corridors. These high-volume crossings
-              serve as critical chokepoints for regional transportation networks, where any disruption
-              can cascade into widespread congestion affecting millions of commuters and commercial traffic.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              California dominates the rankings of busiest bridges due to the confluence of massive
-              population centers in Los Angeles and the San Francisco Bay Area with geographic barriers
-              requiring bridge crossings. Interstate highways like I-405, I-5, and I-10 in Southern
-              California regularly exceed 300,000 vehicles per day across multiple bridge structures.
-              The Bay Area&apos;s bridges carry substantial traffic as the only connections between
-              peninsula communities and the East Bay, creating concentrated demand at each crossing point.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              High traffic volumes create unique maintenance challenges for transportation agencies.
-              Bridges carrying hundreds of thousands of vehicles daily experience accelerated wear on
-              deck surfaces, expansion joints, and bearings. Inspection and repair work must often occur
-              during limited overnight windows to minimize traffic disruption, increasing costs and extending
-              project schedules. Some of the busiest crossings have implemented managed lanes, high-occupancy
-              vehicle restrictions, and variable tolling to distribute demand more evenly throughout the day.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              The structural demands on high-traffic bridges extend beyond simple wear and tear. Live
-              loads from heavy truck traffic can accumulate fatigue damage in steel components over decades
-              of service. Concrete decks experience cracking from thermal cycles and the concentrated
-              wheel loads of dense traffic. Transportation agencies monitor these bridges more frequently
-              than lower-volume crossings, often installing permanent sensors to track deflection, strain,
-              and vibration patterns that might indicate developing structural issues.
-            </p>
-          </div>
-        </section>
-
-        {/* Traffic Categories */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 mb-8">
-          <h2 className="text-xl font-semibold text-slate-900 mb-3">Traffic Volume Categories</h2>
-          <div className="grid sm:grid-cols-2 gap-4 text-sm">
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-red-600 text-white rounded flex items-center justify-center font-bold shrink-0 text-xs">500k+</span>
-              <div>
-                <p className="font-semibold text-slate-900">Extreme Traffic</p>
-                <p className="text-slate-600">Over 500,000 vehicles per day. Major interstate interchanges.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-orange-500 text-white rounded flex items-center justify-center font-bold shrink-0 text-xs">300k</span>
-              <div>
-                <p className="font-semibold text-slate-900">Very High Traffic</p>
-                <p className="text-slate-600">300,000-500,000 vehicles per day. Major urban corridors.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-[#8a96a3] text-white rounded flex items-center justify-center font-bold shrink-0 text-xs">200k</span>
-              <div>
-                <p className="font-semibold text-slate-900">High Traffic</p>
-                <p className="text-slate-600">200,000-300,000 vehicles per day. Busy metropolitan routes.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-lime-500 text-white rounded flex items-center justify-center font-bold shrink-0 text-xs">&lt;200k</span>
-              <div>
-                <p className="font-semibold text-slate-900">Moderate High Traffic</p>
-                <p className="text-slate-600">Still among America&apos;s busiest bridges.</p>
-              </div>
-            </div>
-          </div>
+      <Band title="How traffic is counted">
+        <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
+          <p className="m-0">
+            The figure is the inventory&apos;s average daily traffic: the vehicles a bridge carries on an average day, from the state&apos;s most recent
+            count or estimate. States file it per record, so a divided highway filed as two bridges shows each direction&apos;s traffic, and a crossing
+            filed by two states can carry different counts in each record.
+          </p>
+          <p className="m-0">
+            This list covers the bridges 500 feet and longer that have full records on this site. Shorter bridges can carry as much traffic and are not
+            ranked here yet.
+          </p>
+          <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
+            <TextLink href="/longest-bridges">Longest bridges</TextLink>
+            <TextLink href="/longest-span-bridges">Longest spans</TextLink>
+            <TextLink href="/bridges-near-me">Bridges near me</TextLink>
+            <TextLink href="/rankings">State rankings</TextLink>
+          </p>
         </div>
+      </Band>
 
-        {/* Ranking Table */}
-        <section className="bg-white rounded-xl border border-slate-200 p-6 mb-12">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">
-              All {formatNumber(bridges.length)} Busiest Bridges
-            </h2>
-            <p className="text-slate-600">
-              Search by road name, crossing, location, or state. Sorted by daily traffic.
-            </p>
-          </div>
-          <RankingTable
-            bridges={bridges}
-            valueColumn="adt"
-            valueLabel="Daily Traffic"
-            sortAscending={false}
-            showDescription={true}
-            descriptionType="trafficked"
-          />
-        </section>
-
-        {/* Quick Links */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">More Bridge Rankings</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/rankings"
-              className="group bg-slate-50 hover:bg-slate-100 rounded-xl p-5 border border-slate-200 hover:border-slate-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-slate-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-slate-300 transition-colors">
-                <svg className="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-slate-700 transition-colors">
-                State Rankings
-              </h3>
-              <p className="text-sm text-slate-500">
-                Compare all 50 states
-              </p>
-            </Link>
-
-            <Link
-              href="/longest-span-bridges"
-              className="group bg-indigo-50 hover:bg-indigo-100 rounded-xl p-5 border border-indigo-200 hover:border-indigo-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-indigo-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-indigo-300 transition-colors">
-                <svg className="w-5 h-5 text-indigo-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-indigo-700 transition-colors">
-                Longest Span Bridges
-              </h3>
-              <p className="text-sm text-slate-500">
-                Largest single spans
-              </p>
-            </Link>
-
-            <Link
-              href="/oldest-bridges"
-              className="group bg-amber-50 hover:bg-amber-100 rounded-xl p-5 border border-amber-200 hover:border-amber-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-amber-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-300 transition-colors">
-                <svg className="w-5 h-5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-amber-700 transition-colors">
-                Oldest Bridges
-              </h3>
-              <p className="text-sm text-slate-500">
-                Historic bridges still in service
-              </p>
-            </Link>
-
-            <Link
-              href="/worst-condition-bridges"
-              className="group bg-red-50 hover:bg-red-100 rounded-xl p-5 border border-red-200 hover:border-red-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-red-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-red-300 transition-colors">
-                <svg className="w-5 h-5 text-red-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-red-700 transition-colors">
-                Worst Condition
-              </h3>
-              <p className="text-sm text-slate-500">
-                Lowest rated bridges
-              </p>
-            </Link>
-          </div>
-        </section>
-
-        <DataSourceFooter />
-      </div>
+      <TitleBlock drawing="Most trafficked long bridges, U.S." sheet={N} scale="As shown" />
+      <DataSourceFooter />
     </>
   );
 }

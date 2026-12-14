@@ -12,7 +12,7 @@ export interface ScaleRow {
 }
 
 // Crossings drawn to one scale: a deck bar with pier ticks, width = value / max.
-export default function ToScaleRows({ rows, feetOnly = false }: { rows: ScaleRow[]; feetOnly?: boolean }) {
+export default function ToScaleRows({ rows, feetOnly = false, unit }: { rows: ScaleRow[]; feetOnly?: boolean; unit?: string }) {
   const max = Math.max(...rows.map((r) => r.miles));
   return (
     <div>
@@ -32,7 +32,7 @@ export default function ToScaleRows({ rows, feetOnly = false }: { rows: ScaleRow
                 </span>
               </div>
               <div className="font-cond text-[22px] font-bold tabular-nums" style={{ color }}>
-                {feetOnly ? '' : `${r.miles.toFixed(1)} mi · `}{Math.round(r.feet).toLocaleString('en-US')} ft
+                {unit ? `${Math.round(r.feet).toLocaleString('en-US')} ${unit}` : `${feetOnly ? '' : `${r.miles.toFixed(1)} mi · `}${Math.round(r.feet).toLocaleString('en-US')} ft`}
               </div>
             </div>
             <div className={s.deck} style={{ width: `${((r.miles / max) * 100).toFixed(1)}%` }} aria-hidden="true">
