@@ -11,9 +11,11 @@ interface CounterProps {
   decimals?: number;
   className?: string;
   label?: string; // accessible text; defaults to the formatted number
+  linear?: boolean; // keep pace with the car instead of easing out
 }
 
-export default function Counter({ value, name, duration = 3, delay = 0.8, decimals = 0, className = '', label }: CounterProps) {
+export default function Counter({ value, name, duration = 3, delay = 0.8, decimals = 0, className = '', label, linear = false }: CounterProps) {
+  const ease = linear ? 'linear' : 'cubic-bezier(.25,.7,.3,1)';
   const text = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
   let seen = 0;
   const css: string[] = [];
@@ -26,7 +28,7 @@ export default function Counter({ value, name, duration = 3, delay = 0.8, decima
     const cls = `${name}W${i}`;
     css.push(
       `@keyframes ${cls}{from{transform:translateY(0)}to{transform:translateY(-${stop}em)}}`,
-      `.${cls}{animation:${cls} ${duration}s cubic-bezier(.25,.7,.3,1) ${delay}s both}`,
+      `.${cls}{animation:${cls} ${duration}s ${ease} ${delay}s both}`,
       `@media (prefers-reduced-motion:reduce){.${cls}{animation:none;transform:translateY(-${stop}em)}}`
     );
     return (

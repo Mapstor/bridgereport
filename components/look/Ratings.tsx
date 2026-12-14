@@ -103,3 +103,40 @@ export function LineBars({ rows, unit = '' }: { rows: { label: string; value: nu
     </div>
   );
 }
+
+// One inspection record's ratings: each element on its own 0–9 ruler, the mark red at 4 or below.
+export function RatingRows({ rows }: { rows: { label: string; value: number | null; lowest?: boolean }[] }) {
+  const cols = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 md:grid-cols-[220px_minmax(0,1fr)_56px]';
+  return (
+    <div className="flex flex-col gap-5">
+      {rows.map((r) => {
+        const red = r.value != null && r.value <= 4;
+        return (
+          <div key={r.label} className={cols}>
+            <span className="text-[17px] font-medium">
+              {r.label}
+              {r.lowest && <span className="ml-2 text-[15px] font-semibold text-pencil">lowest</span>}
+            </span>
+            <svg viewBox="0 0 400 34" className="order-3 col-span-2 block h-auto w-full md:order-none md:col-span-1" aria-hidden="true">
+              <path d="M0,20H400" stroke="#17212b" strokeWidth="2" />
+              <path d={Array.from({ length: 10 }, (_, i) => `M${4 + i * 43.5},14v12`).join('')} stroke="#9aa6b2" strokeWidth="1.2" />
+              <path d="M2,30H178" stroke="#c62828" strokeWidth="2" opacity=".35" />
+              {r.value != null && <circle cx={4 + r.value * 43.5} cy="20" r="8" fill={red ? '#c62828' : '#17212b'} stroke="#fff" strokeWidth="2" />}
+            </svg>
+            <span className="text-right font-cond text-[28px] font-bold tabular-nums" style={{ color: red ? '#c62828' : '#17212b' }}>
+              {r.value ?? 'N'}
+            </span>
+          </div>
+        );
+      })}
+      <div className={`${cols} text-[14px] text-ink-2`}>
+        <span className="hidden md:block" />
+        <span className="col-span-2 flex justify-between md:col-span-1">
+          <span>0 failed</span>
+          <span className="text-pencil">4 or lower: poor</span>
+          <span>9 excellent</span>
+        </span>
+      </div>
+    </div>
+  );
+}

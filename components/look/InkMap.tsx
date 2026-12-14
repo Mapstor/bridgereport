@@ -19,9 +19,10 @@ interface InkMapProps {
   showPoor?: boolean;
   label?: { x: number; y: number; text: string; sub?: string };
   priority?: boolean;
+  markDelay?: number; // seconds before the first mark drops in (after the sweep by default)
 }
 
-export default function InkMap({ map, alt, marks = [], showPoor = true, label, priority = false }: InkMapProps) {
+export default function InkMap({ map, alt, marks = [], showPoor = true, label, priority = false, markDelay = 3.9 }: InkMapProps) {
   const { key, w, h } = map;
   const left = label ? label.x > w * 0.62 : false;
   return (
@@ -57,7 +58,7 @@ export default function InkMap({ map, alt, marks = [], showPoor = true, label, p
                 fill="#c62828"
                 stroke="#fff"
                 strokeWidth="1.5"
-                style={{ animationDelay: `${(3.9 + i * 0.08).toFixed(2)}s` }}
+                style={{ animationDelay: `${(markDelay + i * 0.08).toFixed(2)}s` }}
               />
             </a>
           ))}
