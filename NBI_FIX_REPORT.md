@@ -42,3 +42,8 @@
  }
 }
 ```
+
+## Second pass (records missing from the 2024 service)
+
+- Records fixed x10, coordinates cleared: 3955 (2935 ids)
+- Spatial index rows dropped: 5,564 of 623,179

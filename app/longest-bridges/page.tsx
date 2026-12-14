@@ -58,10 +58,11 @@ export default function LongestBridgesPage() {
   ];
 
   // Count by length category (based on actual data distribution)
-  const over10k = bridges.filter(b => b.lengthFt && b.lengthFt >= 10000).length;
-  const over5k = bridges.filter(b => b.lengthFt && b.lengthFt >= 5000 && b.lengthFt < 10000).length;
-  const over2500 = bridges.filter(b => b.lengthFt && b.lengthFt >= 2500 && b.lengthFt < 5000).length;
-  const over1000 = bridges.filter(b => b.lengthFt && b.lengthFt >= 1000 && b.lengthFt < 2500).length;
+  const MI = 5280;
+  const over10k = bridges.filter(b => b.lengthFt && b.lengthFt >= 10 * MI).length;
+  const over5k = bridges.filter(b => b.lengthFt && b.lengthFt >= 5 * MI && b.lengthFt < 10 * MI).length;
+  const over2500 = bridges.filter(b => b.lengthFt && b.lengthFt >= 2 * MI && b.lengthFt < 5 * MI).length;
+  const over1000 = bridges.filter(b => b.lengthFt && b.lengthFt >= MI && b.lengthFt < 2 * MI).length;
 
   // Longest bridge stats
   const longestBridge = bridges[0];
@@ -96,19 +97,19 @@ export default function LongestBridgesPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="bg-violet-900/50 border border-violet-700 rounded-lg p-4">
               <p className="text-3xl font-bold text-violet-300">{formatNumber(over10k)}</p>
-              <p className="text-violet-200 text-sm">Over 2 miles</p>
+              <p className="text-violet-200 text-sm">10+ miles</p>
             </div>
             <div className="bg-blue-800/40 border border-blue-600 rounded-lg p-4">
               <p className="text-3xl font-bold text-blue-300">{formatNumber(over5k)}</p>
-              <p className="text-blue-200 text-sm">1-2 miles</p>
+              <p className="text-blue-200 text-sm">5-10 miles</p>
             </div>
             <div className="bg-cyan-800/40 border border-cyan-600 rounded-lg p-4">
               <p className="text-3xl font-bold text-cyan-300">{formatNumber(over2500)}</p>
-              <p className="text-cyan-200 text-sm">0.5-1 mile</p>
+              <p className="text-cyan-200 text-sm">2-5 miles</p>
             </div>
             <div className="bg-emerald-800/40 border border-emerald-600 rounded-lg p-4">
               <p className="text-3xl font-bold text-emerald-300">{formatNumber(over1000)}</p>
-              <p className="text-emerald-200 text-sm">1,000-2,500 ft</p>
+              <p className="text-emerald-200 text-sm">1-2 miles</p>
             </div>
           </div>
         </div>
@@ -187,28 +188,28 @@ export default function LongestBridgesPage() {
               <div className="flex gap-3">
                 <span className="w-5 h-5 bg-violet-600 rounded-full shrink-0 mt-0.5"></span>
                 <div>
-                  <p className="font-semibold text-slate-900">2+ Miles (10,000+ ft)</p>
+                  <p className="font-semibold text-slate-900">10+ miles (52,800+ ft)</p>
                   <p className="text-slate-600">Major causeways and extended water crossings, including Louisiana&apos;s iconic lake and swamp bridges.</p>
                 </div>
               </div>
               <div className="flex gap-3">
                 <span className="w-5 h-5 bg-blue-600 rounded-full shrink-0 mt-0.5"></span>
                 <div>
-                  <p className="font-semibold text-slate-900">1-2 Miles (5,000-10,000 ft)</p>
+                  <p className="font-semibold text-slate-900">5-10 miles (26,400-52,800 ft)</p>
                   <p className="text-slate-600">Large river crossings and bay bridges spanning significant bodies of water.</p>
                 </div>
               </div>
               <div className="flex gap-3">
                 <span className="w-5 h-5 bg-cyan-600 rounded-full shrink-0 mt-0.5"></span>
                 <div>
-                  <p className="font-semibold text-slate-900">0.5-1 Mile (2,500-5,000 ft)</p>
+                  <p className="font-semibold text-slate-900">2-5 miles (10,560-26,400 ft)</p>
                   <p className="text-slate-600">Major highway viaducts, river crossings, and elevated roadways through wetlands.</p>
                 </div>
               </div>
               <div className="flex gap-3">
                 <span className="w-5 h-5 bg-emerald-600 rounded-full shrink-0 mt-0.5"></span>
                 <div>
-                  <p className="font-semibold text-slate-900">1,000-2,500 ft</p>
+                  <p className="font-semibold text-slate-900">1-2 miles (5,280-10,560 ft)</p>
                   <p className="text-slate-600">Significant bridges including medium river crossings and interstate overpasses.</p>
                 </div>
               </div>

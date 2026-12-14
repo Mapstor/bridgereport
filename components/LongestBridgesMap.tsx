@@ -11,20 +11,20 @@ interface LongestBridgesMapProps {
 // Get marker color based on length (in feet)
 function getLengthColor(length: number | null): string {
   if (!length) return '#94a3b8'; // slate-400
-  if (length >= 10000) return '#7c3aed'; // violet-600 - 10,000+ ft (2+ miles)
-  if (length >= 5000) return '#2563eb'; // blue-600 - 5,000-9,999 ft (1-2 miles)
-  if (length >= 2500) return '#0891b2'; // cyan-600 - 2,500-4,999 ft (0.5-1 mile)
-  if (length >= 1000) return '#059669'; // emerald-600 - 1,000-2,499 ft
+  if (length >= 52800) return '#7c3aed'; // violet-600 - 10+ miles
+  if (length >= 26400) return '#2563eb'; // blue-600 - 5-10 miles
+  if (length >= 10560) return '#0891b2'; // cyan-600 - 2-5 miles
+  if (length >= 5280) return '#059669'; // emerald-600 - 1-2 miles
   return '#65a30d'; // lime-600 - Under 1,000 ft
 }
 
 function getLengthLabel(length: number | null): string {
   if (!length) return 'Unknown';
-  if (length >= 10000) return '10,000+ ft (2+ miles)';
-  if (length >= 5000) return '5,000-10,000 ft (1-2 miles)';
-  if (length >= 2500) return '2,500-5,000 ft (0.5-1 mile)';
-  if (length >= 1000) return '1,000-2,500 ft';
-  return 'Under 1,000 ft';
+  if (length >= 52800) return '10+ miles';
+  if (length >= 26400) return '5-10 miles';
+  if (length >= 10560) return '2-5 miles';
+  if (length >= 5280) return '1-2 miles';
+  return 'Under 1 mile';
 }
 
 export default function LongestBridgesMap({ bridges, height = 500 }: LongestBridgesMapProps) {
@@ -168,23 +168,23 @@ export default function LongestBridgesMap({ bridges, height = 500 }: LongestBrid
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#7c3aed' }}></span>
-              <span className="text-xs text-slate-600">10,000+ ft (2+ mi)</span>
+              <span className="text-xs text-slate-600">10+ miles</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#2563eb' }}></span>
-              <span className="text-xs text-slate-600">5,000-10,000 ft (1-2 mi)</span>
+              <span className="text-xs text-slate-600">5-10 miles</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#0891b2' }}></span>
-              <span className="text-xs text-slate-600">2,500-5,000 ft</span>
+              <span className="text-xs text-slate-600">2-5 miles</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#059669' }}></span>
-              <span className="text-xs text-slate-600">1,000-2,500 ft</span>
+              <span className="text-xs text-slate-600">1-2 miles</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#65a30d' }}></span>
-              <span className="text-xs text-slate-600">Under 1,000 ft</span>
+              <span className="text-xs text-slate-600">Under 1 mile</span>
             </div>
           </div>
           <p className="text-[10px] text-slate-400 mt-2 pt-2 border-t border-slate-100">

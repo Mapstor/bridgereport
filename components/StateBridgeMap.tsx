@@ -97,7 +97,7 @@ export default function StateBridgeMap({
       }).addTo(map);
 
       // Add markers
-      bridges.forEach((bridge) => {
+      bridges.filter((b) => b.lat != null && b.lon != null).forEach((bridge) => {
         const isSelected = selectedBridge === bridge.id;
         const marker = L.circleMarker([bridge.lat, bridge.lon], {
           radius: isSelected ? 10 : 5,
