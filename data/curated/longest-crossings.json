@@ -1,0 +1,79 @@
+{
+ "_about": "Editorial names for the ten longest crossings on /longest-bridges. Each crossing lists the NBI record ids it covers (both directions of a divided highway, plus extra sections). Lengths, years and conditions are read from the records at build time; only the names are curated.",
+ "crossings": [
+  {
+   "name": "Lake Pontchartrain Causeway",
+   "ids": [
+    "LA-625230123900732",
+    "LA-625230123900731"
+   ],
+   "note": "Two parallel spans; the northbound record is the longer"
+  },
+  {
+   "name": "I-55 Manchac Swamp Bridge",
+   "ids": [
+    "LA-624804520100002",
+    "LA-624804520100001"
+   ],
+   "sectionIds": [
+    "LA-625304529000581",
+    "LA-625304529000582"
+   ],
+   "note": "Filed in two sections; the second runs a further 8.0 mi"
+  },
+  {
+   "name": "I-10 Bonnet Carré Spillway Bridge",
+   "ids": [
+    "LA-024504501400002",
+    "LA-024504501400001"
+   ]
+  },
+  {
+   "name": "I-10 Atchafalaya Basin Bridge, East Floodway section",
+   "ids": [
+    "LA-612404500700651",
+    "LA-612404500700652"
+   ]
+  },
+  {
+   "name": "I-10 over Mobile Bay",
+   "ids": [
+    "AL-011931",
+    "AL-011930"
+   ]
+  },
+  {
+   "name": "San Mateo–Hayward Bridge",
+   "ids": [
+    "CA-35 0054"
+   ]
+  },
+  {
+   "name": "Seven Mile Bridge",
+   "ids": [
+    "FL-900101"
+   ]
+  },
+  {
+   "name": "I-65 over the Mobile River Delta",
+   "ids": [
+    "AL-012322",
+    "AL-012321"
+   ]
+  },
+  {
+   "name": "US 90, Terrebonne Parish",
+   "ids": [
+    "LA-025504240708361",
+    "LA-025504240708362"
+   ]
+  },
+  {
+   "name": "I-10 Twin Span Bridge, Lake Pontchartrain",
+   "ids": [
+    "LA-023600000020468",
+    "LA-023600000020467"
+   ]
+  }
+ ]
+}

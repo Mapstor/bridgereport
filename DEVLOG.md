@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-14 · BRG-005_
+_last update: 2026-12-14 · BRG-006_
 - Step: look picked · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; data-correction and Clarity wave live; redesign in look D starting
 - Last confirmed: BRG-002 NBIFIX — NBI coordinates/dimensions corrected + Near Me endpoint — live (8d9d080); BRG-003 BROWSERS — 30/30 on production — done
-- In flight (handed, NOT confirmed): none
-- Next action: BRG-006 LOOKD-PAGE1 — build /longest-bridges in look D on a preview/* branch, check at 390/1280/1700 and in Chrome, show owner
+- In flight: BRG-006 LOOKD-PAGE1 — /longest-bridges in look D on branch preview/longest-bridges-look-d (preview only, not merged)
+- Next action: owner reviews the preview; then BRG-007 ten pages in look D
 - Waiting on owner: OK for Bing Verify + GSC sitemap-index.xml submit (finishing-line rule)
 - Open questions: author byline (site credits "BridgeReport.org", portfolio standard is Marko Visic)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -90,3 +90,8 @@ _last update: 2026-12-14 · BRG-005_
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
 - 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
 - 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)
+### 2026-12-14 · BRG-006 LOOKD-PAGE1 · chat (shell) · done (preview)
+- What: /longest-bridges rebuilt in look D (drive hero, to-scale rows, build-time SVG dot map with 481 linked dots, SE Louisiana close-up, state bars, notes, schedule, all-records table); site header/footer, ranking table and data-source block restyled; Barlow fonts via next/font; new title/description for CTR
+- Files: app/longest-bridges/page.tsx, components/look/*, lib/albers.ts, data/curated/longest-crossings.json, data/geo/se-louisiana-land.json, app/layout.tsx, tailwind.config.ts, app/globals.css, components/Header.tsx, components/Footer.tsx, components/RankingTable.tsx, components/DataSourceFooter.tsx
+- Verified: tsc --noEmit 0; local render 1280/390 no sideways overflow, no page errors, 481 map links; real fonts and motion unverified until the Vercel preview check
+- Notes: old intro prose with unsourced figures (40,000 vehicles/day, 1969, 18 mi, 17.6 mi) replaced by an inventory-method section; Leaflet map and BridgeLengthComparison no longer used on this page

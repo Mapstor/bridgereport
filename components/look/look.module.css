@@ -1,0 +1,60 @@
+/* Look D (DESIGN.md): elevation sheet + the drive + dot map. CSS-only motion. */
+
+.grid {
+  background-color: #fff;
+  background-image: linear-gradient(#eef2f6 1px, transparent 1px), linear-gradient(90deg, #eef2f6 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* odometer */
+.wheel { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; line-height: 1; }
+.col { display: flex; flex-direction: column; }
+
+/* the drive */
+.car { animation: drive 6s linear 0.8s both; }
+.carPhone { animation: drivePhone 6s linear 0.8s both; }
+.dim { stroke-dasharray: 1100; stroke-dashoffset: 1100; animation: draw 6s linear 0.8s forwards; }
+.dimPhone { stroke-dasharray: 360; stroke-dashoffset: 360; animation: draw 6s linear 0.8s forwards; }
+.end { opacity: 0; animation: show 0.4s ease-out 6.8s forwards; }
+.waves { animation: drift 9s linear infinite; }
+
+@keyframes drive { from { transform: translateX(0); } to { transform: translateX(1060px); } }
+@keyframes drivePhone { from { transform: translateX(0); } to { transform: translateX(320px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes show { to { opacity: 1; } }
+@keyframes drift { to { transform: translateX(-52px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(-12px) scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.dot { transform-box: fill-box; transform-origin: center; }
+.deck { transform-origin: left center; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .map { view-timeline-name: --dotmap; view-timeline-axis: block; }
+    .dot { animation: pop linear both; animation-timeline: --dotmap; }
+    .deck { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+  }
+}
+
+.desk { display: block; }
+.phone { display: none; }
+
+@media (max-width: 860px) {
+  .desk { display: none; }
+  .phone { display: block; }
+  .svgText { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car, .carPhone, .dim, .dimPhone, .end, .waves { animation: none; }
+  .car { transform: translateX(1060px); }
+  .carPhone { transform: translateX(320px); }
+  .dim, .dimPhone { stroke-dashoffset: 0; }
+  .end { opacity: 1; }
+}
+
+/* schedule tables */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16px; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid #c9d2db; text-align: left; }
+.table thead th { border-bottom: 2px solid #17212b; font-family: var(--font-barlow-cond), 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; }

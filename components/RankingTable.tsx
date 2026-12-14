@@ -131,10 +131,10 @@ export default function RankingTable({
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search by road name, crossing, location, or state..."
-            className="w-full px-4 py-2.5 pl-10 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2.5 pl-10 text-sm border-2 border-ink focus:outline-none focus:ring-2 focus:ring-pencil"
           />
           <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -144,7 +144,7 @@ export default function RankingTable({
           {search && (
             <button
               onClick={() => handleSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-2"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -153,7 +153,7 @@ export default function RankingTable({
           )}
         </div>
         {search && (
-          <p className="text-sm text-slate-500 mt-2">
+          <p className="text-sm text-ink-3 mt-2">
             Found {formatNumber(sortedBridges.length)} bridge{sortedBridges.length !== 1 ? 's' : ''} matching &ldquo;{search}&rdquo;
           </p>
         )}
@@ -162,18 +162,18 @@ export default function RankingTable({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-50">
-              <th className="py-3 px-4 text-left font-medium text-slate-600 w-16">Rank</th>
-              <th className="py-3 px-4 text-left font-medium text-slate-600">Bridge</th>
-              <th className="py-3 px-4 text-left font-medium text-slate-600">State</th>
-              <th className="py-3 px-4 text-right font-medium text-slate-600">{valueLabel}</th>
-              <th className="py-3 px-4 text-center font-medium text-slate-600">Condition</th>
+            <tr className="border-b-2 border-ink">
+              <th className="py-3 px-4 text-left font-cond text-[17px] font-bold text-ink w-16">Rank</th>
+              <th className="py-3 px-4 text-left font-cond text-[17px] font-bold text-ink">Bridge</th>
+              <th className="py-3 px-4 text-left font-cond text-[17px] font-bold text-ink">State</th>
+              <th className="py-3 px-4 text-right font-cond text-[17px] font-bold text-ink">{valueLabel}</th>
+              <th className="py-3 px-4 text-center font-cond text-[17px] font-bold text-ink">Condition</th>
             </tr>
           </thead>
           <tbody>
             {paginatedBridges.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-12 text-center text-slate-500">
+                <td colSpan={5} className="py-12 text-center text-ink-3">
                   No bridges found matching &ldquo;{search}&rdquo;
                 </td>
               </tr>
@@ -185,24 +185,24 @@ export default function RankingTable({
               const over = bridge.featuresIntersected || 'Unknown';
 
               return (
-                <tr key={bridge.id} className="border-b border-slate-100 hover:bg-slate-50">
-                  <td className="py-3 px-4 font-mono text-slate-500">#{rank}</td>
+                <tr key={bridge.id} className="border-b border-rule hover:bg-[#f5f7f9]">
+                  <td className="py-3 px-4 font-cond tabular-nums text-ink-3">#{rank}</td>
                   <td className="py-3 px-4">
                     <Link
                       href={`/bridge/${bridge.state.toLowerCase()}/${bridgeSlug}`}
-                      className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
+                      className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil font-semibold"
                     >
                       {bridgeName}
                     </Link>
-                    <p className="text-xs text-slate-500 mt-0.5">over {over}</p>
+                    <p className="text-xs text-ink-3 mt-0.5">over {over}</p>
                     {showDescription && descriptionType && (
-                      <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{getBridgeDescription(bridge, descriptionType)}</p>
+                      <p className="text-sm text-ink-2 mt-1.5 leading-relaxed">{getBridgeDescription(bridge, descriptionType)}</p>
                     )}
                   </td>
                   <td className="py-3 px-4">
                     <Link
                       href={`/state/${bridge.state.toLowerCase()}`}
-                      className="text-slate-600 hover:text-blue-600"
+                      className="text-ink underline decoration-1 hover:text-pencil"
                     >
                       {bridge.stateName}
                     </Link>
@@ -223,7 +223,7 @@ export default function RankingTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-6 px-4">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-ink-3">
             Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, sortedBridges.length)} of{' '}
             {formatNumber(sortedBridges.length)} {search ? 'matching ' : ''}bridges
             {search && bridges.length !== sortedBridges.length && ` (${formatNumber(bridges.length)} total)`}
@@ -232,17 +232,17 @@ export default function RankingTable({
             <button
               onClick={() => setPage((p) => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-cond text-[17px] font-bold text-ink bg-white border-2 border-ink hover:text-pencil disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Previous
             </button>
-            <span className="px-4 py-2 text-sm text-slate-600">
+            <span className="px-4 py-2 text-sm text-ink-2">
               Page {page + 1} of {totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
               disabled={page >= totalPages - 1}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 text-sm font-cond text-[17px] font-bold text-ink bg-white border-2 border-ink hover:text-pencil disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
             </button>
