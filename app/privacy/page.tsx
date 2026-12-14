@@ -84,7 +84,7 @@ function PrivacyJsonLd() {
 }
 
 export default function PrivacyPage() {
-  const lastUpdated = 'April 6, 2025';
+  const lastUpdated = 'December 14, 2026';
 
   return (
     <>
@@ -312,6 +312,11 @@ export default function PrivacyPage() {
             </p>
             <p>
               You can opt out of Google Analytics by installing the Google Analytics Opt-out Browser Add-on, available at <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-blue-600">tools.google.com/dlpage/gaoptout</a>.
+            </p>
+
+            <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Microsoft Clarity</h3>
+            <p>
+              We use Microsoft Clarity to see how visitors use the Website, through behavioral metrics, heatmaps and session replays, so we can find and fix pages that are hard to use. Clarity collects usage data with first-party and third-party cookies and similar technologies, and masks text you type into forms. The data is processed by Microsoft, which may also use it to improve its products and advertising. Details are in the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Microsoft Privacy Statement</a>.
             </p>
 
             <h3 className="text-xl font-semibold text-slate-800 mt-6 mb-3">Maps and Location Services</h3>

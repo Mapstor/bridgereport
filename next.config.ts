@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
   // but this catches any requests that slip through)
   async redirects() {
     return [
+      // GSC still has the retired /sitemap.xml on file; send it to the live index.
+      {
+        source: '/sitemap.xml',
+        destination: '/sitemap-index.xml',
+        permanent: true,
+      },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'bridgereport.org' }],

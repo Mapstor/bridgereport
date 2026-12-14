@@ -158,7 +158,7 @@ export default function Home() {
             <NationalBridgeMapWrapper height={420} />
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Zoom in to explore individual bridges. Click markers for details.
+            Hover a state for its numbers, click it for the full state report.
           </p>
         </div>
       </section>

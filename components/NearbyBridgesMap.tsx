@@ -62,7 +62,7 @@ export default function NearbyBridgesMap({ bridges, userLat, userLon }: NearbyBr
 
       const map = L.map(containerRef.current).fitBounds(bounds, { padding: [20, 20] });
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
 
