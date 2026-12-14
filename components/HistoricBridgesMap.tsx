@@ -11,10 +11,10 @@ interface HistoricBridgesMapProps {
 // Get marker color based on material
 function getMaterialColor(material: string | undefined): string {
   if (!material) return '#94a3b8'; // slate-400
-  if (material.includes('Wood')) return '#854d0e'; // yellow-800 (wood brown)
+  if (material.includes('Wood')) return '#3b4652'; // yellow-800 (wood brown)
   if (material.includes('Masonry')) return '#7c3aed'; // violet-600 (stone purple)
   if (material.includes('Steel')) return '#2563eb'; // blue-600
-  if (material.includes('Iron')) return '#dc2626'; // red-600
+  if (material.includes('Iron')) return '#c62828'; // red-600
   if (material.includes('Concrete')) return '#059669'; // emerald-600
   return '#64748b'; // slate-500
 }
@@ -154,7 +154,7 @@ export default function HistoricBridgesMap({ bridges, height = 500 }: HistoricBr
           <p className="text-xs font-semibold text-slate-700 mb-2">Bridge Material</p>
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#854d0e' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#3b4652' }}></span>
               <span className="text-xs text-slate-600">Wood/Timber</span>
             </div>
             <div className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export default function HistoricBridgesMap({ bridges, height = 500 }: HistoricBr
               <span className="text-xs text-slate-600">Steel</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#dc2626' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#c62828' }}></span>
               <span className="text-xs text-slate-600">Iron</span>
             </div>
             <div className="flex items-center gap-2">

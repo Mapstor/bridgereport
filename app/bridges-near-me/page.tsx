@@ -366,15 +366,15 @@ export default function BridgesNearMePage() {
                   <span className="text-slate-600">Your location</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-green-500" />
+                  <span className="w-4 h-4 rounded-full bg-ink" />
                   <span className="text-slate-600">Good condition</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-yellow-500" />
+                  <span className="w-4 h-4 rounded-full bg-[#8a96a3]" />
                   <span className="text-slate-600">Fair condition</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-4 h-4 rounded-full bg-red-500" />
+                  <span className="w-4 h-4 rounded-full bg-pencil" />
                   <span className="text-slate-600">Poor condition</span>
                 </div>
               </div>

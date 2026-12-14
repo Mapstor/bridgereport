@@ -6,9 +6,9 @@ import type { NearbyBridge, ConditionCategory } from '@/types';
 
 function getMarkerColor(condition: ConditionCategory | null): string {
   switch (condition) {
-    case 'good': return '#22c55e';
-    case 'fair': return '#eab308';
-    case 'poor': return '#ef4444';
+    case 'good': return '#17212b';
+    case 'fair': return '#8a96a3';
+    case 'poor': return '#c62828';
     default: return '#94a3b8';
   }
 }
@@ -79,11 +79,11 @@ export default function NearbyBridgesMap({ bridges, userLat, userLon }: NearbyBr
       // Bridge markers
       bridges.forEach((bridge) => {
         const conditionClass = bridge.conditionCategory === 'good'
-          ? 'bg-green-100 text-green-800'
+          ? 'bg-[#e8ecf0] text-ink'
           : bridge.conditionCategory === 'fair'
-          ? 'bg-yellow-100 text-yellow-800'
+          ? 'bg-[#f1f3f5] text-ink-2'
           : bridge.conditionCategory === 'poor'
-          ? 'bg-red-100 text-red-800'
+          ? 'bg-[#fbeaea] text-pencil'
           : 'bg-slate-100 text-slate-800';
 
         const popupContent = `

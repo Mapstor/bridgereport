@@ -34,6 +34,7 @@
     .map { view-timeline-name: --dotmap; view-timeline-axis: block; }
     .dot { animation: pop linear both; animation-timeline: --dotmap; }
     .deck { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
   }
 }
 
@@ -46,7 +47,33 @@
   .svgText { display: none; }
 }
 
+
+/* ink map: the red pencil sweeps west to east and inks in the poor bridges */
+.sweep { animation: sweep 3s linear 0.8s both; }
+.scan {
+  background: linear-gradient(#c62828, #c62828) no-repeat;
+  background-size: 2px 100%;
+  animation: scan 3s linear 0.8s both;
+}
+.mark { transform-box: fill-box; transform-origin: center; animation: pop 0.35s ease-out both; }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes scan { from { background-position: 0 0; opacity: 1; } 99% { opacity: 1; } to { background-position: 100% 0; opacity: 0; } }
+
+/* rising bars (rating ruler, histograms) */
+.rise { transform-origin: bottom; transform-box: fill-box; }
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* traffic: cars stream across the deck */
+.lane { animation: lane linear infinite; }
+@keyframes lane { from { transform: translateX(0); } to { transform: translateX(var(--run)); } }
+
+/* pencil line drawn once */
+.pencil { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 2.4s ease-out 0.6s forwards; }
+
 @media (prefers-reduced-motion: reduce) {
+  .sweep, .scan, .mark, .rise, .lane, .pencil { animation: none; }
+  .scan { opacity: 0; }
+  .pencil { stroke-dashoffset: 0; }
   .car, .carPhone, .dim, .dimPhone, .end, .waves { animation: none; }
   .car { transform: translateX(1060px); }
   .carPhone { transform: translateX(320px); }

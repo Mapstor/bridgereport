@@ -9,16 +9,16 @@ interface RatingDistributionChartProps {
 }
 
 const RATING_COLORS: Record<string, string> = {
-  '0': '#ef4444', // red-500 (poor)
-  '1': '#ef4444',
-  '2': '#ef4444',
+  '0': '#c62828', // red-500 (poor)
+  '1': '#c62828',
+  '2': '#c62828',
   '3': '#f97316', // orange-500
   '4': '#f97316',
-  '5': '#eab308', // yellow-500 (fair)
-  '6': '#eab308',
-  '7': '#22c55e', // green-500 (good)
-  '8': '#22c55e',
-  '9': '#16a34a', // green-600
+  '5': '#8a96a3', // yellow-500 (fair)
+  '6': '#8a96a3',
+  '7': '#17212b', // green-500 (good)
+  '8': '#17212b',
+  '9': '#17212b', // green-600
 };
 
 export default function RatingDistributionChart({

@@ -12,11 +12,11 @@ interface AgeDistributionChartProps {
 const AGE_ORDER = ['0-20 years', '21-40 years', '41-60 years', '61-80 years', '80+ years'];
 
 const AGE_COLORS: Record<string, string> = {
-  '0-20 years': '#22c55e',   // green - newest
+  '0-20 years': '#17212b',   // green - newest
   '21-40 years': '#84cc16',  // lime
-  '41-60 years': '#eab308',  // yellow
+  '41-60 years': '#8a96a3',  // yellow
   '61-80 years': '#f97316',  // orange
-  '80+ years': '#ef4444',    // red - oldest
+  '80+ years': '#c62828',    // red - oldest
 };
 
 export default function AgeDistributionChart({

@@ -11,9 +11,9 @@ interface ConditionPieChartProps {
 }
 
 const COLORS = {
-  good: '#22c55e',   // green-500
-  fair: '#eab308',   // yellow-500
-  poor: '#ef4444',   // red-500
+  good: '#17212b',   // green-500
+  fair: '#8a96a3',   // yellow-500
+  poor: '#c62828',   // red-500
 };
 
 export default function ConditionPieChart({

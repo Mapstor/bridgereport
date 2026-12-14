@@ -4,9 +4,9 @@ interface RatingBadgeProps {
 }
 
 function getRatingColor(rating: number): string {
-  if (rating >= 7) return '#16a34a'; // green-600
-  if (rating >= 5) return '#ca8a04'; // yellow-600
-  return '#dc2626'; // red-600
+  if (rating >= 7) return '#17212b'; // green-600
+  if (rating >= 5) return '#6b7785'; // yellow-600
+  return '#c62828'; // red-600
 }
 
 function getRatingBgColor(rating: number): string {

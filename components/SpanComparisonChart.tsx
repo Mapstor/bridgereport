@@ -11,7 +11,7 @@ function getDesignColor(design: string | undefined): string {
   if (!design) return '#64748b';
   if (design.includes('Suspension')) return '#7c3aed'; // violet
   if (design.includes('Cable')) return '#2563eb'; // blue
-  if (design.includes('Arch')) return '#dc2626'; // red
+  if (design.includes('Arch')) return '#c62828'; // red
   if (design.includes('Truss')) return '#059669'; // emerald
   return '#64748b';
 }

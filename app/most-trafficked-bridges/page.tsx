@@ -232,7 +232,7 @@ export default function MostTraffickedBridgesPage() {
               </div>
             </div>
             <div className="flex gap-3">
-              <span className="w-8 h-8 bg-yellow-500 text-white rounded flex items-center justify-center font-bold shrink-0 text-xs">200k</span>
+              <span className="w-8 h-8 bg-[#8a96a3] text-white rounded flex items-center justify-center font-bold shrink-0 text-xs">200k</span>
               <div>
                 <p className="font-semibold text-slate-900">High Traffic</p>
                 <p className="text-slate-600">200,000-300,000 vehicles per day. Busy metropolitan routes.</p>

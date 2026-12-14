@@ -30,18 +30,18 @@ interface StateBridgeMapProps {
 
 function getMarkerColor(condition: 'good' | 'fair' | 'poor' | null): string {
   switch (condition) {
-    case 'good': return '#22c55e';
-    case 'fair': return '#eab308';
-    case 'poor': return '#ef4444';
+    case 'good': return '#17212b';
+    case 'fair': return '#8a96a3';
+    case 'poor': return '#c62828';
     default: return '#94a3b8';
   }
 }
 
 function ConditionBadge({ condition }: { condition: 'good' | 'fair' | 'poor' | null }) {
   const classes = {
-    good: 'bg-green-100 text-green-800',
-    fair: 'bg-yellow-100 text-yellow-800',
-    poor: 'bg-red-100 text-red-800',
+    good: 'bg-[#e8ecf0] text-ink',
+    fair: 'bg-[#f1f3f5] text-ink-2',
+    poor: 'bg-[#fbeaea] text-pencil',
     null: 'bg-slate-100 text-slate-600',
   };
   return (
@@ -117,13 +117,13 @@ export default function StateBridgeMap({
             <p style="font-weight: 600; margin: 0 0 4px 0;">${bridge.facilityCarried || 'Unknown Road'}</p>
             <p style="font-size: 12px; color: #64748b; margin: 0 0 8px 0;">over ${bridge.featuresIntersected || 'Unknown'}</p>
             <span style="display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: ${
-              bridge.condition === 'good' ? '#dcfce7' :
-              bridge.condition === 'fair' ? '#fef9c3' :
-              bridge.condition === 'poor' ? '#fee2e2' : '#f1f5f9'
+              bridge.condition === 'good' ? '#e8ecf0' :
+              bridge.condition === 'fair' ? '#f1f3f5' :
+              bridge.condition === 'poor' ? '#fbeaea' : '#f1f5f9'
             }; color: ${
-              bridge.condition === 'good' ? '#166534' :
-              bridge.condition === 'fair' ? '#854d0e' :
-              bridge.condition === 'poor' ? '#991b1b' : '#475569'
+              bridge.condition === 'good' ? '#17212b' :
+              bridge.condition === 'fair' ? '#3b4652' :
+              bridge.condition === 'poor' ? '#c62828' : '#475569'
             };">
               ${bridge.condition || 'N/A'}
             </span>

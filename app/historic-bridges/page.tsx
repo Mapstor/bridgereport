@@ -204,7 +204,7 @@ export default function HistoricBridgesPage() {
             {/* Material explanations */}
             <div className="mt-6 pt-6 border-t border-slate-100 space-y-3 text-sm">
               <div className="flex gap-3">
-                <span className="w-4 h-4 rounded-full shrink-0 mt-0.5" style={{ backgroundColor: '#854d0e' }}></span>
+                <span className="w-4 h-4 rounded-full shrink-0 mt-0.5" style={{ backgroundColor: '#3b4652' }}></span>
                 <div>
                   <p className="font-medium text-slate-700">Wood/Timber</p>
                   <p className="text-slate-500">Covered bridges and early trestle structures.</p>
@@ -218,7 +218,7 @@ export default function HistoricBridgesPage() {
                 </div>
               </div>
               <div className="flex gap-3">
-                <span className="w-4 h-4 rounded-full shrink-0 mt-0.5" style={{ backgroundColor: '#dc2626' }}></span>
+                <span className="w-4 h-4 rounded-full shrink-0 mt-0.5" style={{ backgroundColor: '#c62828' }}></span>
                 <div>
                   <p className="font-medium text-slate-700">Iron</p>
                   <p className="text-slate-500">Cast and wrought iron, revolutionary for its time.</p>

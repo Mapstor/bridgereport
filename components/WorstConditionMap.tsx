@@ -12,13 +12,13 @@ interface WorstConditionMapProps {
 function getRatingColor(rating: number | null): string {
   switch (rating) {
     case 0:
-      return '#dc2626'; // red-600 - Failed
+      return '#c62828'; // red-600 - Failed
     case 1:
       return '#ea580c'; // orange-600 - Imminent Failure
     case 2:
       return '#f97316'; // orange-500 - Critical
     case 3:
-      return '#eab308'; // yellow-500 - Serious
+      return '#8a96a3'; // yellow-500 - Serious
     default:
       return '#94a3b8'; // slate-400
   }
@@ -179,7 +179,7 @@ export default function WorstConditionMap({ bridges, height = 500 }: WorstCondit
           <p className="text-xs font-semibold text-slate-700 mb-2">Bridge Rating</p>
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#dc2626' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#c62828' }}></span>
               <span className="text-xs text-slate-600">0 — Failed</span>
             </div>
             <div className="flex items-center gap-2">
@@ -191,7 +191,7 @@ export default function WorstConditionMap({ bridges, height = 500 }: WorstCondit
               <span className="text-xs text-slate-600">2 — Critical</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#eab308' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#8a96a3' }}></span>
               <span className="text-xs text-slate-600">3 — Serious</span>
             </div>
           </div>

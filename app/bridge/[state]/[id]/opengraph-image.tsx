@@ -7,9 +7,9 @@ export const contentType = 'image/png';
 export const revalidate = 86400;
 
 const COND_COLORS: Record<string, string> = {
-  good: '#16a34a',
-  fair: '#ca8a04',
-  poor: '#dc2626',
+  good: '#17212b',
+  fair: '#6b7785',
+  poor: '#c62828',
 };
 
 export default async function BridgeOgImage({

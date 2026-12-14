@@ -149,9 +149,9 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <h2 className="text-lg font-bold text-slate-900">Interactive Bridge Map</h2>
             <p className="text-slate-500 text-sm">
-              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500"></span> Good</span>
-              <span className="inline-flex items-center gap-1 ml-3"><span className="w-2 h-2 rounded-full bg-yellow-500"></span> Fair</span>
-              <span className="inline-flex items-center gap-1 ml-3"><span className="w-2 h-2 rounded-full bg-red-500"></span> Poor</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-ink"></span> Good</span>
+              <span className="inline-flex items-center gap-1 ml-3"><span className="w-2 h-2 rounded-full bg-[#8a96a3]"></span> Fair</span>
+              <span className="inline-flex items-center gap-1 ml-3"><span className="w-2 h-2 rounded-full bg-pencil"></span> Poor</span>
             </p>
           </div>
           <div className="rounded-xl border border-slate-300 overflow-hidden shadow-sm">

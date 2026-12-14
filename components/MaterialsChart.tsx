@@ -15,7 +15,7 @@ const MATERIAL_COLORS: Record<string, string> = {
   'Steel': '#3b82f6',
   'Steel Continuous': '#2563eb',
   'Wood/Timber': '#a16207',
-  'Masonry': '#dc2626',
+  'Masonry': '#c62828',
   'Aluminum/Wrought Iron': '#6b7280',
   'Other': '#94a3b8',
   'Metal (Other)': '#71717a',
