@@ -1,0 +1,54 @@
+name: NBI data correction
+
+on:
+  push:
+    branches: [fix/nbi-units-coords]
+    paths:
+      - scripts/fix_nbi_units_coords.py
+      - .github/workflows/nbi-fix.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/nbi-units-coords
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download NBI 2024 delimited file (all states, one file)
+        run: |
+          set -e
+          curl -sSL -A "Mozilla/5.0" https://www.fhwa.dot.gov/bridge/nbi/ascii2024.cfm -o page.html || true
+          echo "zip links on the FHWA page:"
+          grep -oiE 'href="[^"]+\.zip"' page.html | head -60 || true
+          URL=$(grep -oiE 'href="[^"]*2024[^"]*\.zip"' page.html | grep -iE 'del' | grep -iE 'onefile|allstates|single' | head -1 | sed -E 's/^href="//; s/"$//')
+          if [ -z "$URL" ]; then URL="https://www.fhwa.dot.gov/bridge/nbi/2024hwybronefiledel.zip"; fi
+          case "$URL" in
+            http*) ;;
+            /*) URL="https://www.fhwa.dot.gov$URL" ;;
+            *) URL="https://www.fhwa.dot.gov/bridge/nbi/$URL" ;;
+          esac
+          echo "Downloading $URL"
+          curl -sSL -A "Mozilla/5.0" "$URL" -o nbi.zip
+          ls -la nbi.zip
+          unzip -l nbi.zip | head -20
+
+      - name: Correct coordinates and dimensions
+        run: python3 scripts/fix_nbi_units_coords.py nbi.zip
+
+      - name: Commit corrected data to this branch
+        run: |
+          git config user.name "Marko Visic"
+          git config user.email "marko.visic7@gmail.com"
+          git add data public/spatial-index.json NBI_FIX_REPORT.md
+          git commit -q -m "Data: correct NBI coordinates (seconds) and dimensions (metres) from the raw 2024 file" || { echo "nothing to commit"; exit 0; }
+          git push
