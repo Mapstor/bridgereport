@@ -5,6 +5,7 @@ on:
     branches: [fix/nbi-units-coords]
     paths:
       - scripts/fix_nbi_units_coords.py
+      - scripts/fetch_nbi_ntad.py
       - .github/workflows/nbi-fix.yml
   workflow_dispatch:
 
@@ -24,23 +25,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Download NBI 2024 delimited file (all states, one file)
-        run: |
-          set -e
-          curl -sSL -A "Mozilla/5.0" https://www.fhwa.dot.gov/bridge/nbi/ascii2024.cfm -o page.html || true
-          echo "zip links on the FHWA page:"
-          grep -oiE 'href="[^"]+\.zip"' page.html | head -60 || true
-          URL=$(grep -oiE 'href="[^"]*2024[^"]*\.zip"' page.html | grep -iE 'del' | grep -iE 'onefile|allstates|single' | head -1 | sed -E 's/^href="//; s/"$//')
-          if [ -z "$URL" ]; then URL="https://www.fhwa.dot.gov/bridge/nbi/2024hwybronefiledel.zip"; fi
-          case "$URL" in
-            http*) ;;
-            /*) URL="https://www.fhwa.dot.gov$URL" ;;
-            *) URL="https://www.fhwa.dot.gov/bridge/nbi/$URL" ;;
-          esac
-          echo "Downloading $URL"
-          curl -sSL -A "Mozilla/5.0" "$URL" -o nbi.zip
-          ls -la nbi.zip
-          unzip -l nbi.zip | head -20
+      - name: Fetch NBI 2024 fields from the BTS NTAD service (FHWA blocks runner IPs)
+        run: python3 scripts/fetch_nbi_ntad.py nbi.zip
 
       - name: Correct coordinates and dimensions
         run: python3 scripts/fix_nbi_units_coords.py nbi.zip
