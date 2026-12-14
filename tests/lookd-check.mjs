@@ -21,6 +21,16 @@ const PAGES = [
   { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor'], img: true },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
+  { path: '/city/tx/houston-city', expect: ['Houston, Texas, has 2,427 highway bridges'] },
+  { path: '/rankings', expect: ['has the highest share of bridges rated poor'] },
+  { path: '/oldest-bridges', expect: ['before the Civil War'] },
+  { path: '/worst-condition-bridges', expect: ['are rated 3 or lower'] },
+  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 74 timber truss'] },
+  { path: '/about', expect: ['Marko Visic'] },
+  { path: '/contact', expect: ['info@bridgereport.org'] },
+  { path: '/privacy', expect: ['Privacy Policy'] },
+  { path: '/terms', expect: ['Terms of Use'] },
+  { path: '/no-such-page-here', expect: ['There is no page at this address'], status: 404 },
 ];
 
 const RUNS = [
@@ -45,7 +55,7 @@ for (const run of RUNS) {
     try {
       const resp = await page.goto(BASE + pg.path, { waitUntil: 'load', timeout: 240000 });
       row.status = resp?.status();
-      if (row.status !== 200) { row.ok = false; row.notes.push('status ' + row.status); }
+      if (row.status !== (pg.status ?? 200)) { row.ok = false; row.notes.push('status ' + row.status); }
       if (pg.near) {
         await page.getByRole('button', { name: 'Use my location' }).click();
         await page.waitForSelector('text=The nearest is', { timeout: 60000 });
