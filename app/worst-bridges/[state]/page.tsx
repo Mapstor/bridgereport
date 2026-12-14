@@ -1,11 +1,14 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getState, getAllStateAbbrs, formatNumber, formatPct } from '@/lib/data';
-import { getPoorPctColorClass } from '@/components/ConditionBadge';
-import ConditionBadge from '@/components/ConditionBadge';
-import Breadcrumbs, { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
+import { getState, getAllStateAbbrs, getCountyName, getNational, formatNumber, formatPct } from '@/lib/data';
+import { getInkMap } from '@/lib/inkmap';
+import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
 import ExpandableSection from '@/components/ExpandableSection';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import InkMap, { type InkMark } from '@/components/look/InkMap';
+import Counter from '@/components/look/Counter';
+import { PageHead, Band, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { RatingRuler } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 
 const SSR_VISIBLE_COUNT = 50;
@@ -102,261 +105,183 @@ function ListJsonLd({
   );
 }
 
-export default async function WorstBridgesStatePage({
-  params,
-}: {
-  params: Promise<{ state: string }>;
-}) {
+const SCALE_WORDS: [number, string][] = [
+  [4, 'Poor'],
+  [3, 'Serious'],
+  [2, 'Critical'],
+  [1, '"Imminent" failure'],
+  [0, 'Failed'],
+];
+
+export default async function WorstBridgesStatePage({ params }: { params: Promise<{ state: string }> }) {
   const { state } = await params;
   const stateData = getState(state);
-
-  if (!stateData) {
+  const national = getNational();
+  if (!stateData || !national) {
     notFound();
   }
-
+  const ab = stateData.state.toLowerCase();
+  const name = stateData.stateName;
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: stateData.stateName, href: `/state/${state.toLowerCase()}` },
+    { label: name, href: `/state/${ab}` },
     { label: 'Worst Bridges' },
   ];
+  const all = stateData.worstBridges || [];
+  const MAX_RENDERED = 200; // keeps the HTML reasonable; every record still has its own page
+  const SSR_VISIBLE = 50;
+  const rows = all.slice(0, MAX_RENDERED);
+  const worst = all[0];
+  const href = (id: string) => `/bridge/${ab}/${encodeURIComponent(id)}`;
 
-  const allWorstBridges = stateData.worstBridges || [];
-  // Cap rendered rows to keep HTML size reasonable (full data stays in state JSON for getMinimalBridge)
-  const MAX_RENDERED = 200;
-  const worstBridges = allWorstBridges.slice(0, MAX_RENDERED);
+  const map = getInkMap(stateData.state);
+  const marks: InkMark[] = map
+    ? all
+        .slice(0, 20)
+        .filter((b) => b.lat != null && b.lon != null)
+        .map((b) => {
+          const [x, y] = map.project(b.lon as number, b.lat as number);
+          return { key: b.id, x, y, href: href(b.id), title: `${b.facilityCarried} over ${b.featuresIntersected}: lowest rating ${b.lowestRating ?? '—'} of 9` };
+        })
+        .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
+    : [];
+  const byRating = [0, 1, 2, 3, 4].map((r) => stateData.ratingDistribution[String(r)] ?? 0);
 
   return (
     <>
       <BreadcrumbJsonLd items={breadcrumbItems} />
-      <ListJsonLd stateName={stateData.stateName} stateAbbr={stateData.state} bridges={worstBridges} />
+      <ListJsonLd stateName={name} stateAbbr={stateData.state} bridges={rows} />
 
-      {/* Hero Section */}
-      <section className="bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Breadcrumbs items={breadcrumbItems} className="mb-6" />
-
-          <h1 className="text-4xl font-bold mb-4">
-            Worst Bridges in {stateData.stateName}
-          </h1>
-
-          <p className="text-xl text-slate-300 mb-8 max-w-3xl">
-            Bridges with the lowest condition ratings in {stateData.stateName}.
-            {' '}{stateData.stateName} has {formatNumber(stateData.poor)} bridges in poor condition
-            ({formatPct(stateData.poorPct)} of {formatNumber(stateData.total)} total bridges).
-          </p>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-slate-800 rounded-lg p-4">
-              <p className="text-3xl font-bold">{formatNumber(stateData.total)}</p>
-              <p className="text-slate-400 text-sm">Total Bridges</p>
-            </div>
-            <div className="bg-slate-800 rounded-lg p-4">
-              <p className={`text-3xl font-bold ${getPoorPctColorClass(stateData.poorPct)}`}>
-                {formatPct(stateData.poorPct)}
-              </p>
-              <p className="text-slate-400 text-sm">In Poor Condition</p>
-            </div>
-            <div className="bg-slate-800 rounded-lg p-4">
-              <p className="text-3xl font-bold text-red-400">{formatNumber(stateData.poor)}</p>
-              <p className="text-slate-400 text-sm">Poor Bridges</p>
-            </div>
-            <div className="bg-slate-800 rounded-lg p-4">
-              <p className="text-3xl font-bold">{formatNumber(allWorstBridges.length)}</p>
-              <p className="text-slate-400 text-sm">Rating 0-4</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* About Section */}
-        <section className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">
-            Understanding Bridge Conditions in {stateData.stateName}
-          </h2>
-          <div className="prose prose-slate max-w-none">
-            <p className="text-slate-600 leading-relaxed mb-4">
-              {stateData.stateName}&apos;s bridge infrastructure reflects decades of construction, maintenance,
-              and replacement decisions influenced by geography, climate, traffic patterns, and available
-              funding. With {formatNumber(stateData.poor)} bridges currently rated in poor condition
-              ({formatPct(stateData.poorPct)} of the total inventory), understanding what these ratings mean
-              helps residents and policymakers make informed decisions about infrastructure investment.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              Federal inspectors evaluate three key components on every highway bridge: the deck (the
-              driving surface and its immediate supports), the superstructure (beams, girders, trusses,
-              or other primary load-carrying members), and the substructure (piers, abutments, and
-              foundations that transfer loads to the ground). Each component receives a rating from
-              0 to 9, with the lowest of these three ratings determining the overall condition
-              category. A rating of 4 or below classifies a bridge as &ldquo;poor,&rdquo; indicating
-              significant structural deterioration that warrants prioritized attention.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              Poor-rated bridges remain safe for use at their posted limits because federal law requires
-              that any bridge with load-carrying deficiencies be either repaired, posted with weight
-              restrictions, or closed. Many poor-rated bridges receive more frequent inspections than
-              the standard 24-month cycle, allowing engineers to monitor deterioration rates and ensure
-              conditions have not worsened beyond safe operating limits. Weight restrictions protect
-              the structure while allowing continued service until rehabilitation or replacement can
-              be funded and constructed.
-            </p>
-            <p className="text-slate-600 leading-relaxed">
-              Infrastructure investment decisions involve difficult trade-offs between maintaining aging
-              structures and building new capacity. Bridges listed below represent the most deteriorated
-              structures in {stateData.stateName}&apos;s inventory, where rehabilitation or replacement
-              investment would have the greatest impact on improving overall infrastructure condition.
-              Understanding where these bridges are located helps communities advocate for appropriate
-              funding and plan alternative routes when load restrictions affect commercial traffic.
-            </p>
-          </div>
-        </section>
-
-        {/* Ratings Reference */}
-        <div className="bg-white rounded-xl border border-slate-200 p-6 mb-8">
-          <h2 className="text-xl font-semibold text-slate-900 mb-3">Condition Rating Scale</h2>
-          <div className="grid sm:grid-cols-2 gap-4 text-sm">
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-red-600 text-white rounded flex items-center justify-center font-bold shrink-0">0-2</span>
-              <div>
-                <p className="font-semibold text-slate-900">Failed to Critical</p>
-                <p className="text-slate-600">Closed or severely restricted. Major deterioration requiring immediate action.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-orange-500 text-white rounded flex items-center justify-center font-bold shrink-0">3-4</span>
-              <div>
-                <p className="font-semibold text-slate-900">Serious to Poor</p>
-                <p className="text-slate-600">Significant deterioration affecting capacity. Often weight-restricted.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-[#8a96a3] text-white rounded flex items-center justify-center font-bold shrink-0">5-6</span>
-              <div>
-                <p className="font-semibold text-slate-900">Fair</p>
-                <p className="text-slate-600">Minor deterioration visible. Maintenance recommended but not urgent.</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <span className="w-8 h-8 bg-green-600 text-white rounded flex items-center justify-center font-bold shrink-0">7-9</span>
-              <div>
-                <p className="font-semibold text-slate-900">Good to Excellent</p>
-                <p className="text-slate-600">Components in sound condition with no significant deficiencies.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Worst Bridges Table */}
-        <section className="bg-white rounded-xl border border-slate-200 p-6 mb-12">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4">
-            {allWorstBridges.length > 0
-              ? `Lowest Rated Bridges in ${stateData.stateName}`
-              : `Lowest Rated Bridges in ${stateData.stateName}`}
-          </h2>
-          <p className="text-slate-600 text-sm mb-4">
-            {formatNumber(allWorstBridges.length)} bridges rated 0-4 on the federal condition scale, sorted by lowest rating first.
-            {worstBridges.length > SSR_VISIBLE_COUNT && ` Showing first ${SSR_VISIBLE_COUNT} — click below to expand.`}
-            {allWorstBridges.length > MAX_RENDERED && ` Displaying top ${MAX_RENDERED} of ${formatNumber(allWorstBridges.length)}.`}
-          </p>
-
-          {worstBridges.length === 0 ? (
-            <p className="text-slate-600">
-              No bridges with poor condition ratings found in {stateData.stateName}.
-            </p>
+      <PageHead
+        crumbs={breadcrumbItems}
+        title={
+          worst ? (
+            <>
+              {formatNumber(stateData.poor)} bridges in {name} are rated poor. The lowest-rated is {worst.facilityCarried} over {worst.featuresIntersected}, at{' '}
+              {worst.lowestRating} of 9.
+            </>
           ) : (
-            <ExpandableSection
-              visibleCount={SSR_VISIBLE_COUNT}
-              totalCount={worstBridges.length}
-              label="bridges"
-            >
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50">
-                      <th className="py-3 px-4 text-left font-medium text-slate-600 w-16">Rank</th>
-                      <th className="py-3 px-4 text-left font-medium text-slate-600">Bridge</th>
-                      <th className="py-3 px-4 text-right font-medium text-slate-600">Rating</th>
-                      <th className="py-3 px-4 text-right font-medium text-slate-600">Year Built</th>
-                      <th className="py-3 px-4 text-center font-medium text-slate-600">Condition</th>
+            <>No bridge in {name} is rated poor.</>
+          )
+        }
+        lede={
+          <p className="m-0">
+            A bridge is rated poor when its deck, superstructure or substructure (or its culvert) scores 4 or lower on the federal 0–9 scale.
+            That is {formatPct(stateData.poorPct)} of {name}&apos;s {formatNumber(stateData.total)} bridges; nationally it is {formatPct(national.poorPct)}.
+          </p>
+        }
+      >
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
+          <Counter value={stateData.poor} name="worstPoor" className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${formatNumber(stateData.poor)} bridges rated poor`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">rated poor</span>
+          <span className="text-[20px] font-semibold text-ink-2 md:text-[24px]">of {formatNumber(stateData.total)}</span>
+        </div>
+        {map && (
+          <figure className="m-0 flex flex-col gap-3">
+            <InkMap map={map} priority marks={marks} alt={`Map of ${name} with its mapped bridges as dots; the ${formatNumber(map.poor)} rated poor are red and the 20 lowest-rated are ringed.`} />
+            <figcaption className="text-[15px] text-ink-2">
+              Red: rated poor. Ringed: the {marks.length} lowest-rated with coordinates; select one to open its record.
+            </figcaption>
+          </figure>
+        )}
+      </PageHead>
+
+      {rows.length > 0 && (
+        <Band
+          title="Lowest-rated first"
+          lede={
+            <p className="m-0">
+              {formatNumber(all.length)} bridges rated 0–4, sorted by their lowest element rating.
+              {all.length > MAX_RENDERED ? ` The first ${MAX_RENDERED} are listed here; every one has its own record page.` : ''}
+            </p>
+          }
+        >
+          <ExpandableSection visibleCount={SSR_VISIBLE} totalCount={rows.length} label="bridges">
+            <div className="overflow-x-auto border-t-2 border-ink">
+              <table className={tableClass} style={{ minWidth: 820 }}>
+                <thead>
+                  <tr>
+                    <th scope="col" style={{ width: '6%' }}>No.</th>
+                    <th scope="col" style={{ width: '40%' }}>Bridge</th>
+                    <th scope="col" style={{ width: '18%' }}>County</th>
+                    <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Rating</th>
+                    <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Built</th>
+                    <th scope="col" style={{ width: '16%', textAlign: 'right' }}>Vehicles a day</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((b, i) => (
+                    <tr key={b.id}>
+                      <td>{i + 1}</td>
+                      <th scope="row" style={{ fontWeight: 600 }}>
+                        <Link href={href(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                          {b.facilityCarried || 'Unnamed road'}
+                        </Link>
+                        <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
+                        {b.location && <span className="block text-[14px] font-normal text-ink-3">{b.location}</span>}
+                      </th>
+                      <td>{getCountyName(stateData.state, b.countyFips) ?? '—'}</td>
+                      <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>
+                      <td style={{ textAlign: 'right' }}>{b.yearBuilt ?? '—'}</td>
+                      <td style={{ textAlign: 'right' }}>{b.adt ? formatNumber(b.adt) : '—'}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {worstBridges.map((bridge, idx) => {
-                      const bridgeSlug = bridge.id;
-                      const bridgeName = bridge.facilityCarried || 'Unknown Road';
-                      const over = bridge.featuresIntersected || 'Unknown';
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ExpandableSection>
+        </Band>
+      )}
 
-                      return (
-                        <tr key={bridge.id} className="border-b border-slate-100 hover:bg-slate-50">
-                          <td className="py-3 px-4 font-mono text-slate-500">#{idx + 1}</td>
-                          <td className="py-3 px-4">
-                            <Link
-                              href={`/bridge/${state.toLowerCase()}/${bridgeSlug}`}
-                              className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
-                            >
-                              {bridgeName}
-                            </Link>
-                            <p className="text-xs text-slate-500 mt-0.5">over {over}</p>
-                            <p className="text-xs text-slate-400">{bridge.location}</p>
-                          </td>
-                          <td className="py-3 px-4 text-right">
-                            <span className="font-mono font-bold text-red-600">
-                              {bridge.lowestRating ?? '—'}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-right text-slate-600">
-                            {bridge.yearBuilt || '—'}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <ConditionBadge condition={bridge.conditionCategory} />
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+      <Band
+        title={`How ${name}'s bridges rate`}
+        lede={
+          <p className="m-0">
+            Each bridge counted once, at its lowest main element. Of the {formatNumber(stateData.poor)} rated poor,{' '}
+            {byRating
+              .map((n, r) => [n, r] as const)
+              .filter(([n]) => n > 0)
+              .map(([n, r]) => `${formatNumber(n)} score ${r}`)
+              .join(', ')}
+            .
+          </p>
+        }
+      >
+        <RatingRuler distribution={stateData.ratingDistribution} label={`Bar chart of ${name} bridges by lowest condition rating from 0 to 9`} />
+      </Band>
+
+      <Band title="What the low ratings mean">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <dl className="m-0 flex flex-col gap-2 text-lg">
+            {SCALE_WORDS.map(([r, w]) => (
+              <div key={r} className="flex items-baseline gap-4 border-b border-rule pb-2">
+                <dt className="w-8 font-cond text-[28px] font-bold text-pencil">{r}</dt>
+                <dd className="m-0">{w}</dd>
               </div>
-            </ExpandableSection>
-          )}
-        </section>
-
-        {/* Internal Links */}
-        <section className="bg-slate-50 rounded-xl p-6 mb-12">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4">Explore More</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Link
-              href={`/state/${state.toLowerCase()}`}
-              className="block bg-white rounded-lg border border-slate-200 p-4 hover:border-blue-300 hover:shadow-sm transition-all"
-            >
-              <p className="font-medium text-slate-900">All {stateData.stateName} Bridges</p>
-              <p className="text-sm text-slate-500">
-                View complete state bridge data and statistics
-              </p>
-            </Link>
-            <Link
-              href="/longest-bridges"
-              className="block bg-white rounded-lg border border-slate-200 p-4 hover:border-blue-300 hover:shadow-sm transition-all"
-            >
-              <p className="font-medium text-slate-900">Longest Bridges</p>
-              <p className="text-sm text-slate-500">
-                Top 500 longest bridges nationwide
-              </p>
-            </Link>
-            <Link
-              href="/"
-              className="block bg-white rounded-lg border border-slate-200 p-4 hover:border-blue-300 hover:shadow-sm transition-all"
-            >
-              <p className="font-medium text-slate-900">National Overview</p>
-              <p className="text-sm text-slate-500">
-                Compare all states and explore US bridge data
-              </p>
-            </Link>
+            ))}
+          </dl>
+          <div className="flex flex-col gap-4 text-lg leading-normal text-ink-2">
+            <p className="m-0">
+              The words are the federal coding guide&apos;s names for each score. Inspectors rate three main elements: the deck (the riding
+              surface), the superstructure (beams, girders, trusses or arches that carry it) and the substructure (piers, abutments and
+              foundations). A culvert gets one score in their place.
+            </p>
+            <p className="m-0">
+              A poor rating describes condition; it is not a closure order. Under the National Bridge Inspection Standards (23 CFR 650,
+              subpart C) a bridge that cannot safely carry legal loads must be load-posted or closed, and low-rated bridges may be inspected
+              more often than the usual 24 months.
+            </p>
+            <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
+              <TextLink href={`/state/${ab}`}>All {name} bridges</TextLink>
+              <TextLink href="/worst-condition-bridges">Worst bridges nationwide</TextLink>
+              <TextLink href="/methodology">How the ratings work</TextLink>
+            </p>
           </div>
-        </section>
+        </div>
+      </Band>
 
-        <DataSourceFooter />
-      </div>
+      <TitleBlock drawing={`Bridges rated poor, ${name}`} sheet={formatNumber(stateData.poor)} scale="Map not to scale" />
+      <DataSourceFooter />
     </>
   );
 }
