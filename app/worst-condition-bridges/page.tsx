@@ -82,8 +82,7 @@ export default function WorstConditionBridgesPage() {
         lede={
           <p className="m-0">
             Among highway bridges 500 feet and longer, these are the ones whose deck, superstructure or substructure scored serious (3), critical (2), “imminent”
-            failure (1) or failed (0) at the last inspection. The red pencil also inks in all {national ? formatNumber(national.poor) : ''} bridges rated poor; the
-            ringed dots are the {total}.
+            failure (1) or failed (0) at the last inspection. The red pencil also inks in all {national ? formatNumber(national.poor) : ''} bridges rated poor; the {total} are the black dots.
           </p>
         }
       >
