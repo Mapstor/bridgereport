@@ -26,17 +26,13 @@ function getBridgeDescription(bridge: RankingBridge, descriptionType?: string): 
   const condition = bridge.conditionCategory ? ` Currently rated in ${bridge.conditionCategory.toLowerCase()} condition.` : '';
 
   switch (descriptionType) {
-    case 'oldest':
+    case 'oldest': {
       if (!bridge.yearBuilt) return 'Year built unknown.';
-      if (bridge.yearBuilt < 1850) {
-        return `This ${age}-year-old bridge${location} was built in ${bridge.yearBuilt} during the Early Republic era, likely featuring stone arch or wooden covered construction.${condition}`;
-      } else if (bridge.yearBuilt < 1900) {
-        return `Built in ${bridge.yearBuilt}${location}, this ${age}-year-old bridge dates to the Industrial Age when cast iron and early steel construction dominated American infrastructure.${condition}`;
-      } else if (bridge.yearBuilt < 1920) {
-        return `Constructed in ${bridge.yearBuilt}${location}, this ${age}-year-old structure is from the Progressive Era when reinforced concrete was introduced.${condition}`;
-      } else {
-        return `This ${age}-year-old bridge${location} was built in ${bridge.yearBuilt} during the early Auto Age of wider roadways and highway expansion.${condition}`;
-      }
+      const what = [bridge.materialName && bridge.materialName !== 'Other' ? bridge.materialName.toLowerCase() : '', bridge.designTypeName && bridge.designTypeName !== 'Other' ? bridge.designTypeName.toLowerCase() : '']
+        .filter(Boolean)
+        .join(' ');
+      return `Built in ${bridge.yearBuilt}${location}${what ? `, ${what}` : ''}.${condition}`;
+    }
     case 'longest':
       return bridge.lengthFt
         ? `This bridge${location} spans ${formatNumber(bridge.lengthFt)} feet total${bridge.maxSpanFt ? ` with a ${formatNumber(bridge.maxSpanFt)}-foot main span` : ''}.${bridge.yearBuilt ? ` Built in ${bridge.yearBuilt}.` : ''}${condition}`

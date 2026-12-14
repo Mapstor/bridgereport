@@ -10,6 +10,7 @@ export interface InkMark {
   href: string;
   title: string;
   r?: number;
+  fill?: string;
 }
 
 interface InkMapProps {
@@ -66,7 +67,7 @@ export default function InkMap({ map, alt, marks = [], showPoor = true, label, p
                 cx={m.x.toFixed(1)}
                 cy={m.y.toFixed(1)}
                 r={m.r ?? 5}
-                fill="#c62828"
+                fill={m.fill ?? '#c62828'}
                 stroke="#fff"
                 strokeWidth="1.5"
                 style={{ animationDelay: `${(markDelay + i * 0.08).toFixed(2)}s` }}
