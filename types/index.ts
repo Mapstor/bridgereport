@@ -292,7 +292,8 @@ export type SpatialBridgeEntry = [
   number, // longitude
   string, // facilityCarried
   string, // featuresIntersected (over)
-  number  // condition code
+  number, // condition code
+  number? // 1 when the bridge has its own page (added by /api/bridges/nearby)
 ];
 
 /** Decoded spatial bridge with distance */
@@ -305,6 +306,7 @@ export interface NearbyBridge {
   featuresIntersected: string;
   conditionCategory: 'good' | 'fair' | 'poor' | null;
   distanceMiles: number;
+  hasPage?: boolean;
 }
 
 // =============================================================================

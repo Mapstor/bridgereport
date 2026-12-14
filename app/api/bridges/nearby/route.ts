@@ -5,10 +5,18 @@ import { join } from 'path';
 // Nearest bridges to a point, from the spatial index, so Bridges Near Me no longer
 // downloads the whole 44 MB index into the browser.
 // Entry shape matches public/spatial-index.json:
-// [id, state, lat, lon, facilityCarried, featuresIntersected, conditionCode]
+// [id, state, lat, lon, facilityCarried, featuresIntersected, conditionCode]; responses add hasPage (0/1)
 type SpatialEntry = [string, string, number, number, string, string, number];
 
 let grid: Map<string, SpatialEntry[]> | null = null;
+let pages: Set<string> | null = null;
+
+// Ids that have a page on the site (scripts/build_page_ids.py); the rest get no link.
+function loadPages(): Set<string> {
+  if (pages) return pages;
+  pages = new Set<string>(JSON.parse(readFileSync(join(process.cwd(), 'data', 'meta', 'page-ids.json'), 'utf-8')));
+  return pages;
+}
 
 const cell = (lat: number, lon: number) => `${Math.floor(lat)}:${Math.floor(lon)}`;
 
@@ -63,8 +71,10 @@ export async function GET(request: NextRequest) {
   }
   found.sort((a, b) => a.d - b.d);
 
+  const has = loadPages();
+  // 8th element: 1 when the bridge has its own page
   return NextResponse.json(
-    found.slice(0, limit).map((f) => f.e),
+    found.slice(0, limit).map((f) => [...f.e, has.has(f.e[0]) ? 1 : 0]),
     { headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400' } }
   );
 }

@@ -69,7 +69,7 @@ export default function NearbyBridgesMap({ bridges, userLat, userLon }: NearbyBr
       // User location marker
       L.circleMarker([userLat, userLon], {
         radius: 12,
-        fillColor: '#3b82f6',
+        fillColor: '#17212b',
         color: '#fff',
         weight: 3,
         opacity: 1,
@@ -96,9 +96,7 @@ export default function NearbyBridgesMap({ bridges, userLat, userLon }: NearbyBr
                 ${bridge.conditionCategory || 'Unknown'}
               </span>
             </div>
-            <a href="/bridge/${bridge.state.toLowerCase()}/${bridge.id}" class="mt-2 inline-block text-sm text-blue-600 hover:text-blue-800">
-              View details →
-            </a>
+            ${bridge.hasPage === false ? '' : `<a href="/bridge/${bridge.state.toLowerCase()}/${encodeURIComponent(bridge.id)}" class="mt-2 inline-block text-sm text-ink underline">Open the record</a>`}
           </div>
         `;
 
