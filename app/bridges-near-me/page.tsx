@@ -194,7 +194,7 @@ export default function BridgesNearMePage() {
   useEffect(() => {
     if (status !== 'loading' || userLat === null || userLon === null) return;
 
-    fetch('/spatial-index.json')
+    fetch(`/api/bridges/nearby?lat=${userLat}&lon=${userLon}&radius=${SEARCH_RADIUS_MILES}&limit=${RESULTS_LIMIT}`)
       .then((res) => {
         if (!res.ok) throw new Error('Failed to load bridge data');
         return res.json();

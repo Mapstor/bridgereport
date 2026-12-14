@@ -124,6 +124,8 @@ const nextConfig: NextConfig = {
     // Lazy-load route serves the full bridges array for a city when user clicks
     // "Show all" — same data dependency as the city page itself.
     '/api/cities/[state]/[slug]/bridges': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
+    // Bridges Near Me reads the spatial index server-side (was a 44 MB browser download)
+    '/api/bridges/nearby': ['./public/spatial-index.json'],
   },
 
   // Enable experimental features for better performance
