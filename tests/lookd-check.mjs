@@ -70,7 +70,15 @@ for (const run of RUNS) {
       if (real.length) { row.ok = false; row.notes.push(...real.slice(0, 3)); }
       row.font = m.font;
       const file = `${OUT}/${run.name}${pg.path.replace(/[^a-z0-9]+/gi, '_') || '_home'}.jpg`;
-      await page.screenshot({ path: file, quality: 55, type: 'jpeg', fullPage: run.name === 'webkit-iphone' || run.name === 'webkit-desktop' });
+      const tall = run.name === 'webkit-iphone' || run.name === 'webkit-desktop';
+      if (tall) {
+        // full page up to 8,000 CSS px (WebKit refuses images over 32,767 device px)
+        const h = await page.evaluate(() => Math.min(document.documentElement.scrollHeight, 8000));
+        const w = await page.evaluate(() => document.documentElement.clientWidth);
+        await page.screenshot({ path: file, quality: 55, type: 'jpeg', fullPage: true, clip: { x: 0, y: 0, width: w, height: h } });
+      } else {
+        await page.screenshot({ path: file, quality: 55, type: 'jpeg' });
+      }
     } catch (e) {
       row.ok = false; row.notes.push('error: ' + e.message.slice(0, 200));
     }
