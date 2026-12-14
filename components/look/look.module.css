@@ -89,3 +89,7 @@
 /* clickable state outlines over an ink map */
 .region { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
 .region:hover, a:focus-visible > .region { stroke: #c62828; fill: rgba(198, 40, 40, 0.06); }
+
+/* hero dot maps: dots drop in on load */
+.popIn { transform-box: fill-box; transform-origin: center; animation: pop 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .popIn { animation: none; } }
