@@ -2,14 +2,14 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-14 · BRG-008_
-- Step: ten pages on a preview, waiting for the owner's review (page 1 approved 2026-12-14) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; data-correction and Clarity wave live; look D on 11 pages in preview
-- Last confirmed: BRG-002 NBIFIX live (8d9d080); PR #3 docs merged 0984770 (production READY); BRG-008 Bing verified + sitemap-index submitted to Bing and GSC
-- In flight: BRG-007 LOOKD-TEN — preview/longest-bridges-look-d (11 pages in look D, not merged); CI lookd-check 60/60 (run 49298528856), preview bridgereport-mhid9knlm READY
-- Next action: owner reviews the preview; on OK merge, check production, then the rest of the templates (city, oldest, rankings, worst-condition, covered-bridges/[state], about/contact/privacy)
-- Waiting on owner: review of the ten-page preview
-- Open questions: author byline (site credits "BridgeReport.org", portfolio standard is Marko Visic)? · Raptive application timing? · project folder / box / port on the Macs?
+_last update: 2026-12-14 · BRG-010_
+- Step: ten pages live (PR #4, 2026-12-14) · the rest on preview/look-d-rest, waiting for the owner's review · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
+- Phase: live; look D live on 11 page types; remaining types (city, rankings, oldest, worst condition, covered by state, about, contact, privacy, terms, 404) on preview
+- Last confirmed: BRG-009 MERGE4 — PR #4 merged 251ace3, production READY, lookd-check against www.bridgereport.org 60/60
+- In flight: BRG-010 LOOKD-REST — branch preview/look-d-rest (not merged); lookd-check 110/110 (22 pages × 5 setups), iPhone shots reviewed
+- Next action: owner reviews the preview of the rest; on OK merge PR, check production; then frozen-until date and rankings rebuild (§5)
+- Waiting on owner: review of preview/look-d-rest
+- Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
 ## §1 Site card
 - Domain · status · Raptive: www.bridgereport.org · live · not live (components/ads gated by NEXT_PUBLIC_ADS_ENABLED; no ads served)
@@ -56,14 +56,14 @@ _last update: 2026-12-14 · BRG-008_
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
-- [P1] Look D: owner review of the ten-page preview → merge → the rest (city, oldest, rankings, worst-condition, covered-bridges/[state], about/contact/privacy)
+- [P1] Look D: owner review of preview/look-d-rest → merge
+- [P3] Embed widgets (/embed/*) still in the old look
 - [P1] Rebuild rankings (traffic, historic, worst condition, spans) from the full NBI via NTAD so short bridges count; minimal pages already render ranking records
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
 - [P1] Clarity review of US English sessions (check-in scheduled 2026-12-18)
 - [P1] Fix process_nbi.py parsers (§4) before the next NBI refresh
 - [P1] 2026-12-18: recheck GSC sitemap-index.xml status (showed Couldn't fetch right after submit)
 - [P2] Bot traffic: Singapore 56% and China 6% of GA4 users (0 s engagement) — WAF challenge or GA4 filter
-- [P2] Privacy page: mention that Near Me sends a rounded position to the server
 - [P2] Verify page-copy claims against primary sources (e.g. "over 40,000 vehicles daily" on /longest-bridges)
 - [P2] Author identity per raptive-ready (byline, About, Person schema)
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
@@ -109,6 +109,16 @@ _last update: 2026-12-14 · BRG-008_
 ### 2026-12-14 · BRG-008 BING-GSC · chat (owner's Chrome) · done
 - What: owner OK'd doing it now. Bing Webmaster: site verified (meta tag 57C4…), sitemap-index.xml submitted (Bing had discovered it via robots.txt, 33.4K URLs). GSC: sitemap-index.xml submitted; showed "Couldn't fetch" right after submit (fetch check from Chrome: index 200 application/xml, 55 child sitemaps 200)
 - Verified: Bing success panel + sitemap list; GSC sitemap row added; recheck GSC status on 2026-12-18 with the Clarity review
+
+### 2026-12-14 · BRG-009 MERGE4 · chat (shell) · live
+- What: owner approved the ten-page preview; PR #4 merged (251ace3); production build READY; live pages checked in owner's Chrome
+- Verified: lookd-check workflow_dispatch against https://www.bridgereport.org 60/60 (run 49319534317); 16 URLs fetched 200 in Chrome incl. /maps/*.webp and the nearby API (hasPage flag present)
+### 2026-12-14 · BRG-010 LOOKD-REST · chat (shell) + Actions · done (preview)
+- What: look D on city pages (one square per bridge, lowest-rated first), /rankings (choropleth inking worst first), /oldest-bridges (timeline), /worst-condition-bridges (national ink map, the 223 in black), /covered-bridges/[state] (state map), /about (rewritten), /contact, /privacy, /terms, 404 pages; ConditionBadge without pills; ExpandableSection, PaginatedRankingTable, CountyBridgeTable restyled
+- Integrity: About's invented team, multi-year trend and 178M-trips claims removed; byline Marko Visic + company + LinkedIn added (portfolio standard); /rankings per-state generated paragraphs (stale 7.5%, guessed causes) removed; oldest-list era guesses removed; city prose guesses removed; privacy says Near Me sends a rounded position
+- Function: city and state bridge lists linked every bridge, most of which have no page (Houston sample 9/40 404); lib/pages.ts + hasPage in /api/bridges/state and /api/cities make lists link only real pages
+- Verified: tsc 0 (excluding .next); local renders 1280/390, no sideways overflow or page errors; Actions lookd-check 110/110 (22 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7) and iPhone shots reviewed; timeline made sideways-scrollable on phones after the review (labels were ~5 px)
+- Commit: preview/look-d-rest (pushed: yes)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
