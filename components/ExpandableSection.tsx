@@ -25,13 +25,13 @@ export default function ExpandableSection({
         {children}
       </div>
       {needsExpansion && !expanded && (
-        <div className="mt-4 text-center">
+        <div className="mt-4">
           <button
             onClick={() => setExpanded(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            className="inline-flex items-center gap-2 border-2 border-ink bg-ink px-5 py-2.5 font-cond text-xl font-bold text-white hover:border-pencil hover:bg-pencil"
           >
             Show all {totalCount} {label}
-            <span className="text-blue-200 text-sm">({hiddenCount} more)</span>
+            <span className="text-sm font-normal text-white/80">({hiddenCount} more)</span>
           </button>
         </div>
       )}
