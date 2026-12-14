@@ -3,12 +3,12 @@
 
 ## §0 Resume here
 _last update: 2026-12-14 · BRG-006_
-- Step: look picked · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
+- Step: one page approved 2026-12-14 → building ten pages · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; data-correction and Clarity wave live; redesign in look D starting
 - Last confirmed: BRG-002 NBIFIX — NBI coordinates/dimensions corrected + Near Me endpoint — live (8d9d080); BRG-003 BROWSERS — 30/30 on production — done
-- In flight: BRG-006 LOOKD-PAGE1 — /longest-bridges in look D on branch preview/longest-bridges-look-d (preview only, not merged)
-- Next action: owner reviews the preview; then BRG-007 ten pages in look D
-- Waiting on owner: OK for Bing Verify + GSC sitemap-index.xml submit (finishing-line rule)
+- In flight: BRG-007 LOOKD-TEN on branch preview/longest-bridges-look-d — ten pages by GSC impressions: /bridges-near-me, /state/[abbr] (done), /bridge/[state]/[id] (done), /worst-bridges/[state], /longest-span-bridges, /, /methodology, /covered-bridges, /most-trafficked-bridges, /historic-bridges. Owner approved page 1 (/longest-bridges) 2026-12-14; show him the ten on a preview before merging
+- Next action: finish BRG-007 pages, cross-browser check on the preview build, show owner
+- Waiting on owner: none
 - Open questions: author byline (site credits "BridgeReport.org", portfolio standard is Marko Visic)? · Raptive application timing? · project folder / box / port on the Macs?
 
 ## §1 Site card
