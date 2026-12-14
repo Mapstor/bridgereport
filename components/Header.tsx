@@ -64,67 +64,40 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <header className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="bg-white border-b-2 border-ink">
+      <div className="max-w-[1180px] mx-auto px-6">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            {/* Bridge icon */}
-            <div className="w-8 h-8 bg-gradient-to-br from-slate-800 to-blue-600 rounded flex items-center justify-center">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M2 18 C2 18, 6 8, 12 8 C18 8, 22 18, 22 18"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <line x1="2" y1="18" x2="22" y2="18" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
-                <line x1="6" y1="18" x2="6" y2="22" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                <line x1="18" y1="18" x2="18" y2="22" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                <line x1="9" y1="11" x2="9" y2="18" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                <line x1="12" y1="8" x2="12" y2="18" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-                <line x1="15" y1="11" x2="15" y2="18" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="flex items-baseline">
-              <span className="text-xl font-bold text-slate-900">BridgeReport</span>
-              <span className="text-xl font-bold text-blue-600">.org</span>
-            </div>
+          <Link href="/" className="font-cond text-[26px] font-bold text-ink no-underline">
+            BridgeReport.org
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav aria-label="Site" className="hidden md:flex items-center space-x-6">
             <Link
               href="/"
-              className="text-slate-700 hover:text-blue-600 transition-colors"
+              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
             >
               Home
             </Link>
 
             <Link
               href="/rankings"
-              className="text-slate-700 hover:text-blue-600 transition-colors"
+              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
             >
               Rankings
             </Link>
 
             <Link
               href="/covered-bridges"
-              className="text-slate-700 hover:text-blue-600 transition-colors"
+              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
             >
               Covered Bridges
             </Link>
 
             <Link
               href="/bridges-near-me"
-              className="text-slate-700 hover:text-blue-600 transition-colors"
+              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
             >
               Near Me
             </Link>
@@ -134,7 +107,8 @@ export default function Header() {
               <button
                 onClick={() => setIsStatesOpen(!isStatesOpen)}
                 onBlur={() => setTimeout(() => setIsStatesOpen(false), 150)}
-                className="flex items-center text-slate-700 hover:text-blue-600 transition-colors"
+                aria-expanded={isStatesOpen}
+                className="flex items-center text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
               >
                 States
                 <svg
@@ -148,13 +122,13 @@ export default function Header() {
               </button>
 
               {isStatesOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-slate-200 py-2 z-50 max-h-96 overflow-y-auto">
+                <div className="absolute right-0 mt-2 w-64 bg-white border-2 border-ink py-2 z-50 max-h-96 overflow-y-auto">
                   <div className="grid grid-cols-2 gap-1 px-2">
                     {STATES.map((state) => (
                       <Link
                         key={state.abbr}
                         href={`/state/${state.abbr.toLowerCase()}`}
-                        className="px-3 py-1.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-600 rounded transition-colors"
+                        className="px-3 py-1.5 text-sm text-ink hover:text-pencil hover:underline"
                       >
                         {state.name}
                       </Link>
@@ -168,7 +142,9 @@ export default function Header() {
           {/* Mobile menu button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-slate-700 hover:text-blue-600"
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+            className="md:hidden p-2 text-ink hover:text-pencil"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {isMobileMenuOpen ? (
@@ -182,44 +158,44 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-slate-200">
+          <div className="md:hidden py-4 border-t border-rule">
             <nav className="flex flex-col space-y-3">
               <Link
                 href="/"
-                className="text-slate-700 hover:text-blue-600 transition-colors"
+                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Home
               </Link>
               <Link
                 href="/rankings"
-                className="text-slate-700 hover:text-blue-600 transition-colors"
+                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Rankings
               </Link>
               <Link
                 href="/covered-bridges"
-                className="text-slate-700 hover:text-blue-600 transition-colors"
+                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Covered Bridges
               </Link>
               <Link
                 href="/bridges-near-me"
-                className="text-slate-700 hover:text-blue-600 transition-colors"
+                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Near Me
               </Link>
-              <div className="pt-2 border-t border-slate-200">
-                <p className="text-sm font-semibold text-slate-900 mb-2">States</p>
+              <div className="pt-2 border-t border-rule">
+                <p className="text-sm font-semibold text-ink mb-2">States</p>
                 <div className="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto">
                   {STATES.map((state) => (
                     <Link
                       key={state.abbr}
                       href={`/state/${state.abbr.toLowerCase()}`}
-                      className="text-sm text-slate-700 hover:text-blue-600 py-1"
+                      className="text-sm text-ink underline decoration-1 hover:text-pencil py-1"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       {state.name}

@@ -11,12 +11,12 @@ export default function TrafficComparisonChart({ bridges, count = 10 }: TrafficC
   const maxAdt = topBridges[0]?.adt || 1;
 
   const colors = [
-    '#dc2626', // red
+    '#c62828', // red
     '#ea580c', // orange
     '#d97706', // amber
-    '#ca8a04', // yellow
+    '#6b7785', // yellow
     '#65a30d', // lime
-    '#16a34a', // green
+    '#17212b', // green
     '#0891b2', // cyan
     '#2563eb', // blue
     '#7c3aed', // violet

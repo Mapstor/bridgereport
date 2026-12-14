@@ -13,11 +13,11 @@ interface BridgeMapProps {
 function getMarkerColor(condition: ConditionCategory | null): string {
   switch (condition) {
     case 'good':
-      return '#22c55e';
+      return '#17212b';
     case 'fair':
-      return '#eab308';
+      return '#8a96a3';
     case 'poor':
-      return '#ef4444';
+      return '#c62828';
     default:
       return '#94a3b8';
   }
@@ -92,11 +92,11 @@ export default function BridgeMap({ bridges, state, height = 400 }: BridgeMapPro
 
         // Add popup
         const conditionClass = bridge.conditionCategory === 'good'
-          ? 'background: #dcfce7; color: #166534;'
+          ? 'background: #e8ecf0; color: #17212b;'
           : bridge.conditionCategory === 'fair'
-          ? 'background: #fef9c3; color: #854d0e;'
+          ? 'background: #f1f3f5; color: #3b4652;'
           : bridge.conditionCategory === 'poor'
-          ? 'background: #fee2e2; color: #991b1b;'
+          ? 'background: #fbeaea; color: #c62828;'
           : 'background: #f1f5f9; color: #334155;';
 
         marker.bindPopup(`

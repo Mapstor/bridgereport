@@ -15,7 +15,7 @@ function getYearColor(year: number | null): string {
   if (year < 1900) return '#a855f7'; // purple-500 - 1850-1899
   if (year < 1920) return '#0ea5e9'; // sky-500 - 1900-1919
   if (year < 1940) return '#14b8a6'; // teal-500 - 1920-1939
-  return '#22c55e'; // green-500 - 1940+
+  return '#17212b'; // green-500 - 1940+
 }
 
 function getEraLabel(year: number | null): string {
@@ -185,7 +185,7 @@ export default function OldestBridgesMap({ bridges, height = 500 }: OldestBridge
               <span className="text-xs text-slate-600">1920-1939</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#22c55e' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#17212b' }}></span>
               <span className="text-xs text-slate-600">1940+</span>
             </div>
           </div>

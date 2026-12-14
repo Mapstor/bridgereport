@@ -4,22 +4,22 @@ interface DataSourceFooterProps {
 
 export default function DataSourceFooter({ generatedAt }: DataSourceFooterProps) {
   return (
-    <section className="bg-slate-50 border-t border-slate-200 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-sm text-slate-600 space-y-3">
+    <section className="bg-[#f5f7f9] border-t border-rule py-8">
+      <div className="max-w-[1180px] mx-auto px-6">
+        <div className="text-[15px] text-ink-2 space-y-3">
           <p>
-            <strong>Data Source:</strong> Federal Highway Administration (FHWA){' '}
+            <strong>Data source:</strong> Federal Highway Administration (FHWA){' '}
             <a
               href="https://www.fhwa.dot.gov/bridge/nbi/ascii2024.cfm"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 hover:underline"
+              className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil"
             >
               National Bridge Inventory 2024
             </a>
           </p>
 
-          <div className="space-y-2 text-slate-500">
+          <div className="space-y-2 text-ink-2">
             <p>
               Bridge inspection data is typically updated every 24 months. Conditions may have changed since the last inspection.
             </p>
@@ -34,7 +34,7 @@ export default function DataSourceFooter({ generatedAt }: DataSourceFooterProps)
           </div>
 
           {generatedAt && (
-            <p className="text-xs text-slate-400 pt-2">
+            <p className="text-xs text-ink-3 pt-2">
               Data processed: {new Date(generatedAt).toLocaleDateString('en-US', {
                 year: 'numeric',
                 month: 'long',

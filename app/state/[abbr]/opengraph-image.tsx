@@ -39,7 +39,7 @@ export default async function StateOgImage({
 
   // Color the poor% pill green/yellow/red
   const poor = state.poorPct;
-  const poorColor = poor < 5 ? '#16a34a' : poor < 10 ? '#ca8a04' : '#dc2626';
+  const poorColor = poor < 5 ? '#17212b' : poor < 10 ? '#6b7785' : '#c62828';
 
   return new ImageResponse(
     (
@@ -136,7 +136,7 @@ export default async function StateOgImage({
               <div style={{ fontSize: 18, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 1, display: 'flex' }}>
                 Good Condition
               </div>
-              <div style={{ fontSize: 56, fontWeight: 700, color: '#16a34a', marginTop: 4, display: 'flex' }}>
+              <div style={{ fontSize: 56, fontWeight: 700, color: '#17212b', marginTop: 4, display: 'flex' }}>
                 {formatPct(state.goodPct)}
               </div>
               <div style={{ fontSize: 20, color: '#64748b', marginTop: 4, display: 'flex' }}>

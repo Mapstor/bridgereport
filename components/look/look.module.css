@@ -1,0 +1,95 @@
+/* Look D (DESIGN.md): elevation sheet + the drive + dot map. CSS-only motion. */
+
+.grid {
+  background-color: #fff;
+  background-image: linear-gradient(#eef2f6 1px, transparent 1px), linear-gradient(90deg, #eef2f6 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* odometer */
+.wheel { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; line-height: 1; }
+.col { display: flex; flex-direction: column; }
+
+/* the drive */
+.car { animation: drive 6s linear 0.8s both; }
+.carPhone { animation: drivePhone 6s linear 0.8s both; }
+.dim { stroke-dasharray: 1100; stroke-dashoffset: 1100; animation: draw 6s linear 0.8s forwards; }
+.dimPhone { stroke-dasharray: 360; stroke-dashoffset: 360; animation: draw 6s linear 0.8s forwards; }
+.end { opacity: 0; animation: show 0.4s ease-out 6.8s forwards; }
+.waves { animation: drift 9s linear infinite; }
+
+@keyframes drive { from { transform: translateX(0); } to { transform: translateX(1060px); } }
+@keyframes drivePhone { from { transform: translateX(0); } to { transform: translateX(320px); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes show { to { opacity: 1; } }
+@keyframes drift { to { transform: translateX(-52px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(-12px) scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.dot { transform-box: fill-box; transform-origin: center; }
+.deck { transform-origin: left center; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .map { view-timeline-name: --dotmap; view-timeline-axis: block; }
+    .dot { animation: pop linear both; animation-timeline: --dotmap; }
+    .deck { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  }
+}
+
+.desk { display: block; }
+.phone { display: none; }
+
+@media (max-width: 860px) {
+  .desk { display: none; }
+  .phone { display: block; }
+  .svgText { display: none; }
+}
+
+
+/* ink map: the red pencil sweeps west to east and inks in the poor bridges */
+.sweep { animation: sweep 3s linear 0.8s both; }
+.scan {
+  background: linear-gradient(#c62828, #c62828) no-repeat;
+  background-size: 2px 100%;
+  animation: scan 3s linear 0.8s both;
+}
+.mark { transform-box: fill-box; transform-origin: center; animation: pop 0.35s ease-out both; }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes scan { from { background-position: 0 0; opacity: 1; } 99% { opacity: 1; } to { background-position: 100% 0; opacity: 0; } }
+
+/* rising bars (rating ruler, histograms) */
+.rise { transform-origin: bottom; transform-box: fill-box; }
+@keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* traffic: cars stream across the deck */
+.lane { animation: lane linear infinite; }
+@keyframes lane { from { transform: translateX(0); } to { transform: translateX(var(--run)); } }
+
+/* pencil line drawn once */
+.pencil { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 2.4s ease-out 0.6s forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep, .scan, .mark, .rise, .lane, .pencil { animation: none; }
+  .scan { opacity: 0; }
+  .pencil { stroke-dashoffset: 0; }
+  .car, .carPhone, .dim, .dimPhone, .end, .waves { animation: none; }
+  .car { transform: translateX(1060px); }
+  .carPhone { transform: translateX(320px); }
+  .dim, .dimPhone { stroke-dashoffset: 0; }
+  .end { opacity: 1; }
+}
+
+/* schedule tables */
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 16px; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid #c9d2db; text-align: left; }
+.table thead th { border-bottom: 2px solid #17212b; font-family: var(--font-barlow-cond), 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; }
+
+/* clickable state outlines over an ink map */
+.region { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
+.region:hover, a:focus-visible > .region { stroke: #c62828; fill: rgba(198, 40, 40, 0.06); }
+
+/* hero dot maps: dots drop in on load */
+.popIn { transform-box: fill-box; transform-origin: center; animation: pop 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .popIn { animation: none; } }

@@ -40,7 +40,7 @@ export default async function CityOgImage({
   }
 
   const poor = city.poorPct;
-  const poorColor = poor < 5 ? '#16a34a' : poor < 10 ? '#ca8a04' : '#dc2626';
+  const poorColor = poor < 5 ? '#17212b' : poor < 10 ? '#6b7785' : '#c62828';
   // Strip trailing " city" / " town" / " CDP" / " borough" suffixes for cleaner display
   const displayName = cityName.replace(/ (city|town|CDP|village|borough|township)$/i, '');
 
@@ -131,7 +131,7 @@ export default async function CityOgImage({
               <div style={{ fontSize: 18, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 1, display: 'flex' }}>
                 Good
               </div>
-              <div style={{ fontSize: 56, fontWeight: 700, color: '#16a34a', marginTop: 4, display: 'flex' }}>
+              <div style={{ fontSize: 56, fontWeight: 700, color: '#17212b', marginTop: 4, display: 'flex' }}>
                 {formatPct(city.goodPct)}
               </div>
               <div style={{ fontSize: 20, color: '#64748b', marginTop: 4, display: 'flex' }}>

@@ -16,9 +16,9 @@ export default function BridgeLengthComparison({ bridges, count = 10 }: BridgeLe
     '#0891b2', // cyan
     '#059669', // emerald
     '#65a30d', // lime
-    '#ca8a04', // yellow
+    '#6b7785', // yellow
     '#ea580c', // orange
-    '#dc2626', // red
+    '#c62828', // red
     '#db2777', // pink
     '#9333ea', // purple
   ];

@@ -7,7 +7,15 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-barlow)', 'Barlow', 'system-ui', 'sans-serif'],
+        cond: ['var(--font-barlow-cond)', 'Barlow Condensed', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        // Look D (DESIGN.md)
+        ink: { DEFAULT: '#17212b', 2: '#3b4652', 3: '#4b5866' },
+        pencil: '#c62828',
+        rule: '#d9e0e7',
         // Custom colors from design system
         condition: {
           good: '#22c55e',     // green-500

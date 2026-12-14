@@ -11,9 +11,9 @@ interface TraffickedBridgesMapProps {
 // Get marker color based on ADT
 function getTrafficColor(adt: number | null): string {
   if (!adt) return '#94a3b8'; // slate-400
-  if (adt >= 400000) return '#dc2626'; // red-600 - 400k+
+  if (adt >= 400000) return '#c62828'; // red-600 - 400k+
   if (adt >= 300000) return '#ea580c'; // orange-600 - 300-400k
-  if (adt >= 250000) return '#ca8a04'; // yellow-600 - 250-300k
+  if (adt >= 250000) return '#6b7785'; // yellow-600 - 250-300k
   return '#65a30d'; // lime-600 - under 250k
 }
 
@@ -133,7 +133,7 @@ export default function TraffickedBridgesMap({ bridges, height = 500 }: Traffick
           <p className="text-xs font-semibold text-slate-700 mb-2">Daily Traffic (ADT)</p>
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#dc2626' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#c62828' }}></span>
               <span className="text-xs text-slate-600">400,000+</span>
             </div>
             <div className="flex items-center gap-2">
@@ -141,7 +141,7 @@ export default function TraffickedBridgesMap({ bridges, height = 500 }: Traffick
               <span className="text-xs text-slate-600">300,000-400,000</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#ca8a04' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#6b7785' }}></span>
               <span className="text-xs text-slate-600">250,000-300,000</span>
             </div>
             <div className="flex items-center gap-2">

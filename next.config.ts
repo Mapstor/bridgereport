@@ -125,7 +125,7 @@ const nextConfig: NextConfig = {
     // "Show all" — same data dependency as the city page itself.
     '/api/cities/[state]/[slug]/bridges': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
     // Bridges Near Me reads the spatial index server-side (was a 44 MB browser download)
-    '/api/bridges/nearby': ['./public/spatial-index.json'],
+    '/api/bridges/nearby': ['./public/spatial-index.json', './data/meta/page-ids.json'],
   },
 
   // Enable experimental features for better performance

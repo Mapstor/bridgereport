@@ -73,8 +73,8 @@ export function BridgeTrendChart({ data, height = 200 }: BridgeTrendChartProps) 
             }}
           />
           {/* Reference lines for condition thresholds */}
-          <ReferenceLine y={7} stroke="#22c55e" strokeDasharray="5 5" label={{ value: 'Good', fill: '#22c55e', fontSize: 10 }} />
-          <ReferenceLine y={5} stroke="#eab308" strokeDasharray="5 5" label={{ value: 'Fair', fill: '#eab308', fontSize: 10 }} />
+          <ReferenceLine y={7} stroke="#17212b" strokeDasharray="5 5" label={{ value: 'Good', fill: '#17212b', fontSize: 10 }} />
+          <ReferenceLine y={5} stroke="#8a96a3" strokeDasharray="5 5" label={{ value: 'Fair', fill: '#8a96a3', fontSize: 10 }} />
           <Line
             type="monotone"
             dataKey="rating"
@@ -146,7 +146,7 @@ export function AggregateTrendChart({ data, height = 250, showLegend = true }: A
             dataKey="good"
             name="Good"
             stackId="1"
-            stroke="#22c55e"
+            stroke="#17212b"
             fill="#bbf7d0"
           />
           <Area
@@ -154,7 +154,7 @@ export function AggregateTrendChart({ data, height = 250, showLegend = true }: A
             dataKey="fair"
             name="Fair"
             stackId="1"
-            stroke="#eab308"
+            stroke="#8a96a3"
             fill="#fef08a"
           />
           <Area
@@ -162,7 +162,7 @@ export function AggregateTrendChart({ data, height = 250, showLegend = true }: A
             dataKey="poor"
             name="Poor"
             stackId="1"
-            stroke="#ef4444"
+            stroke="#c62828"
             fill="#fecaca"
           />
         </AreaChart>
@@ -219,10 +219,10 @@ export function PoorTrendChart({ data, height = 180 }: PoorTrendChartProps) {
           <Line
             type="monotone"
             dataKey="poor"
-            stroke="#ef4444"
+            stroke="#c62828"
             strokeWidth={2}
-            dot={{ fill: '#ef4444', strokeWidth: 2, r: 4 }}
-            activeDot={{ r: 6, fill: '#dc2626' }}
+            dot={{ fill: '#c62828', strokeWidth: 2, r: 4 }}
+            activeDot={{ r: 6, fill: '#c62828' }}
           />
         </LineChart>
       </ResponsiveContainer>

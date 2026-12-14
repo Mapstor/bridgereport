@@ -1,18 +1,16 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import dynamicImport from 'next/dynamic';
 import { getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
-import RatingBadge from '@/components/RatingBadge';
-import ConditionBar from '@/components/ConditionBar';
-import SortableCountyTable from '@/components/SortableCountyTable';
+import { getInkMap } from '@/lib/inkmap';
+import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import StateBridgeExplorer from '@/components/StateBridgeExplorer';
+import DataSourceFooter from '@/components/DataSourceFooter';
+import InkMap, { type InkMark } from '@/components/look/InkMap';
+import Counter from '@/components/look/Counter';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { RatingRuler, ConditionSplit, LineBars } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 import type { StateSummary } from '@/types';
-
-// Dynamic imports for charts
-const RatingDistributionChart = dynamicImport(() => import('@/components/RatingDistributionChart'), {
-  loading: () => <div className="h-[140px] bg-slate-50 rounded animate-pulse" />,
-});
 
 // ISR — state data refreshes annually with NBI release. 24h revalidate is plenty.
 export const revalidate = 86400;
@@ -66,7 +64,7 @@ interface BreadcrumbItem {
 }
 
 // Combined JSON-LD with @graph for Article + Dataset + FAQ + BreadcrumbList
-function StatePageJsonLd({ state, breadcrumbItems }: { state: StateSummary; breadcrumbItems: BreadcrumbItem[] }) {
+function StatePageJsonLd({ state, breadcrumbItems, faq }: { state: StateSummary; breadcrumbItems: BreadcrumbItem[]; faq: [string, string][] }) {
   const avgAge = new Date().getFullYear() - state.avgYearBuilt;
   const stateUrl = `https://www.bridgereport.org/state/${state.state.toLowerCase()}`;
 
@@ -88,7 +86,7 @@ function StatePageJsonLd({ state, breadcrumbItems }: { state: StateSummary; brea
         publisher: { '@id': 'https://www.bridgereport.org/#organization' },
         isPartOf: { '@id': 'https://www.bridgereport.org/#website' },
         mainEntityOfPage: { '@type': 'WebPage', '@id': stateUrl },
-        dateModified: new Date().toISOString().split('T')[0],
+        dateModified: CONTENT_LASTMOD,
         keywords: [
           `${state.stateName} bridges`,
           `${state.stateName} infrastructure`,
@@ -133,40 +131,7 @@ function StatePageJsonLd({ state, breadcrumbItems }: { state: StateSummary; brea
       // FAQ schema
       {
         '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: `How many bridges are in ${state.stateName}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `${state.stateName} has ${formatNumber(state.total)} highway bridges across ${state.countyCount} counties. ${formatNumber(state.good)} (${formatPct(state.goodPct)}) are in good condition, ${formatNumber(state.fair)} (${formatPct(state.fairPct)}) fair, and ${formatNumber(state.poor)} (${formatPct(state.poorPct)}) poor.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `What percentage of ${state.stateName} bridges are in poor condition?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `${formatPct(state.poorPct)} of bridges in ${state.stateName} are rated poor (structurally deficient). That's ${formatNumber(state.poor)} bridges out of ${formatNumber(state.total)} total.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'How are bridge conditions rated?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Bridges are rated 0-9 on deck, superstructure, substructure, or culvert condition. Poor = 0-4, Fair = 5-6, Good = 7-9. Inspections occur every 24 months.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `What is the average age of bridges in ${state.stateName}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Average age is ${avgAge} years (built ~${state.avgYearBuilt}). Oldest: ${state.oldestYear}, newest: ${state.newestYear}.`,
-            },
-          },
-        ],
+        mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
       },
       // BreadcrumbList schema
       {
@@ -190,366 +155,302 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
   const { abbr } = await params;
   const state = getState(abbr);
   const national = getNational();
-
   if (!state || !national) {
     notFound();
   }
 
-  const avgAge = new Date().getFullYear() - state.avgYearBuilt;
-  const nationalAvgAge = new Date().getFullYear() - national.avgYearBuilt;
+  const year = new Date().getFullYear();
+  const avgAge = year - state.avgYearBuilt;
+  const nationalAvgAge = year - national.avgYearBuilt;
+  const ab = state.state.toLowerCase();
+  const name = state.stateName;
+  const bridgeHref = (id: string) => `/bridge/${ab}/${encodeURIComponent(id)}`;
 
-  // Build county data with names for sortable table
-  const countiesWithNames = state.topCounties.map((c) => ({
-    fips: c.fips,
-    name: getCountyName(state.state, c.fips) || `County ${c.fips}`,
-    total: c.total,
-    good: Math.round((c.total * state.goodPct) / 100), // estimate
-    fair: Math.round((c.total * state.fairPct) / 100), // estimate
-    poor: c.poor,
-    poorPct: c.poorPct,
-    avgAdt: c.avgAdt,
-  }));
+  const counties = state.topCounties.map((c) => ({ ...c, name: getCountyName(state.state, c.fips) || `County ${c.fips}` }));
+  const mostCounty = counties[0];
+  const worstCounty = counties.length ? counties.reduce((w, c) => (c.poorPct > w.poorPct ? c : w)) : null;
+  const worst = state.worstBridges.slice(0, 10);
 
-  // Verdict badge styling
-  const verdictClass =
-    state.poorPct < 5
-      ? 'bg-green-50 border-green-200 text-green-700'
-      : state.poorPct < 10
-      ? 'bg-yellow-50 border-yellow-200 text-yellow-700'
-      : 'bg-red-50 border-red-200 text-red-700';
-  const verdictDot = state.poorPct < 5 ? 'bg-green-500' : state.poorPct < 10 ? 'bg-yellow-500' : 'bg-red-500';
+  const map = getInkMap(state.state);
+  const marks: InkMark[] = map
+    ? worst
+        .filter((b) => b.lat != null && b.lon != null)
+        .map((b) => {
+          const [x, y] = map.project(b.lon as number, b.lat as number);
+          return { key: b.id, x, y, href: bridgeHref(b.id), title: `${b.facilityCarried} over ${b.featuresIntersected}: lowest rating ${b.lowestRating ?? '—'} of 9` };
+        })
+        .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
+    : [];
+
+  const sorted = (d: Record<string, number>) => Object.entries(d).sort(([, a], [, b]) => b - a);
+  const materials = sorted(state.materials).slice(0, 6);
+  const owners = sorted(state.owners).slice(0, 6);
+  const topMaterial = materials[0];
+  const versus = state.poorPct < national.poorPct ? 'below' : state.poorPct > national.poorPct ? 'above' : 'equal to';
 
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'States', href: '/rankings' },
-    { label: state.stateName },
+    { label: name },
+  ];
+
+  const faq: [string, string][] = [
+    [`How many bridges are in ${name}?`, `${name} has ${formatNumber(state.total)} highway bridges across ${state.countyCount} counties. ${formatNumber(state.good)} (${formatPct(state.goodPct)}) are rated good, ${formatNumber(state.fair)} (${formatPct(state.fairPct)}) fair and ${formatNumber(state.poor)} (${formatPct(state.poorPct)}) poor.`],
+    [`What percentage of ${name} bridges are in poor condition?`, `${formatPct(state.poorPct)} of bridges in ${name} are rated poor (structurally deficient): ${formatNumber(state.poor)} of ${formatNumber(state.total)}. The national figure is ${formatPct(national.poorPct)}.`],
+    ['How are bridge conditions rated?', 'Inspectors rate the deck, superstructure and substructure (or the culvert) from 0 to 9. A bridge is counted at its lowest rating: 7–9 is good, 5–6 fair, 0–4 poor.'],
+    [`What is the average age of bridges in ${name}?`, `The average ${name} bridge was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest dates from ${state.oldestYear}, the newest from ${state.newestYear}.`],
   ];
 
   return (
     <>
-      <StatePageJsonLd state={state} breadcrumbItems={breadcrumbItems} />
+      <StatePageJsonLd state={state} breadcrumbItems={breadcrumbItems} faq={faq} />
 
-      {/* HEADER — Compact, data-dense */}
-      <header className="border-b-[3px] border-slate-900 bg-white">
-        <div className="max-w-5xl mx-auto px-5">
-          {/* Breadcrumb */}
-          <div className="pt-2 text-xs text-slate-500">
-            <Link href="/" className="text-blue-600 hover:underline">BridgeReport.org</Link>
-            {' / '}
-            <Link href="/rankings" className="text-blue-600 hover:underline">States</Link>
-            {' / '}
-            <span className="text-slate-900 font-semibold">{state.stateName}</span>
+      <PageHead
+        crumbs={breadcrumbItems}
+        title={
+          state.poor > 0 ? (
+            <>
+              {name} has {formatNumber(state.total)} highway bridges. {formatNumber(state.poor)} of them are rated poor.
+            </>
+          ) : (
+            <>{name} has {formatNumber(state.total)} highway bridges, and none are rated poor.</>
+          )
+        }
+        lede={
+          <p className="m-0">
+            That is {formatPct(state.poorPct)} of the state&apos;s bridges, {versus} the national share of {formatPct(national.poorPct)}. Every dot
+            below is one bridge in the 2024 National Bridge Inventory; the red pencil marks the ones rated poor, 4 or lower on a 0–9
+            scale.
+          </p>
+        }
+      >
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
+          <Counter value={state.poor} name="statePoor" className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${formatNumber(state.poor)} bridges rated poor`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">rated poor</span>
+          <span className="text-[20px] font-semibold text-ink-2 md:text-[24px]">of {formatNumber(state.total)}</span>
+        </div>
+        {map && (
+          <figure className="m-0 flex flex-col gap-3">
+            <InkMap
+              map={map}
+              priority
+              marks={marks}
+              alt={`Map of ${name} with each of its ${formatNumber(map.mapped)} mapped highway bridges as a dot; the ${formatNumber(map.poor)} rated poor are red.`}
+            />
+            <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-ink-2">
+              <span className="flex items-center gap-2">
+                <svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#17212b" fillOpacity=".5" /></svg>Good or fair
+              </span>
+              <span className="flex items-center gap-2">
+                <svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#c62828" /></svg>Rated poor
+              </span>
+              {marks.length > 0 && (
+                <span className="flex items-center gap-2">
+                  <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#c62828" stroke="#fff" strokeWidth="1.5" /></svg>The {marks.length} lowest-rated
+                </span>
+              )}
+              <span>
+                {formatNumber(map.mapped)} of {formatNumber(state.total)} bridges mapped
+                {state.total > map.mapped ? `; ${formatNumber(state.total - map.mapped)} have no usable coordinates in the inventory` : ''}.
+              </span>
+            </figcaption>
+          </figure>
+        )}
+        <ConditionSplit good={state.good} fair={state.fair} poor={state.poor} />
+      </PageHead>
+
+      {worst.length > 0 && (
+        <Band
+          title={`The lowest-rated bridges in ${name}`}
+          lede={
+            <p className="m-0">
+              Ranked by the lowest of their deck, superstructure and substructure ratings. A 4 means advanced deterioration; 2 or
+              below is critical. <TextLink href={`/worst-bridges/${ab}`}>All {formatNumber(state.poor)} bridges rated poor in {name}</TextLink>
+            </p>
+          }
+        >
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={tableClass} style={{ minWidth: 760 }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ width: '5%' }}>No.</th>
+                  <th scope="col" style={{ width: '38%' }}>Bridge</th>
+                  <th scope="col" style={{ width: '20%' }}>County</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Lowest rating</th>
+                  <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Built</th>
+                  <th scope="col" style={{ width: '15%', textAlign: 'right' }}>Vehicles a day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {worst.map((b, i) => (
+                  <tr key={b.id}>
+                    <td>{i + 1}</td>
+                    <th scope="row" style={{ fontWeight: 600 }}>
+                      <Link href={bridgeHref(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                        {b.facilityCarried}
+                      </Link>
+                      <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
+                    </th>
+                    <td>{getCountyName(state.state, b.countyFips) ?? '—'}</td>
+                    <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{b.yearBuilt ?? '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{b.adt ? formatNumber(b.adt) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        </Band>
+      )}
 
-          <div className="py-3">
-            <div className="flex justify-between items-end gap-5 flex-wrap">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-                  {state.stateName} Bridges
-                </h1>
-                <p className="text-sm text-slate-500 mt-0.5">
-                  {formatNumber(state.total)} highway bridges across {state.countyCount} counties · NBI 2024 data
-                </p>
-              </div>
+      {counties.length > 0 && mostCounty && (
+        <Band
+          title={`Bridges by county`}
+          lede={
+            <p className="m-0">
+              The {counties.length} {counties.length === 1 ? 'county' : 'counties'} with the most bridges. {mostCounty.name} has the most,{' '}
+              {formatNumber(mostCounty.total)} ({Math.round((mostCounty.total / state.total) * 100)}% of the state&apos;s).
+              {worstCounty && worstCounty.poorPct > 0 && counties.length > 1 && (
+                <> Of these, {worstCounty.name} has the highest share rated poor, {formatPct(worstCounty.poorPct)}.</>
+              )}
+            </p>
+          }
+        >
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={tableClass} style={{ minWidth: 700 }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ width: '34%' }}>County</th>
+                  <th scope="col" style={{ width: '16%', textAlign: 'right' }}>Bridges</th>
+                  <th scope="col" style={{ width: '16%', textAlign: 'right' }}>Rated poor</th>
+                  <th scope="col" style={{ width: '14%', textAlign: 'right' }}>Share poor</th>
+                  <th scope="col" style={{ width: '20%', textAlign: 'right' }}>Avg vehicles a day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {counties.map((c) => (
+                  <tr key={c.fips}>
+                    <th scope="row" style={{ fontWeight: 600 }}>{c.name}</th>
+                    <td style={{ textAlign: 'right' }}>{formatNumber(c.total)}</td>
+                    <td style={{ textAlign: 'right', color: c.poor ? '#c62828' : undefined, fontWeight: c.poor ? 600 : undefined }}>{formatNumber(c.poor)}</td>
+                    <td style={{ textAlign: 'right' }}>{formatPct(c.poorPct)}</td>
+                    <td style={{ textAlign: 'right' }}>{formatNumber(c.avgAdt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Band>
+      )}
 
-              {/* Verdict badge */}
-              <div className={`flex items-center gap-2.5 px-4 py-2 rounded-md border ${verdictClass}`}>
-                <div className={`w-2.5 h-2.5 rounded-full ${verdictDot}`} />
-                <div>
-                  <div className="text-sm font-bold">{formatPct(state.poorPct)} in poor condition</div>
-                  <div className="text-[11px] text-slate-500">
-                    National avg: {formatPct(national.poorPct)}
-                  </div>
-                </div>
-              </div>
-            </div>
+      <Band title={`Find a bridge in ${name}`} lede={<p className="m-0">Search by road, crossing or place, or pan the map. Select a bridge to open its inspection record.</p>}>
+        <StateBridgeExplorer stateAbbr={state.state} stateName={name} />
+      </Band>
 
-            {/* Condition bar */}
-            <div className="mt-3">
-              <ConditionBar good={state.good} fair={state.fair} poor={state.poor} total={state.total} />
-              <div className="flex justify-between mt-1 text-xs text-slate-500">
-                <span><span className="text-green-600 font-bold">●</span> Good: {formatNumber(state.good)} ({formatPct(state.goodPct)})</span>
-                <span><span className="text-yellow-600 font-bold">●</span> Fair: {formatNumber(state.fair)} ({formatPct(state.fairPct)})</span>
-                <span><span className="text-red-600 font-bold">●</span> Poor: {formatNumber(state.poor)} ({formatPct(state.poorPct)})</span>
-              </div>
-            </div>
+      <Band
+        title="How the bridges rate"
+        lede={
+          <p className="m-0">
+            Each bridge is counted once, at the lowest of its deck, superstructure and substructure ratings (or its culvert rating).
+          </p>
+        }
+      >
+        <RatingRuler distribution={state.ratingDistribution} label={`Bar chart of ${name} bridges by lowest condition rating from 0 to 9`} />
+      </Band>
+
+      <section className="border-t-2 border-ink">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 font-cond text-[30px] font-bold">What they are built of</h2>
+            <LineBars rows={materials.map(([k, v]) => ({ label: k, value: v }))} />
+          </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 font-cond text-[30px] font-bold">Who owns them</h2>
+            <LineBars rows={owners.map(([k, v]) => ({ label: k, value: v }))} />
           </div>
         </div>
-      </header>
+      </section>
 
-      <div className="max-w-5xl mx-auto px-5">
-
-        {/* ABOUT THIS STATE'S INFRASTRUCTURE */}
-        <section className="mt-7">
-          <h2 className="text-lg font-bold text-slate-900 mb-3">About {state.stateName}&apos;s Bridge Infrastructure</h2>
-          <div className="text-sm text-slate-600 space-y-3">
-            <p>
-              {state.stateName} maintains {formatNumber(state.total)} highway bridges across {state.countyCount} counties,
-              forming critical links in the state&apos;s transportation network. With an average construction year of {state.avgYearBuilt},
-              the typical bridge in {state.stateName} is approximately {avgAge} years old—{avgAge > nationalAvgAge
-                ? `${avgAge - nationalAvgAge} years older than the national average of ${nationalAvgAge} years`
-                : avgAge < nationalAvgAge
-                ? `${nationalAvgAge - avgAge} years newer than the national average of ${nationalAvgAge} years`
-                : 'matching the national average'}.
-              {state.oldestYear < 1920 && ` The state&apos;s oldest bridge dates back to ${state.oldestYear}, representing over a century of service and offering a window into historic bridge engineering practices.`}
-              {state.newestYear >= new Date().getFullYear() - 1 && ` New construction continues, with bridges completed as recently as ${state.newestYear}.`}
-            </p>
-            <p>
-              Currently, {formatPct(state.poorPct)} of {state.stateName}&apos;s bridges are rated in poor condition,
-              {state.poorPct < national.poorPct
-                ? ` better than the national average of ${formatPct(national.poorPct)}. This indicates relatively strong investment in bridge maintenance and replacement programs.`
-                : state.poorPct > national.poorPct
-                ? ` exceeding the national average of ${formatPct(national.poorPct)}. This highlights infrastructure challenges that transportation agencies are working to address through maintenance, rehabilitation, and replacement programs.`
-                : ` matching the national average of ${formatPct(national.poorPct)}.`}
-              {' '}A &quot;poor&quot; condition rating indicates significant deterioration requiring attention, though these bridges remain safe for travel at their posted limits.
-              Federal regulations require bridge inspections at least every 24 months to ensure public safety.
-            </p>
-            <p>
-              Bridge conditions in {state.stateName} reflect decades of infrastructure investment decisions shaped by geography, climate, traffic demands, and available funding.
-              {state.avgAdt > national.avgAdt
-                ? ` Bridges here carry ${formatNumber(state.avgAdt)} vehicles daily on average—${Math.round((state.avgAdt / national.avgAdt - 1) * 100)}% higher than the national average—placing greater demands on structural maintenance.`
-                : ` Average daily traffic of ${formatNumber(state.avgAdt)} vehicles per bridge is below the national average, which can reduce wear but still requires consistent maintenance investment.`}
-              {' '}The state&apos;s {formatNumber(state.totalDailyCrossings)} total daily bridge crossings underscore how essential this infrastructure is to daily commerce and commuting.
-            </p>
-            <p>
-              The material composition of {state.stateName}&apos;s bridge inventory reflects regional construction practices and evolving engineering standards.
-              {Object.entries(state.materials).sort(([, a], [, b]) => b - a)[0] && (
-                <> The predominant construction material is {Object.entries(state.materials).sort(([, a], [, b]) => b - a)[0][0].toLowerCase()},
-                accounting for {formatPct((Object.entries(state.materials).sort(([, a], [, b]) => b - a)[0][1] / state.total) * 100)} of all structures.
-                Material choice affects maintenance requirements, expected lifespan, and vulnerability to environmental factors specific to the region.</>
-              )}
-              {' '}Understanding these patterns helps transportation planners allocate resources effectively and prioritize infrastructure investments.
-            </p>
-          </div>
-        </section>
-
-        {/* WORST BRIDGES — First real content */}
-        {state.worstBridges.length > 0 && (
-          <section className="mt-7">
-            <div className="flex justify-between items-baseline">
-              <h2 className="text-lg font-bold text-slate-900">Worst-Rated Bridges</h2>
-              <Link href={`/worst-bridges/${state.state.toLowerCase()}`} className="text-sm text-blue-600 hover:underline">
-                View all {state.poor} poor-condition bridges →
-              </Link>
-            </div>
-            <p className="text-sm text-slate-500 mt-1 mb-3">
-              {state.poor} of {formatNumber(state.total)} {state.stateName} bridges have a rating of 4 or below. Rating 4 = advanced deterioration.
-            </p>
-
-            <div className="border border-slate-200 rounded-lg overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-slate-50 border-b-2 border-slate-200">
-                      <th className="px-3 py-2 text-left text-[11px] font-semibold text-slate-500 uppercase">#</th>
-                      <th className="px-3 py-2 text-left text-[11px] font-semibold text-slate-500 uppercase">Bridge</th>
-                      <th className="px-3 py-2 text-center text-[11px] font-semibold text-slate-500 uppercase">Rating</th>
-                      <th className="px-3 py-2 text-left text-[11px] font-semibold text-slate-500 uppercase">Location</th>
-                      <th className="px-3 py-2 text-right text-[11px] font-semibold text-slate-500 uppercase">Built</th>
-                      <th className="px-3 py-2 text-right text-[11px] font-semibold text-slate-500 uppercase">Daily Traffic</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {state.worstBridges.slice(0, 10).map((b, i) => {
-                      const countyName = getCountyName(state.state, b.countyFips);
-                      const rowBg = (b.lowestRating ?? 5) <= 3 ? 'bg-red-50' : '';
-                      const rating = b.lowestRating ?? 0;
-                      const age = b.yearBuilt ? new Date().getFullYear() - b.yearBuilt : null;
-
-                      // Generate contextual description
-                      let description = '';
-                      if (rating <= 2) {
-                        description = `Critical condition requiring immediate attention. `;
-                      } else if (rating === 3) {
-                        description = `Serious deterioration affecting structural elements. `;
-                      } else if (rating === 4) {
-                        description = `Advanced section loss and deterioration present. `;
-                      }
-
-                      if (age && age > 80) {
-                        description += `At ${age} years old, this is among ${state.stateName}'s oldest structures. `;
-                      } else if (age && age > 50) {
-                        description += `Built ${age} years ago, approaching the end of typical service life. `;
-                      }
-
-                      if (b.adt && b.adt > 50000) {
-                        description += `Carries heavy traffic volume of ${formatNumber(b.adt)} vehicles daily.`;
-                      } else if (b.adt && b.adt > 10000) {
-                        description += `Serves ${formatNumber(b.adt)} vehicles per day.`;
-                      } else if (b.adt && b.adt < 100) {
-                        description += `Low-traffic rural crossing.`;
-                      }
-
-                      return (
-                        <tr key={b.id} className={rowBg}>
-                          <td className="px-3 py-2.5 text-slate-400 font-semibold">{i + 1}</td>
-                          <td className="px-3 py-2.5">
-                            <Link href={`/bridge/${state.state.toLowerCase()}/${b.id}`} className="font-semibold text-slate-900 hover:text-blue-600">
-                              {b.facilityCarried}
-                            </Link>
-                            <div className="text-[11px] text-slate-400">over {b.featuresIntersected}</div>
-                            {description && (
-                              <div className="text-[11px] text-slate-500 mt-1 leading-tight max-w-md">{description.trim()}</div>
-                            )}
-                          </td>
-                          <td className="px-3 py-2.5 text-center">
-                            <RatingBadge rating={b.lowestRating ?? 0} size="sm" />
-                          </td>
-                          <td className="px-3 py-2.5 text-xs text-slate-500">
-                            {countyName ? `${countyName} Co.` : ''} · {b.location}
-                          </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-xs">{b.yearBuilt ?? '—'}</td>
-                          <td className="px-3 py-2.5 text-right font-mono text-xs">{b.adt ? formatNumber(b.adt) : '—'}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* COUNTIES — Sortable, compact */}
-        <section className="mt-8">
-          <h2 className="text-lg font-bold text-slate-900 mb-1">Bridges by County</h2>
-          <p className="text-sm text-slate-500 mb-3">
-            {countiesWithNames.length > 0 && (
+      <Band panel title="General notes">
+        <Notes
+          items={[
+            <>
+              The average {name} bridge was built in <Fig>{state.avgYearBuilt}</Fig>, making it about {avgAge} years old; the national average
+              is {nationalAvgAge} years.
+            </>,
+            <>
+              The oldest bridge on record dates from <Fig>{state.oldestYear}</Fig>; the newest was finished in {state.newestYear}.
+            </>,
+            <>
+              A {name} bridge carries <Fig>{formatNumber(state.avgAdt)}</Fig> vehicles a day on average, against {formatNumber(national.avgAdt)}{' '}
+              nationally. Together they log {formatNumber(state.totalDailyCrossings)} vehicle crossings a day.
+            </>,
+            topMaterial ? (
               <>
-                {countiesWithNames[0].name} holds {Math.round((countiesWithNames[0].total / state.total) * 100)}% of {state.stateName}&apos;s bridges.
-                {' '}
-                {countiesWithNames.reduce((worst, c) => c.poorPct > worst.poorPct ? c : worst).name} has the highest deficiency rate.
+                <Fig>{formatPct((topMaterial[1] / state.total) * 100)}</Fig> are {topMaterial[0].toLowerCase()}, the most common material.
               </>
-            )}
-          </p>
-          <SortableCountyTable
-            counties={countiesWithNames}
-            stateAbbr={state.state}
-            showDescriptions={true}
-            stateName={state.stateName}
-            stateAvgPoorPct={state.poorPct}
-          />
-        </section>
+            ) : (
+              <>The inventory lists no material breakdown for {name}.</>
+            ),
+            <>
+              &quot;Structurally deficient&quot; and &quot;poor&quot; describe the same <Fig>{formatNumber(state.structurallyDeficient)}</Fig> bridges here: a
+              rating of 4 or lower on a main element.
+            </>,
+            <>
+              Bridges are spread over <Fig>{state.countyCount}</Fig> counties and {formatNumber(state.cityCount)} places.
+            </>,
+          ]}
+        />
+      </Band>
 
-        {/* BRIDGE EXPLORER — Map, Search, Full List */}
-        <section className="mt-8">
-          <StateBridgeExplorer stateAbbr={state.state} stateName={state.stateName} />
-        </section>
+      <Band title={`${name} against the national figures`}>
+        <div className="overflow-x-auto border-t-2 border-ink">
+          <table className={tableClass} style={{ minWidth: 560 }}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: '40%' }}>Measure</th>
+                <th scope="col" style={{ width: '30%', textAlign: 'right' }}>{name}</th>
+                <th scope="col" style={{ width: '30%', textAlign: 'right' }}>United States</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ['Rated poor', formatPct(state.poorPct), formatPct(national.poorPct)],
+                ['Rated good', formatPct(state.goodPct), formatPct(national.goodPct)],
+                ['Average age', `${avgAge} years`, `${nationalAvgAge} years`],
+                ['Vehicles a day per bridge', formatNumber(state.avgAdt), formatNumber(national.avgAdt)],
+                ['Average length', `${formatNumber(Math.round(state.avgLengthFt))} ft`, `${formatNumber(Math.round(national.avgLengthFt))} ft`],
+              ].map(([k, a, b]) => (
+                <tr key={k}>
+                  <th scope="row" style={{ fontWeight: 600 }}>{k}</th>
+                  <td style={{ textAlign: 'right' }}>{a}</td>
+                  <td style={{ textAlign: 'right' }}>{b}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Band>
 
-        {/* INFRASTRUCTURE PROFILE — Tight grid */}
-        <section className="mt-8">
-          <h2 className="text-lg font-bold text-slate-900 mb-3">Infrastructure Profile</h2>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            {/* Key metrics */}
-            <div className="border border-slate-200 rounded-lg p-4">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase mb-2">Key Metrics</div>
-              <table className="w-full text-sm">
-                <tbody className="divide-y divide-slate-100">
-                  {[
-                    ['Average bridge age', `${avgAge} years`],
-                    ['Average year built', state.avgYearBuilt],
-                    ['Oldest bridge', state.oldestYear],
-                    ['Newest bridge', state.newestYear],
-                    ['Avg daily traffic/bridge', formatNumber(state.avgAdt)],
-                    ['Total daily crossings', `${(state.totalDailyCrossings / 1e6).toFixed(1)}M`],
-                  ].map(([label, val]) => (
-                    <tr key={String(label)}>
-                      <td className="py-1.5 text-slate-500">{label}</td>
-                      <td className="py-1.5 text-right font-semibold font-mono">{val}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <Band title="Questions">
+        <dl className="m-0 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2">
+          {faq.map(([q, a]) => (
+            <div key={q}>
+              <dt className="font-cond text-[22px] font-bold leading-tight">{q}</dt>
+              <dd className="m-0 mt-1.5 text-lg leading-normal text-ink-2">{a}</dd>
             </div>
+          ))}
+        </dl>
+        <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          <TextLink href={`/worst-bridges/${ab}`}>Worst bridges in {name}</TextLink>
+          <TextLink href={`/covered-bridges/${ab}`}>Covered bridges in {name}</TextLink>
+          <TextLink href="/rankings">All states ranked</TextLink>
+          <TextLink href="/methodology">How the ratings work</TextLink>
+        </p>
+      </Band>
 
-            {/* Rating distribution */}
-            <div className="border border-slate-200 rounded-lg p-4">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase mb-2">Rating Distribution (0–9 scale)</div>
-              <RatingDistributionChart distribution={state.ratingDistribution} height={140} />
-              <div className="text-[10px] text-slate-400 mt-1">0–4 = Poor · 5–6 = Fair · 7–9 = Good</div>
-            </div>
-          </div>
-
-          {/* Materials */}
-          <div className="border border-slate-200 rounded-lg p-4 mt-4">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase mb-2">Construction Materials</div>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(state.materials)
-                .sort(([, a], [, b]) => b - a)
-                .slice(0, 8)
-                .map(([mat, count]) => (
-                  <div key={mat} className="px-3 py-1.5 bg-slate-50 rounded border border-slate-200 text-sm">
-                    <span className="font-semibold">{mat}</span>
-                    <span className="text-slate-500 ml-1.5">{formatNumber(count)}</span>
-                    <span className="text-slate-400 ml-1 text-xs">({((count / state.total) * 100).toFixed(1)}%)</span>
-                  </div>
-                ))}
-            </div>
-          </div>
-        </section>
-
-        {/* STATE vs NATIONAL — Compact grid */}
-        <section className="mt-8">
-          <h2 className="text-lg font-bold text-slate-900 mb-3">{state.stateName} vs. National Average</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {[
-              {
-                label: 'Poor Condition',
-                state: formatPct(state.poorPct),
-                natl: formatPct(national.poorPct),
-                better: state.poorPct < national.poorPct,
-              },
-              {
-                label: 'Good Condition',
-                state: formatPct(state.goodPct),
-                natl: formatPct(national.goodPct),
-                better: state.goodPct > national.goodPct,
-              },
-              {
-                label: 'Average Age',
-                state: `${avgAge} yr`,
-                natl: `${nationalAvgAge} yr`,
-                better: avgAge < nationalAvgAge,
-              },
-              {
-                label: 'Avg Daily Traffic',
-                state: formatNumber(state.avgAdt),
-                natl: formatNumber(national.avgAdt),
-                better: true,
-              },
-            ].map((item) => (
-              <div key={item.label} className="border border-slate-200 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 uppercase font-semibold">{item.label}</div>
-                <div className="text-xl font-extrabold font-mono text-slate-900 mt-1">{item.state}</div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
-                  National: {item.natl}
-                  <span className={`font-semibold ml-1 ${item.better ? 'text-green-600' : 'text-red-600'}`}>
-                    {item.better ? '✓ Better' : '✗ Worse'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* DATA SOURCE */}
-        <section className="mt-8 pb-10">
-          <div className="border-t border-slate-200 pt-4 text-xs text-slate-400 leading-relaxed">
-            <strong className="text-slate-500">Data Source:</strong>{' '}
-            <a href="https://www.fhwa.dot.gov/bridge/nbi/ascii2024.cfm" className="text-blue-600 hover:underline">
-              Federal Highway Administration, National Bridge Inventory 2024
-            </a>.
-            Bridge conditions rated 0–9 per{' '}
-            <a href="https://www.fhwa.dot.gov/bridge/mtguide.cfm" className="text-blue-600 hover:underline">
-              FHWA Recording and Coding Guide
-            </a>.
-            &quot;Poor&quot; = rating ≤ 4 on deck, superstructure, substructure, or culvert.
-            <br />
-            Inspections typically occur every 24 months. Structurally deficient does not mean unsafe.
-          </div>
-        </section>
-      </div>
+      <TitleBlock drawing={`${name} highway bridges`} sheet={formatNumber(state.total)} scale="Map not to scale" />
+      <DataSourceFooter />
     </>
   );
 }

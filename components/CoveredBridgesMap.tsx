@@ -11,8 +11,8 @@ interface CoveredBridgesMapProps {
 // Get marker color based on condition
 function getConditionColor(condition: string | null): string {
   if (!condition) return '#94a3b8'; // slate-400
-  if (condition === 'Good') return '#16a34a'; // green-600
-  if (condition === 'Fair') return '#ca8a04'; // yellow-600
+  if (condition === 'Good') return '#17212b'; // green-600
+  if (condition === 'Fair') return '#6b7785'; // yellow-600
   if (condition === 'Poor') return '#ea580c'; // orange-600
   return '#94a3b8';
 }
@@ -143,11 +143,11 @@ export default function CoveredBridgesMap({ bridges, height = 500 }: CoveredBrid
           <p className="text-xs font-semibold text-slate-700 mb-2">Bridge Condition</p>
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#16a34a' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#17212b' }}></span>
               <span className="text-xs text-slate-600">Good</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#ca8a04' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#6b7785' }}></span>
               <span className="text-xs text-slate-600">Fair</span>
             </div>
             <div className="flex items-center gap-2">

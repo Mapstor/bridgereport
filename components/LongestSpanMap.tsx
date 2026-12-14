@@ -13,7 +13,7 @@ function getDesignColor(design: string | undefined): string {
   if (!design) return '#94a3b8'; // slate-400
   if (design.includes('Suspension')) return '#7c3aed'; // violet-600
   if (design.includes('Cable')) return '#2563eb'; // blue-600
-  if (design.includes('Arch')) return '#dc2626'; // red-600
+  if (design.includes('Arch')) return '#c62828'; // red-600
   if (design.includes('Truss')) return '#059669'; // emerald-600
   return '#64748b'; // slate-500
 }
@@ -143,7 +143,7 @@ export default function LongestSpanMap({ bridges, height = 500 }: LongestSpanMap
               <span className="text-xs text-slate-600">Cable-Stayed</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#dc2626' }}></span>
+              <span className="w-4 h-4 rounded-full" style={{ backgroundColor: '#c62828' }}></span>
               <span className="text-xs text-slate-600">Arch</span>
             </div>
             <div className="flex items-center gap-2">

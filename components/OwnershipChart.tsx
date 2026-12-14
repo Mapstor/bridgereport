@@ -14,12 +14,12 @@ const OWNER_COLORS: Record<string, string> = {
   'County Highway Agency': '#8b5cf6',     // purple
   'City/Municipal': '#06b6d4',            // cyan
   'Town/Township': '#14b8a6',             // teal
-  'Federal Highway Administration': '#dc2626', // red
-  'Other Federal': '#ef4444',
-  'National Park Service': '#16a34a',     // green
-  'U.S. Forest Service': '#22c55e',
+  'Federal Highway Administration': '#c62828', // red
+  'Other Federal': '#c62828',
+  'National Park Service': '#17212b',     // green
+  'U.S. Forest Service': '#17212b',
   'Corps of Engineers': '#0891b2',
-  'Bureau of Indian Affairs': '#ca8a04',
+  'Bureau of Indian Affairs': '#6b7785',
   'Bureau of Land Management': '#84cc16',
   'Fish and Wildlife': '#65a30d',
   'State Toll Authority': '#f59e0b',      // amber

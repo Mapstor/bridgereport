@@ -14,11 +14,11 @@ interface StateData {
 
 // Get state fill color based on poor percentage
 function getStateColor(poorPct: number): string {
-  if (poorPct >= 10) return '#ef4444'; // red-500
+  if (poorPct >= 10) return '#c62828'; // red-500
   if (poorPct >= 7) return '#f97316'; // orange-500
-  if (poorPct >= 5) return '#eab308'; // yellow-500
+  if (poorPct >= 5) return '#8a96a3'; // yellow-500
   if (poorPct >= 3) return '#84cc16'; // lime-500
-  return '#22c55e'; // green-500
+  return '#17212b'; // green-500
 }
 
 // State name to abbreviation mapping
@@ -291,7 +291,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
               <div className="flex items-center gap-2">
                 <div className="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-green-500 rounded-full"
+                    className="h-full bg-ink rounded-full"
                     style={{ width: `${(hoveredState.good / hoveredState.total) * 100}%` }}
                   />
                 </div>
@@ -305,7 +305,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
               <div className="flex items-center gap-2">
                 <div className="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-yellow-500 rounded-full"
+                    className="h-full bg-[#8a96a3] rounded-full"
                     style={{ width: `${(hoveredState.fair / hoveredState.total) * 100}%` }}
                   />
                 </div>
@@ -319,7 +319,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
               <div className="flex items-center gap-2">
                 <div className="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-red-500 rounded-full"
+                    className="h-full bg-pencil rounded-full"
                     style={{ width: `${(hoveredState.poor / hoveredState.total) * 100}%` }}
                   />
                 </div>
@@ -340,7 +340,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
           <p className="text-xs font-semibold text-slate-700 mb-2">% Bridges in Poor Condition</p>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-4 h-3 rounded" style={{ backgroundColor: '#22c55e' }}></span>
+              <span className="w-4 h-3 rounded" style={{ backgroundColor: '#17212b' }}></span>
               <span className="text-xs text-slate-600">&lt; 3%</span>
             </div>
             <div className="flex items-center gap-2">
@@ -348,7 +348,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
               <span className="text-xs text-slate-600">3-5%</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-3 rounded" style={{ backgroundColor: '#eab308' }}></span>
+              <span className="w-4 h-3 rounded" style={{ backgroundColor: '#8a96a3' }}></span>
               <span className="text-xs text-slate-600">5-7%</span>
             </div>
             <div className="flex items-center gap-2">
@@ -356,7 +356,7 @@ export default function NationalBridgeMap({ height = 500 }: NationalBridgeMapPro
               <span className="text-xs text-slate-600">7-10%</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-4 h-3 rounded" style={{ backgroundColor: '#ef4444' }}></span>
+              <span className="w-4 h-3 rounded" style={{ backgroundColor: '#c62828' }}></span>
               <span className="text-xs text-slate-600">&gt; 10%</span>
             </div>
           </div>

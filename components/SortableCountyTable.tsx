@@ -64,19 +64,19 @@ function ConditionBar({ good, fair, poor, total }: { good: number; fair: number;
   return (
     <div className="flex rounded overflow-hidden h-5 w-full min-w-[100px]">
       <div
-        className="bg-green-500 flex items-center justify-center text-white text-[10px] font-bold"
+        className="bg-ink flex items-center justify-center text-white text-[10px] font-bold"
         style={{ width: `${gw}%` }}
       >
         {gw > 15 && good.toLocaleString()}
       </div>
       <div
-        className="bg-yellow-500 flex items-center justify-center text-white text-[10px] font-bold"
+        className="bg-[#8a96a3] flex items-center justify-center text-white text-[10px] font-bold"
         style={{ width: `${fw}%` }}
       >
         {fw > 15 && fair.toLocaleString()}
       </div>
       <div
-        className="bg-red-500 flex items-center justify-center text-white text-[10px] font-bold"
+        className="bg-pencil flex items-center justify-center text-white text-[10px] font-bold"
         style={{ width: `${pw}%`, minWidth: pw > 0 ? '20px' : '0' }}
       >
         {pw > 5 && poor}

@@ -16,11 +16,11 @@ interface SingleBridgeMapProps {
 function getMarkerColor(condition: ConditionCategory | null): string {
   switch (condition) {
     case 'good':
-      return '#22c55e';
+      return '#17212b';
     case 'fair':
-      return '#eab308';
+      return '#8a96a3';
     case 'poor':
-      return '#ef4444';
+      return '#c62828';
     default:
       return '#94a3b8';
   }

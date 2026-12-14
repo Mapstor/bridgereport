@@ -4,52 +4,51 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-900 text-slate-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="bg-white text-ink border-t-2 border-ink">
+      <div className="max-w-[1180px] mx-auto px-6 py-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* About Section */}
           <div className="md:col-span-2">
             <div className="flex items-center mb-4">
-              <span className="text-xl font-bold text-white">BridgeReport</span>
-              <span className="text-xl font-bold text-blue-400">.org</span>
+              <span className="font-cond text-[26px] font-bold text-ink">BridgeReport.org</span>
             </div>
-            <p className="text-sm text-slate-400 mb-4">
+            <p className="text-sm text-ink-2 mb-4">
               Comprehensive bridge condition data for America&apos;s 623,218 highway bridges.
               Explore bridge infrastructure by state, county, or location.
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-3">
               Data sourced from the Federal Highway Administration (FHWA) National Bridge Inventory (NBI).
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-cond text-xl font-bold text-ink mb-3">
               Quick Links
             </h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/rankings" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/rankings" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Bridge Rankings
                 </Link>
               </li>
               <li>
-                <Link href="/bridges-near-me" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/bridges-near-me" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Bridges Near Me
                 </Link>
               </li>
               <li>
-                <Link href="/longest-bridges" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/longest-bridges" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Longest Bridges
                 </Link>
               </li>
               <li>
-                <Link href="/oldest-bridges" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/oldest-bridges" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Oldest Bridges
                 </Link>
               </li>
               <li>
-                <Link href="/historic-bridges" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/historic-bridges" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Historic Bridges
                 </Link>
               </li>
@@ -58,22 +57,22 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">
+            <h3 className="font-cond text-xl font-bold text-ink mb-3">
               Company
             </h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/about" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/about" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/methodology" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/methodology" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Methodology
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-sm hover:text-blue-400 transition-colors">
+                <Link href="/contact" className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil">
                   Contact
                 </Link>
               </li>
@@ -82,7 +81,7 @@ export default function Footer() {
                   href="https://www.fhwa.dot.gov/bridge/nbi.cfm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm hover:text-blue-400 transition-colors flex items-center"
+                  className="text-sm underline decoration-1 underline-offset-2 hover:text-pencil flex items-center"
                 >
                   Data Source (FHWA)
                   <svg className="ml-1 h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -95,21 +94,21 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-8 pt-8 border-t border-slate-700">
+        <div className="mt-8 pt-8 border-t border-rule">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-3">
               &copy; {currentYear} BridgeReport.org. All rights reserved.
             </p>
-            <div className="flex items-center gap-4 text-xs text-slate-500">
-              <Link href="/privacy" className="hover:text-blue-400 transition-colors">
+            <div className="flex items-center gap-4 text-xs text-ink-3">
+              <Link href="/privacy" className="underline decoration-1 underline-offset-2 hover:text-pencil">
                 Privacy Policy
               </Link>
-              <span className="text-slate-600">|</span>
-              <Link href="/terms" className="hover:text-blue-400 transition-colors">
+              <span className="text-ink-3">|</span>
+              <Link href="/terms" className="underline decoration-1 underline-offset-2 hover:text-pencil">
                 Terms of Use
               </Link>
             </div>
-            <p className="text-xs text-slate-500 text-center md:text-right">
+            <p className="text-xs text-ink-3 text-center md:text-right">
               Bridge inspection data is typically updated every 24 months. Conditions may have changed.
             </p>
           </div>

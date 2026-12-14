@@ -6,10 +6,10 @@ interface HistoricBridgesMaterialChartProps {
 
 // Get color for material
 function getMaterialColor(material: string): string {
-  if (material.includes('Wood')) return '#854d0e'; // yellow-800 (wood brown)
+  if (material.includes('Wood')) return '#3b4652'; // yellow-800 (wood brown)
   if (material.includes('Masonry')) return '#7c3aed'; // violet-600 (stone purple)
   if (material.includes('Steel')) return '#2563eb'; // blue-600
-  if (material.includes('Iron')) return '#dc2626'; // red-600
+  if (material.includes('Iron')) return '#c62828'; // red-600
   if (material.includes('Concrete')) return '#059669'; // emerald-600
   return '#64748b'; // slate-500
 }

@@ -48,9 +48,9 @@ interface StateBridgeExplorerProps {
 
 function ConditionBadge({ condition }: { condition: 'good' | 'fair' | 'poor' | null }) {
   const classes = {
-    good: 'bg-green-100 text-green-800',
-    fair: 'bg-yellow-100 text-yellow-800',
-    poor: 'bg-red-100 text-red-800',
+    good: 'bg-[#e8ecf0] text-ink',
+    fair: 'bg-[#f1f3f5] text-ink-2',
+    poor: 'bg-[#fbeaea] text-pencil',
     null: 'bg-slate-100 text-slate-600',
   };
   return (
@@ -137,7 +137,7 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-6">
+      <div className="bg-white border-t-2 border-ink p-6">
         <div className="animate-pulse">
           <div className="h-8 w-48 bg-slate-200 rounded mb-4" />
           <div className="h-[400px] bg-slate-100 rounded-lg mb-4" />
@@ -154,14 +154,14 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
 
   if (error || !data) {
     return (
-      <div className="bg-white rounded-xl border border-slate-200 p-6">
+      <div className="bg-white border-t-2 border-ink p-6">
         <p className="text-red-600">{error || 'Failed to load data'}</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+    <div className="bg-white border-t-2 border-ink overflow-hidden">
       {/* Header */}
       <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -170,15 +170,15 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
           </h2>
           <div className="flex items-center gap-3 text-sm">
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-full bg-green-500" />
+              <span className="w-3 h-3 rounded-full bg-ink" />
               {data.stats.good.toLocaleString()} Good
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-full bg-yellow-500" />
+              <span className="w-3 h-3 rounded-full bg-[#8a96a3]" />
               {data.stats.fair.toLocaleString()} Fair
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-3 h-3 rounded-full bg-red-500" />
+              <span className="w-3 h-3 rounded-full bg-pencil" />
               {data.stats.poor.toLocaleString()} Poor
             </span>
           </div>
@@ -195,7 +195,7 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
           stateAbbr={stateAbbr}
         />
         {filteredBridges.length > 5000 && (
-          <div className="absolute bottom-2 left-2 bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">
+          <div className="absolute bottom-2 left-2 bg-[#f1f3f5] text-ink-2 text-xs px-2 py-1 rounded">
             Showing 5,000 of {filteredBridges.length.toLocaleString()} bridges on map
           </div>
         )}
@@ -210,14 +210,14 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
               placeholder="Search by road name, feature crossed, or bridge ID..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-ink focus:border-ink"
             />
           </div>
           <div className="flex gap-2">
             <select
               value={conditionFilter}
               onChange={(e) => setConditionFilter(e.target.value as typeof conditionFilter)}
-              className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-ink"
             >
               <option value="all">All Conditions</option>
               <option value="poor">Poor Only</option>
@@ -250,7 +250,7 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
             {paginatedBridges.map((bridge) => (
               <tr
                 key={bridge.id}
-                className={`hover:bg-slate-50 cursor-pointer ${selectedBridge === bridge.id ? 'bg-blue-50' : ''}`}
+                className={`hover:bg-slate-50 cursor-pointer ${selectedBridge === bridge.id ? 'bg-[#f5f7f9]' : ''}`}
                 onClick={() => handleSelectBridge(bridge.id)}
               >
                 <td className="px-4 py-2 font-mono text-xs text-slate-600">{bridge.id}</td>
@@ -262,7 +262,7 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
                 <td className="px-4 py-2 text-right">
                   <Link
                     href={`/bridge/${stateAbbr.toLowerCase()}/${bridge.id}`}
-                    className="text-blue-600 hover:text-blue-800 text-xs font-medium"
+                    className="text-ink underline hover:text-pencil text-xs font-medium"
                     onClick={(e) => e.stopPropagation()}
                   >
                     Details →
