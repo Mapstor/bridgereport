@@ -1,0 +1,36 @@
+name: Browser check (live site)
+
+on:
+  push:
+    branches: [ci/browser-check]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Base URL
+        default: https://www.bridgereport.org
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright (Chromium, Firefox, WebKit)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Run
+        run: |
+          cp tests/browser-check.mjs /tmp/pw/
+          cd /tmp/pw && node browser-check.mjs "${{ github.event.inputs.base || 'https://www.bridgereport.org' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-shots
+          path: /tmp/pw/browser-shots
+          retention-days: 7
