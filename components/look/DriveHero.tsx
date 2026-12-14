@@ -122,7 +122,7 @@ export default function DriveHero({ miles, feet, fromLabel, toLabel, ariaName }:
         <path d="M20,164v8M200,164v8M380,164v8" stroke="#3b4652" strokeWidth="1.2" />
       </svg>
 
-      <div className="flex justify-between font-cond text-[19px] font-semibold">
+      <div className="flex justify-between gap-3 font-cond text-[15px] font-semibold md:text-[19px]">
         <span>{fromLabel}</span>
         <span>{toLabel}</span>
       </div>
