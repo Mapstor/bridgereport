@@ -2,13 +2,13 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-14 · BRG-006_
-- Step: one page approved 2026-12-14 → building ten pages · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; data-correction and Clarity wave live; redesign in look D starting
-- Last confirmed: BRG-002 NBIFIX — NBI coordinates/dimensions corrected + Near Me endpoint — live (8d9d080); BRG-003 BROWSERS — 30/30 on production — done
-- In flight: BRG-007 LOOKD-TEN on branch preview/longest-bridges-look-d — ten pages by GSC impressions: /bridges-near-me, /state/[abbr] (done), /bridge/[state]/[id] (done), /worst-bridges/[state], /longest-span-bridges, /, /methodology, /covered-bridges, /most-trafficked-bridges, /historic-bridges. Owner approved page 1 (/longest-bridges) 2026-12-14; show him the ten on a preview before merging
-- Next action: finish BRG-007 pages, cross-browser check on the preview build, show owner
-- Waiting on owner: none
+_last update: 2026-12-14 · BRG-008_
+- Step: ten pages on a preview, waiting for the owner's review (page 1 approved 2026-12-14) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
+- Phase: live; data-correction and Clarity wave live; look D on 11 pages in preview
+- Last confirmed: BRG-002 NBIFIX live (8d9d080); PR #3 docs merged 0984770 (production READY); BRG-008 Bing verified + sitemap-index submitted to Bing and GSC
+- In flight: BRG-007 LOOKD-TEN — preview/longest-bridges-look-d (11 pages in look D, not merged); CI lookd-check 60/60 (run 49298528856), preview bridgereport-mhid9knlm READY
+- Next action: owner reviews the preview; on OK merge, check production, then the rest of the templates (city, oldest, rankings, worst-condition, covered-bridges/[state], about/contact/privacy)
+- Waiting on owner: review of the ten-page preview
 - Open questions: author byline (site credits "BridgeReport.org", portfolio standard is Marko Visic)? · Raptive application timing? · project folder / box / port on the Macs?
 
 ## §1 Site card
@@ -18,11 +18,11 @@ _last update: 2026-12-14 · BRG-006_
 - Repo origin · branch: github.com/Mapstor/bridgereport · main
 - Project folder · box project · preview port: ? · ? · ?
 - Stack · Node: Next.js 15 App Router, TypeScript, Tailwind 3, Leaflet/react-leaflet, Recharts · Node 24.x on Vercel
-- Commands: dev `npm run dev` · build `npm run build` (prebuild builds data/cities-index; 8 GB heap) · lint `npm run lint` · cross-browser smoke `tests/browser-check.mjs` (GitHub Actions on branch ci/browser-check, against production)
+- Commands: dev `npm run dev` · build `npm run build` (prebuild builds data/cities-index; 8 GB heap) · lint `npm run lint` · cross-browser smoke `tests/browser-check.mjs` (GitHub Actions on branch ci/browser-check, against production) · look D check `tests/lookd-check.mjs` (Actions on push to preview/**, dev server in the runner; shots force-pushed to branch ci/lookd-shots)
 - Deploy: Vercel project bridgereport (prj_v0cY8tpfQvrUI3teOMpMg3dxJqIK), team marko-visics-projects, auto-deploy from main; previews SSO-protected
-- Analytics / Search Console / Bing / Clarity: GA4 G-X717PR12L8 (property 531399892) · GSC URL-prefix https://www.bridgereport.org/ on moving.data.systems · Bing site added, not verified (codes in app/layout.tsx + public/BingSiteAuth.xml) · Clarity project zsvcwas3lp, custom tags browser_lang / english
+- Analytics / Search Console / Bing / Clarity: GA4 G-X717PR12L8 (property 531399892) · GSC URL-prefix https://www.bridgereport.org/ on moving.data.systems · Bing verified 2026-12-14 (meta tag; codes in app/layout.tsx + public/BingSiteAuth.xml), sitemap-index.xml submitted to Bing and GSC 2026-12-14 · Clarity project zsvcwas3lp, custom tags browser_lang / english
 - Data sources: FHWA NBI 2024 (process_nbi.py → data/); corrections from BTS NTAD NBI feature service (as of 2024-06-27): scripts/fix_nbi_units_coords.py, scripts/fix_nbi_unmatched.py, NBI_FIX_REPORT.md
-- Key paths: app/ routes · components/*Map.tsx (Leaflet) · lib/data.ts · data/ (bridges, states, rankings, cities-index, national.json) · public/spatial-index.json (617,615 rows) · app/api/bridges/nearby · scripts/
+- Key paths: app/ routes · components/look/* (look D kit) · lib/inkmap.ts + scripts/render_ink_maps.py → public/maps/*.webp · scripts/build_page_ids.py → data/meta/page-ids.json · components/*Map.tsx (Leaflet) · lib/data.ts · data/ (bridges, states, rankings, cities-index, national.json) · public/spatial-index.json (617,615 rows) · app/api/bridges/nearby · scripts/
 - Skills in repo: .claude/skills/devlog
 - Design system: DESIGN.md · PRODUCT.md (look D, picked 2026-12-14)
 - Other plans / ledgers: PROJECT_SPEC.md · CC_PROMPTS.md · NBI_FIX_REPORT.md
@@ -34,7 +34,10 @@ _last update: 2026-12-14 · BRG-006_
 - D-03 · 2026-12-14 · NBI corrections come from the BTS NTAD feature service — fhwa.dot.gov refuses GitHub Actions/cloud IPs; same 2024-06-27 release
 - D-04 · 2026-12-14 · Records missing from the source keep exact x10 dimensions but get null coordinates and leave the near-me index — a blank beats a point ~100 mi off
 - D-05 · 2026-12-14 · Sitemap lastmod = CONTENT_LASTMOD in lib/lastmod.ts, bumped only on real content change — request-time "today" taught Google to ignore it
-- D-06 · portfolio rule · Bing/GSC resubmission only at the site's finishing line
+- D-06 · portfolio rule · Bing/GSC resubmission only at the site's finishing line (owner made an exception on 2026-12-14: verify + first sitemap-index submit now)
+- D-07 · 2026-12-14 · Every-bridge maps are pre-rendered WebP (scripts/render_ink_maps.py), poor layer separate and swept in by CSS — 617K points can't be SVG or Leaflet markers
+- D-08 · 2026-12-14 · Near Me links only bridges with a page (hasPage from the API) — most short bridges have no record page
+- D-09 · 2026-12-14 · Ranking pages say what they cover (500 ft and longer; covered = timber truss/arch) instead of implying the whole inventory
 
 ## §3 Rejected — don't re-propose
 - 2026-12-14 · Looks A, B, C as whole looks — owner took B's sheet with A's drive and C's map
@@ -46,16 +49,21 @@ _last update: 2026-12-14 · BRG-006_
 - Never fetch public/spatial-index.json in the browser (44 MB) — use /api/bridges/nearby
 - Rankings JSON are static top-N lists — after any data patch, re-sort and drop outliers (culverts, floating bridges)
 - Vercel runtime logs keep 1 day on Pro; previews are SSO-protected, so CI browser checks run against production
-- Load ratings are metric tonnes in NBI; pages say "tons"
+- Load ratings are metric tonnes in NBI; bridge pages now say metric tons with US tons alongside
+- Rankings most_trafficked, historic_bridges, worst_condition and longest_span hold only bridges of ~500 ft and up (the data/bridges subset) — the pages say so; a rebuild from the full NBI is in §5
+- NBI ADT has miscoded tops (TX IH 35 SB 517,256; NJ Turnpike ext. 470,763; Houston ramps 375,126) — never headline the #1 count
+- After any change to public/spatial-index.json re-run scripts/render_ink_maps.py; after any data change re-run scripts/build_page_ids.py
+- WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
-- [P1] Build look D: /longest-bridges on preview → ten pages → the rest
-- [P1] /longest-bridges title/meta for CTR (US: 46.6K impressions, 0.3% CTR, pos 7; AI Overview answers the query)
+- [P1] Look D: owner review of the ten-page preview → merge → the rest (city, oldest, rankings, worst-condition, covered-bridges/[state], about/contact/privacy)
+- [P1] Rebuild rankings (traffic, historic, worst condition, spans) from the full NBI via NTAD so short bridges count; minimal pages already render ranking records
+- [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
 - [P1] Clarity review of US English sessions (check-in scheduled 2026-12-18)
 - [P1] Fix process_nbi.py parsers (§4) before the next NBI refresh
-- [P1] Finishing line: Bing Verify + GSC submit sitemap-index.xml (old /sitemap.xml now 308s to it)
+- [P1] 2026-12-18: recheck GSC sitemap-index.xml status (showed Couldn't fetch right after submit)
 - [P2] Bot traffic: Singapore 56% and China 6% of GA4 users (0 s engagement) — WAF challenge or GA4 filter
-- [P2] "tons" → metric tons on bridge pages; /longest-bridges <title> still says "Top 500" (list is 495)
+- [P2] Privacy page: mention that Near Me sends a rounded position to the server
 - [P2] Verify page-copy claims against primary sources (e.g. "over 40,000 vehicles daily" on /longest-bridges)
 - [P2] Author identity per raptive-ready (byline, About, Person schema)
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
@@ -86,12 +94,23 @@ _last update: 2026-12-14 · BRG-006_
 - Verified: docs only; no build-affecting change
 - Notes: Impeccable not available in this session; DESIGN.md written by hand from the canvas
 
-## §7 History & archive
-- 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
-- 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
-- 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)
 ### 2026-12-14 · BRG-006 LOOKD-PAGE1 · chat (shell) · done (preview)
 - What: /longest-bridges rebuilt in look D (drive hero, to-scale rows, build-time SVG dot map with 481 linked dots, SE Louisiana close-up, state bars, notes, schedule, all-records table); site header/footer, ranking table and data-source block restyled; Barlow fonts via next/font; new title/description for CTR
 - Files: app/longest-bridges/page.tsx, components/look/*, lib/albers.ts, data/curated/longest-crossings.json, data/geo/se-louisiana-land.json, app/layout.tsx, tailwind.config.ts, app/globals.css, components/Header.tsx, components/Footer.tsx, components/RankingTable.tsx, components/DataSourceFooter.tsx
 - Verified: tsc --noEmit 0; local render 1280/390 no sideways overflow, no page errors, 481 map links; Vercel preview in owner's Chrome at 1512 px: Barlow fonts loaded, drive runs to 24.1, map dots enter on scroll, title set, Clarity loaded; phone width checked locally only (owner's Chrome window would not resize); Safari/Firefox on this page unverified (previews are SSO-protected)
 - Notes: old intro prose with unsourced figures (40,000 vehicles/day, 1969, 18 mi, 17.6 mi) replaced by an inventory-method section; Leaflet map and BridgeLengthComparison no longer used on this page
+### 2026-12-14 · BRG-007 LOOKD-TEN · chat (shell) + Actions · done (preview)
+- What: ten more pages in look D by GSC impressions: /bridges-near-me, /state/[abbr], /bridge/[state]/[id], /worst-bridges/[state], /longest-span-bridges, /, /methodology, /covered-bridges, /most-trafficked-bridges, /historic-bridges. Every-bridge ink maps (617K dots, poor swept in red), Counter odometer, bridge elevation by structure type with the drive (span mode on longest spans), live traffic tally, year-built timeline, range-ring plan; condition palette sitewide (good ink, fair grey, poor red)
+- Integrity fixes on the way: fabricated 5-year bridge trend removed (page + methodology section); county good/fair bars built from state-wide estimates removed; invented Near Me example users and stale national figures removed; Near Me privacy line corrected (rounded position is sent to the server); deck area labelled sq m; load ratings in metric tons; FAQ schema text = visible text; ranking pages state the 500-ft scope; covered = timber truss/arch proxy stated
+- Function: Near Me linked ~60% of results to 404s; /api/bridges/nearby now flags hasPage from data/meta/page-ids.json and the page links only those; Puerto Rico accepted; GU/VI empty bridge sitemaps dropped from the index
+- Files: app/{page,state/[abbr]/page,bridge/[state]/[id]/page,worst-bridges/[state]/page,longest-span-bridges/page,most-trafficked-bridges/page,historic-bridges/page,covered-bridges/page,methodology/page,bridges-near-me/page,sitemap-index.xml/route,api/bridges/nearby/route}.tsx/ts, components/look/*, lib/inkmap.ts, lib/albers.ts, scripts/render_ink_maps.py, scripts/build_page_ids.py, public/maps/*, data/geo/inkmaps.json, data/meta/page-ids.json, data/curated/{longest-spans,historic-names}.json, tests/lookd-check.mjs, .github/workflows/lookd-check.yml
+- Verified: tsc --noEmit 0 (excluding .next dev artefacts); local renders 1280/390, no sideways overflow, no page errors; preview bridgereport-mhid9knlm in owner's Chrome (fonts, sweep + counter, drive, span drive, live tally, pop-in, timeline, Near Me by map click); Actions lookd-check 60/60: 12 pages × Chromium/Firefox/WebKit desktop, iPhone 13 WebKit, Pixel 7 (status, H1 text, 1 h1, no overflow, ink-map images, no page errors); iPhone shots reviewed. Unverified: real iOS Safari device, Near Me geolocation in his Chrome (map click used)
+- Commit: b469b15 and later on preview/longest-bridges-look-d (pushed: yes, not merged)
+### 2026-12-14 · BRG-008 BING-GSC · chat (owner's Chrome) · done
+- What: owner OK'd doing it now. Bing Webmaster: site verified (meta tag 57C4…), sitemap-index.xml submitted (Bing had discovered it via robots.txt, 33.4K URLs). GSC: sitemap-index.xml submitted; showed "Couldn't fetch" right after submit (fetch check from Chrome: index 200 application/xml, 55 child sitemaps 200)
+- Verified: Bing success panel + sitemap list; GSC sitemap row added; recheck GSC status on 2026-12-18 with the Clarity review
+
+## §7 History & archive
+- 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
+- 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
+- 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)
