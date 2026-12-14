@@ -175,11 +175,13 @@ interface Props {
   design: string | null;
   feature: string | null;
   name: string;
+  measure?: 'length' | 'span'; // what the odometer and red dimension measure
+  water?: boolean; // override the guess from the feature name
 }
 
-export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, name }: Props) {
+export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, name, measure = 'length', water: waterProp }: Props) {
   const kind = kindOf(design);
-  const water = overWater(feature);
+  const water = waterProp ?? overWater(feature);
   const L = Math.max(lengthFt, 1);
   const span = maxSpanFt && maxSpanFt > 0 ? Math.min(maxSpanFt, L) : null;
   const whole = !span || span / L > 0.92;
@@ -209,23 +211,48 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
   const m = (L * 0.3048).toFixed(1);
   const showSpan = !whole && span;
   const typeWord = kind === 'culvert' ? 'culvert' : 'bridge';
+  const spanMode = measure === 'span' && !!showSpan;
+  const spanDelay = 0.8 + (6 * (msD - 40)) / 1100;
+  const spanDur = Math.max((6 * mwD) / 1100, 0.6);
 
   return (
     <div className="flex flex-col gap-1">
+      {spanMode && <style>{`@keyframes spanDraw{to{stroke-dashoffset:0}}.spanDimD{stroke-dasharray:${mwD.toFixed(1)};stroke-dashoffset:${mwD.toFixed(1)};animation:spanDraw ${spanDur.toFixed(2)}s linear ${spanDelay.toFixed(2)}s forwards}.spanDimP{stroke-dasharray:${mwP.toFixed(1)};stroke-dashoffset:${mwP.toFixed(1)};animation:spanDraw ${spanDur.toFixed(2)}s linear ${spanDelay.toFixed(2)}s forwards}@media (prefers-reduced-motion:reduce){.spanDimD,.spanDimP{animation:none;stroke-dashoffset:0}}`}</style>}
       <div className="flex flex-wrap items-baseline gap-x-3.5 font-cond font-bold text-pencil">
-        <Counter value={Math.round(L)} name="bridgeLen" duration={6} linear className="text-[56px] leading-none md:text-[88px]" label={`${Math.round(L).toLocaleString('en-US')} feet long`} />
-        <span className="text-[26px] md:text-[34px]">ft long</span>
-        <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{m} m</span>
+        {spanMode ? (
+          <>
+            <Counter value={Math.round(span!)} name="bridgeSpan" duration={spanDur} delay={spanDelay} linear className="text-[56px] leading-none md:text-[88px]" label={`${Math.round(span!).toLocaleString('en-US')}-foot main span`} />
+            <span className="text-[26px] md:text-[34px]">ft main span</span>
+            <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{(span! * 0.3048).toFixed(0)} m · deck {Math.round(L).toLocaleString('en-US')} ft</span>
+          </>
+        ) : (
+          <>
+            <Counter value={Math.round(L)} name="bridgeLen" duration={6} linear className="text-[56px] leading-none md:text-[88px]" label={`${Math.round(L).toLocaleString('en-US')} feet long`} />
+            <span className="text-[26px] md:text-[34px]">ft long</span>
+            <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{m} m</span>
+          </>
+        )}
       </div>
 
       <svg className={s.desk} viewBox="0 0 1180 262" role="img" aria-label={`Side elevation of ${name}, a ${Math.round(L)}-foot ${typeWord}${showSpan ? ` with a ${Math.round(span!)}-foot main span` : ''}; a car drives across while its length is measured`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
-        <path className={s.dim} d="M40,20H1140" stroke="#c62828" strokeWidth="2" fill="none" />
-        <path d="M40,8V128M1140,8V128" stroke="#c62828" strokeWidth="1" strokeDasharray="4 4" />
-        <path d="M40,20l12,-6v12z" fill="#c62828" />
-        <path className={s.end} d="M1140,20l-12,-6v12z" fill="#c62828" />
+        {spanMode ? (
+          <>
+            <path className="spanDimD" d={`M${msD},20H${meD}`} stroke="#c62828" strokeWidth="2" fill="none" />
+            <path d={`M${msD},8V128M${meD},8V128`} stroke="#c62828" strokeWidth="1" strokeDasharray="4 4" />
+            <path d={`M${msD},20l12,-6v12z`} fill="#c62828" />
+            <path className={s.end} d={`M${meD},20l-12,-6v12z`} fill="#c62828" />
+          </>
+        ) : (
+          <>
+            <path className={s.dim} d="M40,20H1140" stroke="#c62828" strokeWidth="2" fill="none" />
+            <path d="M40,8V128M1140,8V128" stroke="#c62828" strokeWidth="1" strokeDasharray="4 4" />
+            <path d="M40,20l12,-6v12z" fill="#c62828" />
+            <path className={s.end} d="M1140,20l-12,-6v12z" fill="#c62828" />
+          </>
+        )}
         <Drawing kind={kind} g={gd} ms={msD} me={meD} water={water} spacing={spacingD} idPrefix="d" />
         <path d="M40,136H1140" stroke="#17212b" strokeWidth="7" fill="none" />
-        {showSpan && (
+        {showSpan && !spanMode && (
           <g>
             <path d={`M${msD},${gd.ground + 52}H${meD}M${msD},${gd.ground + 44}v16M${meD},${gd.ground + 44}v16`} stroke="#17212b" strokeWidth="1.4" />
             <text className={s.svgText} x={(msD + meD) / 2} y={gd.ground + 40} textAnchor="middle" fontFamily="var(--font-barlow), Barlow, sans-serif" fontSize="15" fill="#3b4652">
@@ -239,13 +266,24 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
       </svg>
 
       <svg className={s.phone} viewBox="0 0 400 210" role="img" aria-label={`Side elevation of ${name}`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
-        <path className={s.dimPhone} d="M20,22H380" stroke="#c62828" strokeWidth="2" fill="none" />
-        <path d="M20,10V90M380,10V90" stroke="#c62828" strokeWidth="1" strokeDasharray="4 4" />
-        <path d="M20,22l10,-5v10z" fill="#c62828" />
-        <path className={s.end} d="M380,22l-10,-5v10z" fill="#c62828" />
+        {spanMode ? (
+          <>
+            <path className="spanDimP" d={`M${msP},22H${meP}`} stroke="#c62828" strokeWidth="2" fill="none" />
+            <path d={`M${msP},10V90M${meP},10V90`} stroke="#c62828" strokeWidth="1" strokeDasharray="4 4" />
+            <path d={`M${msP},22l10,-5v10z`} fill="#c62828" />
+            <path className={s.end} d={`M${meP},22l-10,-5v10z`} fill="#c62828" />
+          </>
+        ) : (
+          <>
+            <path className={s.dimPhone} d="M20,22H380" stroke="#c62828" strokeWidth="2" fill="none" />
+            <path d="M20,10V90M380,10V90" stroke="#c62828" strokeWidth="1" strokeDasharray="4 4" />
+            <path d="M20,22l10,-5v10z" fill="#c62828" />
+            <path className={s.end} d="M380,22l-10,-5v10z" fill="#c62828" />
+          </>
+        )}
         <Drawing kind={kind} g={gp} ms={msP} me={meP} water={water} spacing={spacingP} idPrefix="p" />
         <path d="M20,95H380" stroke="#17212b" strokeWidth="6" fill="none" />
-        {showSpan && <path d={`M${msP},${gp.ground + 32}H${meP}M${msP},${gp.ground + 26}v12M${meP},${gp.ground + 26}v12`} stroke="#17212b" strokeWidth="1.3" />}
+        {showSpan && !spanMode && <path d={`M${msP},${gp.ground + 32}H${meP}M${msP},${gp.ground + 26}v12M${meP},${gp.ground + 26}v12`} stroke="#17212b" strokeWidth="1.3" />}
         <g className={s.carPhone}>
           <g transform="translate(20,-40)">{car}</g>
         </g>

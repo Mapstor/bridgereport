@@ -1,0 +1,15 @@
+{
+  "note": "Names for the ten longest main spans. Every figure on the page is read from the NBI records listed here; a crossing filed by two states or as two decks lists every record, and the page takes the longest span among them.",
+  "crossings": [
+    { "name": "Verrazzano-Narrows Bridge", "ids": ["NY-000000005521217", "NY-000000005521218"], "place": "Brooklyn–Staten Island, New York", "water": true },
+    { "name": "Golden Gate Bridge", "ids": ["CA-27 0052"], "place": "San Francisco–Marin, California", "water": true },
+    { "name": "Mackinac Bridge", "ids": ["MI-000000000002456"], "place": "Mackinaw City–St. Ignace, Michigan", "water": true },
+    { "name": "George Washington Bridge", "ids": ["NJ-3822507", "NY-000000005522507", "NJ-3822508", "NY-000000005522508"], "place": "Fort Lee, New Jersey–Manhattan", "water": true },
+    { "name": "Tacoma Narrows Bridges", "ids": ["WA-0003418A0000000", "WA-0016441A0000000"], "place": "Tacoma–Gig Harbor, Washington", "water": true },
+    { "name": "Al Zampa Memorial Bridge (Carquinez)", "ids": ["CA-28 0352L"], "place": "Crockett–Vallejo, California", "water": true },
+    { "name": "Koocanusa Bridge", "ids": ["MT-011401000000046"], "place": "Lake Koocanusa, Montana", "water": true, "caution": "The inventory gives this deck truss a main span almost as long as the whole bridge; the figure is shown as filed." },
+    { "name": "San Francisco–Oakland Bay Bridge, west spans", "ids": ["CA-34 0003"], "place": "San Francisco–Yerba Buena Island, California", "water": true },
+    { "name": "Bronx–Whitestone Bridge", "ids": ["NY-000000005521229"], "place": "The Bronx–Queens, New York", "water": true },
+    { "name": "Delaware Memorial Bridges", "ids": ["DE-1737A056", "DE-1737B056"], "place": "New Castle, Delaware–Pennsville, New Jersey", "water": true }
+  ]
+}

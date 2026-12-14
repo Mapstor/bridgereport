@@ -40,17 +40,22 @@ export default function DotMap({ width, height, statesPath, dots, label, ariaLab
           />
         </a>
       ))}
-      {label && (
-        <g className={s.svgText}>
-          <path d={`M${label.x + 1},${label.y + 2}L${label.x + 7},${label.y + 45}`} stroke="#17212b" strokeWidth="1.2" />
-          <text x={label.x - 21} y={label.y + 63} fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif" fontSize="19" fontWeight="700" fill="#17212b">
-            {label.line1}
-          </text>
-          <text x={label.x - 21} y={label.y + 84} fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif" fontSize="19" fontWeight="700" fill="#c62828">
-            {label.line2}
-          </text>
-        </g>
-      )}
+      {label && (() => {
+        const left = label.x > width * 0.75;
+        const tx = left ? label.x + 21 : label.x - 21;
+        const anchor = left ? 'end' : 'start';
+        return (
+          <g className={s.svgText}>
+            <path d={`M${label.x + 1},${label.y + 2}L${label.x + (left ? -5 : 7)},${label.y + 45}`} stroke="#17212b" strokeWidth="1.2" />
+            <text x={tx} y={label.y + 63} textAnchor={anchor} fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif" fontSize="19" fontWeight="700" fill="#17212b">
+              {label.line1}
+            </text>
+            <text x={tx} y={label.y + 84} textAnchor={anchor} fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif" fontSize="19" fontWeight="700" fill="#c62828">
+              {label.line2}
+            </text>
+          </g>
+        );
+      })()}
     </svg>
   );
 }
