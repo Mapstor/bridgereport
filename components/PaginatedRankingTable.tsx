@@ -52,7 +52,7 @@ function getBridgeDescription(bridge: RankingBridge, descriptionType?: string): 
     case 'condition':
       const labels: Record<number, string> = { 0: 'Failed', 1: 'Imminent Failure', 2: 'Critical', 3: 'Serious' };
       const label = bridge.lowestRating !== null ? labels[bridge.lowestRating] || 'Unknown' : 'Unknown';
-      return `This bridge${location} is rated ${bridge.lowestRating} (${label}) on the federal condition scale.${bridge.yearBuilt ? ` Built in ${bridge.yearBuilt}.` : ''}${bridge.adt ? ` Carries ${formatNumber(bridge.adt)} vehicles daily.` : ''}`;
+      return `This bridge${location} is rated ${bridge.lowestRating} (${label}) on the federal condition scale.${bridge.yearBuilt ? ` Built in ${bridge.yearBuilt}.` : ''}${bridge.status === 'K' ? ' Filed as closed to traffic.' : bridge.status === 'E' ? ' Closed, with a temporary bridge carrying its traffic.' : bridge.adt ? ` Carries ${formatNumber(bridge.adt)} vehicles daily.` : ''}`;
     case 'historic':
       const material = bridge.materialName || 'unknown material';
       const design = bridge.designTypeName || '';

@@ -19,6 +19,7 @@ Record ids are STATE-STRUCTURE_NUMBER, as in the rest of the site. Run from the 
 import csv
 import glob
 import gzip
+import html
 import io
 import json
 import os
@@ -79,9 +80,9 @@ def load(zip_path):
             "state": st,
             "stateName": state_names.get(st, st),
             "countyFips": g(row, "COUNTY_CODE_003").zfill(3),
-            "facilityCarried": g(row, "FACILITY_CARRIED_007"),
-            "featuresIntersected": g(row, "FEATURES_DESC_006A"),
-            "location": g(row, "LOCATION_009"),
+            "facilityCarried": html.unescape(g(row, "FACILITY_CARRIED_007")),
+            "featuresIntersected": html.unescape(g(row, "FEATURES_DESC_006A")),
+            "location": html.unescape(g(row, "LOCATION_009")),
             "lat": round(lat, 6) if lat else None,
             "lon": (round(lon, 6) if st == "GU" else round(-lon, 6)) if lon else None,
             "lowestRating": low,
@@ -104,8 +105,10 @@ def load(zip_path):
 
 def clean(b, extra=None):
     r = {k: v for k, v in b.items() if not k.startswith("_") and k != "lanes"}
-    if b.get("_open") == "K":
-        r["closed"] = True
+    # item 41: A open, B open (posting recommended), D open on temporary shoring, E temporary
+    # bridge carries the traffic while this one is closed, G not yet open, K closed, P/R posted
+    if b.get("_open"):
+        r["status"] = b["_open"]
     if extra:
         r.update(extra)
     return r
@@ -149,6 +152,9 @@ def candidates(recs):
 
 def build(c):
     recs = c["bridges"]
+    for b in recs:  # a few states file HTML entities (&amp;) in text fields
+        for k in ("facilityCarried", "featuresIntersected", "location"):
+            b[k] = html.unescape(b[k] or "")
     this_year = date.today().year
 
     traffic = sorted([b for b in recs if b["adt"] and 0 < b["adt"] < 999999], key=lambda b: -b["adt"])
@@ -172,7 +178,9 @@ def build(c):
     worst_all = sorted([b for b in recs if b["lowestRating"] is not None and b["lowestRating"] <= 3], key=lambda b: (b["lowestRating"], -(b["adt"] or 0)))
     worst = [clean(b) for b in worst_all]
     counts = {f"rating{r}": sum(1 for b in worst_all if b["lowestRating"] == r) for r in range(4)}
-    closed = {f"closed{r}": sum(1 for b in worst_all if b["lowestRating"] == r and b["_open"] == "K") for r in range(4)}
+    def by(codes):
+        return [sum(1 for b in worst_all if b["lowestRating"] == r and b["_open"] in codes) for r in range(4)]
+    status = {"closed": by("K"), "temporary": by("E"), "carrying": by("ABDPR")}
 
     os.makedirs("data/rankings", exist_ok=True)
     dump = lambda name, obj: json.dump(obj, open(f"data/rankings/{name}.json", "w"), separators=(",", ":"))
@@ -180,7 +188,7 @@ def build(c):
     dump("oldest_bridges", oldest)
     dump("historic_bridges", historic)
     dump("worst_condition", worst)
-    dump("worst_condition_stats", {"total": len(worst), **counts, **closed, "closed": sum(closed.values())})
+    dump("worst_condition_stats", {"total": len(worst), **counts, **status})
     yc = c["year_counts"]
     meta = {
         "source": "FHWA National Bridge Inventory 2024, via BTS NTAD",
@@ -196,12 +204,13 @@ def build(c):
         "year_1850": yc.get("1850", yc.get(1850, 0)),
         "year_1849": yc.get("1849", yc.get(1849, 0)),
         "year_1851": yc.get("1851", yc.get(1851, 0)),
+        "year_1860": yc.get("1860", yc.get(1860, 0)),
     }
     dump("rankings_meta", meta)
     print(json.dumps(meta)[:3000])
     for b in traffic[:60]:
         print("adt", b["adt"], b["lanes"], round(b["adt"] / b["lanes"]) if b["lanes"] else None, b["state"], b["facilityCarried"][:24], "|", b["featuresIntersected"][:24])
-    print("traffic floor", floor, "worst", len(worst), counts, closed)
+    print("traffic floor", floor, "worst", len(worst), counts, status)
 
 
 def main():

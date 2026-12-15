@@ -98,7 +98,10 @@ function Index({ items }: { items: { href: string; title: string; text: string }
 export default function Home() {
   const national = getNational();
   const allStates = getAllStates();
-  const worst = getBridgeRanking('worst_condition').slice(0, 10);
+  // lowest-rated first, among bridges the inventory files as carrying traffic (item 41 A, B, D, P, R)
+  const worst = getBridgeRanking('worst_condition')
+    .filter((b) => !!b.status && 'ABDPR'.includes(b.status))
+    .slice(0, 10);
   if (!national) {
     return <p className="p-10 text-ink-2">Error loading national data</p>;
   }
@@ -216,7 +219,15 @@ export default function Home() {
         />
       </Band>
 
-      <Band title="Lowest-rated bridges in the country" lede={<p className="m-0"><TextLink href="/worst-condition-bridges">The full list</TextLink></p>}>
+      <Band
+        title="Lowest-rated bridges still carrying traffic"
+        lede={
+          <p className="m-0">
+            Most bridges rated 0 or 1 are closed or bypassed by a temporary bridge. These are the lowest-rated the inventory files as open or load-posted.{' '}
+            <TextLink href="/worst-condition-bridges">The full list</TextLink>
+          </p>
+        }
+      >
         <div className="overflow-x-auto border-t-2 border-ink">
           <table className={tableClass} style={{ minWidth: 760 }}>
             <thead>
