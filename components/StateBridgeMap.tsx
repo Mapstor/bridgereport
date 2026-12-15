@@ -128,9 +128,7 @@ export default function StateBridgeMap({
               ${bridge.condition || 'N/A'}
             </span>
             <br/>
-            <a href="/bridge/${stateAbbr.toLowerCase()}/${bridge.id}" style="display: inline-block; margin-top: 8px; font-size: 12px; color: #2563eb;">
-              View details →
-            </a>
+            ${(bridge as { hasPage?: boolean }).hasPage === false ? '' : `<a href="/bridge/${stateAbbr.toLowerCase()}/${encodeURIComponent(bridge.id)}" style="display: inline-block; margin-top: 8px; font-size: 12px; color: #17212b; text-decoration: underline;">Open the record</a>`}
           </div>
         `);
       });

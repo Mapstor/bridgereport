@@ -161,10 +161,10 @@ export default function PaginatedRankingTable({
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={handleSearchKeyDown}
               placeholder="Search by road name, crossing, location, or state..."
-              className="w-full px-4 py-2.5 pl-10 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
+              className="w-full px-4 py-2.5 pl-10 text-sm border border-ink focus:outline-none focus:ring-2 focus:ring-ink focus:border-transparent"
             />
             <svg
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -174,7 +174,7 @@ export default function PaginatedRankingTable({
             {searchInput && (
               <button
                 onClick={clearSearch}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink-2"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -184,13 +184,13 @@ export default function PaginatedRankingTable({
           </div>
           <button
             onClick={handleSearch}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+            className="border-2 border-ink bg-ink px-4 py-2 text-[15px] font-semibold text-white hover:border-pencil hover:bg-pencil"
           >
             Search
           </button>
         </div>
         {search && (
-          <p className="text-sm text-slate-500 mt-2">
+          <p className="text-sm text-ink-2 mt-2">
             Found {formatNumber(total)} bridge{total !== 1 ? 's' : ''} matching &ldquo;{search}&rdquo;
           </p>
         )}
@@ -199,17 +199,17 @@ export default function PaginatedRankingTable({
       {/* Loading / Error States */}
       {loading && (
         <div className="py-12 text-center">
-          <div className="inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-2"></div>
-          <p className="text-slate-500">Loading bridges...</p>
+          <div className="inline-block w-8 h-8 border-4 border-ink border-t-transparent rounded-full animate-spin mb-2"></div>
+          <p className="text-ink-2">Loading bridges...</p>
         </div>
       )}
 
       {error && (
         <div className="py-12 text-center">
-          <p className="text-red-600 mb-4">{error}</p>
+          <p className="text-pencil mb-4">{error}</p>
           <button
             onClick={() => fetchBridges(page, search)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            className="border-2 border-ink bg-ink px-4 py-2 font-semibold text-white hover:bg-pencil"
           >
             Retry
           </button>
@@ -221,18 +221,18 @@ export default function PaginatedRankingTable({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="py-3 px-4 text-left font-medium text-slate-600 w-16">Rank</th>
-                  <th className="py-3 px-4 text-left font-medium text-slate-600">Bridge</th>
-                  <th className="py-3 px-4 text-left font-medium text-slate-600">State</th>
-                  <th className="py-3 px-4 text-right font-medium text-slate-600">{valueLabel}</th>
-                  <th className="py-3 px-4 text-center font-medium text-slate-600">Condition</th>
+                <tr className="border-b border-rule bg-white">
+                  <th className="py-3 px-4 text-left font-medium text-ink-2 w-16">Rank</th>
+                  <th className="py-3 px-4 text-left font-medium text-ink-2">Bridge</th>
+                  <th className="py-3 px-4 text-left font-medium text-ink-2">State</th>
+                  <th className="py-3 px-4 text-right font-medium text-ink-2">{valueLabel}</th>
+                  <th className="py-3 px-4 text-center font-medium text-ink-2">Condition</th>
                 </tr>
               </thead>
               <tbody>
                 {bridges.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="py-12 text-center text-slate-500">
+                    <td colSpan={5} className="py-12 text-center text-ink-2">
                       {search ? `No bridges found matching "${search}"` : 'No bridges found'}
                     </td>
                   </tr>
@@ -244,24 +244,24 @@ export default function PaginatedRankingTable({
                   const over = bridge.featuresIntersected || 'Unknown';
 
                   return (
-                    <tr key={bridge.id} className="border-b border-slate-100 hover:bg-slate-50">
-                      <td className="py-3 px-4 font-mono text-slate-500">#{rank}</td>
+                    <tr key={bridge.id} className="border-b border-slate-100 hover:bg-[#f5f7f9]">
+                      <td className="py-3 px-4 font-mono text-ink-2">#{rank}</td>
                       <td className="py-3 px-4">
                         <Link
                           href={`/bridge/${bridge.state.toLowerCase()}/${bridgeSlug}`}
-                          className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
+                          className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil font-semibold"
                         >
                           {bridgeName}
                         </Link>
-                        <p className="text-xs text-slate-500 mt-0.5">over {over}</p>
+                        <p className="text-xs text-ink-2 mt-0.5">over {over}</p>
                         {showDescription && descriptionType && (
-                          <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{getBridgeDescription(bridge, descriptionType)}</p>
+                          <p className="text-sm text-ink-2 mt-1.5 leading-relaxed">{getBridgeDescription(bridge, descriptionType)}</p>
                         )}
                       </td>
                       <td className="py-3 px-4">
                         <Link
                           href={`/state/${bridge.state.toLowerCase()}`}
-                          className="text-slate-600 hover:text-blue-600"
+                          className="text-ink-2 hover:text-pencil underline decoration-1 underline-offset-2"
                         >
                           {bridge.stateName}
                         </Link>
@@ -282,7 +282,7 @@ export default function PaginatedRankingTable({
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between mt-6 px-4">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-2">
                 Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, total)} of{' '}
                 {formatNumber(total)} bridges
               </p>
@@ -290,17 +290,17 @@ export default function PaginatedRankingTable({
                 <button
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
                   disabled={page === 0}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 text-sm font-medium text-ink-2 bg-white border border-ink hover:bg-[#f5f7f9] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Previous
                 </button>
-                <span className="px-4 py-2 text-sm text-slate-600">
+                <span className="px-4 py-2 text-sm text-ink-2">
                   Page {page + 1} of {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
                   disabled={page >= totalPages - 1}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 text-sm font-medium text-ink-2 bg-white border border-ink hover:bg-[#f5f7f9] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Next
                 </button>

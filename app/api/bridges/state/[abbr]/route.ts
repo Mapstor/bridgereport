@@ -1,3 +1,4 @@
+import { hasBridgePage } from '@/lib/pages';
 import { NextRequest, NextResponse } from 'next/server';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -72,6 +73,7 @@ interface BridgePoint {
   facilityCarried: string;
   featuresIntersected: string;
   condition: 'good' | 'fair' | 'poor' | null;
+  hasPage: boolean;
 }
 
 function loadSpatialIndex(): SpatialEntry[] {
@@ -127,6 +129,7 @@ export async function GET(
         facilityCarried: entry[4],
         featuresIntersected: entry[5],
         condition: decodeCondition(entry[6]),
+        hasPage: hasBridgePage(entry[0]),
       });
     }
   }

@@ -155,7 +155,7 @@ export default function MethodologyPage() {
         </PageHead>
 
         <nav aria-label="Contents" className="border-t-2 border-ink">
-          <div className="mx-auto max-w-[900px] px-6 py-8">
+          <div className="mx-auto max-w-[1180px] px-6 py-8">
             <h2 className="m-0 mb-3 font-cond text-[26px] font-bold">Contents</h2>
             <ol className="m-0 grid grid-cols-1 gap-x-10 gap-y-1.5 pl-6 text-lg md:grid-cols-2">
               <li><a href="#data-sources" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">Data Sources</a></li>
@@ -175,7 +175,7 @@ export default function MethodologyPage() {
         </nav>
 
       {/* Content */}
-      <article className="mx-auto max-w-[900px] px-6 pb-12">
+      <article className="mx-auto max-w-[1180px] px-6 pb-12 [&>*]:max-w-[860px]">
         {/* Data Sources */}
         <section id="data-sources" className="mb-12 scroll-mt-24">
           <h2 className="m-0 mb-5 border-t-2 border-ink pt-8 font-cond text-[32px] font-bold leading-tight md:text-[36px]">Data Sources</h2>

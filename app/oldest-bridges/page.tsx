@@ -1,300 +1,218 @@
+import fs from 'fs';
+import path from 'path';
 import dynamicImport from 'next/dynamic';
 import Link from 'next/link';
-import { getBridgeRanking, formatNumber } from '@/lib/data';
-import Breadcrumbs from '@/components/Breadcrumbs';
-import RankingJsonLd from '@/components/RankingJsonLd';
-import OldestBridgesMapWrapper from '@/components/OldestBridgesMapWrapper';
-import DataSourceFooter from '@/components/DataSourceFooter';
 import type { Metadata } from 'next';
+import { getBridgeRanking, formatNumber } from '@/lib/data';
+import { getUsMap } from '@/lib/albers';
+import RankingJsonLd from '@/components/RankingJsonLd';
+import DataSourceFooter from '@/components/DataSourceFooter';
+import Timeline, { type TimelineDot } from '@/components/look/Timeline';
+import DotMap, { type MapDot } from '@/components/look/DotMap';
+import StateBars from '@/components/look/StateBars';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { LineBars } from '@/components/look/Ratings';
+import s from '@/components/look/look.module.css';
+import type { RankingBridge } from '@/types';
 
 const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
-  loading: () => (
-    <div className="animate-pulse space-y-2">
-      <div className="h-10 bg-slate-100 rounded" />
-      {[...Array(10)].map((_, i) => (
-        <div key={i} className="h-14 bg-slate-50 rounded" />
-      ))}
-    </div>
-  ),
+  loading: () => <div className="h-96 animate-pulse bg-[#f5f7f9]" />,
 });
 
+const URL = 'https://www.bridgereport.org/oldest-bridges';
+
 export const metadata: Metadata = {
-  title: 'Oldest Bridges in America — Historic Bridges by Year Built',
+  title: { absolute: 'Oldest Bridges in America: The 500 Oldest Long Highway Bridges' },
   description:
-    'Discover the oldest highway bridges still in use in the United States. Many date back to the 1800s and feature historic masonry and iron construction.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org/oldest-bridges',
-  },
+    'The 500 oldest US highway bridges 500 feet and longer, by year built, from 1848 to 1929: Roebling’s Delaware Aqueduct, the Wheeling Suspension Bridge, the Eads Bridge and more.',
+  alternates: { canonical: URL },
   openGraph: {
     title: 'Oldest Bridges in America',
-    description:
-      'The oldest highway bridges still standing in the United States, ranked by year built.',
+    description: 'The oldest long highway bridges in the United States, on a timeline and a map.',
     type: 'website',
-    url: 'https://www.bridgereport.org/oldest-bridges',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Oldest Bridges in America - BridgeReport.org',
-      },
-    ],
+    url: URL,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Oldest bridges in America - BridgeReport.org' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Oldest Bridges in America',
-    description: 'The oldest highway bridges still standing in the United States, by year built.',
+    description: 'The oldest long highway bridges in the United States, by year built.',
     images: ['/og-image.png'],
   },
 };
 
+const href = (b: { state: string; id: string }) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
+
 export default function OldestBridgesPage() {
   const bridges = getBridgeRanking('oldest_bridges');
+  const N = bridges.length;
+  const names: Record<string, string> = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'curated', 'historic-names.json'), 'utf-8')).names;
+  const nameOf = (b: RankingBridge) => names[b.id] ?? `${b.facilityCarried} over ${b.featuresIntersected}`;
+  const sorted = [...bridges].filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
+  const seen = new Set<string>();
+  const ten = sorted
+    .filter((b) => {
+      const k = names[b.id] ?? b.id;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, 10);
+  const [a, b] = ten;
+  const last = sorted[sorted.length - 1];
+  const pre1900 = sorted.filter((x) => (x.yearBuilt ?? 0) < 1900).length;
+  const from = Math.floor((a.yearBuilt ?? 1840) / 10) * 10;
+  const to = Math.ceil(((last?.yearBuilt ?? 1930) + 1) / 10) * 10;
+  const dots: TimelineDot[] = sorted.map((x) => ({ key: x.id, year: x.yearBuilt as number, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, red: (x.yearBuilt ?? 0) < 1900 }));
+  const count = (key: (x: RankingBridge) => string) =>
+    Object.entries(bridges.reduce<Record<string, number>>((acc, x) => ((acc[key(x)] = (acc[key(x)] ?? 0) + 1), acc), {})).sort((p, q) => q[1] - p[1]);
+  const materials = count((x) => x.materialName || 'Not recorded');
+  const stateCounts = count((x) => x.state);
+  const stateName: Record<string, string> = {};
+  for (const x of bridges) stateName[x.state] = x.stateName;
+  const poor = bridges.filter((x) => x.conditionCategory === 'poor').length;
+  const onRegister = new Set(getBridgeRanking('historic_bridges').map((x) => x.id));
+  const register = bridges.filter((x) => onRegister.has(x.id)).length;
 
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Oldest Bridges' },
-  ];
-
-  // Count by era
-  const pre1850 = bridges.filter(b => b.yearBuilt && b.yearBuilt < 1850).length;
-  const era1850 = bridges.filter(b => b.yearBuilt && b.yearBuilt >= 1850 && b.yearBuilt < 1900).length;
+  const usMap = getUsMap();
+  const off = new Set(['AK', 'HI', 'PR', 'GU', 'VI']);
+  const mapDots: MapDot[] = sorted
+    .map((x, i) => ({ x, i }))
+    .filter(({ x }) => x.lat != null && x.lon != null && !off.has(x.state))
+    .map(({ x, i }) => {
+      const [px, py] = usMap.project(x.lon as number, x.lat as number);
+      return { key: x.id, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, x: px, y: py, r: 3.2, highlight: (x.yearBuilt ?? 0) < 1900, enter: (i / sorted.length) * 70 };
+    })
+    .reverse();
+  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Oldest Bridges' }];
+  const cond = (c: string | null) => (c ? c[0].toUpperCase() + c.slice(1) : '—');
 
   return (
     <>
       <RankingJsonLd
         headline="Oldest Bridges in America"
-        description="The oldest highway bridges still in service in the United States. Many of these historic structures date back to the 1800s and showcase early American engineering."
-        canonicalUrl="https://www.bridgereport.org/oldest-bridges"
-        items={bridges}
-        listName="Oldest Bridges in America"
-        listDescription={`Top ${bridges.length} oldest highway bridges in the United States by year built`}
+        description={`The ${N} oldest US highway bridges 500 feet and longer, by year built.`}
+        canonicalUrl={URL}
+        items={sorted}
+        listName="Oldest long highway bridges in the United States"
+        listDescription={`${N} oldest US highway bridges 500 feet and longer`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}
       />
 
-      {/* Hero Section */}
-      <section className="bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Breadcrumbs items={breadcrumbItems} className="mb-6" />
-
-          <h1 className="text-4xl font-bold mb-4">Oldest Bridges in America</h1>
-
-          <p className="text-xl text-slate-300 mb-8 max-w-3xl">
-            The oldest {formatNumber(bridges.length)} highway bridges still in service in the United States.
-            Many of these historic structures date back to the 1800s and showcase early American engineering.
+      <PageHead
+        crumbs={breadcrumbItems}
+        title={
+          <>
+            The oldest long highway bridges in America date from before the Civil War: {nameOf(a)} ({a.yearBuilt}) and the {nameOf(b).replace(/^the /i, '')} ({b.yearBuilt}).
+          </>
+        }
+        lede={
+          <p className="m-0">
+            This list ranks highway bridges 500 feet and longer by the year built in the 2024 National Bridge Inventory. {pre1900} of the {N} oldest were
+            built before 1900; the list reaches {last.yearBuilt} before it fills up.
           </p>
+        }
+      >
+        <Timeline dots={dots} from={from} to={to} label={{ year: a.yearBuilt as number, text: `${nameOf(a)}, ${a.yearBuilt}` }} />
+        <p className="m-0 text-[15px] text-ink-2">One dot per record, stacked by year built. Red: built before 1900. Select a dot to open its record.</p>
+      </PageHead>
 
-          {/* Stats by Era */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-violet-900/50 border border-violet-700 rounded-lg p-4">
-              <div className="flex items-baseline gap-2">
-                <p className="text-3xl font-bold text-violet-300">{formatNumber(pre1850)}</p>
-                <p className="text-violet-200 text-sm">Before 1850</p>
-              </div>
-              <p className="text-violet-300/70 text-sm mt-1">Stone arches and early wooden covered bridges from the Early Republic era.</p>
-            </div>
-            <div className="bg-purple-800/40 border border-purple-600 rounded-lg p-4">
-              <div className="flex items-baseline gap-2">
-                <p className="text-3xl font-bold text-purple-300">{formatNumber(era1850)}</p>
-                <p className="text-purple-200 text-sm">1850-1899</p>
-              </div>
-              <p className="text-purple-300/70 text-sm mt-1">Cast iron, wrought iron, and early steel bridges from the Industrial Age.</p>
-            </div>
+      <Band title="The ten oldest">
+        <div className="overflow-x-auto border-t-2 border-ink">
+          <table className={tableClass} style={{ minWidth: 820 }}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: '8%' }}>Built</th>
+                <th scope="col" style={{ width: '42%' }}>Bridge</th>
+                <th scope="col" style={{ width: '16%' }}>State</th>
+                <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Length</th>
+                <th scope="col" style={{ width: '12%' }}>Design</th>
+                <th scope="col" style={{ width: '10%' }}>Condition</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ten.map((x) => (
+                <tr key={x.id}>
+                  <td style={{ fontWeight: 700 }}>{x.yearBuilt}</td>
+                  <th scope="row" style={{ fontWeight: 600 }}>
+                    <Link href={href(x)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                      {nameOf(x)}
+                    </Link>
+                    {names[x.id] && <span className="block text-[14px] font-normal text-ink-3">{x.facilityCarried} over {x.featuresIntersected}</span>}
+                  </th>
+                  <td>{x.stateName}</td>
+                  <td style={{ textAlign: 'right' }}>{x.lengthFt ? `${formatNumber(Math.round(x.lengthFt))} ft` : '—'}</td>
+                  <td>{x.designTypeName}</td>
+                  <td style={x.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>{cond(x.conditionCategory)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Band>
+
+      <section className="border-t-2 border-ink">
+        <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 pb-2 pt-10">
+          <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">Where they stand</h2>
+          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">Red dots were built before 1900. Select one to open its record.</p>
+        </div>
+        <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pt-2`}>
+          <DotMap width={usMap.width} height={usMap.height} statesPath={usMap.statesPath} dots={mapDots} ariaLabel={`Map of the contiguous United States with ${mapDots.length} of the oldest long bridges as dots`} />
+          <figcaption className="pb-2 pt-2.5 text-[15px] text-ink-2">{N - mapDots.length} records without coordinates or outside the contiguous states are not drawn.</figcaption>
+        </figure>
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-10 px-6 pb-11 pt-7 md:grid-cols-2">
+          <div className="flex flex-col gap-3.5">
+            <h3 className="m-0 font-cond text-[28px] font-bold">What they are built of</h3>
+            <LineBars rows={materials.slice(0, 6).map(([k, v]) => ({ label: k, value: v }))} />
+          </div>
+          <div className="flex flex-col gap-3.5">
+            <h3 className="m-0 font-cond text-[28px] font-bold">Which states hold them</h3>
+            <StateBars bars={stateCounts.slice(0, 6).map(([st, c], i) => ({ name: stateName[st], href: `/state/${st.toLowerCase()}`, count: c, highlight: i === 0 }))} />
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* About Historic Bridges */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">
-            America&apos;s Oldest Standing Highway Bridges
-          </h2>
-          <div className="prose prose-slate max-w-none">
-            <p className="text-slate-600 leading-relaxed mb-4">
-              The oldest bridges still carrying highway traffic in America date back to the late 18th and early 19th centuries,
-              representing remarkable feats of engineering that have withstood over 150 years of use. These historic structures
-              include stone arch bridges built during the canal era, wooden covered bridges that protected their structural
-              timbers from weather, and early iron bridges from the dawn of the Industrial Revolution. Pennsylvania, with its
-              rich history of turnpikes and canal infrastructure, leads the nation in surviving historic bridges.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              Stone arch bridges from the pre-1850 era remain among the most durable structures ever built. Using locally
-              quarried stone and traditional masonry techniques, these bridges were designed to carry horse-drawn wagons
-              but continue to support modern automobile traffic with minimal modification. Many feature multiple arches
-              spanning rivers and creeks, with abutments and piers that have settled into remarkably stable foundations
-              over the centuries. The oldest examples often served toll roads or connected communities to canal networks.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              Covered bridges represent a uniquely American innovation from the early 1800s. By enclosing the wooden truss
-              structure within a roof and siding, builders extended the lifespan of these bridges from roughly 10-15 years
-              to 80 years or more. Original covered bridges from the 1820s through 1870s survive primarily in New England,
-              Ohio, Indiana, and Oregon. Many are listed on the National Register of Historic Places and maintained as
-              local landmarks, though they continue to carry light vehicle traffic on rural roads.
-            </p>
-            <p className="text-slate-600 leading-relaxed">
-              The transition from wood and stone to metal bridges began in the mid-1800s with cast iron, followed by
-              wrought iron and eventually steel construction. Early iron bridges from the 1850s through 1880s showcased
-              innovative truss designs including the Pratt, Howe, and Whipple configurations. These bridges enabled the
-              railroad expansion that transformed America and many were later adapted for highway use. Understanding
-              bridge ages helps prioritize maintenance and replacement investments, as older structures may require
-              more frequent inspection and specialized preservation techniques.
-            </p>
-          </div>
-        </section>
+      <Band panel title="General notes">
+        <Notes
+          items={[
+            <>
+              <Fig>{pre1900}</Fig> of the {N} were built before 1900.
+            </>,
+            <>
+              <Fig>{register}</Fig> are listed on the National Register of Historic Places; see <TextLink href="/historic-bridges">historic bridges</TextLink>.
+            </>,
+            <>
+              {materials[0][0]} is the most common material, on <Fig>{materials[0][1]}</Fig> of them.
+            </>,
+            <>
+              <Fig>{poor}</Fig> were rated poor at their last inspection.
+            </>,
+          ]}
+        />
+      </Band>
 
-        {/* Interactive Map */}
-        <section className="mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <h2 className="text-xl font-semibold text-slate-900">Bridge Locations</h2>
-            <p className="text-sm text-slate-500">
-              Click markers for bridge details. Showing oldest 1,000 bridges.
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-            <OldestBridgesMapWrapper bridges={bridges} height={500} />
-          </div>
-        </section>
+      <Band title={`All ${N} records`} lede={<p className="m-0">Oldest first, as filed. Search by road, crossing, place or state.</p>}>
+        <RankingTable bridges={sorted} valueColumn="yearBuilt" valueLabel="Built" formatType="year" sortAscending={true} showDescription={true} descriptionType="oldest" />
+      </Band>
 
-        {/* Era Explanation */}
-        <section className="mb-12">
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4">Bridge Eras in America</h2>
-            <div className="grid sm:grid-cols-2 gap-4 text-sm">
-              <div className="flex gap-3">
-                <span className="w-5 h-5 bg-violet-600 rounded-full shrink-0 mt-0.5"></span>
-                <div>
-                  <p className="font-semibold text-slate-900">Pre-1850 — Early Republic</p>
-                  <p className="text-slate-600">Stone arch bridges and early wooden covered bridges. Many built for canals and turnpikes during westward expansion.</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <span className="w-5 h-5 bg-purple-500 rounded-full shrink-0 mt-0.5"></span>
-                <div>
-                  <p className="font-semibold text-slate-900">1850-1899 — Industrial Age</p>
-                  <p className="text-slate-600">Cast and wrought iron bridges, early steel construction. The railroad expansion era drove bridge innovation.</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <span className="w-5 h-5 bg-sky-500 rounded-full shrink-0 mt-0.5"></span>
-                <div>
-                  <p className="font-semibold text-slate-900">1900-1919 — Progressive Era</p>
-                  <p className="text-slate-600">Reinforced concrete introduction and standardized steel designs. Early automobile bridges appeared.</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <span className="w-5 h-5 bg-teal-500 rounded-full shrink-0 mt-0.5"></span>
-                <div>
-                  <p className="font-semibold text-slate-900">1920-1939 — Auto Age</p>
-                  <p className="text-slate-600">Art Deco styling and wider roadways for cars. Early highway system bridges began appearing.</p>
-                </div>
-              </div>
-            </div>
-            <p className="text-slate-500 text-sm mt-4 pt-4 border-t border-slate-100">
-              Pennsylvania leads with many stone arch bridges dating to the early 1800s.
-              Despite their age, many of these bridges continue to serve local communities.
-            </p>
-          </div>
-        </section>
+      <Band title="What this list covers">
+        <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
+          <p className="m-0">
+            The year is the inventory&apos;s year built; a bridge rebuilt later keeps its original year and records the rebuild separately. The list covers
+            bridges 500 feet and longer with full records on this site, so older short bridges, including many stone arches and covered bridges, are not in
+            it yet.
+          </p>
+          <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
+            <TextLink href="/historic-bridges">Historic bridges</TextLink>
+            <TextLink href="/covered-bridges">Covered bridges</TextLink>
+            <TextLink href="/longest-bridges">Longest bridges</TextLink>
+          </p>
+        </div>
+      </Band>
 
-        {/* Full Ranking Table */}
-        <section className="bg-white rounded-xl border border-slate-200 p-6 mb-12">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">
-              All {formatNumber(bridges.length)} Historic Bridges
-            </h2>
-            <p className="text-slate-600">
-              Search by road name, crossing, location, or state. Sorted by oldest first.
-            </p>
-          </div>
-          <RankingTable
-            bridges={bridges}
-            valueColumn="yearBuilt"
-            valueLabel="Year Built"
-            formatType="year"
-            sortAscending={true}
-            showDescription={true}
-            descriptionType="oldest"
-          />
-        </section>
-
-        {/* Quick Links */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">More Bridge Rankings</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/rankings"
-              className="group bg-slate-50 hover:bg-slate-100 rounded-xl p-5 border border-slate-200 hover:border-slate-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-slate-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-slate-300 transition-colors">
-                <svg className="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-slate-700 transition-colors">
-                State Rankings
-              </h3>
-              <p className="text-sm text-slate-500">
-                Compare all 50 states
-              </p>
-            </Link>
-
-            <Link
-              href="/worst-condition-bridges"
-              className="group bg-red-50 hover:bg-red-100 rounded-xl p-5 border border-red-200 hover:border-red-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-red-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-red-300 transition-colors">
-                <svg className="w-5 h-5 text-red-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-red-700 transition-colors">
-                Worst Condition
-              </h3>
-              <p className="text-sm text-slate-500">
-                9,800+ bridges rated 0-3
-              </p>
-            </Link>
-
-            <Link
-              href="/longest-bridges"
-              className="group bg-blue-50 hover:bg-blue-100 rounded-xl p-5 border border-blue-200 hover:border-blue-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-blue-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-300 transition-colors">
-                <svg className="w-5 h-5 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-blue-700 transition-colors">
-                Longest Bridges
-              </h3>
-              <p className="text-sm text-slate-500">
-                By total length in feet
-              </p>
-            </Link>
-
-            <Link
-              href="/most-trafficked-bridges"
-              className="group bg-green-50 hover:bg-green-100 rounded-xl p-5 border border-green-200 hover:border-green-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-300 transition-colors">
-                <svg className="w-5 h-5 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-green-700 transition-colors">
-                Most Trafficked
-              </h3>
-              <p className="text-sm text-slate-500">
-                Highest daily traffic counts
-              </p>
-            </Link>
-          </div>
-        </section>
-
-        <DataSourceFooter />
-      </div>
+      <TitleBlock drawing="Oldest long bridges, U.S." sheet={N} scale="As shown" />
+      <DataSourceFooter />
     </>
   );
 }

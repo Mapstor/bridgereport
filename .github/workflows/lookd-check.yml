@@ -6,6 +6,11 @@ on:
   push:
     branches: ['preview/**']
   workflow_dispatch:
+    inputs:
+      base:
+        description: 'Test this URL instead of a dev server (e.g. https://www.bridgereport.org)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -21,11 +26,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+        if: inputs.base == ''
       - name: Start dev server
+        if: inputs.base == ''
         run: |
           NODE_OPTIONS=--max-old-space-size=6144 nohup npx next dev -p 3000 > dev.log 2>&1 &
           for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000/ && break; sleep 3; done
-          for p in / /longest-bridges /longest-span-bridges /most-trafficked-bridges /historic-bridges /covered-bridges /methodology /bridges-near-me /state/tx /worst-bridges/ia /bridge/la/LA-022600000020407 /bridge/ny/NY-000000005521217; do
+          for p in / /longest-bridges /longest-span-bridges /most-trafficked-bridges /historic-bridges /covered-bridges /methodology /bridges-near-me /state/tx /worst-bridges/ia /bridge/la/LA-022600000020407 /bridge/ny/NY-000000005521217 /city/tx/houston-city /rankings /oldest-bridges /worst-condition-bridges /covered-bridges/pa /about /contact /privacy /terms; do
             curl -s -o /dev/null -w "%{http_code} $p\n" --max-time 300 "http://localhost:3000$p"
           done
       - name: Install Playwright (Chromium, Firefox, WebKit)
@@ -35,8 +42,10 @@ jobs:
       - name: Run
         run: |
           cp tests/lookd-check.mjs /tmp/pw/
-          cd /tmp/pw && node lookd-check.mjs http://localhost:3000
-      - if: always()
+          cd /tmp/pw && node lookd-check.mjs "${BASE:-http://localhost:3000}"
+        env:
+          BASE: ${{ inputs.base }}
+      - if: always() && inputs.base == ''
         run: tail -50 dev.log
       - uses: actions/upload-artifact@v4
         if: always()

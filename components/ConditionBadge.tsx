@@ -6,54 +6,27 @@ interface ConditionBadgeProps {
   showLabel?: boolean;
 }
 
+// Look D: a small square in the condition colour and the word, no pill.
 const conditionConfig = {
-  good: {
-    bg: 'bg-green-100',
-    text: 'text-green-700',
-    border: 'border-green-200',
-    label: 'Good',
-  },
-  fair: {
-    bg: 'bg-yellow-100',
-    text: 'text-yellow-700',
-    border: 'border-yellow-200',
-    label: 'Fair',
-  },
-  poor: {
-    bg: 'bg-red-100',
-    text: 'text-red-700',
-    border: 'border-red-200',
-    label: 'Poor',
-  },
+  good: { text: 'text-ink', square: '#17212b', label: 'Good' },
+  fair: { text: 'text-ink-2', square: '#8a96a3', label: 'Fair' },
+  poor: { text: 'text-pencil', square: '#c62828', label: 'Poor' },
 };
 
 const sizeClasses = {
-  sm: 'px-2 py-0.5 text-xs',
-  md: 'px-2.5 py-1 text-sm',
-  lg: 'px-3 py-1.5 text-base',
+  sm: 'text-[13px]',
+  md: 'text-[15px]',
+  lg: 'text-[17px]',
 };
 
-export default function ConditionBadge({
-  condition,
-  size = 'md',
-  showLabel = true,
-}: ConditionBadgeProps) {
+export default function ConditionBadge({ condition, size = 'md', showLabel = true }: ConditionBadgeProps) {
   if (!condition) {
-    return (
-      <span
-        className={`inline-flex items-center rounded-full border bg-slate-100 text-slate-600 border-slate-200 font-medium ${sizeClasses[size]}`}
-      >
-        {showLabel ? 'Unknown' : '—'}
-      </span>
-    );
+    return <span className={`inline-flex items-center gap-1.5 font-semibold text-ink-3 ${sizeClasses[size]}`}>{showLabel ? 'Unknown' : '—'}</span>;
   }
-
   const config = conditionConfig[condition];
-
   return (
-    <span
-      className={`inline-flex items-center rounded-full border font-medium ${config.bg} ${config.text} ${config.border} ${sizeClasses[size]}`}
-    >
+    <span className={`inline-flex items-center gap-1.5 font-semibold ${config.text} ${sizeClasses[size]}`}>
+      <span aria-hidden="true" className="inline-block h-2 w-2" style={{ background: config.square }} />
       {showLabel ? config.label : condition.charAt(0).toUpperCase()}
     </span>
   );
@@ -61,14 +34,14 @@ export default function ConditionBadge({
 
 /** Get the color class for a poorPct value */
 export function getPoorPctColorClass(poorPct: number): string {
-  if (poorPct < 5) return 'text-green-600';
-  if (poorPct <= 10) return 'text-yellow-600';
-  return 'text-red-600';
+  if (poorPct < 5) return 'text-ink';
+  if (poorPct <= 10) return 'text-ink-2';
+  return 'text-pencil';
 }
 
 /** Get background color class for a poorPct value */
 export function getPoorPctBgClass(poorPct: number): string {
-  if (poorPct < 5) return 'bg-green-50';
-  if (poorPct <= 10) return 'bg-yellow-50';
-  return 'bg-red-50';
+  if (poorPct < 5) return 'bg-white';
+  if (poorPct <= 10) return 'bg-[#f5f7f9]';
+  return 'bg-[#fbeaea]';
 }

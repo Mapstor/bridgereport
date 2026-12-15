@@ -22,6 +22,7 @@ interface BridgePoint {
   facilityCarried: string;
   featuresIntersected: string;
   condition: 'good' | 'fair' | 'poor' | null;
+  hasPage?: boolean;
 }
 
 interface StateBridgesResponse {
@@ -260,13 +261,17 @@ export default function StateBridgeExplorer({ stateAbbr, stateName }: StateBridg
                   <ConditionBadge condition={bridge.condition} />
                 </td>
                 <td className="px-4 py-2 text-right">
-                  <Link
-                    href={`/bridge/${stateAbbr.toLowerCase()}/${bridge.id}`}
-                    className="text-ink underline hover:text-pencil text-xs font-medium"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    Details →
-                  </Link>
+                  {bridge.hasPage !== false ? (
+                    <Link
+                      href={`/bridge/${stateAbbr.toLowerCase()}/${encodeURIComponent(bridge.id)}`}
+                      className="text-ink underline hover:text-pencil text-xs font-medium"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      Open record
+                    </Link>
+                  ) : (
+                    <span className="text-xs text-ink-3">No record page</span>
+                  )}
                 </td>
               </tr>
             ))}

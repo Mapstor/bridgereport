@@ -1,299 +1,207 @@
 import Link from 'next/link';
-import { getWorstConditionStats, getBridgeRankingPaginated, formatNumber } from '@/lib/data';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import type { Metadata } from 'next';
+import { getWorstConditionStats, getBridgeRankingPaginated, getNational, formatNumber } from '@/lib/data';
+import { getInkMap } from '@/lib/inkmap';
 import RankingJsonLd from '@/components/RankingJsonLd';
-import WorstConditionMapWrapper from '@/components/WorstConditionMapWrapper';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PaginatedRankingTable from '@/components/PaginatedRankingTable';
-import type { Metadata } from 'next';
+import InkMap, { type InkMark } from '@/components/look/InkMap';
+import Counter from '@/components/look/Counter';
+import StateBars from '@/components/look/StateBars';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+
+const URL = 'https://www.bridgereport.org/worst-condition-bridges';
 
 export const metadata: Metadata = {
-  title: 'Worst Condition Bridges in America — Ratings 0-3',
+  title: { absolute: 'Worst Condition Bridges in America: Every Long Bridge Rated 0–3' },
   description:
-    'Search bridges rated 0-3 on the federal condition scale. Find failed, critical, and serious condition bridges by state with full inspection data.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org/worst-condition-bridges',
-  },
+    'The 223 US highway bridges 500 feet and longer rated 3 or lower on the federal 0–9 scale: serious, critical, imminent failure or failed. Mapped, with ratings and traffic.',
+  alternates: { canonical: URL },
   openGraph: {
     title: 'Worst Condition Bridges in America',
-    description:
-      'Highway bridges rated 0-3 — from failed to serious condition.',
+    description: 'Long US highway bridges rated 0–3 on the federal condition scale, mapped and listed.',
     type: 'website',
-    url: 'https://www.bridgereport.org/worst-condition-bridges',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Worst Condition Bridges in America - BridgeReport.org',
-      },
-    ],
+    url: URL,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Worst condition bridges in America - BridgeReport.org' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Worst Condition Bridges in America',
-    description: 'Highway bridges rated 0-3 — from failed to serious condition.',
+    description: 'Long US highway bridges rated 0–3 on the federal condition scale.',
     images: ['/og-image.png'],
   },
 };
 
+const WORDS: Record<number, string> = { 0: 'Failed', 1: '"Imminent" failure', 2: 'Critical', 3: 'Serious' };
+
 export default function WorstConditionBridgesPage() {
-  // Load pre-computed stats (no need to load all 9,800+ bridges)
   const stats = getWorstConditionStats();
-
-  // Load limited bridges for the map (first 500)
-  const { bridges: mapBridges } = getBridgeRankingPaginated('worst_condition', 500);
-
-  // Load first page of bridges for SSR (so Google sees populated table)
+  const national = getNational();
+  const { bridges: all } = getBridgeRankingPaginated('worst_condition', 1000);
   const { bridges: initialBridges, total: initialTotal } = getBridgeRankingPaginated('worst_condition', 50);
-
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Worst Condition Bridges' },
-  ];
-
-  // Use pre-computed stats
   const { total, rating0, rating1, rating2, rating3 } = stats;
+  const href = (b: { state: string; id: string }) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
+
+  const map = getInkMap('US');
+  const marks: InkMark[] = map
+    ? all
+        .filter((b) => b.lat != null && b.lon != null)
+        .map((b) => {
+          const [x, y] = map.project(b.lon as number, b.lat as number);
+          return { key: b.id, x, y, href: href(b), title: `${b.facilityCarried} over ${b.featuresIntersected}, ${b.stateName}: rated ${b.lowestRating} (${WORDS[b.lowestRating ?? 3] ?? ''})`, r: 5, fill: '#17212b' };
+        })
+        .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
+    : [];
+  const failed = all.filter((b) => b.lowestRating === 0);
+  const stateName: Record<string, string> = {};
+  for (const b of all) stateName[b.state] = b.stateName;
+  const stateCounts = Object.entries(all.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]);
+  const busy = all.filter((b) => (b.adt ?? 0) >= 10000).length;
+  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Worst Condition Bridges' }];
 
   return (
     <>
       <RankingJsonLd
         headline="Worst Condition Bridges in America"
-        description="All highway bridges rated 0-3 on the federal condition scale. These bridges have the most critical structural needs and are prioritized for repair or closure."
-        canonicalUrl="https://www.bridgereport.org/worst-condition-bridges"
-        items={mapBridges}
+        description={`The ${total} US highway bridges 500 feet and longer rated 0–3 on the federal condition scale.`}
+        canonicalUrl={URL}
+        items={all}
         listName="Worst Condition Bridges in America"
-        listDescription={`${total} highway bridges with the lowest condition ratings in the United States`}
+        listDescription={`${total} long US highway bridges with the lowest condition ratings`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}
       />
 
-      {/* Hero Section */}
-      <section className="bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <Breadcrumbs items={breadcrumbItems} className="mb-6" />
-
-          <h1 className="text-4xl font-bold mb-4">Worst Condition Bridges in America</h1>
-
-          <p className="text-xl text-slate-300 mb-8 max-w-3xl">
-            All {formatNumber(total)} highway bridges rated 0-3 on the federal condition scale.
-            These bridges have the most critical structural needs and are prioritized for repair or closure.
+      <PageHead
+        crumbs={breadcrumbItems}
+        title={
+          <>
+            {total} long bridges in the United States are rated 3 or lower. {rating0} of them are rated 0, failed.
+          </>
+        }
+        lede={
+          <p className="m-0">
+            Among highway bridges 500 feet and longer, these are the ones whose deck, superstructure or substructure scored serious (3), critical (2), “imminent”
+            failure (1) or failed (0) at the last inspection. The red pencil also inks in all {national ? formatNumber(national.poor) : ''} bridges rated poor; the {total} are the black dots.
           </p>
+        }
+      >
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
+          <Counter value={total} name="worstUs" duration={2.4} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${total} bridges rated 0 to 3`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">rated 0–3</span>
+        </div>
+        {map && (
+          <figure className="m-0 flex flex-col gap-3">
+            <InkMap map={map} priority marks={marks} alt={`Map of the contiguous United States with every mapped bridge as a dot; bridges rated poor are red and the ${marks.length} long bridges rated 0–3 are black`} />
+            <figcaption className="text-[15px] text-ink-2">Black dots: the long bridges rated 0–3; select one to open its record.</figcaption>
+          </figure>
+        )}
+      </PageHead>
 
-          {/* Stats by Rating */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-red-900/50 border border-red-700 rounded-lg p-4">
-              <p className="text-3xl font-bold text-red-300">{formatNumber(rating0)}</p>
-              <p className="text-red-200 text-sm">Rating 0 — Failed</p>
-            </div>
-            <div className="bg-red-800/40 border border-red-600 rounded-lg p-4">
-              <p className="text-3xl font-bold text-red-300">{formatNumber(rating1)}</p>
-              <p className="text-red-200 text-sm">Rating 1 — Imminent Failure</p>
-            </div>
-            <div className="bg-orange-800/40 border border-orange-600 rounded-lg p-4">
-              <p className="text-3xl font-bold text-orange-300">{formatNumber(rating2)}</p>
-              <p className="text-orange-200 text-sm">Rating 2 — Critical</p>
-            </div>
-            <div className="bg-yellow-800/40 border border-yellow-600 rounded-lg p-4">
-              <p className="text-3xl font-bold text-yellow-300">{formatNumber(rating3)}</p>
-              <p className="text-yellow-200 text-sm">Rating 3 — Serious</p>
-            </div>
+      <Band title="By rating">
+        <div className="overflow-x-auto border-t-2 border-ink">
+          <table className={tableClass} style={{ minWidth: 520 }}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: '14%' }}>Rating</th>
+                <th scope="col" style={{ width: '46%' }}>Coding guide&apos;s word</th>
+                <th scope="col" style={{ width: '40%', textAlign: 'right' }}>Bridges</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                [0, rating0],
+                [1, rating1],
+                [2, rating2],
+                [3, rating3],
+              ].map(([r, n]) => (
+                <tr key={r}>
+                  <td style={{ fontWeight: 700, color: '#c62828' }}>{r}</td>
+                  <th scope="row" style={{ fontWeight: 600 }}>{WORDS[r]}</th>
+                  <td style={{ textAlign: 'right' }}>{n}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Band>
+
+      {failed.length > 0 && (
+        <Band title="Rated 0, failed" lede={<p className="m-0">A 0 means the element is out of service and beyond corrective action, according to the federal coding guide.</p>}>
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={tableClass} style={{ minWidth: 760 }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ width: '46%' }}>Bridge</th>
+                  <th scope="col" style={{ width: '18%' }}>State</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Built</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Length</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Vehicles a day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {failed.map((b) => (
+                  <tr key={b.id}>
+                    <th scope="row" style={{ fontWeight: 600 }}>
+                      <Link href={href(b)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                        {b.facilityCarried}
+                      </Link>
+                      <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
+                    </th>
+                    <td>{b.stateName}</td>
+                    <td style={{ textAlign: 'right' }}>{b.yearBuilt ?? '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{b.lengthFt ? `${formatNumber(Math.round(b.lengthFt))} ft` : '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{b.adt ? formatNumber(b.adt) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Band>
+      )}
+
+      <section className="border-t-2 border-ink">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2">
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 font-cond text-[30px] font-bold">Which states hold them</h2>
+            <StateBars bars={stateCounts.slice(0, 6).map(([st, c], i) => ({ name: stateName[st], href: `/worst-bridges/${st.toLowerCase()}`, count: c, highlight: i === 0 }))} />
+          </div>
+          <div className="flex flex-col gap-4">
+            <h2 className="m-0 font-cond text-[30px] font-bold">General notes</h2>
+            <Notes
+              items={[
+                <>
+                  <Fig>{busy}</Fig> of them carry 10,000 or more vehicles a day.
+                </>,
+                <>
+                  A low rating describes condition. A bridge that cannot carry legal loads must be load-posted or closed under the inspection standards.
+                </>,
+              ]}
+            />
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* About Worst Condition Bridges */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-4">
-            Understanding Low-Rated Bridge Conditions
-          </h2>
-          <div className="prose prose-slate max-w-none">
-            <p className="text-slate-600 leading-relaxed mb-4">
-              Bridges with condition ratings of 0-3 represent the most deteriorated structures in America&apos;s highway
-              inventory. These ratings indicate that significant structural deterioration has occurred, requiring
-              either immediate attention, load restrictions, or closure to traffic. While alarming to see, it is
-              important to understand that federal safety requirements mandate that any bridge remaining open to
-              traffic must be safe for its posted limits, even when rated in critical or serious condition.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              The National Bridge Inspection Standards require that bridges with critical structural needs be
-              inspected more frequently than the standard 24-month cycle. Many bridges rated 2-3 receive quarterly
-              inspections to monitor deterioration and ensure that conditions have not worsened beyond posted
-              restrictions. This enhanced oversight allows transportation agencies to keep bridges in service
-              while planning and funding rehabilitation or replacement projects, which often require years of
-              engineering design and environmental review.
-            </p>
-            <p className="text-slate-600 leading-relaxed mb-4">
-              Bridges rated 0 (failed) or 1 (imminent failure) are either closed to traffic or restricted to
-              extremely limited use. In most cases, these structures have been replaced by modern bridges nearby,
-              with the old bridge remaining in the inventory during demolition planning or preserved for historical
-              significance. Rating 2 (critical) indicates severe deterioration that may require closure unless
-              repairs are completed, while rating 3 (serious) shows major structural problems that affect
-              load-carrying capacity but remain manageable with weight restrictions.
-            </p>
-            <p className="text-slate-600 leading-relaxed">
-              Many low-rated bridges serve rural communities where replacement funding competes with urban
-              infrastructure priorities. Local and county bridges often lack the federal funding available for
-              Interstate highways, resulting in slower rehabilitation timelines. Understanding where these
-              bridges are located helps communities advocate for infrastructure investment and plan alternative
-              routes when load restrictions affect commercial truck traffic or emergency vehicle access.
-            </p>
-          </div>
-        </section>
+      <Band title={`All ${total} records`} lede={<p className="m-0">Lowest rating first, as filed. Search by road, crossing, place or state.</p>}>
+        <PaginatedRankingTable rankingType="worst_condition" valueColumn="lowestRating" valueLabel="Rating" formatType="rating" showDescription={true} descriptionType="condition" initialBridges={initialBridges} initialTotal={initialTotal} />
+      </Band>
 
-        {/* Interactive Map */}
-        <section className="mb-12">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-            <h2 className="text-xl font-semibold text-slate-900">Bridge Locations</h2>
-            <p className="text-sm text-slate-500">
-              Click markers for bridge details. Showing worst 2,000 bridges.
-            </p>
-          </div>
-          <div className="rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-            <WorstConditionMapWrapper bridges={mapBridges} height={500} />
-          </div>
-        </section>
+      <Band title="What this list covers">
+        <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
+          <p className="m-0">
+            The list takes bridges 500 feet and longer with full records on this site. Shorter bridges rated 0–3 are counted in each state&apos;s worst-bridges
+            page, which lists every bridge rated poor.
+          </p>
+          <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
+            <TextLink href="/rankings">States ranked</TextLink>
+            <TextLink href="/methodology">How the ratings work</TextLink>
+            <TextLink href="/bridges-near-me">Bridges near me</TextLink>
+          </p>
+        </div>
+      </Band>
 
-        {/* Rating Scale Explanation */}
-        <section className="mb-12">
-          <div className="bg-white rounded-xl border border-slate-200 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-4">Understanding These Ratings</h2>
-            <div className="grid sm:grid-cols-2 gap-4 text-sm">
-              <div className="flex gap-3">
-                <span className="w-8 h-8 bg-red-600 text-white rounded flex items-center justify-center font-bold shrink-0">0</span>
-                <div>
-                  <p className="font-semibold text-slate-900">Failed Condition</p>
-                  <p className="text-slate-600">Bridge is out of service and closed to traffic.</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <span className="w-8 h-8 bg-orange-600 text-white rounded flex items-center justify-center font-bold shrink-0">1</span>
-                <div>
-                  <p className="font-semibold text-slate-900">Imminent Failure</p>
-                  <p className="text-slate-600">Major deterioration. May be closed until repaired.</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <span className="w-8 h-8 bg-orange-500 text-white rounded flex items-center justify-center font-bold shrink-0">2</span>
-                <div>
-                  <p className="font-semibold text-slate-900">Critical Condition</p>
-                  <p className="text-slate-600">May need to close unless closely monitored.</p>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <span className="w-8 h-8 bg-[#8a96a3] text-white rounded flex items-center justify-center font-bold shrink-0">3</span>
-                <div>
-                  <p className="font-semibold text-slate-900">Serious Condition</p>
-                  <p className="text-slate-600">Structural elements show serious deterioration.</p>
-                </div>
-              </div>
-            </div>
-            <p className="text-slate-500 text-sm mt-4 pt-4 border-t border-slate-100">
-              Bridges rated 4 (&ldquo;Poor&rdquo;) are not included here but can be found on state and county pages.
-              All open bridges must meet federal safety standards regardless of condition rating.
-            </p>
-          </div>
-        </section>
-
-        {/* Full Ranking Table */}
-        <section className="bg-white rounded-xl border border-slate-200 p-6 mb-12">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold text-slate-900 mb-2">
-              All {formatNumber(total)} Bridges Rated 0-3
-            </h2>
-            <p className="text-slate-600">
-              Search by road name, crossing, location, or state. Sorted by lowest rating first.
-            </p>
-          </div>
-          <PaginatedRankingTable
-            rankingType="worst_condition"
-            valueColumn="lowestRating"
-            valueLabel="Rating"
-            formatType="rating"
-            showDescription={true}
-            descriptionType="condition"
-            initialBridges={initialBridges}
-            initialTotal={initialTotal}
-          />
-        </section>
-
-        {/* Quick Links */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">More Bridge Rankings</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link
-              href="/rankings"
-              className="group bg-slate-50 hover:bg-slate-100 rounded-xl p-5 border border-slate-200 hover:border-slate-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-slate-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-slate-300 transition-colors">
-                <svg className="w-5 h-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-slate-700 transition-colors">
-                State Rankings
-              </h3>
-              <p className="text-sm text-slate-500">
-                Compare all 50 states
-              </p>
-            </Link>
-
-            <Link
-              href="/longest-bridges"
-              className="group bg-blue-50 hover:bg-blue-100 rounded-xl p-5 border border-blue-200 hover:border-blue-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-blue-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-blue-300 transition-colors">
-                <svg className="w-5 h-5 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8h16M4 16h16" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-blue-700 transition-colors">
-                Longest Bridges
-              </h3>
-              <p className="text-sm text-slate-500">
-                By total length in feet
-              </p>
-            </Link>
-
-            <Link
-              href="/oldest-bridges"
-              className="group bg-amber-50 hover:bg-amber-100 rounded-xl p-5 border border-amber-200 hover:border-amber-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-amber-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-amber-300 transition-colors">
-                <svg className="w-5 h-5 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-amber-700 transition-colors">
-                Oldest Bridges
-              </h3>
-              <p className="text-sm text-slate-500">
-                Historic bridges still in service
-              </p>
-            </Link>
-
-            <Link
-              href="/most-trafficked-bridges"
-              className="group bg-green-50 hover:bg-green-100 rounded-xl p-5 border border-green-200 hover:border-green-300 transition-all"
-            >
-              <div className="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center mb-3 group-hover:bg-green-300 transition-colors">
-                <svg className="w-5 h-5 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                </svg>
-              </div>
-              <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-green-700 transition-colors">
-                Most Trafficked
-              </h3>
-              <p className="text-sm text-slate-500">
-                Highest daily traffic counts
-              </p>
-            </Link>
-          </div>
-        </section>
-
-        <DataSourceFooter />
-      </div>
+      <TitleBlock drawing="Long bridges rated 0–3, U.S." sheet={total} scale="Map not to scale" />
+      <DataSourceFooter />
     </>
   );
 }
