@@ -8,14 +8,17 @@ and longer) from the whole 2024 National Bridge Inventory:
   worst_condition.json   every bridge whose lowest of deck/super/sub/culvert is 0-3
   worst_condition_stats.json, rankings_meta.json
 
-Input: the zip from scripts/fetch_nbi_ntad.py run with
+Two stages: run on the zip from scripts/fetch_nbi_ntad.py, it writes nbi_candidates.json.gz
+(every record any list could use) and then the lists; run on that .json.gz, it rebuilds the
+lists without refetching. Fetch with
   NBI_EXTRA=FACILITY_CARRIED_007,FEATURES_DESC_006A,LOCATION_009,COUNTY_CODE_003,YEAR_BUILT_027,
-            ADT_029,YEAR_ADT_030,HISTORY_037,DECK_COND_058,SUPERSTRUCTURE_COND_059,
+            ADT_029,YEAR_ADT_030,HISTORY_037,LANES_ON_028A,OPEN_CLOSED_POSTED_041,DECK_COND_058,SUPERSTRUCTURE_COND_059,
             SUBSTRUCTURE_COND_060,CULVERT_COND_062,STRUCTURE_KIND_043A,STRUCTURE_TYPE_043B
 Record ids are STATE-STRUCTURE_NUMBER, as in the rest of the site. Run from the repo root.
 """
 import csv
 import glob
+import gzip
 import io
 import json
 import os
@@ -90,6 +93,8 @@ def load(zip_path):
             "designTypeName": DESIGN.get(g(row, "STRUCTURE_TYPE_043B").zfill(2), "Unknown"),
             "lengthFt": round(length * FT, 1) if length else None,
             "maxSpanFt": round(span * FT, 1) if span else None,
+            "lanes": int(g(row, "LANES_ON_028A")) if g(row, "LANES_ON_028A").isdigit() else None,
+            "_open": g(row, "OPEN_CLOSED_POSTED_041").upper(),
             "_hist": g(row, "HISTORY_037"),
             "_sn": sn,
         })
@@ -98,28 +103,76 @@ def load(zip_path):
 
 
 def clean(b, extra=None):
-    r = {k: v for k, v in b.items() if not k.startswith("_")}
+    r = {k: v for k, v in b.items() if not k.startswith("_") and k != "lanes"}
+    if b.get("_open") == "K":
+        r["closed"] = True
     if extra:
         r.update(extra)
     return r
 
 
-def main():
-    recs = load(sys.argv[1])
+# A lane at capacity carries about 2,400 vehicles an hour (Highway Capacity Manual base
+# capacity for a freeway lane); 24 hours of that is 57,600. A record whose daily count is
+# higher than that per lane on the structure cannot be a count of that bridge's traffic.
+LANE_DAY_MAX = 2400 * 24
+# Year built earlier than the material came into bridge use: the record most likely carries
+# an earlier crossing's date. Steel and concrete highway bridges begin in the 1870s,
+# prestressed concrete in the US in 1950 (Walnut Lane Bridge, Philadelphia); the bounds leave margin.
+MATERIAL_FROM = {"Steel": 1870, "Steel Continuous": 1870, "Concrete": 1870, "Concrete Continuous": 1870,
+                 "Prestressed Concrete": 1940, "Prestressed Concrete Continuous": 1940}
+
+
+def plausible_year(b):
+    start = MATERIAL_FROM.get(b["materialName"])
+    return start is None or b["yearBuilt"] >= start
+
+
+def candidates(recs):
+    """Every record any list could use, so the lists can be rebuilt without refetching."""
+    this_year = date.today().year
+    keep = {}
+    for b in sorted([b for b in recs if b["adt"] and 0 < b["adt"] < 999999], key=lambda b: -b["adt"])[:6000]:
+        keep[b["id"]] = b
+    for b in sorted([b for b in recs if b["yearBuilt"] and 1600 <= b["yearBuilt"] <= this_year], key=lambda b: b["yearBuilt"])[:6000]:
+        keep[b["id"]] = b
+    for b in recs:
+        if b["_hist"] == "1" or (b["lowestRating"] is not None and b["lowestRating"] <= 3):
+            keep[b["id"]] = b
+    years = {}
+    for b in recs:
+        if b["yearBuilt"]:
+            years[b["yearBuilt"]] = years.get(b["yearBuilt"], 0) + 1
+    return {"records": len(recs), "historic_total": sum(1 for b in recs if b["_hist"] == "1"),
+            "with_adt": sum(1 for b in recs if b["adt"] and 0 < b["adt"] < 999999),
+            "year_counts": years, "bridges": list(keep.values())}
+
+
+def build(c):
+    recs = c["bridges"]
     this_year = date.today().year
 
     traffic = sorted([b for b in recs if b["adt"] and 0 < b["adt"] < 999999], key=lambda b: -b["adt"])
-    most = [clean(b) for b in traffic[:500]]
+    over_lanes = [b for b in traffic if b["lanes"] and b["adt"] / b["lanes"] > LANE_DAY_MAX]
+    bad = {b["id"] for b in over_lanes}
+    most = [clean(b) for b in traffic if b["id"] not in bad][:500]
+    floor = most[-1]["adt"]
+    dropped_traffic = [b for b in over_lanes if b["adt"] >= floor]
 
     dated = sorted([b for b in recs if b["yearBuilt"] and 1600 <= b["yearBuilt"] <= this_year], key=lambda b: (b["yearBuilt"], -(b["adt"] or 0)))
-    oldest = [clean(b) for b in dated[:500]]
+    ok_dated = [b for b in dated if plausible_year(b)]
+    oldest = [clean(b) for b in ok_dated[:500]]
+    last_year = oldest[-1]["yearBuilt"]
+    dropped_old = [b for b in dated if not plausible_year(b) and b["yearBuilt"] <= last_year]
 
     register = [b for b in dated if b["_hist"] == "1"]
-    historic = [clean(b, {"historical": "1", "historicalName": "On National Register of Historic Places", "structureNumber": b["_sn"]}) for b in register[:500]]
+    ok_register = [b for b in register if plausible_year(b)]
+    historic = [clean(b, {"historical": "1", "historicalName": "On National Register of Historic Places", "structureNumber": b["_sn"]}) for b in ok_register[:500]]
+    dropped_hist = [b for b in register if not plausible_year(b) and b["yearBuilt"] <= historic[-1]["yearBuilt"]]
 
     worst_all = sorted([b for b in recs if b["lowestRating"] is not None and b["lowestRating"] <= 3], key=lambda b: (b["lowestRating"], -(b["adt"] or 0)))
     worst = [clean(b) for b in worst_all]
     counts = {f"rating{r}": sum(1 for b in worst_all if b["lowestRating"] == r) for r in range(4)}
+    closed = {f"closed{r}": sum(1 for b in worst_all if b["lowestRating"] == r and b["_open"] == "K") for r in range(4)}
 
     os.makedirs("data/rankings", exist_ok=True)
     dump = lambda name, obj: json.dump(obj, open(f"data/rankings/{name}.json", "w"), separators=(",", ":"))
@@ -127,21 +180,40 @@ def main():
     dump("oldest_bridges", oldest)
     dump("historic_bridges", historic)
     dump("worst_condition", worst)
-    dump("worst_condition_stats", {"total": len(worst), **counts})
+    dump("worst_condition_stats", {"total": len(worst), **counts, **closed, "closed": sum(closed.values())})
+    yc = c["year_counts"]
     meta = {
         "source": "FHWA National Bridge Inventory 2024, via BTS NTAD",
-        "built": date.today().isoformat(),
-        "records": len(recs),
-        "historic_total": len(register),
-        "with_adt": len(traffic),
-        "dated": len(dated),
+        "records": c["records"],
+        "with_adt": c["with_adt"],
+        "traffic_lane_day_max": LANE_DAY_MAX,
+        "traffic_dropped": len(dropped_traffic),
+        "traffic_dropped_examples": [[b["id"], b["adt"], b["lanes"], b["facilityCarried"]] for b in dropped_traffic[:12]],
+        "historic_total": c["historic_total"],
+        "historic_dropped": len(dropped_hist),
+        "oldest_dropped": len(dropped_old),
+        "oldest_dropped_by_material": {m: sum(1 for b in dropped_old if b["materialName"] == m) for m in sorted({b["materialName"] for b in dropped_old})},
+        "year_1850": yc.get("1850", yc.get(1850, 0)),
+        "year_1849": yc.get("1849", yc.get(1849, 0)),
+        "year_1851": yc.get("1851", yc.get(1851, 0)),
     }
     dump("rankings_meta", meta)
-    print(json.dumps(meta))
-    print("top traffic:", [(b["id"], b["adt"], b["facilityCarried"]) for b in most[:8]])
-    print("oldest:", [(b["id"], b["yearBuilt"], b["facilityCarried"], b["featuresIntersected"]) for b in oldest[:12]])
-    print("historic oldest:", [(b["id"], b["yearBuilt"], b["facilityCarried"]) for b in historic[:6]])
-    print("worst:", len(worst), counts)
+    print(json.dumps(meta)[:3000])
+    for b in traffic[:60]:
+        print("adt", b["adt"], b["lanes"], round(b["adt"] / b["lanes"]) if b["lanes"] else None, b["state"], b["facilityCarried"][:24], "|", b["featuresIntersected"][:24])
+    print("traffic floor", floor, "worst", len(worst), counts, closed)
+
+
+def main():
+    src = sys.argv[1]
+    if src.endswith(".zip"):
+        c = candidates(load(src))
+        with gzip.open("nbi_candidates.json.gz", "wt") as fh:
+            json.dump(c, fh, separators=(",", ":"))
+        print(f"{len(c['bridges']):,} candidate records written")
+    else:
+        c = json.load(gzip.open(src, "rt"))
+    build(c)
 
 
 if __name__ == "__main__":
