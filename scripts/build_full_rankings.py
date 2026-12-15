@@ -12,7 +12,7 @@ Two stages: run on the zip from scripts/fetch_nbi_ntad.py, it writes nbi_candida
 (every record any list could use) and then the lists; run on that .json.gz, it rebuilds the
 lists without refetching. Fetch with
   NBI_EXTRA=FACILITY_CARRIED_007,FEATURES_DESC_006A,LOCATION_009,COUNTY_CODE_003,YEAR_BUILT_027,
-            ADT_029,YEAR_ADT_030,HISTORY_037,LANES_ON_028A,OPEN_CLOSED_POSTED_041,DECK_COND_058,SUPERSTRUCTURE_COND_059,
+            ADT_029,YEAR_ADT_030,HISTORY_037,TRAFFIC_LANES_ON_028A,OPEN_CLOSED_POSTED_041,DECK_COND_058,SUPERSTRUCTURE_COND_059,
             SUBSTRUCTURE_COND_060,CULVERT_COND_062,STRUCTURE_KIND_043A,STRUCTURE_TYPE_043B
 Record ids are STATE-STRUCTURE_NUMBER, as in the rest of the site. Run from the repo root.
 """
@@ -93,7 +93,7 @@ def load(zip_path):
             "designTypeName": DESIGN.get(g(row, "STRUCTURE_TYPE_043B").zfill(2), "Unknown"),
             "lengthFt": round(length * FT, 1) if length else None,
             "maxSpanFt": round(span * FT, 1) if span else None,
-            "lanes": int(g(row, "LANES_ON_028A")) if g(row, "LANES_ON_028A").isdigit() else None,
+            "lanes": int(g(row, "TRAFFIC_LANES_ON_028A")) if g(row, "TRAFFIC_LANES_ON_028A").isdigit() else None,
             "_open": g(row, "OPEN_CLOSED_POSTED_041").upper(),
             "_hist": g(row, "HISTORY_037"),
             "_sn": sn,
