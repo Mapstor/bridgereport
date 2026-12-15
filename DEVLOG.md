@@ -2,13 +2,13 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-14 · BRG-010_
-- Step: ten pages live (PR #4, 2026-12-14) · the rest on preview/look-d-rest, waiting for the owner's review · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; look D live on 11 page types; remaining types (city, rankings, oldest, worst condition, covered by state, about, contact, privacy, terms, 404) on preview
-- Last confirmed: BRG-009 MERGE4 — PR #4 merged 251ace3, production READY, lookd-check against www.bridgereport.org 60/60
-- In flight: BRG-010 LOOKD-REST — branch preview/look-d-rest (not merged); lookd-check 110/110 (22 pages × 5 setups), iPhone shots reviewed
-- Next action: owner reviews the preview of the rest; on OK merge PR, check production; then frozen-until date and rankings rebuild (§5)
-- Waiting on owner: review of preview/look-d-rest
+_last update: 2026-12-15 · BRG-011_
+- Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
+- Phase: live; look D on every page type except /embed/*
+- Last confirmed: BRG-011 MERGE5 — PR #5 merged aba756b, production READY, lookd-check against www.bridgereport.org 110/110
+- In flight: none
+- Next action: rebuild the traffic, historic, span and worst-condition rankings from the full NBI (§5 P1); then anti-slop prose pass and sourcing check on page copy; then freeze
+- Waiting on owner: About-page headshot (optional)
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
 ## §1 Site card
@@ -56,7 +56,6 @@ _last update: 2026-12-14 · BRG-010_
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
-- [P1] Look D: owner review of preview/look-d-rest → merge
 - [P3] Embed widgets (/embed/*) still in the old look
 - [P1] Rebuild rankings (traffic, historic, worst condition, spans) from the full NBI via NTAD so short bridges count; minimal pages already render ranking records
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
@@ -119,6 +118,10 @@ _last update: 2026-12-14 · BRG-010_
 - Function: city and state bridge lists linked every bridge, most of which have no page (Houston sample 9/40 404); lib/pages.ts + hasPage in /api/bridges/state and /api/cities make lists link only real pages
 - Verified: tsc 0 (excluding .next); local renders 1280/390, no sideways overflow or page errors; Actions lookd-check 110/110 (22 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7) and iPhone shots reviewed; timeline made sideways-scrollable on phones after the review (labels were ~5 px)
 - Commit: preview/look-d-rest (pushed: yes)
+
+### 2026-12-15 · BRG-011 MERGE5 · chat (shell) · live
+- What: owner approved the rest; PR #5 merged (aba756b); production build READY
+- Verified: lookd-check workflow_dispatch against https://www.bridgereport.org 110/110 (run 49514240407: 22 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7); in owner's Chrome 14 URLs 200 (404 page 404), Houston city links 30/30 resolve, Barlow loaded, Clarity loaded, no sideways scroll
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
