@@ -161,8 +161,8 @@ _last update: 2026-12-16 · BRG-016_
 - What: whole site rebuilt from the 2025 release: raw fields fetched by nbi-2025-raw workflow (run 49770858770, 624,193 rows); process_nbi.py parser fixes; new scripts refresh_nbi.sh, carry_pages.py, build_spatial_index.py; covered list now from process_nbi (419); Guam pages removed; 2024 → 2025 in copy, metadata, OG images, embeds; Methodology/About describe one release
 - Numbers: 624,193 bridges (was 623,218), poor 41,685 = 6.7% (was 42,080 = 6.8%), oldest 1697, newest 2025; full pages 24,955 (was 24,817); page ids 70,080 (was 67,341); spatial index 622,772 rows
 - URLs: of 67,341 old page ids, 4,960 left the lists: 2,833 kept as minimal pages + 18 full, 2,109 left the inventory → 841 308 redirects to replacements (782 replacements given a page), 1,268 404; 146 city pages gone
-- Verified: tsc 0; national lists identical to PR #7 (worst stats equal, list files unchanged); curated longest crossings and spans all present with the same lengths; dev renders /, /state/pa, a retained page, /worst-condition-bridges at 390/1280 with no sideways scroll or page errors; /bridge/in/IN-1200059 308 → IN-1200182; /state/gu 404; unverified: cross-browser CI (pending)
-- Commit: data/nbi-2025 (pushed: yes)
+- Verified: tsc 0; national lists identical to PR #7 (worst stats equal, list files unchanged); curated longest crossings and spans all present with the same lengths; dev renders /, /state/pa, a retained page, /worst-condition-bridges at 390/1280 with no sideways scroll or page errors; /bridge/in/IN-1200059 308 → IN-1200182; /state/gu 404; Vercel preview (dpl_HttRrXAHtoGyRj6Cipko7RmeYD5D) READY and checked in owner's Chrome: retained page 200, redirect, nearby API, counts; lookd-check run 49775462347 on preview/nbi-2025 110/110
+- Commit: data/nbi-2025 (pushed: yes), PR #9; not merged
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
