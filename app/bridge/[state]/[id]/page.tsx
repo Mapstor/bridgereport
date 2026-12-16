@@ -36,7 +36,7 @@ export async function generateMetadata({
   const features = bridge.featuresIntersected;
   const known = commonName(bridge.id);
   const shortTitle = known
-    ? `${known} (${facility}) | ${bridge.stateName}`
+    ? `${known}, NBI record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()} | ${bridge.stateName}`
     : features
       ? `${facility} over ${features} | ${bridge.stateName}`
       : `${facility} | ${bridge.stateName}`;
@@ -382,13 +382,13 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
     { label: 'Home', href: '/' },
     { label: bridge.stateName, href: `/state/${st}` },
     ...(countyName ? [{ label: countyName }] : []),
-    { label: bridge.facilityCarried || 'Bridge' },
+    { label: known ?? (bridge.facilityCarried || 'Bridge') },
   ];
   const faq = bridgeFaq(bridge, countyName, known);
   return (
     <>
       <MinimalBridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} state={state} id={id} />
-      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? filed : null} />}>
+      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
         {bridge.lengthFt ? (
           <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt ?? null} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
         ) : null}
@@ -472,7 +472,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
     { label: 'Home', href: '/' },
     { label: bridge.stateName, href: `/state/${st}` },
     ...(countyName ? [{ label: countyName }] : []),
-    { label: bridge.facilityCarried || 'Bridge' },
+    { label: known ?? (bridge.facilityCarried || 'Bridge') },
   ];
   const faq = bridgeFaq(bridge, countyName, known);
   const r = (v: string | null) => (v != null && /^\d$/.test(v) ? Number(v) : null);
@@ -492,7 +492,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
   return (
     <>
       <BridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} state={state} id={id} />
-      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? filed : null} />}>
+      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
         {bridge.lengthFt ? (
           <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
         ) : null}

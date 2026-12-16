@@ -2,7 +2,7 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-16 · BRG-020_
+_last update: 2026-12-16 · BRG-021_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
 - Last confirmed: BRG-019 MERGE10 — PR #10 (Raptive readiness) merged b6ac805
@@ -184,6 +184,10 @@ _last update: 2026-12-16 · BRG-020_
 ### 2026-12-16 · BRG-020 READ30 · chat (shell) · done (branch)
 - What: Terms → Slovenian law, Maribor court, no arbitration/class waiver/jury clauses; Claude read the 30 review pages (prose of each, built HTML) and fixed: famous bridge pages showed only the filed road name (Golden Gate = "U.S. HIGHWAY 101 over GOLDEN GATE-SAN FRAN BAY", Verrazzano = "RTE I278 over 907C…") → common names (lib/names.ts); design names read "movable - bascule", "arch - deck", "truss - thru" → bascule, deck arch, through truss; metric lengths without separators (38791.6 m) → 38,791.6 m; "1 have no usable coordinates" → has; home card "495 longest" → 500, covered card claimed the inventory lists covered bridges → timber truss/arch wording, "Inspectors file a record" → States; longest-span lede "inventory has 500 bridges with spans ≥ 520 ft" → the 500 longest are all ≥ 520 ft
 - Verified: tsc 0; FAQ guard JSON-LD = visible on 5 bridge pages; Googlebot head title "Golden Gate Bridge (U.S. HIGHWAY 101) | California"; unverified: cross-browser CI (pending)
+
+### 2026-12-16 · BRG-021 TWINTITLE · chat (shell) · done (branch)
+- What: named bridges with twin records (GW Bridge upper/lower level, I-10 Twin Span EB/WB, 8 pairs) got identical titles → title "<common name>, NBI record <structure no.> | <state>"; lede ends with the record number; breadcrumb uses the common name
+- Verified: tsc 0; 8 duplicate (name, facility) pairs found by script, titles now unique by record; Golden Gate rendered at 390/1280/1700, no sideways scroll; unverified: cross-browser CI (pending)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
