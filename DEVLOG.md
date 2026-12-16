@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-15 · BRG-011_
+_last update: 2026-12-15 · BRG-012_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
 - Last confirmed: BRG-011 MERGE5 — PR #5 merged aba756b, production READY, lookd-check against www.bridgereport.org 110/110
-- In flight: none
-- Next action: rebuild the traffic, historic, span and worst-condition rankings from the full NBI (§5 P1); then anti-slop prose pass and sourcing check on page copy; then freeze
+- In flight: BRG-012 FULLRANK — rankings from the full NBI on branch data/full-rankings (PR open, waiting for owner's merge OK)
+- Next action: owner OK → merge, check production; then anti-slop prose pass and sourcing check on page copy; then freeze
 - Waiting on owner: About-page headshot (optional)
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -37,7 +37,10 @@ _last update: 2026-12-15 · BRG-011_
 - D-06 · portfolio rule · Bing/GSC resubmission only at the site's finishing line (owner made an exception on 2026-12-14: verify + first sitemap-index submit now)
 - D-07 · 2026-12-14 · Every-bridge maps are pre-rendered WebP (scripts/render_ink_maps.py), poor layer separate and swept in by CSS — 617K points can't be SVG or Leaflet markers
 - D-08 · 2026-12-14 · Near Me links only bridges with a page (hasPage from the API) — most short bridges have no record page
-- D-09 · 2026-12-14 · Ranking pages say what they cover (500 ft and longer; covered = timber truss/arch) instead of implying the whole inventory
+- D-09 · 2026-12-14 · Ranking pages say what they cover (covered = timber truss/arch) instead of implying more than the data holds
+- D-10 · 2026-12-15 · Traffic, oldest, historic and worst-condition lists come from all 624,193 NBI records (scripts/build_full_rankings.py via .github/workflows/nbi-rankings.yml); longest_span unchanged (every span ≥563 ft was already in it)
+- D-11 · 2026-12-15 · Plausibility rules, stated on the pages: ADT 999999 out; ADT above 57,600 a lane (HCM base capacity 2,400/h × 24) out; year built before the material (steel/concrete <1870, prestressed <1940) out of oldest/historic
+- D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
 - 2026-12-14 · Looks A, B, C as whole looks — owner took B's sheet with A's drive and C's map
@@ -50,14 +53,17 @@ _last update: 2026-12-15 · BRG-011_
 - Rankings JSON are static top-N lists — after any data patch, re-sort and drop outliers (culverts, floating bridges)
 - Vercel runtime logs keep 1 day on Pro; previews are SSO-protected, so CI browser checks run against production
 - Load ratings are metric tonnes in NBI; bridge pages now say metric tons with US tons alongside
-- Rankings most_trafficked, historic_bridges, worst_condition and longest_span hold only bridges of ~500 ft and up (the data/bridges subset) — the pages say so; a rebuild from the full NBI is in §5
-- NBI ADT has miscoded tops (TX IH 35 SB 517,256; NJ Turnpike ext. 470,763; Houston ramps 375,126) — never headline the #1 count
+- Rankings: rebuild with `python3 scripts/build_full_rankings.py nbi_candidates.json.gz` (branch ci/nbi-candidates holds the file) then scripts/build_page_ids.py; a full refetch is the nbi-rankings workflow (push to data/full-rankings or dispatch)
+- NTAD field names differ from the coding guide: lanes = TRAFFIC_LANES_ON_028A; a few states file HTML entities (&amp;) in text fields — the build unescapes
+- NBI ADT tops stay suspect after the lane rule (I-80 Berkeley/Emeryville 531,000–550,000 on 10–14 lanes) — never headline the #1 count; the hero stays I-405 over Pico/Exposition
+- Year built 1850 is filed far more than 1849/1851 (104 vs 9/3 inventory-wide) — treat round years as possibly estimated
 - After any change to public/spatial-index.json re-run scripts/render_ink_maps.py; after any data change re-run scripts/build_page_ids.py
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
 - [P3] Embed widgets (/embed/*) still in the old look
-- [P1] Rebuild rankings (traffic, historic, worst condition, spans) from the full NBI via NTAD so short bridges count; minimal pages already render ranking records
+- [P2] Bridge pages: use data/curated/historic-names.json common names in title/H1 (Frankford Avenue Bridge page is titled "FRANKFORD AVENUE, Pennsylvania")
+- [P2] Historic: per-state lists or all 1,898 Register bridges (the page shows the 500 oldest)
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
 - [P1] Clarity review of US English sessions (check-in scheduled 2026-12-18)
 - [P1] Fix process_nbi.py parsers (§4) before the next NBI refresh
@@ -122,6 +128,14 @@ _last update: 2026-12-15 · BRG-011_
 ### 2026-12-15 · BRG-011 MERGE5 · chat (shell) · live
 - What: owner approved the rest; PR #5 merged (aba756b); production build READY
 - Verified: lookd-check workflow_dispatch against https://www.bridgereport.org 110/110 (run 49514240407: 22 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7); in owner's Chrome 14 URLs 200 (404 page 404), Houston city links 30/30 resolve, Barlow loaded, Clarity loaded, no sideways scroll
+
+### 2026-12-15 · BRG-012 FULLRANK · chat (shell) + Actions · done (preview)
+- What: traffic, oldest, historic and worst-condition lists rebuilt from all 624,193 NBI records (were the ~500 ft+ subset); D-10..D-12; pages rewritten from the data (generateMetadata), decade-binned Timeline opening at the right end on phones, worst page with item 41 status (table, top-25 rated 0, 607 black dots = rated 0–2 still carrying traffic), homepage table = lowest-rated still carrying traffic; curated names Frankford Avenue Bridge (1697) and Choate Bridge (1764), sourced in historic-names.json
+- Numbers: traffic floor 246,848, CA 422/500 (LA 302), 50 lane-rule drops; oldest 1697–1879, 185 material drops; historic 500 oldest of 1,898 (1697–1902), 43 drops; worst 9,522 (0: 764, 1: 431, 2: 1,209, 3: 7,118), of 2,404 rated 0–2: 1,589 closed, 208 temporary bridge, 607 carrying
+- Files: scripts/{fetch_nbi_ntad,build_full_rankings}.py, .github/workflows/nbi-rankings.yml, data/rankings/*, data/meta/page-ids.json, data/curated/historic-names.json, app/{page,most-trafficked-bridges/page,oldest-bridges/page,historic-bridges/page,worst-condition-bridges/page}.tsx, components/look/Timeline.tsx, components/{RankingTable,PaginatedRankingTable}.tsx, lib/data.ts, types/index.ts, tests/lookd-check.mjs
+- Verified: nbi-rankings run 49530677033 (fetch + build) ok; tsc 0 (excluding .next); local renders 390/1280/1700 of the four pages, no sideways overflow or page errors; /api/rankings/worst_condition paging ok (9,522); minimal pages for PA-000000000038406 and MA-I010022PQMUNNBI 200; lookd-check run 49533652301 on preview/full-rankings 110/110 (Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7); iPhone shots of oldest/historic reviewed (Barlow, timeline opens at the bulk)
+- Commit: data/full-rankings (pushed: yes), PR to main; not merged
+- Notes: unverified: page copy has had no anti-slop pass yet; I-80 Berkeley counts (531–550K) kept as filed
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

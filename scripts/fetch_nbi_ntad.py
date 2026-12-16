@@ -24,6 +24,8 @@ LAYER = "https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_
 NEED = ["STATE_CODE_001", "STRUCTURE_NUMBER_008", "PLACE_CODE_004", "LAT_016", "LONG_017",
         "MAX_SPAN_LEN_MT_048", "STRUCTURE_LEN_MT_049", "DECK_WIDTH_MT_052",
         "ROADWAY_WIDTH_MT_051", "OPERATING_RATING_064", "INVENTORY_RATING_066"]
+# More fields for other jobs (e.g. scripts/build_full_rankings.py): NBI_EXTRA=FIELD_A,FIELD_B
+NEED += [f.strip().upper() for f in __import__("os").environ.get("NBI_EXTRA", "").split(",") if f.strip()]
 
 
 def get(url, params, tries=6):
@@ -48,7 +50,7 @@ def main():
     fields = {f["name"].upper(): f["name"] for f in info["fields"]}
     missing = [n for n in NEED if n not in fields]
     if missing:
-        sys.exit(f"service lacks {missing}; it has {sorted(fields)[:80]}")
+        sys.exit(f"service lacks {missing}; it has {sorted(fields)}")
     page = min(int(info.get("maxRecordCount", 2000)), 2000)
     total = get(LAYER + "/query", {"where": "1=1", "returnCountOnly": "true", "f": "json"})["count"]
     oid = info.get("objectIdField", "OBJECTID")

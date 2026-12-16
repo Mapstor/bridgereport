@@ -1,0 +1,47 @@
+name: NBI full rankings
+
+# Rebuilds the traffic, oldest, historic and worst-condition rankings from the whole
+# 2024 inventory (BTS NTAD service; FHWA refuses runner IPs) and commits them to the branch.
+on:
+  push:
+    branches: [data/full-rankings]
+    paths:
+      - scripts/build_full_rankings.py
+      - scripts/fetch_nbi_ntad.py
+      - .github/workflows/nbi-rankings.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch NBI 2024 fields
+        env:
+          NBI_EXTRA: FACILITY_CARRIED_007,FEATURES_DESC_006A,LOCATION_009,COUNTY_CODE_003,YEAR_BUILT_027,ADT_029,YEAR_ADT_030,HISTORY_037,DECK_COND_058,SUPERSTRUCTURE_COND_059,SUBSTRUCTURE_COND_060,CULVERT_COND_062,STRUCTURE_KIND_043A,STRUCTURE_TYPE_043B,TRAFFIC_LANES_ON_028A,OPEN_CLOSED_POSTED_041
+        run: python3 scripts/fetch_nbi_ntad.py nbi.zip
+      - name: Build rankings
+        run: python3 scripts/build_full_rankings.py nbi.zip
+      - name: Rebuild the list of bridge ids that have pages
+        run: python3 scripts/build_page_ids.py
+      - name: Commit to this branch
+        run: |
+          git config user.name "Marko Visic"
+          git config user.email "marko.visic7@gmail.com"
+          git add data/rankings data/meta/page-ids.json
+          git commit -q -m "Data: rankings rebuilt from the full 2024 NBI (traffic, oldest, historic, worst condition)" || { echo "nothing to commit"; exit 0; }
+          git push
+      - name: Keep the candidate records on branch ci/nbi-candidates (rebuild lists without refetching)
+        run: |
+          mkdir /tmp/cand && cp nbi_candidates.json.gz /tmp/cand/ && cd /tmp/cand
+          git init -q && git checkout -q -b ci/nbi-candidates
+          git config user.name "Marko Visic" && git config user.email "marko.visic7@gmail.com"
+          git add . && git commit -q -m "NBI 2024 ranking candidates"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/nbi-candidates

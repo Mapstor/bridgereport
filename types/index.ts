@@ -238,6 +238,8 @@ export interface RankingBridge {
   designTypeName: string;
   historical?: string | null;
   historicalName?: string | null;
+  /** NBI item 41 open/posted/closed code (A, B, D, E, G, K, P, R); on rankings built from the full inventory */
+  status?: string;
 }
 
 // =============================================================================

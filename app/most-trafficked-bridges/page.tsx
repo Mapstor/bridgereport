@@ -1,7 +1,7 @@
 import dynamicImport from 'next/dynamic';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getBridgeRanking, formatNumber } from '@/lib/data';
+import { getBridgeRanking, getRankingsMeta, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -21,25 +21,29 @@ const URL = 'https://www.bridgereport.org/most-trafficked-bridges';
 // The hero counts at the rate of this record: Interstate 405 over Pico and Exposition boulevards, Los Angeles.
 const HERO_ID = 'CA-53 0704';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Most Trafficked Bridges in the US: The 500 Busiest Long Bridges' },
-  description:
-    'The 500 busiest US highway bridges 500 feet and longer, ranked by average daily traffic from the National Bridge Inventory. California holds 148 of them.',
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'Most Trafficked Bridges in the US',
-    description: 'The 500 busiest US highway bridges 500 feet and longer, ranked by average daily traffic.',
-    type: 'website',
-    url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Most trafficked bridges in the US - BridgeReport.org' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Most Trafficked Bridges in the US',
-    description: 'The 500 busiest US highway bridges 500 feet and longer, ranked by average daily traffic.',
-    images: ['/og-image.png'],
-  },
-};
+export function generateMetadata(): Metadata {
+  const b = getBridgeRanking('most_trafficked');
+  const ca = b.filter((x) => x.state === 'CA').length;
+  const la = b.filter((x) => x.state === 'CA' && /-LA-/.test(x.location || '')).length;
+  return {
+    title: { absolute: 'Most Trafficked Bridges in the US: The 500 Busiest Highway Bridges' },
+    description: `The ${b.length} busiest US highway bridges, ranked by average daily traffic across the whole National Bridge Inventory. California holds ${ca} of them, ${la} in Los Angeles County.`,
+    alternates: { canonical: URL },
+    openGraph: {
+      title: 'Most Trafficked Bridges in the US',
+      description: 'The 500 busiest US highway bridges, ranked by average daily traffic.',
+      type: 'website',
+      url: URL,
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Most trafficked bridges in the US - BridgeReport.org' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Most Trafficked Bridges in the US',
+      description: 'The 500 busiest US highway bridges, ranked by average daily traffic.',
+      images: ['/og-image.png'],
+    },
+  };
+}
 
 const href = (b: RankingBridge) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
 
@@ -54,13 +58,15 @@ function scope(b: RankingBridge) {
 export default function MostTraffickedBridgesPage() {
   const bridges = getBridgeRanking('most_trafficked');
   const N = bridges.length;
+  const meta = getRankingsMeta();
+  const short = bridges.filter((b) => (b.lengthFt ?? 0) > 0 && (b.lengthFt as number) < 300).length;
   const hero = bridges.find((b) => b.id === HERO_ID) ?? bridges[0];
   const top = bridges[0];
   const stateName: Record<string, string> = {};
   for (const b of bridges) stateName[b.state] = b.stateName;
   const stateCounts = Object.entries(bridges.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]);
   const [lead, leadCount] = stateCounts[0];
-  const over200 = bridges.filter((b) => (b.adt ?? 0) >= 200000).length;
+  const over300 = bridges.filter((b) => (b.adt ?? 0) >= 300000).length;
   // Caltrans locations carry a district-county-route postmile code; -LA- is Los Angeles County
   const laCounty = bridges.filter((b) => b.state === 'CA' && /-LA-/.test(b.location || '')).length;
   const minAdt = bridges[N - 1]?.adt ?? 0;
@@ -105,11 +111,11 @@ export default function MostTraffickedBridgesPage() {
     <>
       <RankingJsonLd
         headline="Most Trafficked Bridges in the United States"
-        description={`The ${N} busiest US highway bridges 500 feet and longer, ranked by average daily traffic in the National Bridge Inventory.`}
+        description={`The ${N} busiest US highway bridges, ranked by average daily traffic in the National Bridge Inventory.`}
         canonicalUrl={URL}
         items={bridges}
         listName="Most Trafficked Bridges in the United States"
-        listDescription={`Top ${N} US highway bridges 500 feet and longer by average daily traffic`}
+        listDescription={`Top ${N} US highway bridges by average daily traffic`}
         itemListOrder="Descending"
         breadcrumbItems={breadcrumbItems}
       />
@@ -118,12 +124,13 @@ export default function MostTraffickedBridgesPage() {
         crumbs={breadcrumbItems}
         title={
           <>
-            {stateName[lead]} has {leadCount} of the {N} busiest long bridges in the United States{lead === 'CA' && laCounty ? `, ${laCounty} of them in Los Angeles County` : ''}.
+            {stateName[lead]} has {leadCount} of the {N} busiest bridges in the United States{lead === 'CA' && laCounty ? `, ${laCounty} of them in Los Angeles County` : ''}.
           </>
         }
         lede={
           <p className="m-0">
-            Ranked by average daily traffic in the 2024 National Bridge Inventory, among bridges 500 feet and longer. {over200} carry 200,000 vehicles a
+            Ranked by average daily traffic across all {meta ? formatNumber(meta.with_adt) : ''} bridges with a count in the 2024 National Bridge
+            Inventory, whatever their length. {over300} carry 300,000 vehicles a
             day or more. Read the top rows with care: the first, {top.facilityCarried} over {top.featuresIntersected} in {top.stateName}, is filed at{' '}
             {formatNumber(top.adt ?? 0)} vehicles a day for {scope(top) ?? 'the whole crossing'}.
           </p>
@@ -145,7 +152,7 @@ export default function MostTraffickedBridgesPage() {
           <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">Each dot is one of the {N}, sized by daily traffic. Red dots are the ten highest counts.</p>
         </div>
         <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pt-2`}>
-          <DotMap width={usMap.width} height={usMap.height} statesPath={usMap.statesPath} dots={dots} ariaLabel={`Map of the contiguous United States with ${dots.length} busy bridges as dots, clustered in Los Angeles, Houston, New York and the Bay Area`} />
+          <DotMap width={usMap.width} height={usMap.height} statesPath={usMap.statesPath} dots={dots} ariaLabel={`Map of the contiguous United States with ${dots.length} busy bridges as dots, clustered in Los Angeles and Orange counties`} />
           <figcaption className="pb-2 pt-2.5 text-[15px] text-ink-2">{N - dots.length} records outside the contiguous states are not drawn.</figcaption>
         </figure>
         <div className="mx-auto flex max-w-[1180px] flex-col gap-3.5 px-6 pb-11 pt-7">
@@ -163,7 +170,7 @@ export default function MostTraffickedBridgesPage() {
               The {N}th busiest still carries <Fig>{formatNumber(minAdt)}</Fig> vehicles a day.
             </>,
             <>
-              <Fig>{over200}</Fig> records carry 200,000 vehicles a day or more.
+              <Fig>{over300}</Fig> records carry 300,000 vehicles a day or more.
             </>,
             <>
               Half of these bridges were built in <Fig>{medianYear}</Fig> or earlier.
@@ -187,8 +194,10 @@ export default function MostTraffickedBridgesPage() {
             filed by two states can carry different counts in each record.
           </p>
           <p className="m-0">
-            This list covers the bridges 500 feet and longer that have full records on this site. Shorter bridges can carry as much traffic and are not
-            ranked here yet.
+            Every bridge in the inventory with a count is ranked, whatever its length; {short} of the {N} are shorter than 300 feet. Two kinds of record
+            are left out. A count of 999,999 is a placeholder. And a freeway lane at capacity carries about 2,400 vehicles an hour, the base capacity in
+            the Highway Capacity Manual, or 57,600 over a full day: {meta ? meta.traffic_dropped : ''} records that would otherwise make the list claim
+            more than that for each lane on the bridge, so the count cannot be that bridge&apos;s own traffic.
           </p>
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
             <TextLink href="/longest-bridges">Longest bridges</TextLink>
@@ -199,7 +208,7 @@ export default function MostTraffickedBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Most trafficked long bridges, U.S." sheet={N} scale="As shown" />
+      <TitleBlock drawing="Most trafficked bridges, U.S." sheet={N} scale="As shown" />
       <DataSourceFooter />
     </>
   );

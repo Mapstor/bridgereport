@@ -317,6 +317,24 @@ export function getStateRanking(type: 'worst_states' | 'best_states'): RankingSt
   return data || [];
 }
 
+/** Build facts for the rankings rebuilt from the full inventory (scripts/build_full_rankings.py) */
+export interface RankingsMeta {
+  records: number;
+  with_adt: number;
+  traffic_lane_day_max: number;
+  traffic_dropped: number;
+  historic_total: number;
+  historic_dropped: number;
+  oldest_dropped: number;
+  oldest_dropped_by_material: Record<string, number>;
+  year_1849: number;
+  year_1850: number;
+  year_1851: number;
+}
+export function getRankingsMeta(): RankingsMeta | null {
+  return readJson<RankingsMeta>(dataPath('rankings', 'rankings_meta.json'));
+}
+
 /** Get bridge rankings */
 export function getBridgeRanking(
   type: 'longest_bridges' | 'oldest_bridges' | 'most_trafficked' | 'worst_condition' | 'longest_span' | 'historic_bridges'
@@ -339,16 +357,21 @@ export function getBridgeRankingPaginated(
 }
 
 /** Get worst condition stats without loading full dataset */
-export function getWorstConditionStats(): {
+export interface WorstStats {
   total: number;
   rating0: number;
   rating1: number;
   rating2: number;
   rating3: number;
-} {
+  /** per rating 0..3: filed closed (item 41 K), bypassed by a temporary bridge (E), carrying traffic (A B D P R) */
+  closed?: number[];
+  temporary?: number[];
+  carrying?: number[];
+}
+export function getWorstConditionStats(): WorstStats {
   // Try to read from a pre-computed stats file first
   const statsPath = dataPath('rankings', 'worst_condition_stats.json');
-  const stats = readJson<{ total: number; rating0: number; rating1: number; rating2: number; rating3: number }>(statsPath);
+  const stats = readJson<WorstStats>(statsPath);
   if (stats) return stats;
 
   // Fall back to computing from full data (only happens once if stats file doesn't exist)

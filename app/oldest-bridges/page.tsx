@@ -3,7 +3,7 @@ import path from 'path';
 import dynamicImport from 'next/dynamic';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getBridgeRanking, formatNumber } from '@/lib/data';
+import { getBridgeRanking, getRankingsMeta, getCountyName, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -21,25 +21,28 @@ const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
 
 const URL = 'https://www.bridgereport.org/oldest-bridges';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Oldest Bridges in America: The 500 Oldest Long Highway Bridges' },
-  description:
-    'The 500 oldest US highway bridges 500 feet and longer, by year built, from 1848 to 1929: Roebling’s Delaware Aqueduct, the Wheeling Suspension Bridge, the Eads Bridge and more.',
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'Oldest Bridges in America',
-    description: 'The oldest long highway bridges in the United States, on a timeline and a map.',
-    type: 'website',
-    url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Oldest bridges in America - BridgeReport.org' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Oldest Bridges in America',
-    description: 'The oldest long highway bridges in the United States, by year built.',
-    images: ['/og-image.png'],
-  },
-};
+export function generateMetadata(): Metadata {
+  const b = getBridgeRanking('oldest_bridges');
+  const last = b[b.length - 1]?.yearBuilt;
+  return {
+    title: { absolute: 'Oldest Bridges in America: The 500 Oldest Highway Bridges' },
+    description: `The ${b.length} oldest US highway bridges by year built, from the Frankford Avenue Bridge in Philadelphia (1697) and the Choate Bridge in Ipswich (1764) to ${last}, on a timeline and a map.`,
+    alternates: { canonical: URL },
+    openGraph: {
+      title: 'Oldest Bridges in America',
+      description: 'The oldest highway bridges in the United States, on a timeline and a map.',
+      type: 'website',
+      url: URL,
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Oldest bridges in America - BridgeReport.org' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Oldest Bridges in America',
+      description: 'The oldest highway bridges in the United States, by year built.',
+      images: ['/og-image.png'],
+    },
+  };
+}
 
 const href = (b: { state: string; id: string }) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
 
@@ -60,10 +63,13 @@ export default function OldestBridgesPage() {
     .slice(0, 10);
   const [a, b] = ten;
   const last = sorted[sorted.length - 1];
-  const pre1900 = sorted.filter((x) => (x.yearBuilt ?? 0) < 1900).length;
+  const pre1800 = sorted.filter((x) => (x.yearBuilt ?? 0) < 1800).length;
+  const meta = getRankingsMeta();
+  const county = getCountyName(a.state, a.countyFips);
+  const y1850 = sorted.filter((x) => x.yearBuilt === 1850).length;
   const from = Math.floor((a.yearBuilt ?? 1840) / 10) * 10;
   const to = Math.ceil(((last?.yearBuilt ?? 1930) + 1) / 10) * 10;
-  const dots: TimelineDot[] = sorted.map((x) => ({ key: x.id, year: x.yearBuilt as number, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, red: (x.yearBuilt ?? 0) < 1900 }));
+  const dots: TimelineDot[] = sorted.map((x) => ({ key: x.id, year: x.yearBuilt as number, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, red: (x.yearBuilt ?? 0) < 1800 }));
   const count = (key: (x: RankingBridge) => string) =>
     Object.entries(bridges.reduce<Record<string, number>>((acc, x) => ((acc[key(x)] = (acc[key(x)] ?? 0) + 1), acc), {})).sort((p, q) => q[1] - p[1]);
   const materials = count((x) => x.materialName || 'Not recorded');
@@ -81,7 +87,7 @@ export default function OldestBridgesPage() {
     .filter(({ x }) => x.lat != null && x.lon != null && !off.has(x.state))
     .map(({ x, i }) => {
       const [px, py] = usMap.project(x.lon as number, x.lat as number);
-      return { key: x.id, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, x: px, y: py, r: 3.2, highlight: (x.yearBuilt ?? 0) < 1900, enter: (i / sorted.length) * 70 };
+      return { key: x.id, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, x: px, y: py, r: 3.2, highlight: (x.yearBuilt ?? 0) < 1800, enter: (i / sorted.length) * 70 };
     })
     .reverse();
   const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Oldest Bridges' }];
@@ -91,11 +97,11 @@ export default function OldestBridgesPage() {
     <>
       <RankingJsonLd
         headline="Oldest Bridges in America"
-        description={`The ${N} oldest US highway bridges 500 feet and longer, by year built.`}
+        description={`The ${N} oldest US highway bridges in the National Bridge Inventory, by year built.`}
         canonicalUrl={URL}
         items={sorted}
         listName="Oldest long highway bridges in the United States"
-        listDescription={`${N} oldest US highway bridges 500 feet and longer`}
+        listDescription={`${N} oldest US highway bridges`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}
       />
@@ -104,18 +110,20 @@ export default function OldestBridgesPage() {
         crumbs={breadcrumbItems}
         title={
           <>
-            The oldest long highway bridges in America date from before the Civil War: {nameOf(a)} ({a.yearBuilt}) and the {nameOf(b).replace(/^the /i, '')} ({b.yearBuilt}).
+            The oldest bridge in America&apos;s highway inventory is the {nameOf(a).replace(/^the /i, '')}, built in {a.yearBuilt}.
           </>
         }
         lede={
           <p className="m-0">
-            This list ranks highway bridges 500 feet and longer by the year built in the 2024 National Bridge Inventory. {pre1900} of the {N} oldest were
-            built before 1900; the list reaches {last.yearBuilt} before it fills up.
+            It stands in {county ? `${county}, ` : ''}
+            {a.stateName}; next comes the {nameOf(b).replace(/^the /i, '')} in {b.stateName} ({b.yearBuilt}). This list ranks every bridge in the 2024
+            National Bridge Inventory by its year built, whatever its length. {pre1800} of the {N} oldest
+            were built before 1800; the list reaches {last.yearBuilt} before it fills up.
           </p>
         }
       >
-        <Timeline dots={dots} from={from} to={to} label={{ year: a.yearBuilt as number, text: `${nameOf(a)}, ${a.yearBuilt}` }} />
-        <p className="m-0 text-[15px] text-ink-2">One dot per record, stacked by year built. Red: built before 1900. Select a dot to open its record.</p>
+        <Timeline bin={10} dots={dots} from={from} to={to} label={{ year: a.yearBuilt as number, text: `${nameOf(a)}, ${a.yearBuilt}` }} />
+        <p className="m-0 text-[15px] text-ink-2">One dot per record, stacked by decade built. Red: built before 1800. Select a dot to open its record.</p>
       </PageHead>
 
       <Band title="The ten oldest">
@@ -155,10 +163,10 @@ export default function OldestBridgesPage() {
       <section className="border-t-2 border-ink">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 pb-2 pt-10">
           <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">Where they stand</h2>
-          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">Red dots were built before 1900. Select one to open its record.</p>
+          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">Red dots were built before 1800. Select one to open its record.</p>
         </div>
         <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pt-2`}>
-          <DotMap width={usMap.width} height={usMap.height} statesPath={usMap.statesPath} dots={mapDots} ariaLabel={`Map of the contiguous United States with ${mapDots.length} of the oldest long bridges as dots`} />
+          <DotMap width={usMap.width} height={usMap.height} statesPath={usMap.statesPath} dots={mapDots} ariaLabel={`Map of the contiguous United States with ${mapDots.length} of the oldest bridges as dots`} />
           <figcaption className="pb-2 pt-2.5 text-[15px] text-ink-2">{N - mapDots.length} records without coordinates or outside the contiguous states are not drawn.</figcaption>
         </figure>
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-10 px-6 pb-11 pt-7 md:grid-cols-2">
@@ -177,7 +185,7 @@ export default function OldestBridgesPage() {
         <Notes
           items={[
             <>
-              <Fig>{pre1900}</Fig> of the {N} were built before 1900.
+              <Fig>{pre1800}</Fig> of the {N} were built before 1800.{y1850 > 0 && <> The year 1850 is filed {y1850} times, more than any other year on the list.</>}
             </>,
             <>
               <Fig>{register}</Fig> are listed on the National Register of Historic Places; see <TextLink href="/historic-bridges">historic bridges</TextLink>.
@@ -199,9 +207,16 @@ export default function OldestBridgesPage() {
       <Band title="What this list covers">
         <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
           <p className="m-0">
-            The year is the inventory&apos;s year built; a bridge rebuilt later keeps its original year and records the rebuild separately. The list covers
-            bridges 500 feet and longer with full records on this site, so older short bridges, including many stone arches and covered bridges, are not in
-            it yet.
+            The year is the inventory&apos;s year built; a bridge rebuilt later keeps its original year and records the rebuild separately. Every bridge in
+            the inventory is ranked, whatever its length.
+            {meta && meta.oldest_dropped > 0 && (
+              <>
+                {' '}
+                {meta.oldest_dropped} records that would make the list are left out because their year built comes before their material was used for
+                bridges here: steel or concrete before 1870, prestressed concrete before 1940. Prestressed concrete reached US bridges with
+                Philadelphia&apos;s Walnut Lane Bridge in 1950. Such a year cannot belong to the present structure.
+              </>
+            )}
           </p>
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
             <TextLink href="/historic-bridges">Historic bridges</TextLink>
@@ -211,7 +226,7 @@ export default function OldestBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Oldest long bridges, U.S." sheet={N} scale="As shown" />
+      <TitleBlock drawing="Oldest bridges, U.S." sheet={N} scale="As shown" />
       <DataSourceFooter />
     </>
   );

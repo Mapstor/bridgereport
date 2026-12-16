@@ -9,42 +9,71 @@ export interface TimelineDot {
 }
 
 // Year-built timeline: one dot per record, stacked in its year; the axis is drawn in pencil
-// and the dots drop in left to right, oldest first.
+// and the dots drop in left to right, oldest first. With `bin` (years per column, e.g. 10)
+// each column holds a small grid of dots, so one crowded year cannot make the chart tall, and
+// on a phone the scroller opens at the right end, where the bulk of the dots is.
 export default function Timeline({
   dots,
   from,
   to,
   label,
+  bin,
 }: {
   dots: TimelineDot[];
   from: number;
   to: number;
   label?: { year: number; text: string };
+  bin?: number;
 }) {
   const x = (y: number) => 40 + ((y - from) / (to - from)) * 1100;
+  const step = 7.4;
+  const colW = bin ? (1100 * bin) / (to - from) : 0;
+  const perRow = bin ? Math.max(1, Math.floor((colW - 6) / step)) : 1;
   const stack: Record<number, number> = {};
   const placed = [...dots]
     .sort((a, b) => a.year - b.year)
     .map((d) => {
-      const k = (stack[d.year] = (stack[d.year] ?? 0) + 1);
-      return { ...d, cx: x(d.year), k };
+      const key = bin ? Math.floor((d.year - from) / bin) : d.year;
+      const n = (stack[key] = (stack[key] ?? 0) + 1) - 1;
+      if (!bin) return { ...d, cx: x(d.year), k: n + 1 };
+      const left = x(from + key * bin) + (colW - perRow * step) / 2 + step / 2;
+      return {
+        ...d,
+        cx: left + (n % perRow) * step,
+        k: Math.floor(n / perRow) + 1,
+      };
     });
-  const tallest = Math.max(...Object.values(stack), 1);
-  const step = 7.4;
+  const rows = (key: number) =>
+    bin ? Math.ceil((stack[key] ?? 1) / perRow) : (stack[key] ?? 1);
+  const tallest = Math.max(
+    ...Object.keys(stack).map((k) => rows(Number(k))),
+    1,
+  );
   const base = 40 + tallest * step + 14;
   const H = base + 46;
   const ticks: number[] = [];
   for (let y = Math.ceil(from / 20) * 20; y <= to; y += 20) ticks.push(y);
-  const lx = label ? x(label.year) : 0;
-  const ly = label ? base - (stack[label.year] ?? 1) * step - 10 : 0;
+  const labelKey = label
+    ? bin
+      ? Math.floor((label.year - from) / bin)
+      : label.year
+    : 0;
+  const labelDot = label
+    ? placed.find((d) => d.year === label.year)
+    : undefined;
+  const lx = labelDot ? labelDot.cx : label ? x(label.year) : 0;
+  const ly = label ? base - rows(labelKey) * step - 10 : 0;
   return (
-    <div className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
+    <div
+      className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0"
+      style={bin ? { direction: "rtl" } : undefined}
+    >
       <svg
         viewBox={`0 0 1180 ${H}`}
         role="img"
         aria-label={`Timeline of ${dots.length} bridges by year built, ${from} to ${to}`}
         className="block h-auto w-full"
-        style={{ minWidth: 760 }}
+        style={{ minWidth: 760, direction: "ltr" }}
       >
         <path
           className={s.pencil}
@@ -63,11 +92,18 @@ export default function Timeline({
           fontSize="15"
           fill="#3b4652"
         >
-          {ticks.map((t) => (
-            <text key={t} x={x(t)} y={base + 28} textAnchor="middle">
-              {t}
-            </text>
-          ))}
+          {ticks.map((t) =>
+            bin && t + bin > to ? null : (
+              <text
+                key={t}
+                x={bin ? x(t + bin / 2) : x(t)}
+                y={base + 28}
+                textAnchor="middle"
+              >
+                {bin ? `${t}s` : t}
+              </text>
+            ),
+          )}
         </g>
         {placed.map((d) => (
           <a key={d.key} href={d.href} aria-label={d.title}>

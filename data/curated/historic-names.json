@@ -1,11 +1,13 @@
 {
-  "note": "Common names for well-known records on the historic bridges page. Figures on the page are read from the NBI records.",
+  "note": "Common names for well-known records on the historic and oldest bridges pages. Figures on the page are read from the NBI records. Frankford Avenue Bridge (1697): HAER via loc.gov/pictures/item/pa3584; Choate Bridge (1764): ASCE landmark page, MassDOT No. I-01-002.",
   "names": {
     "NY-4870001P0000000": "Roebling's Delaware Aqueduct",
     "PA-4870001P0000000": "Roebling's Delaware Aqueduct",
     "WV-00000000035A090": "Wheeling Suspension Bridge",
     "KY-059B00048N": "John A. Roebling Suspension Bridge",
     "MO-12992": "Eads Bridge",
-    "IL-082992900000000": "Eads Bridge"
+    "IL-082992900000000": "Eads Bridge",
+    "PA-000000000038406": "Frankford Avenue Bridge",
+    "MA-I010022PQMUNNBI": "Choate Bridge"
   }
 }
