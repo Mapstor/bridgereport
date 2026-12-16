@@ -208,7 +208,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
       <rect x="36" y="121" width="3" height="3" fill="#c62828" />
     </>
   );
-  const m = (L * 0.3048).toFixed(1);
+  const m = (L * 0.3048).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const showSpan = !whole && span;
   const typeWord = kind === 'culvert' ? 'culvert' : 'bridge';
   const spanMode = measure === 'span' && !!showSpan;
@@ -223,7 +223,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
           <>
             <Counter value={Math.round(span!)} name="bridgeSpan" duration={spanDur} delay={spanDelay} linear className="text-[56px] leading-none md:text-[88px]" label={`${Math.round(span!).toLocaleString('en-US')}-foot main span`} />
             <span className="text-[26px] md:text-[34px]">ft main span</span>
-            <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{(span! * 0.3048).toFixed(0)} m · deck {Math.round(L).toLocaleString('en-US')} ft</span>
+            <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{Math.round(span! * 0.3048).toLocaleString('en-US')} m · deck {Math.round(L).toLocaleString('en-US')} ft</span>
           </>
         ) : (
           <>

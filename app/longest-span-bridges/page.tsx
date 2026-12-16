@@ -143,7 +143,7 @@ export default function LongestSpanBridgesPage() {
         lede={
           <p className="m-0">
             A main span is the longest stretch of deck between two supports. The {second.name} follows at {formatNumber(Math.round(second.span))} feet. The
-            federal bridge inventory has {N} highway bridges with main spans of {formatNumber(minSpan)} feet or more.
+            {N} longest main spans in the federal bridge inventory are all {formatNumber(minSpan)} feet or more.
           </p>
         }
       >
