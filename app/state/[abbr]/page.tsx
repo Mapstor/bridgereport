@@ -251,7 +251,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
               )}
               <span>
                 {formatNumber(map.mapped)} of {formatNumber(state.total)} bridges mapped
-                {state.total > map.mapped ? `; ${formatNumber(state.total - map.mapped)} have no usable coordinates in the inventory` : ''}.
+                {state.total > map.mapped ? `; ${formatNumber(state.total - map.mapped)} ${state.total - map.mapped === 1 ? 'has' : 'have'} no usable coordinates in the inventory` : ''}.
               </span>
             </figcaption>
           </figure>

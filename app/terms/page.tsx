@@ -380,26 +380,12 @@ export default function TermsPage() {
           <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Governing Law and Jurisdiction</h2>
           <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
-              These Terms and your use of the Website shall be governed by and construed in accordance with the laws of the State of Delaware, United States, without regard to its conflict of law provisions.
+              These Terms and your use of the Website are governed by the laws of the Republic of Slovenia, without regard to its conflict of law rules. Disputes
+              arising out of or related to these Terms or the Website are decided by the competent court in Maribor, Slovenia.
             </p>
             <p>
-              Any legal suit, action, or proceeding arising out of or related to these Terms or the Website shall be instituted exclusively in the federal courts of the United States or the courts of the State of Delaware. You waive any and all objections to the exercise of jurisdiction over you by such courts and to venue in such courts.
-            </p>
-          </div>
-        </section>
-
-        {/* Dispute Resolution */}
-        <section className="mb-10">
-          <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Dispute Resolution</h2>
-          <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
-            <p>
-              Any dispute, controversy, or claim arising out of or relating to these Terms, including the validity, invalidity, breach, or termination thereof, shall be resolved by binding arbitration in accordance with the American Arbitration Association&apos;s rules. The arbitration shall be conducted in English, and the arbitrator&apos;s decision shall be final and binding.
-            </p>
-            <p>
-              Notwithstanding the foregoing, either party may seek injunctive or other equitable relief in any court of competent jurisdiction to prevent the actual or threatened infringement, misappropriation, or violation of copyrights, trademarks, trade secrets, patents, or other intellectual property rights.
-            </p>
-            <p>
-              You agree that any dispute resolution proceedings will be conducted only on an individual basis and not in a class, consolidated, or representative action. If for any reason a claim proceeds in court rather than in arbitration, you waive any right to a jury trial.
+              If you use the Website as a consumer, this choice of law and court does not take away the protection given to you by the mandatory laws of the
+              country where you live, or your right to bring proceedings in the courts there.
             </p>
           </div>
         </section>

@@ -4,6 +4,7 @@ import dynamicImport from 'next/dynamic';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getBridgeRanking, getRankingsMeta, getCountyName, formatNumber } from '@/lib/data';
+import { designPhrase } from '@/lib/names';
 import { getUsMap } from '@/lib/albers';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -196,7 +197,7 @@ export default function HistoricBridgesPage() {
               <Fig>{pre1850}</Fig> were built before 1850.
             </>,
             <>
-              <Fig>{designs[0][1]}</Fig> are filed as {designs[0][0].toLowerCase()}, the most common design here.
+              <Fig>{designs[0][1]}</Fig> are {designPhrase(designs[0][0])} bridges, the most common design here.
             </>,
             <>
               <Fig>{poor}</Fig> were rated poor at their last inspection.

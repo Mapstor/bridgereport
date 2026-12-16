@@ -210,12 +210,12 @@ export default function Home() {
       <Band title="Record bridges">
         <Index
           items={[
-            { href: '/longest-bridges', title: 'Longest bridges', text: 'The 495 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
+            { href: '/longest-bridges', title: 'Longest bridges', text: 'The 500 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
             { href: '/longest-span-bridges', title: 'Longest spans', text: 'The longest stretches between two supports, led by the Verrazzano-Narrows.' },
             { href: '/most-trafficked-bridges', title: 'Most trafficked', text: 'The bridges that carry the most vehicles a day.' },
             { href: '/oldest-bridges', title: 'Oldest bridges', text: `The 500 oldest in the inventory, back to ${oldestYear}.` },
             { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places.' },
-            { href: '/covered-bridges', title: 'Covered bridges', text: 'Covered bridges listed in the federal highway inventory.' },
+            { href: '/covered-bridges', title: 'Covered bridges', text: 'Timber truss and arch bridges, the inventory’s nearest match to covered bridges.' },
           ]}
         />
       </Band>
@@ -279,7 +279,7 @@ export default function Home() {
               A bridge carries <Fig>{formatNumber(national.avgAdt)}</Fig> vehicles a day on average.
             </>,
             <>
-              Inspectors file a record for every public highway bridge over 20 feet long; most are inspected at least every 24 months.
+              States file a record for every public highway bridge with an opening over 20 feet; most are inspected at least every 24 months.
             </>,
           ]}
         />

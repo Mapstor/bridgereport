@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getBridge, getMinimalBridge, getBridgeRedirect, getCountyName, formatNumber } from '@/lib/data';
+import { commonName, designPhrase } from '@/lib/names';
 import { getInkMap } from '@/lib/inkmap';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
@@ -33,10 +34,13 @@ export async function generateMetadata({
   // around 60 chars; the prior 100+ char form was getting cut mid-state.
   const facility = bridge.facilityCarried || 'Bridge';
   const features = bridge.featuresIntersected;
-  const shortTitle = features
-    ? `${facility} over ${features} | ${bridge.stateName}`
-    : `${facility} | ${bridge.stateName}`;
-  const description = `${facility} in ${bridge.location || bridge.stateName}. Built ${bridge.yearBuilt || 'unknown'}. Condition: ${bridge.conditionCategory || 'unknown'}. Average daily traffic: ${bridge.adt ? formatNumber(bridge.adt) : 'N/A'}.`;
+  const known = commonName(bridge.id);
+  const shortTitle = known
+    ? `${known}, NBI record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()} | ${bridge.stateName}`
+    : features
+      ? `${facility} over ${features} | ${bridge.stateName}`
+      : `${facility} | ${bridge.stateName}`;
+  const description = `${known ? `${known}, filed as ${facility}` : facility} in ${bridge.location || bridge.stateName}. Built ${bridge.yearBuilt || 'unknown'}. Condition: ${bridge.conditionCategory || 'unknown'}. Average daily traffic: ${bridge.adt ? formatNumber(bridge.adt) : 'N/A'}.`;
 
   // Note: no `openGraph.images` or `twitter.images` here. Next.js auto-detects the
   // file-convention `opengraph-image.tsx` co-located in this route segment, which
@@ -73,11 +77,12 @@ interface BreadcrumbItem {
 // schema @id/url match the canonical (the page may be reachable via either the
 // prefixed form "CA-54C0411" or unprefixed "54C0411").
 function BridgePageJsonLd({ bridge, countyName, breadcrumbItems, state, id }: { bridge: Bridge; countyName: string | null; breadcrumbItems: BreadcrumbItem[]; state: string; id: string }) {
-  const bridgeName = `${bridge.facilityCarried || 'Bridge'} over ${bridge.featuresIntersected || 'Unknown'}`;
+  const known = commonName(bridge.id);
+  const bridgeName = known ?? `${bridge.facilityCarried || 'Bridge'} over ${bridge.featuresIntersected || 'Unknown'}`;
   const currentYear = new Date().getFullYear();
   const bridgeAge = bridge.yearBuilt ? currentYear - bridge.yearBuilt : null;
 
-  const faqQuestions = bridgeFaq(bridge, countyName).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+  const faqQuestions = bridgeFaq(bridge, countyName, known).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
 
   const graphData = {
     '@context': 'https://schema.org',
@@ -188,10 +193,11 @@ function MinimalBridgePageJsonLd({
 }) {
   const facility = bridge.facilityCarried || 'Bridge';
   const features = bridge.featuresIntersected || 'crossing';
-  const bridgeName = `${facility} over ${features}`;
+  const known = commonName(bridge.id);
+  const bridgeName = known ?? `${facility} over ${features}`;
   const url = `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}`;
 
-  const faq = bridgeFaq(bridge, countyName).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+  const faq = bridgeFaq(bridge, countyName, known).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
 
   const graph = {
     '@context': 'https://schema.org',
@@ -252,13 +258,13 @@ type AnyBridge = Pick<Bridge, 'facilityCarried' | 'featuresIntersected' | 'condi
 };
 
 // Questions answered on the page and in its FAQ schema (same text in both places).
-function bridgeFaq(b: AnyBridge, countyName: string | null): [string, string][] {
-  const name = b.facilityCarried || 'This bridge';
+function bridgeFaq(b: AnyBridge, countyName: string | null, known?: string | null): [string, string][] {
+  const name = known ? `the ${known.replace(/^the /i, '')}` : b.facilityCarried || 'This bridge';
   const age = b.yearBuilt ? new Date().getFullYear() - b.yearBuilt : null;
   const out: [string, string][] = [
     [
       `What condition is ${name} in?`,
-      `${name} is rated ${b.conditionCategory ?? 'unrated'} in the National Bridge Inventory${b.lowestRating != null ? `, with a lowest element rating of ${b.lowestRating} on the 0–9 scale` : ''}.`,
+      `${name[0].toUpperCase()}${name.slice(1)} is rated ${b.conditionCategory ?? 'unrated'} in the National Bridge Inventory${b.lowestRating != null ? `, with a lowest element rating of ${b.lowestRating} on the 0–9 scale` : ''}.`,
     ],
   ];
   if (b.yearBuilt && age != null) out.push([`How old is ${name}?`, `It was built in ${b.yearBuilt}, ${age} years ago${b.yearReconstructed ? `, and reconstructed in ${b.yearReconstructed}` : ''}.`]);
@@ -316,11 +322,11 @@ function Rows({ title, rows }: { title: string; rows: [string, React.ReactNode][
   );
 }
 
-function Lede({ b, countyName }: { b: AnyBridge & { lengthFt: number | null; materialName?: string | null; designTypeName?: string | null; structurallyDeficient?: boolean }; countyName: string | null }) {
+function Lede({ b, countyName, filedAs }: { b: AnyBridge & { lengthFt: number | null; materialName?: string | null; designTypeName?: string | null; structurallyDeficient?: boolean }; countyName: string | null; filedAs?: string | null }) {
   const kind = kindOf(b.designTypeName);
   const what = kind === 'culvert' ? 'culvert' : 'bridge';
   const mat = b.materialName && b.materialName !== 'Other' ? `${b.materialName.toLowerCase()} ` : '';
-  const design = b.designTypeName && kind !== 'culvert' && !/^other$/i.test(b.designTypeName) ? `${b.designTypeName.toLowerCase().replace('stringer/multi-beam or girder', 'girder')} ` : '';
+  const design = kind !== 'culvert' && designPhrase(b.designTypeName) ? `${designPhrase(b.designTypeName)} ` : '';
   return (
     <p className="m-0">
       {b.lengthFt ? `A ${formatNumber(Math.round(b.lengthFt))}-foot ` : 'A '}
@@ -332,6 +338,7 @@ function Lede({ b, countyName }: { b: AnyBridge & { lengthFt: number | null; mat
       <strong className={b.conditionCategory === 'poor' ? 'text-pencil' : 'text-ink'}>{b.conditionCategory ?? 'unrated'}</strong>
       {b.lowestRating != null ? `: its lowest element scored ${b.lowestRating} of 9` : ''}.
       {b.structurallyDeficient ? ' That makes it structurally deficient: a main element rated 4 or lower.' : ''}
+      {filedAs ? ` The inventory files it as ${filedAs}.` : ''}
     </p>
   );
 }
@@ -368,18 +375,20 @@ function Questions({ faq }: { faq: [string, string][] }) {
 function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingBridge; state: string; id: string; countyName: string | null }) {
   const st = state.toLowerCase();
   const href = `/bridge/${st}/${id}`;
-  const name = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
+  const filed = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
+  const known = commonName(bridge.id);
+  const name = known ?? filed;
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: bridge.stateName, href: `/state/${st}` },
     ...(countyName ? [{ label: countyName }] : []),
-    { label: bridge.facilityCarried || 'Bridge' },
+    { label: known ?? (bridge.facilityCarried || 'Bridge') },
   ];
-  const faq = bridgeFaq(bridge, countyName);
+  const faq = bridgeFaq(bridge, countyName, known);
   return (
     <>
       <MinimalBridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} state={state} id={id} />
-      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} />}>
+      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
         {bridge.lengthFt ? (
           <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt ?? null} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
         ) : null}
@@ -456,14 +465,16 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
   const countyName = getCountyName(state, bridge.countyFips);
   const st = state.toLowerCase();
   const href = `/bridge/${st}/${id}`;
-  const name = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
+  const filed = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
+  const known = commonName(bridge.id);
+  const name = known ?? filed;
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: bridge.stateName, href: `/state/${st}` },
     ...(countyName ? [{ label: countyName }] : []),
-    { label: bridge.facilityCarried || 'Bridge' },
+    { label: known ?? (bridge.facilityCarried || 'Bridge') },
   ];
-  const faq = bridgeFaq(bridge, countyName);
+  const faq = bridgeFaq(bridge, countyName, known);
   const r = (v: string | null) => (v != null && /^\d$/.test(v) ? Number(v) : null);
   const main = [
     { label: 'Deck', value: r(bridge.deckCondition) },
@@ -481,7 +492,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
   return (
     <>
       <BridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} state={state} id={id} />
-      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} />}>
+      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
         {bridge.lengthFt ? (
           <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
         ) : null}
