@@ -172,8 +172,9 @@ _last update: 2026-12-16 · BRG-018_
 ### 2026-12-16 · BRG-018 RAPTIVE · chat (shell) · done (branch)
 - Readiness pass: production = main (904c78b); single GA4 (G-X717PR12L8, 1 config call, no GTM) + Clarity; no fabrications found (grep: experts, testimonials, surveys, report cards); outbound methodology refs live (FHWA nbi, Coding Guide page, eCFR 650/490, NTAD hub, FHWA history); embed routes noindex; favicon + apple icon; custom 404; mobile covered by lookd-check (iPhone 13, Pixel 7)
 - Fixed: Privacy named ad partners, ad cookies, share buttons and a US operator that do not exist → now GA4, Clarity, Vercel, OpenStreetMap tiles, no ads, controller Moving Data Systems d.o.o., EEA rights; Terms listed county pages, historical trends and search that do not exist and claimed open bridges are "determined safe" → removed, operator named; About: Person schema (alumniOf, hasCredential, knowsAbout, sameAs), rel="me" LinkedIn, "How this site is made" (AI-assisted drafting, figures from records, sources checked, Marko approves pages); app/manifest.ts
-- Verified: tsc 0; dev renders /about /privacy /terms at 390/1280, no sideways scroll or page errors; /manifest.webmanifest and /icon 200; unverified: cross-browser CI for this branch (pending)
+- Verified: tsc 0; dev renders /about /privacy /terms at 390/1280, no sideways scroll or page errors; /manifest.webmanifest and /icon 200; lookd-check run 49798365993 on preview/raptive-ready 110/110; production after PR #9: lookd-check run 49797544925 110/110
 - Not changed (owner): Terms governing law (Delaware, AAA arbitration)
+- Commit: claude/raptive-ready (pushed: yes), PR #10; not merged (auto mode needs the owner's OK per PR)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
