@@ -25,7 +25,7 @@ export default function StateBars({ bars }: { bars: StateBar[] }) {
               boxShadow: `0 5px 0 -1px ${b.highlight ? '#f3c9c9' : '#d3dae2'}`,
             }}
           />
-          <span className="text-right font-cond text-xl font-bold tabular-nums">{b.count}</span>
+          <span className="text-right font-cond text-xl font-bold tabular-nums">{b.count.toLocaleString('en-US')}</span>
         </div>
       ))}
     </div>

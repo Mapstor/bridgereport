@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the rankings that used to cover only bridges with full records (about 500 ft
-and longer) from the whole 2024 National Bridge Inventory:
+and longer) from the whole National Bridge Inventory as served by BTS NTAD (the 2025
+release, data as of 2025-06-20, 624,193 records):
 
   most_trafficked.json   500 highest average daily traffic (ADT 999999 is a placeholder, skipped)
   oldest_bridges.json    500 oldest by year built
@@ -191,7 +192,7 @@ def build(c):
     dump("worst_condition_stats", {"total": len(worst), **counts, **status})
     yc = c["year_counts"]
     meta = {
-        "source": "FHWA National Bridge Inventory 2024, via BTS NTAD",
+        "source": "FHWA National Bridge Inventory 2025 release, via BTS NTAD (data as of 2025-06-20)",
         "records": c["records"],
         "with_adt": c["with_adt"],
         "traffic_lane_day_max": LANE_DAY_MAX,

@@ -100,10 +100,10 @@ export default function WorstConditionBridgesPage() {
         }
         lede={
           <p className="m-0">
-            Across the whole 2024 National Bridge Inventory, these are the bridges whose deck, superstructure, substructure or culvert scored serious (3),
+            Across the whole 2025 National Bridge Inventory, these are the bridges whose deck, superstructure, substructure or culvert scored serious (3),
             critical (2), “imminent” failure (1) or failed (0) at the last inspection. Of the {formatNumber(crit)} rated 0–2, {formatNumber(closedCrit)} are
             closed and {formatNumber(tempCrit)} have a temporary bridge carrying their traffic. The black dots are the {formatNumber(carryCrit)} still carrying
-            traffic; the red pencil inks in all {national ? formatNumber(national.poor) : ''} bridges rated poor.
+            traffic; the red pencil inks in the {national ? formatNumber(national.poor) : ''} bridges rated poor in the 2024 release.
           </p>
         }
       >
@@ -239,8 +239,8 @@ export default function WorstConditionBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Bridges rated 0–3, U.S." sheet={total} scale="Map not to scale" />
-      <DataSourceFooter />
+      <TitleBlock drawing="Bridges rated 0–3, U.S." sheet={formatNumber(total)} scale="Map not to scale" source="FHWA National Bridge Inventory 2025 (BTS)" />
+      <DataSourceFooter release={2025} />
     </>
   );
 }

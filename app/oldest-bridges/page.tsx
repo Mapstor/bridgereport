@@ -116,7 +116,7 @@ export default function OldestBridgesPage() {
         lede={
           <p className="m-0">
             It stands in {county ? `${county}, ` : ''}
-            {a.stateName}; next comes the {nameOf(b).replace(/^the /i, '')} in {b.stateName} ({b.yearBuilt}). This list ranks every bridge in the 2024
+            {a.stateName}; next comes the {nameOf(b).replace(/^the /i, '')} in {b.stateName} ({b.yearBuilt}). This list ranks every bridge in the 2025
             National Bridge Inventory by its year built, whatever its length. {pre1800} of the {N} oldest
             were built before 1800; the list reaches {last.yearBuilt} before it fills up.
           </p>
@@ -226,8 +226,8 @@ export default function OldestBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Oldest bridges, U.S." sheet={N} scale="As shown" />
-      <DataSourceFooter />
+      <TitleBlock drawing="Oldest bridges, U.S." sheet={N} scale="As shown" source="FHWA National Bridge Inventory 2025 (BTS)" />
+      <DataSourceFooter release={2025} />
     </>
   );
 }

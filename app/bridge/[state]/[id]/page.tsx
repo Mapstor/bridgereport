@@ -258,7 +258,7 @@ function bridgeFaq(b: AnyBridge, countyName: string | null): [string, string][] 
   const out: [string, string][] = [
     [
       `What condition is ${name} in?`,
-      `${name} is rated ${b.conditionCategory ?? 'unrated'} in the 2024 National Bridge Inventory${b.lowestRating != null ? `, with a lowest element rating of ${b.lowestRating} on the 0–9 scale` : ''}.`,
+      `${name} is rated ${b.conditionCategory ?? 'unrated'} in the National Bridge Inventory${b.lowestRating != null ? `, with a lowest element rating of ${b.lowestRating} on the 0–9 scale` : ''}.`,
     ],
   ];
   if (b.yearBuilt && age != null) out.push([`How old is ${name}?`, `It was built in ${b.yearBuilt}, ${age} years ago${b.yearReconstructed ? `, and reconstructed in ${b.yearReconstructed}` : ''}.`]);
@@ -431,8 +431,9 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
         </p>
       </Band>
 
-      <TitleBlock drawing={name} sheet={bridge.id} scale="Length to scale" />
-      <DataSourceFooter />
+      {/* records with an item 41 status come from the full-inventory lists, built from the 2025 release */}
+      <TitleBlock drawing={name} sheet={bridge.id} scale="Length to scale" source={bridge.status ? 'FHWA National Bridge Inventory 2025 (BTS)' : undefined} />
+      <DataSourceFooter release={bridge.status ? 2025 : 2024} />
     </>
   );
 }

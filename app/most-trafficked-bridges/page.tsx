@@ -129,7 +129,7 @@ export default function MostTraffickedBridgesPage() {
         }
         lede={
           <p className="m-0">
-            Ranked by average daily traffic across all {meta ? formatNumber(meta.with_adt) : ''} bridges with a count in the 2024 National Bridge
+            Ranked by average daily traffic across all {meta ? formatNumber(meta.with_adt) : ''} bridges with a count in the 2025 National Bridge
             Inventory, whatever their length. {over300} carry 300,000 vehicles a
             day or more. Read the top rows with care: the first, {top.facilityCarried} over {top.featuresIntersected} in {top.stateName}, is filed at{' '}
             {formatNumber(top.adt ?? 0)} vehicles a day for {scope(top) ?? 'the whole crossing'}.
@@ -208,8 +208,8 @@ export default function MostTraffickedBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Most trafficked bridges, U.S." sheet={N} scale="As shown" />
-      <DataSourceFooter />
+      <TitleBlock drawing="Most trafficked bridges, U.S." sheet={N} scale="As shown" source="FHWA National Bridge Inventory 2025 (BTS)" />
+      <DataSourceFooter release={2025} />
     </>
   );
 }

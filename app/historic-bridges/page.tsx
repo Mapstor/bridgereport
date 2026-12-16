@@ -123,7 +123,7 @@ export default function HistoricBridgesPage() {
           <p className="m-0">
             It stands in {county ? `${county}, ` : ''}
             {oldest.stateName}. This page lists the {N} oldest of them, of every length, built from {oldest.yearBuilt} to {last.yearBuilt}, as filed in
-            the 2024 National Bridge Inventory. {woodTruss} are timber trusses and {stoneArch} stone arches.
+            the 2025 National Bridge Inventory. {woodTruss} are timber trusses and {stoneArch} stone arches.
           </p>
         }
       >
@@ -230,8 +230,8 @@ export default function HistoricBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Historic bridges, U.S." sheet={N} scale="As shown" />
-      <DataSourceFooter />
+      <TitleBlock drawing="Historic bridges, U.S." sheet={N} scale="As shown" source="FHWA National Bridge Inventory 2025 (BTS)" />
+      <DataSourceFooter release={2025} />
     </>
   );
 }

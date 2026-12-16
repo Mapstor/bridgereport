@@ -98,6 +98,8 @@ function Index({ items }: { items: { href: string; title: string; text: string }
 export default function Home() {
   const national = getNational();
   const allStates = getAllStates();
+  // the 2024 processing dropped years built up to 1800; the full-inventory list keeps them
+  const oldestYear = Math.min(national?.oldestYear ?? 9999, getBridgeRanking('oldest_bridges')[0]?.yearBuilt ?? 9999);
   // lowest-rated first, among bridges the inventory files as carrying traffic (item 41 A, B, D, P, R)
   const worst = getBridgeRanking('worst_condition')
     .filter((b) => !!b.status && 'ABDPR'.includes(b.status))
@@ -212,7 +214,7 @@ export default function Home() {
             { href: '/longest-bridges', title: 'Longest bridges', text: 'The 495 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
             { href: '/longest-span-bridges', title: 'Longest spans', text: 'The longest stretches between two supports, led by the Verrazzano-Narrows.' },
             { href: '/most-trafficked-bridges', title: 'Most trafficked', text: 'The bridges that carry the most vehicles a day.' },
-            { href: '/oldest-bridges', title: 'Oldest bridges', text: 'Highway bridges still in the inventory from the 1800s.' },
+            { href: '/oldest-bridges', title: 'Oldest bridges', text: `The 500 oldest in the inventory, back to ${oldestYear}.` },
             { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places.' },
             { href: '/covered-bridges', title: 'Covered bridges', text: 'Covered bridges listed in the federal highway inventory.' },
           ]}
@@ -223,7 +225,7 @@ export default function Home() {
         title="Lowest-rated bridges still carrying traffic"
         lede={
           <p className="m-0">
-            Most bridges rated 0 or 1 are closed or bypassed by a temporary bridge. These are the lowest-rated the inventory files as open or load-posted.{' '}
+            Most bridges rated 0 or 1 are closed or bypassed by a temporary bridge. These are the lowest-rated that the 2025 release files as open or load-posted.{' '}
             <TextLink href="/worst-condition-bridges">The full list</TextLink>
           </p>
         }
@@ -272,7 +274,7 @@ export default function Home() {
               The average US highway bridge was built in <Fig>{national.avgYearBuilt}</Fig>, about {avgAge} years ago.
             </>,
             <>
-              The oldest still in the inventory dates from <Fig>{national.oldestYear}</Fig>.
+              The oldest still in the inventory dates from <Fig>{oldestYear}</Fig>.
             </>,
             <>
               A bridge carries <Fig>{formatNumber(national.avgAdt)}</Fig> vehicles a day on average.
