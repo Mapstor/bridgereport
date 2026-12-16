@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-16 · BRG-021_
+_last update: 2026-12-16 · BRG-022_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-019 MERGE10 — PR #10 (Raptive readiness) merged b6ac805
-- In flight: BRG-020 READ30 — Slovenian law in Terms + fixes from reading the 30 pages, branch claude/terms-slovenia, PR open, waiting for owner's merge OK
-- Next action: owner OK → merge; owner's human review on record; GA4 country split; apply to Raptive; then GSC/Bing resubmit and freeze until 2027-03-16
+- Last confirmed: BRG-022 MERGE11 — PR #11 merged 8c0ab10 (Slovenian Terms, common names, read-through fixes)
+- In flight: none
+- Next action: owner's human review on record; GA4 country split (needs his OK); apply to Raptive; then GSC/Bing resubmit and freeze until 2027-03-16
 - Waiting on owner (Raptive): say whether he read the 30 pages himself (date) — Claude's read is logged as BRG-020, not as his review; OK to read GA4 28-day country split; then apply (one application, view-only GA access). Done: mailbox info@bridgereport.org confirmed working (owner, 2026-12-16); Terms law = Slovenia (owner, 2026-12-16)
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -188,6 +188,10 @@ _last update: 2026-12-16 · BRG-021_
 ### 2026-12-16 · BRG-021 TWINTITLE · chat (shell) · done (branch)
 - What: named bridges with twin records (GW Bridge upper/lower level, I-10 Twin Span EB/WB, 8 pairs) got identical titles → title "<common name>, NBI record <structure no.> | <state>"; lede ends with the record number; breadcrumb uses the common name
 - Verified: tsc 0; 8 duplicate (name, facility) pairs found by script, titles now unique by record; Golden Gate rendered at 390/1280/1700, no sideways scroll; unverified: cross-browser CI (pending)
+
+### 2026-12-16 · BRG-022 MERGE11 · chat (shell) · live
+- What: owner approved; PR #11 merged 8c0ab10 (Slovenian Terms, common names on named bridges, read-through fixes)
+- Verified: Vercel dpl_HHm3pSQKJnMBznKcQZDi9RicXbRA READY on www; Chrome on www: Golden Gate, GW Bridge (both records), Causeway titles/H1/breadcrumb = common name, twin titles unique, home "500 longest" + "States file a record", Terms Slovenia + Maribor, no US clauses, longest-span lede, 2,742.3 m; production lookd-check run 49816531003 110/110
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
