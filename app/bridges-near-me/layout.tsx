@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Bridges Near Me — Find Local Highway Bridges',
   description:
-    'Find highway bridges near your location. View bridge conditions, ratings, and details for over 623,000 bridges across the United States.',
+    'Find highway bridges near your location. View bridge conditions, ratings, and details for over 624,000 bridges across the United States.',
   alternates: {
     canonical: 'https://www.bridgereport.org/bridges-near-me',
   },
@@ -45,7 +45,7 @@ function BridgesNearMeJsonLd() {
     '@type': 'WebPage',
     '@id': 'https://www.bridgereport.org/bridges-near-me',
     name: 'Bridges Near Me — Find Local Highway Bridges',
-    description: 'Find highway bridges near your location. View bridge conditions, ratings, and inspection details for over 623,000 bridges across the United States.',
+    description: 'Find highway bridges near your location. View bridge conditions, ratings, and inspection details for over 624,000 bridges across the United States.',
     url: 'https://www.bridgereport.org/bridges-near-me',
     isPartOf: { '@id': 'https://www.bridgereport.org/#website' },
     primaryImageOfPage: { '@id': 'https://www.bridgereport.org/og-image.png' },

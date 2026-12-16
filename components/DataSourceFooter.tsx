@@ -1,10 +1,10 @@
 interface DataSourceFooterProps {
   generatedAt?: string;
-  /** NBI release the page reads; the national lists built from the full inventory use 2025 */
-  release?: 2024 | 2025;
+  /** NBI release the page reads */
+  release?: number;
 }
 
-export default function DataSourceFooter({ generatedAt, release = 2024 }: DataSourceFooterProps) {
+export default function DataSourceFooter({ generatedAt, release = 2025 }: DataSourceFooterProps) {
   return (
     <section className="bg-[#f5f7f9] border-t border-rule py-8">
       <div className="max-w-[1180px] mx-auto px-6">
@@ -19,7 +19,7 @@ export default function DataSourceFooter({ generatedAt, release = 2024 }: DataSo
             >
               National Bridge Inventory {release}
             </a>
-            {release === 2025 && ', as published by the Bureau of Transportation Statistics'}
+            , as published by the Bureau of Transportation Statistics
           </p>
 
           <div className="space-y-2 text-ink-2">

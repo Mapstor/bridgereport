@@ -6,7 +6,7 @@ export const size = {
   height: 600,
 };
 export const contentType = 'image/png';
-export const alt = 'BridgeReport.org - America\'s 623,218 Highway Bridges';
+export const alt = 'BridgeReport.org - America\'s 624,193 Highway Bridges';
 
 // Image generation
 export default function TwitterImage() {
@@ -75,7 +75,7 @@ export default function TwitterImage() {
             maxWidth: 700,
           }}
         >
-          Explore condition data for America&apos;s 623,218 highway bridges
+          Explore condition data for America&apos;s 624,193 highway bridges
         </div>
       </div>
     ),

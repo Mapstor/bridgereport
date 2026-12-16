@@ -266,7 +266,7 @@ export default function BridgesNearMePage() {
           </nav>
           <h1 className="m-0 max-w-[1040px] font-cond text-[36px] font-bold leading-[1.02] md:text-[60px]">Bridges near me: the highway bridges closest to you, and how they rate.</h1>
           <p className="m-0 max-w-[820px] text-[19px] leading-normal text-ink-2 md:text-[20px]">
-            Use your location or pick a point on the map. You get the {RESULTS_LIMIT} nearest bridges within {SEARCH_RADIUS_MILES} miles from the 2024
+            Use your location or pick a point on the map. You get the {RESULTS_LIMIT} nearest bridges within {SEARCH_RADIUS_MILES} miles from the 2025
             National Bridge Inventory, each with its latest condition rating.
           </p>
 
@@ -416,8 +416,8 @@ export default function BridgesNearMePage() {
               position. We don&apos;t store positions. Like any website, our host keeps standard request logs for a short time.
             </p>
             <p className="m-0">
-              Bridges are those in the 2024 National Bridge Inventory with usable coordinates: public highway bridges longer than 20 feet in the 50
-              states, D.C. and Puerto Rico. Bridges in other countries are not included.
+              Bridges are those in the 2025 National Bridge Inventory with usable coordinates: public highway bridges longer than 20 feet in the 50
+              states, D.C., Puerto Rico and the U.S. Virgin Islands. Bridges in other countries are not included.
             </p>
           </div>
           <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2">

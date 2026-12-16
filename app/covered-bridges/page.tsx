@@ -14,13 +14,13 @@ import type { RankingBridge, ConditionCategory } from '@/types';
 const URL = 'https://www.bridgereport.org/covered-bridges';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Covered Bridges in America: 420 Timber Truss Bridges Mapped by State' },
+  title: { absolute: 'Covered Bridges in America: 419 Timber Truss Bridges Mapped by State' },
   description:
-    'Map and list of the 420 timber truss and arch bridges in the federal highway inventory, the closest match it has to covered bridges. Pennsylvania has the most.',
+    'Map and list of the 419 timber truss and arch bridges in the federal highway inventory, the closest match it has to covered bridges. Pennsylvania has the most.',
   alternates: { canonical: URL },
   openGraph: {
     title: 'Covered Bridges in America, Mapped',
-    description: 'The 420 timber truss and arch bridges in the National Bridge Inventory, by state, with condition and year built.',
+    description: 'The 419 timber truss and arch bridges in the National Bridge Inventory, by state, with condition and year built.',
     type: 'website',
     url: URL,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Covered bridges in America - BridgeReport.org' }],
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Covered Bridges in America, Mapped',
-    description: 'The 420 timber truss and arch bridges in the National Bridge Inventory, by state.',
+    description: 'The 419 timber truss and arch bridges in the National Bridge Inventory, by state.',
     images: ['/og-image.png'],
   },
 };

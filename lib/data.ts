@@ -279,7 +279,19 @@ export function getMinimalBridge(state: string, structureId: string): RankingBri
     }
   }
 
+  // Bridges that had a page in an earlier release and are on no list now keep their page
+  // (scripts/carry_pages.py)
+  const retained = readJson<RankingBridge[]>(dataPath('meta', 'retained.json'));
+  const kept = retained?.find(b => b.id === searchId);
+  if (kept) return kept;
+
   return null;
+}
+
+/** Permanent redirect target for a bridge that left the inventory and was replaced (scripts/carry_pages.py) */
+export function getBridgeRedirect(id: string): string | null {
+  const redirects = readJson<Record<string, string>>(dataPath('meta', 'redirects.json'));
+  return redirects?.[id] ?? null;
 }
 
 /** Get list of all bridge structure IDs for a state */
@@ -758,7 +770,7 @@ export function getAllBridgesByMaterial(materialSlug: string): {
         else if (bridge.conditionCategory === 'poor') poor++;
 
         if (bridge.yearBuilt) {
-          totalAge += 2024 - bridge.yearBuilt;
+          totalAge += new Date().getFullYear() - bridge.yearBuilt;
           ageCount++;
           if (bridge.yearBuilt < oldestYear) {
             oldestYear = bridge.yearBuilt;
@@ -1058,7 +1070,7 @@ export function getAllBridgesByDesign(designSlug: string): {
         else if (bridge.conditionCategory === 'poor') poor++;
 
         if (bridge.yearBuilt) {
-          totalAge += 2024 - bridge.yearBuilt;
+          totalAge += new Date().getFullYear() - bridge.yearBuilt;
           ageCount++;
           if (bridge.yearBuilt < oldestYear) {
             oldestYear = bridge.yearBuilt;

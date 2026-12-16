@@ -13,7 +13,7 @@ export default function Footer() {
               <span className="font-cond text-[26px] font-bold text-ink">BridgeReport.org</span>
             </div>
             <p className="text-sm text-ink-2 mb-4">
-              Comprehensive bridge condition data for America&apos;s 623,218 highway bridges.
+              Condition ratings for America&apos;s 624,193 highway bridges, from the 2025 National Bridge Inventory.
               Explore bridge infrastructure by state, county, or location.
             </p>
             <p className="text-xs text-ink-3">

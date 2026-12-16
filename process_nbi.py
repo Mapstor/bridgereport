@@ -36,6 +36,7 @@ OUTPUT:
 """
 
 import csv
+import html
 import json
 import os
 import sys
@@ -150,33 +151,72 @@ def safe_float(val, default=0.0):
     except (ValueError, TypeError):
         return default
 
-def parse_lat(raw):
-    """Parse NBI latitude: DDMMSS.SS → decimal degrees."""
-    try:
-        raw = str(raw).strip()
-        if len(raw) < 6:
+def parse_dms(raw, deg_digits):
+    """NBI items 16/17: DDMMSSss (lat) or DDDMMSSss (lon), seconds with two implied
+    decimals -> decimal degrees, or None. (Earlier versions read SSss as whole seconds.)"""
+    s = str(raw).strip().strip("'")
+    if "." in s:
+        whole, frac = s.split(".", 1)
+        if frac.strip("0"):
             return None
-        dd = int(raw[:2])
-        mm = int(raw[2:4])
-        ss = float(raw[4:])
-        dec = dd + mm/60 + ss/3600
-        return round(dec, 6) if dec > 0 else None
-    except:
+        s = whole
+    if not s.isdigit():
         return None
+    s = s.zfill(deg_digits + 6)
+    d = int(s[:deg_digits])
+    m = int(s[deg_digits:deg_digits + 2])
+    sec = int(s[deg_digits + 2:deg_digits + 4]) + int(s[deg_digits + 4:deg_digits + 6]) / 100
+    if d == 0 or m >= 60 or sec >= 60:
+        return None
+    return d + m / 60 + sec / 3600
 
-def parse_lon(raw):
-    """Parse NBI longitude: DDDMMSS.SS → decimal degrees (negative for western hemisphere)."""
-    try:
-        raw = str(raw).strip()
-        if len(raw) < 7:
-            return None
-        ddd = int(raw[:3])
-        mm = int(raw[3:5])
-        ss = float(raw[5:])
-        dec = -(ddd + mm/60 + ss/3600)  # Western hemisphere = negative
-        return round(dec, 6) if dec != 0 else None
-    except:
+
+def parse_lat(raw):
+    v = parse_dms(raw, 2)
+    return round(v, 6) if v else None
+
+
+def parse_lon(raw, state_abbr=""):
+    """Western hemisphere is negative; Guam (east of the date line) is positive."""
+    v = parse_dms(raw, 3)
+    if not v:
         return None
+    return round(v if state_abbr == "GU" else -v, 6)
+
+
+# Year built earlier than the material came into bridge use: the year cannot belong to the
+# present structure (same rule as scripts/build_full_rankings.py). Used for oldest-year stats.
+MATERIAL_FROM = {"3": 1870, "4": 1870, "1": 1870, "2": 1870, "5": 1940, "6": 1940}
+
+
+def plausible_year(year, material):
+    return bool(year) and year >= MATERIAL_FROM.get(material, 0)
+
+
+# 999999 is a placeholder; above 2,400 vehicles an hour per lane for 24 hours (HCM base lane
+# capacity) a count cannot be the bridge's own traffic (same rule as build_full_rankings.py).
+LANE_DAY_MAX = 2400 * 24
+
+# Release year of the inventory being processed (the year its data describes)
+DATA_YEAR = int(os.environ.get("NBI_YEAR", "2025"))
+
+
+def plausible_adt(b):
+    adt = b.get("adt") or 0
+    if not 0 < adt < 999999:
+        return False
+    lanes = b.get("lanesOn") or 0
+    return not (lanes and adt / lanes > LANE_DAY_MAX)
+
+
+# Full bridge pages (data/bridges) are published for bridges this long and longer; shorter
+# bridges on a list get a minimal page from the list record. Same set as before the refresh.
+PAGE_MIN_FT = 500
+
+# Covered bridges: wood or timber with a truss or arch design (the inventory has no "covered"
+# field). They get full pages whatever their length.
+def is_covered(b):
+    return b.get("material") == "7" and b.get("designType") in ("09", "10", "11", "12")
 
 def condition_category(rating):
     """Classify condition rating into Good/Fair/Poor."""
@@ -227,11 +267,11 @@ def slug(text):
     s = re.sub(r'-+', '-', s)
     return s.strip('-')
 
-def age_bracket(year_built, current_year=2024):
+def age_bracket(year_built, current_year=None):
     """Categorize bridge by age."""
-    if not year_built or year_built < 1800:
+    if not year_built:
         return "Unknown"
-    age = current_year - year_built
+    age = (current_year or DATA_YEAR) - year_built
     if age <= 20:
         return "0-20 years"
     elif age <= 40:
@@ -300,12 +340,13 @@ def parse_bridge(row, col_map):
     # Location
     county_fips = get("COUNTY_CODE_003", get("COUNTY_CODE", "")).zfill(3)
     place_fips = get("PLACE_CODE_004", get("PLACE_CODE", "")).zfill(5)
-    location = get("LOCATION_009", get("LOCATION", ""))
-    features = get("FEATURES_DESC_006A", get("FEATURES_DESC", ""))
-    facility = get("FACILITY_CARRIED_007", get("FACILITY_CARRIED", ""))
+    # a few states file HTML entities (&amp;) in text fields
+    location = html.unescape(get("LOCATION_009", get("LOCATION", "")))
+    features = html.unescape(get("FEATURES_DESC_006A", get("FEATURES_DESC", "")))
+    facility = html.unescape(get("FACILITY_CARRIED_007", get("FACILITY_CARRIED", "")))
     
     lat = parse_lat(get("LAT_016", get("LAT", "")))
-    lon = parse_lon(get("LONG_017", get("LONG", "")))
+    lon = parse_lon(get("LONG_017", get("LONG", "")), state_abbr)
     
     # Classification
     route_prefix = get("ROUTE_PREFIX_005B", get("ROUTE_PREFIX", ""))
@@ -321,11 +362,11 @@ def parse_bridge(row, col_map):
     lanes_on = safe_int(get("TRAFFIC_LANES_ON_028A", get("TRAFFIC_LANES_ON", "")))
     lanes_under = safe_int(get("TRAFFIC_LANES_UND_028B", get("TRAFFIC_LANES_UND", "")))
     
-    # Dimensions (stored in tenths of meters in NBI)
-    max_span = safe_float(get("MAX_SPAN_LEN_MT_048", get("MAX_SPAN_LEN", ""))) / 10.0
-    structure_len = safe_float(get("STRUCTURE_LEN_MT_049", get("STRUCTURE_LEN", ""))) / 10.0
-    deck_width = safe_float(get("DECK_WIDTH_MT_052", get("DECK_WIDTH", ""))) / 10.0
-    roadway_width = safe_float(get("ROADWAY_WIDTH_MT_051", get("ROADWAY_WIDTH", ""))) / 10.0
+    # Dimensions: the delimited file and NTAD give metres (not tenths; earlier versions divided by 10)
+    max_span = safe_float(get("MAX_SPAN_LEN_MT_048", get("MAX_SPAN_LEN", "")))
+    structure_len = safe_float(get("STRUCTURE_LEN_MT_049", get("STRUCTURE_LEN", "")))
+    deck_width = safe_float(get("DECK_WIDTH_MT_052", get("DECK_WIDTH", "")))
+    roadway_width = safe_float(get("ROADWAY_WIDTH_MT_051", get("ROADWAY_WIDTH", "")))
     
     # Traffic
     adt = safe_int(get("ADT_029", get("ADT", "")))
@@ -346,8 +387,8 @@ def parse_bridge(row, col_map):
     cond_cat = condition_category(lowest) if lowest is not None else None
     
     # Operating/Inventory ratings
-    op_rating = safe_float(get("OPERATING_RATING_064", get("OPERATING_RATING", ""))) / 10.0
-    inv_rating = safe_float(get("INVENTORY_RATING_066", get("INVENTORY_RATING", ""))) / 10.0
+    op_rating = safe_float(get("OPERATING_RATING_064", get("OPERATING_RATING", "")))
+    inv_rating = safe_float(get("INVENTORY_RATING_066", get("INVENTORY_RATING", "")))
     
     # Other
     toll = get("TOLL_020", get("TOLL", ""))
@@ -382,8 +423,8 @@ def parse_bridge(row, col_map):
         "owner": owner,
         "ownerName": OWNER_CODES.get(owner, "Unknown"),
         "functionalClass": func_class,
-        "yearBuilt": year_built if year_built > 1800 else None,
-        "yearReconstructed": year_reconstructed if year_reconstructed > 1800 else None,
+        "yearBuilt": year_built if year_built > 0 else None,
+        "yearReconstructed": year_reconstructed if year_reconstructed > 0 else None,
         "material": material,
         "materialName": MATERIAL_CODES.get(material, "Unknown"),
         "materialGroup": MATERIAL_GROUPS.get(material, "Other"),
@@ -458,15 +499,16 @@ def aggregate_stats(bridges):
         owners[b["ownerName"]] += 1
     
     # Average daily traffic
-    adt_bridges = [b for b in bridges if b["adt"] and b["adt"] > 0]
+    adt_bridges = [b for b in bridges if b["adt"] and 0 < b["adt"] < 999999]  # 999999 is a placeholder
     avg_adt = round(sum(b["adt"] for b in adt_bridges) / len(adt_bridges)) if adt_bridges else 0
     total_daily_crossings = sum(b["adt"] for b in adt_bridges)
     
     # Year built stats
-    years = [b["yearBuilt"] for b in bridges if b["yearBuilt"] and b["yearBuilt"] > 1800]
+    years = [b["yearBuilt"] for b in bridges if b["yearBuilt"]]
     avg_year = round(sum(years) / len(years)) if years else None
-    oldest_year = min(years) if years else None
-    newest_year = max(years) if years else None
+    plausible = [b["yearBuilt"] for b in bridges if plausible_year(b["yearBuilt"], b["material"])]
+    oldest_year = min(plausible) if plausible else None
+    newest_year = max((y for y in years if y <= DATA_YEAR), default=None)  # a few records give a future year
     
     # Avg length
     lengths = [b["lengthFt"] for b in bridges if b["lengthFt"] and b["lengthFt"] > 0]
@@ -615,8 +657,8 @@ def main():
     
     national_stats = aggregate_stats(all_bridges)
     national_stats["generatedAt"] = datetime.now().isoformat()
-    national_stats["source"] = "FHWA National Bridge Inventory 2024"
-    national_stats["sourceUrl"] = "https://www.fhwa.dot.gov/bridge/nbi/ascii2024.cfm"
+    national_stats["source"] = "FHWA National Bridge Inventory 2025 (BTS NTAD, data as of 2025-06-20)"
+    national_stats["sourceUrl"] = "https://www.fhwa.dot.gov/bridge/nbi/ascii2025.cfm"
     
     write_json(f"{OUTPUT_DIR}/national.json", national_stats)
     print(f"  ✅ national.json — {national_stats['total']:,} bridges")
@@ -625,6 +667,12 @@ def main():
     print(f"     Poor: {national_stats['poor']:,} ({national_stats['poorPct']}%)")
     print()
     
+    # states missing from this release keep no stale page (Guam did not submit data for 2025)
+    for f in os.listdir(f"{OUTPUT_DIR}/states"):
+        if f.endswith(".json") and f[:-5] not in by_state:
+            os.remove(f"{OUTPUT_DIR}/states/{f}")
+            print(f"  removed stale states/{f}")
+
     # ─── PASS 3: State summaries ───
     print("━━━ PASS 3: State summaries ━━━")
     
@@ -659,7 +707,7 @@ def main():
         stats["worstBridges"] = worst
 
         # Top 10 most trafficked
-        most_traffic = top_bridges(bridges, "adt", n=10, reverse=True)
+        most_traffic = top_bridges(bridges, "adt", n=10, reverse=True, filter_fn=plausible_adt)
         stats["mostTrafficked"] = most_traffic
         
         write_json(f"{OUTPUT_DIR}/states/{st_abbr}.json", stats)
@@ -776,6 +824,8 @@ def main():
         makedirs(f"{OUTPUT_DIR}/bridges/{st_abbr}")
         
         for bridge in by_state[st_abbr]:
+            if (bridge.get("lengthFt") or 0) < PAGE_MIN_FT and not is_covered(bridge):
+                continue
             # Sanitize structure number for filename
             safe_id = bridge["structureNumber"].replace("/", "_").replace("\\", "_").replace(" ", "_")
             write_json(f"{OUTPUT_DIR}/bridges/{st_abbr}/{safe_id}.json", bridge)
@@ -798,33 +848,38 @@ def main():
     write_json(f"{OUTPUT_DIR}/rankings/best_states.json", best_states)
     
     # Bridge rankings
+    # Longest bridges leave out culverts (filed with long barrel lengths)
     write_json(f"{OUTPUT_DIR}/rankings/longest_bridges.json",
-               top_bridges(all_bridges, "lengthFt", n=500))
-    
-    write_json(f"{OUTPUT_DIR}/rankings/oldest_bridges.json",
-               top_bridges(all_bridges, "yearBuilt", n=500, reverse=False,
-                          filter_fn=lambda b: b["yearBuilt"] and b["yearBuilt"] > 1800))
-    
-    write_json(f"{OUTPUT_DIR}/rankings/most_trafficked.json",
-               top_bridges(all_bridges, "adt", n=500))
-    
-    # Include all bridges rated 0-3 (failed, imminent failure, critical, serious)
-    write_json(f"{OUTPUT_DIR}/rankings/worst_condition.json",
-               top_bridges(all_bridges, "lowestRating", n=10000, reverse=False,
-                          filter_fn=lambda b: b["lowestRating"] is not None and b["lowestRating"] <= 3))
-    
+               top_bridges(all_bridges, "lengthFt", n=500, filter_fn=lambda b: b["designTypeName"] != "Culvert"))
+
+    # Longest spans leave out floating bridges, coded as one span equal to the whole length
+    def floating(b):
+        return (b.get("lengthFt") and b.get("maxSpanFt") and b["maxSpanFt"] >= 0.98 * b["lengthFt"]
+                and b.get("designTypeName") in ("Other", "Box Beam - Multiple"))
     write_json(f"{OUTPUT_DIR}/rankings/longest_span.json",
-               top_bridges(all_bridges, "maxSpanFt", n=500))
-    
-    # Historic bridges
-    historic = [b for b in all_bridges if b.get("historical") in ("1", "2")]
-    write_json(f"{OUTPUT_DIR}/rankings/historic_bridges.json",
-               top_bridges(historic, "yearBuilt", n=500, reverse=False,
-                          filter_fn=lambda b: b["yearBuilt"] and b["yearBuilt"] > 1700))
-    
-    print(f"  ✅ 7 ranking files")
-    print()
-    
+               top_bridges(all_bridges, "maxSpanFt", n=500, filter_fn=lambda b: not floating(b)))
+
+    covered = sorted([b for b in all_bridges if is_covered(b)], key=lambda b: (b["yearBuilt"] is None, b["yearBuilt"] or 0))
+    cov_states = defaultdict(int)
+    for b in covered:
+        cov_states[b["state"]] += 1
+    write_json(f"{OUTPUT_DIR}/rankings/covered_bridges.json", {
+        "total": len(covered),
+        "byState": [{"state": st, "stateName": STATE_NAMES.get(st, ""), "count": n}
+                    for st, n in sorted(cov_states.items(), key=lambda x: -x[1])],
+        "bridges": [{
+            "id": b["id"], "structureNumber": b["structureNumber"], "state": b["state"], "stateName": b["stateName"],
+            "countyFips": b["countyFips"], "countyName": None, "facilityCarried": b["facilityCarried"],
+            "featuresIntersected": b["featuresIntersected"], "location": b["location"], "yearBuilt": b["yearBuilt"],
+            "lengthFt": b["lengthFt"], "maxSpanFt": b["maxSpanFt"], "conditionCategory": b["conditionCategory"],
+            "lowestRating": b["lowestRating"], "historical": b["historical"], "historicalName": b["historicalName"],
+            "lat": b["lat"], "lon": b["lon"], "designTypeName": b["designTypeName"], "adt": b["adt"],
+        } for b in covered],
+    })
+
+    # most_trafficked, oldest_bridges, historic_bridges and worst_condition come from
+    # scripts/build_full_rankings.py (plausibility rules, item 41 status), run after this script.
+
     # ─── PASS 8: Meta/sitemap files ───
     print("━━━ PASS 8: Meta & sitemap data ━━━")
     

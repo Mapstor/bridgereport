@@ -230,8 +230,8 @@ export default function HistoricBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Historic bridges, U.S." sheet={N} scale="As shown" source="FHWA National Bridge Inventory 2025 (BTS)" />
-      <DataSourceFooter release={2025} />
+      <TitleBlock drawing="Historic bridges, U.S." sheet={N} scale="As shown" />
+      <DataSourceFooter />
     </>
   );
 }

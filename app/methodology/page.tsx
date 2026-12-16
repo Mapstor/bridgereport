@@ -132,7 +132,7 @@ function MethodologyJsonLd() {
       encodingFormat: 'text/html',
       contentUrl: 'https://www.bridgereport.org',
     },
-    temporalCoverage: '2024/2025',
+    temporalCoverage: '2025',
     spatialCoverage: {
       '@type': 'Place',
       name: 'United States',
@@ -223,10 +223,9 @@ export default function MethodologyPage() {
               a structure carrying a public road over an obstruction with an opening of more than 20 feet measured along the center of the roadway.
             </p>
             <p>
-              This site uses the 2024 release, which lists {formatNumber(national.total)} highway bridges. Three things come from the 2025 release as
-              published by the Bureau of Transportation Statistics (National Transportation Atlas Database, data as of June 20, 2025, 624,193 bridges):
-              map positions and dimensions, corrected on December 14, 2026; the national lists of the busiest, oldest, historic and worst-condition
-              bridges; and the bridge pages built from those lists. Each page names the release it reads.
+              This site uses the 2025 release, the latest FHWA has published, as served by the Bureau of Transportation Statistics in the National
+              Transportation Atlas Database (data as of June 20, 2025). It lists {formatNumber(national.total)} highway bridges. Guam did not submit data
+              for 2025, so Guam has no pages here.
             </p>
             <h3 className={H3}>Other sources</h3>
             <ul>
@@ -351,7 +350,7 @@ export default function MethodologyPage() {
           <h2 className={H2}>How we process the records</h2>
           <div className={BODY}>
             <ol>
-              <li>Read FHWA&apos;s delimited file of highway bridges (comma-separated, text in single quotes).</li>
+              <li>Read every highway bridge record of the release from the Bureau of Transportation Statistics copy, which carries FHWA&apos;s field names and codes.</li>
               <li>Turn codes into words with the Coding Guide: material, design, owner, historic status.</li>
               <li>Take each bridge&apos;s lowest rating and its good, fair or poor class.</li>
               <li>
@@ -379,10 +378,7 @@ export default function MethodologyPage() {
         <section id="geographic-data" className="mb-12 scroll-mt-24">
           <h2 className={H2}>Places and positions</h2>
           <div className={BODY}>
-            <p>
-              Each record carries a latitude and longitude, which we map as filed; some are approximate. Records
-              without a position in the 2025 release have no map position here.
-            </p>
+            <p>Each record carries a latitude and longitude, which we map as filed; some are approximate, and records without one are not mapped.</p>
             <p>
               Records name their state, county and place by FIPS code: 2 digits for the state (06 is California), 3 more for the county (06037 is Los
               Angeles County) and 5 for a place. We show Census names without the type suffix (&quot;Los Angeles city&quot; becomes Los Angeles). Some
@@ -394,6 +390,13 @@ export default function MethodologyPage() {
         <section id="corrections" className="mb-12 scroll-mt-24">
           <h2 className={H2}>Corrections</h2>
           <div className={BODY}>
+            <p>
+              <strong>December 2026: moved to the 2025 release.</strong> Every page now reads the 2025 release; until then most pages read the 2024
+              release. The parser now reads positions and dimensions correctly from the start, keeps years built before 1801 (it used to drop them, so
+              the oldest bridge showed as 1801 instead of 1697) and leaves the placeholder traffic count 999,999 out of averages. Pages of bridges that
+              left the inventory point to their replacement where there is a clear one: a structure new in 2025 in the same county over the same
+              feature. Bridges that had a page and are on no list now keep their page.
+            </p>
             <p>
               <strong>December 16, 2026.</strong> The national lists of the busiest, oldest, historic and worst-condition bridges published on December
               15 were built from the 2025 release, and their pages said 2024. They now name the 2025 release. The December 14 note below also called the
@@ -422,7 +425,7 @@ export default function MethodologyPage() {
               <li>Counts of all bridges and of good, fair and poor bridges, for the nation, each state, county and place</li>
               <li>Shares of each class, rounded to one decimal place</li>
               <li>Average year built, leaving out records without one</li>
-              <li>Average daily traffic, leaving out zeros and blanks</li>
+              <li>Average daily traffic, leaving out zeros, blanks and the placeholder 999,999</li>
               <li>Counts by material, design, owner, decade built and lowest rating</li>
             </ul>
             <p>

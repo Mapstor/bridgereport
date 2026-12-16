@@ -208,8 +208,8 @@ export default function MostTraffickedBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Most trafficked bridges, U.S." sheet={N} scale="As shown" source="FHWA National Bridge Inventory 2025 (BTS)" />
-      <DataSourceFooter release={2025} />
+      <TitleBlock drawing="Most trafficked bridges, U.S." sheet={N} scale="As shown" />
+      <DataSourceFooter />
     </>
   );
 }

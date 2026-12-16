@@ -10,7 +10,7 @@ function MapSkeleton({ height }: { height: number }) {
       style={{ height }}
     >
       <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-      <p className="text-slate-500">Loading 623,000+ bridges...</p>
+      <p className="text-slate-500">Loading 624,000+ bridges...</p>
     </div>
   );
 }

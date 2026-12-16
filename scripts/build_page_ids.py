@@ -19,6 +19,9 @@ for f in glob.glob("data/rankings/*.json"):
     items = d.get("bridges") if isinstance(d, dict) else d
     if isinstance(items, list):
         ids.update(b["id"] for b in items if isinstance(b, dict) and "id" in b)
+# bridges kept from an earlier release (scripts/carry_pages.py)
+if os.path.exists("data/meta/retained.json"):
+    ids.update(b["id"] for b in json.load(open("data/meta/retained.json")))
 os.makedirs("data/meta", exist_ok=True)
 json.dump(sorted(ids), open("data/meta/page-ids.json", "w"), separators=(",", ":"))
 print(len(ids), "ids with pages")

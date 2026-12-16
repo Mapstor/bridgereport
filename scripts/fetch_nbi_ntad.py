@@ -96,7 +96,7 @@ def main():
         w.writerow(rec)
     print("first rows:", buf.getvalue().splitlines()[:4])
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("NTAD_NBI_2024_selected_fields.txt", buf.getvalue())
+        z.writestr("NTAD_NBI_selected_fields.txt", buf.getvalue())
 
 
 if __name__ == "__main__":

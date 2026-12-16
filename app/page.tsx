@@ -11,16 +11,16 @@ import type { Metadata } from 'next';
 
 // Lazy load the pie chart (client component with Recharts)
 export const metadata: Metadata = {
-  title: 'US Bridge Conditions — 623,218 Bridges Rated',
+  title: 'US Bridge Conditions: 624,193 Bridges Rated (2025 Inventory)',
   description:
-    'Explore condition data for all 623,218 US highway bridges. Find bridge ratings, deficiency status, and infrastructure reports by state, county, or location.',
+    'Condition ratings for all 624,193 US highway bridges in the 2025 National Bridge Inventory, by state, city and bridge, with the worst-rated, longest and busiest.',
   alternates: {
     canonical: 'https://www.bridgereport.org',
   },
   openGraph: {
-    title: 'US Bridge Conditions — 623,218 Bridges Rated',
+    title: 'US Bridge Conditions: 624,193 Bridges Rated (2025 Inventory)',
     description:
-      'Explore condition data for all 623,218 US highway bridges. Find bridge ratings and infrastructure reports.',
+      'Condition ratings for all 624,193 US highway bridges in the 2025 National Bridge Inventory, by state, city and bridge, with the worst-rated, longest and busiest.',
     type: 'website',
     url: 'https://www.bridgereport.org',
     images: [
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'US Bridge Conditions — 623,218 Bridges Rated',
-    description: 'Explore condition data for all 623,218 US highway bridges.',
+    title: 'US Bridge Conditions: 624,193 Bridges Rated (2025 Inventory)',
+    description: 'Condition ratings for all 624,193 US highway bridges in the 2025 National Bridge Inventory.',
     images: ['/og-image.png'],
   },
 };
@@ -48,7 +48,7 @@ function JsonLd() {
     '@type': 'Dataset',
     '@id': 'https://www.bridgereport.org/#dataset',
     name: 'US National Bridge Inventory Data',
-    description: 'Complete inventory of 623,218 highway bridges in the United States with condition ratings, inspection data, and infrastructure metrics.',
+    description: 'The 624,193 highway bridges of the 2025 National Bridge Inventory with their condition ratings, size, age and traffic.',
     url: 'https://www.bridgereport.org',
     license: 'https://www.usa.gov/government-works',
     creator: {
@@ -56,7 +56,7 @@ function JsonLd() {
       name: 'Federal Highway Administration',
       url: 'https://www.fhwa.dot.gov/',
     },
-    temporalCoverage: '2024',
+    temporalCoverage: '2025',
     spatialCoverage: {
       '@type': 'Place',
       name: 'United States of America',
@@ -98,8 +98,7 @@ function Index({ items }: { items: { href: string; title: string; text: string }
 export default function Home() {
   const national = getNational();
   const allStates = getAllStates();
-  // the 2024 processing dropped years built up to 1800; the full-inventory list keeps them
-  const oldestYear = Math.min(national?.oldestYear ?? 9999, getBridgeRanking('oldest_bridges')[0]?.yearBuilt ?? 9999);
+  const oldestYear = national?.oldestYear;
   // lowest-rated first, among bridges the inventory files as carrying traffic (item 41 A, B, D, P, R)
   const worst = getBridgeRanking('worst_condition')
     .filter((b) => !!b.status && 'ABDPR'.includes(b.status))
@@ -133,7 +132,7 @@ export default function Home() {
         }
         lede={
           <p className="m-0">
-            That is {formatPct(national.poorPct)}. Every dot below is one bridge in the 2024 National Bridge Inventory; the red pencil marks the ones
+            That is {formatPct(national.poorPct)}. Every dot below is one bridge in the 2025 National Bridge Inventory; the red pencil marks the ones
             rated poor, 4 or lower on the federal 0–9 scale. Select a state for its report.
           </p>
         }
@@ -225,7 +224,7 @@ export default function Home() {
         title="Lowest-rated bridges still carrying traffic"
         lede={
           <p className="m-0">
-            Most bridges rated 0 or 1 are closed or bypassed by a temporary bridge. These are the lowest-rated that the 2025 release files as open or load-posted.{' '}
+            Most bridges rated 0 or 1 are closed or bypassed by a temporary bridge. These are the lowest-rated that the inventory files as open or load-posted.{' '}
             <TextLink href="/worst-condition-bridges">The full list</TextLink>
           </p>
         }

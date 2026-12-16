@@ -168,7 +168,7 @@ export default async function StateOgImage({
             marginTop: 32,
           }}
         >
-          National Bridge Inventory · Federal Highway Administration · 2024
+          National Bridge Inventory · Federal Highway Administration · 2025
         </div>
       </div>
     ),
