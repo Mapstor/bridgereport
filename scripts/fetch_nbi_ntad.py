@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Download the NBI fields the correction needs from the BTS NTAD feature service
-(National Bridge Inventory as of June 27, 2024, published by USDOT/BTS from the
-FHWA release) and write them as a delimited file inside a zip, in the same
+(National Bridge Inventory as served now: the 2025 release, data as of June 20, 2025,
+624,193 records; it was not the 2024 release, as this note first said) and write them as a delimited file inside a zip, in the same
 shape as FHWA's delimited download, for scripts/fix_nbi_units_coords.py.
 
 FHWA's own site refuses connections from GitHub's runners; BTS serves the
@@ -26,6 +26,7 @@ NEED = ["STATE_CODE_001", "STRUCTURE_NUMBER_008", "PLACE_CODE_004", "LAT_016", "
         "ROADWAY_WIDTH_MT_051", "OPERATING_RATING_064", "INVENTORY_RATING_066"]
 # More fields for other jobs (e.g. scripts/build_full_rankings.py): NBI_EXTRA=FIELD_A,FIELD_B
 NEED += [f.strip().upper() for f in __import__("os").environ.get("NBI_EXTRA", "").split(",") if f.strip()]
+NEED = list(dict.fromkeys(NEED))  # extras may repeat the base fields
 
 
 def get(url, params, tries=6):
