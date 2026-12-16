@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
-import { getBridge, getMinimalBridge, getCountyName, formatNumber } from '@/lib/data';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getBridge, getMinimalBridge, getBridgeRedirect, getCountyName, formatNumber } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
@@ -385,7 +385,7 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
         ) : null}
       </PageHead>
 
-      <Band title="The record" lede={<p className="m-0">This bridge appears in our rankings; its full inspection record (element ratings, load ratings, traffic history) is not published on this site.</p>}>
+      <Band title="The record" lede={<p className="m-0">The main fields of this bridge&apos;s record. Full records, with element and load ratings, are published for bridges 500 feet and longer and for covered bridges.</p>}>
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           <Rows
             title="Construction"
@@ -431,9 +431,8 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
         </p>
       </Band>
 
-      {/* records with an item 41 status come from the full-inventory lists, built from the 2025 release */}
-      <TitleBlock drawing={name} sheet={bridge.id} scale="Length to scale" source={bridge.status ? 'FHWA National Bridge Inventory 2025 (BTS)' : undefined} />
-      <DataSourceFooter release={bridge.status ? 2025 : 2024} />
+      <TitleBlock drawing={name} sheet={bridge.id} scale="Length to scale" />
+      <DataSourceFooter />
     </>
   );
 }
@@ -447,6 +446,10 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       const countyName = getCountyName(state, minimalBridge.countyFips);
       return <MinimalBridgePage bridge={minimalBridge} state={state} id={id} countyName={countyName} />;
     }
+    // a bridge that left the inventory and was replaced points to its replacement
+    const raw = decodeURIComponent(id);
+    const target = getBridgeRedirect(raw.toUpperCase().startsWith(`${state.toUpperCase()}-`) ? raw : `${state.toUpperCase()}-${raw}`);
+    if (target) permanentRedirect(`/bridge/${state.toLowerCase()}/${encodeURIComponent(target)}`);
     notFound();
   }
 
@@ -499,7 +502,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
         <RatingRows rows={ratingRows} />
       </Band>
 
-      <Band title="The record" lede={<p className="m-0">As filed in the 2024 National Bridge Inventory, structure number {bridge.structureNumber}.</p>}>
+      <Band title="The record" lede={<p className="m-0">As filed in the 2025 National Bridge Inventory, structure number {bridge.structureNumber}.</p>}>
         <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
           <Rows
             title="Construction"

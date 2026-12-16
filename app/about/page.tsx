@@ -47,7 +47,7 @@ export default function AboutPage() {
         title={<>BridgeReport.org turns the federal bridge inventory into pages anyone can read.</>}
         lede={
           <p className="m-0">
-            Every state, place and long bridge gets a page drawn from the 2024 National Bridge Inventory: {national ? formatNumber(national.total) : 'over 620,000'} highway
+            Every state, place and long bridge gets a page drawn from the 2025 National Bridge Inventory: {national ? formatNumber(national.total) : 'over 620,000'} highway
             bridges and their latest inspection ratings.
           </p>
         }
@@ -76,9 +76,8 @@ export default function AboutPage() {
             collapsed in 1967.
           </p>
           <p className="m-0">
-            This site uses the 2024 release. Map positions and dimensions, and the national lists of the busiest, oldest, historic and worst-condition
-            bridges, come from the 2025 release as published by the Bureau of Transportation Statistics; see the{' '}
-            <TextLink href="/methodology#corrections">corrections note</TextLink>. Place names and county codes come from the U.S. Census
+            This site uses the 2025 release, as published by the Bureau of Transportation Statistics (data as of June 20, 2025); see the{' '}
+            <TextLink href="/methodology#corrections">corrections note</TextLink> for how it changed. Place names and county codes come from the U.S. Census
             Bureau. Every figure on a page is read from these records, and each page names the release it reads.
           </p>
         </div>

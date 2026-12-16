@@ -2,13 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-16 · BRG-014_
+_last update: 2026-12-16 · BRG-016_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-013 MERGE7 — PR #7 (full-NBI rankings) merged 51de748, production READY, lookd-check on production 110/110
-- In flight: BRG-014 PROSE-SOURCING — branch claude/prose-pass, PR open, waiting for owner's merge OK
-- Next action: move the whole site to the 2025 release (§5 P0); then freeze
-- Data years: site pages = 2024 release (623,218); national lists, minimal pages from them, and Dec 14 positions/dimensions = 2025 release via BTS NTAD (624,193, as of 2025-06-20). FHWA has no 2026 release as of 2026-12-16
+- Last confirmed: BRG-015 MERGE8 — PR #8 merged b06a957, production READY
+- In flight: BRG-016 NBI2025 — whole site on the 2025 release, branch data/nbi-2025, PR open, waiting for owner's merge OK
+- Next action: owner OK → merge, check production (redirects, retained pages, counts); then freeze until 2027-03-16 and review with GSC/GA4
 - Waiting on owner: About-page headshot (optional)
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -41,22 +40,23 @@ _last update: 2026-12-16 · BRG-014_
 - D-09 · 2026-12-14 · Ranking pages say what they cover (covered = timber truss/arch) instead of implying more than the data holds
 - D-10 · 2026-12-15 · Traffic, oldest, historic and worst-condition lists come from all 624,193 NBI records (scripts/build_full_rankings.py via .github/workflows/nbi-rankings.yml); longest_span unchanged (every span ≥563 ft was already in it)
 - D-11 · 2026-12-15 · Plausibility rules, stated on the pages: ADT 999999 out; ADT above 57,600 a lane (HCM base capacity 2,400/h × 24) out; year built before the material (steel/concrete <1870, prestressed <1940) out of oldest/historic
-- D-13 · 2026-12-16 · Every page names the release it reads (DataSourceFooter release prop, TitleBlock source); mixed 2024/2025 is disclosed on About and Methodology until the 2025 refresh
+- D-13 · 2026-12-16 · Every page names the release it reads (DataSourceFooter release prop, TitleBlock source; default 2025)
+- D-14 · 2026-12-16 · Whole site on the 2025 release (BTS NTAD, 624,193); Guam has no pages (did not submit 2025)
+- D-15 · 2026-12-16 · Bridge URLs survive releases (scripts/carry_pages.py): a bridge that had a page and is still in the inventory keeps it (data/meta/retained.json); one that left gets a 308 to its replacement when one is clear (new structure, same county + feature, same road or built in the last 10 years; data/meta/redirects.json), else 404
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
 - 2026-12-14 · Looks A, B, C as whole looks — owner took B's sheet with A's drive and C's map
 
 ## §4 Gotchas & hard rules
-- process_nbi.py still reads LAT_016/LONG_017 seconds as whole seconds (they are SSss) and divides *_MT_* lengths/widths and load ratings by 10 (already metres) — fix both before any NBI refresh
-- scripts/filter-bridges.js MIN_LENGTH_FT = 50 was applied to the 10x-too-small lengths: data/bridges holds bridges of ~500 ft and up — re-running on corrected data needs 500, or ~all 623K bridges get files
+- Data pipeline is scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → build-cities-index.js → render_ink_maps.py → build_page_ids.py); raw zip from .github/workflows/nbi-2025-raw.yml (branch ci/nbi-2025-raw). Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
+- process_nbi.py (fixed 2026-12-16): SSss seconds, metres not tenths, years ≤1800 kept, ADT 999999 out of averages, oldestYear by the material rule, newestYear ≤ NBI_YEAR; full pages = length ≥ 500 ft or covered (wood truss/arch)
 - vercel.json buildCommand `next build` skips npm prebuild — data/cities-index must stay committed
 - Never fetch public/spatial-index.json in the browser (44 MB) — use /api/bridges/nearby
 - Rankings JSON are static top-N lists — after any data patch, re-sort and drop outliers (culverts, floating bridges)
 - Vercel runtime logs keep 1 day on Pro; previews are SSO-protected, so CI browser checks run against production
 - Load ratings are metric tonnes in NBI; bridge pages now say metric tons with US tons alongside
 - Rankings: rebuild with `python3 scripts/build_full_rankings.py nbi_candidates.json.gz` (branch ci/nbi-candidates holds the file) then scripts/build_page_ids.py; a full refetch is the nbi-rankings workflow (push to data/full-rankings or dispatch)
-- process_nbi.py sets yearBuilt/yearReconstructed to None at 1800 or earlier, and national/state/city oldestYear and averages skip them — the Frankford Avenue Bridge (1697) had no year; home and state pages patch oldest from the oldest list until the refresh fixes the parser
 - NTAD field names differ from the coding guide: lanes = TRAFFIC_LANES_ON_028A; a few states file HTML entities (&amp;) in text fields — the build unescapes
 - NBI ADT tops stay suspect after the lane rule (I-80 Berkeley/Emeryville 531,000–550,000 on 10–14 lanes) — never headline the #1 count; the hero stays I-405 over Pico/Exposition
 - Year built 1850 is filed far more than 1849/1851 (104 vs 9/3 inventory-wide) — treat round years as possibly estimated
@@ -64,8 +64,9 @@ _last update: 2026-12-16 · BRG-014_
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
-- [P0] Move the whole site to the 2025 release via NTAD (all fields): fix process_nbi.py (no /10 on metres, SSss seconds, keep years ≤1800), rebuild data/, spatial index, ink maps, page ids, tests' expected counts; decide what to do with bridge pages whose structure left the inventory (redirect or keep with a note); bump CONTENT_LASTMOD
-- [P2] City pages: oldest year skips ≤1800 too (fixed by the refresh)
+- [P2] 146 city pages of 2024 no longer exist (place now has fewer than 2 bridges); they 404 — consider redirects to the state page
+- [P2] Bridge pages: show the inspection date (item 90 is fetched, not yet published)
+- [P3] lib/trends*.ts and data/trends are unused since the estimated trend was removed
 - [P3] Embed widgets (/embed/*) still in the old look
 - [P2] Bridge pages: use data/curated/historic-names.json common names in title/H1 (Frankford Avenue Bridge page is titled "FRANKFORD AVENUE, Pennsylvania")
 - [P2] Historic: per-state lists or all 1,898 Register bridges (the page shows the 500 oldest)
@@ -152,6 +153,16 @@ _last update: 2026-12-16 · BRG-014_
 - Anti-slop: rescore of rendered body prose incl. page heads, 20 URLs: 21 tells before (methodology 8, about 2 TitleBlock placeholders) → 3 after (2 TitleBlock placeholders exempt, 1 literal "elevated"); 1 -ing rider fixed on state pages
 - Verified: tsc 0; number/link guard: every number/href change is an intended factual correction (methodology, labels), none from style edits; FAQ guard: JSON-LD = visible on /state/pa, /state/tx, two bridge pages; renders of /methodology at 390/1280/1700 and / at 390, no sideways scroll or page errors; lookd-check run 49767620748 on preview/prose-pass 110/110
 - Commit: claude/prose-pass (pushed: yes), PR #8; not merged
+
+### 2026-12-16 · BRG-015 MERGE8 · chat (shell) · live
+- What: owner approved; PR #8 merged (b06a957); production READY; in owner's Chrome /methodology Silver Bridge text, / oldest 1697, /state/pa oldest 1697, list-page footers 2025 all live; lookd-check on production dispatched (run 49770940082)
+
+### 2026-12-16 · BRG-016 NBI2025 · chat (shell) + Actions · done (branch)
+- What: whole site rebuilt from the 2025 release: raw fields fetched by nbi-2025-raw workflow (run 49770858770, 624,193 rows); process_nbi.py parser fixes; new scripts refresh_nbi.sh, carry_pages.py, build_spatial_index.py; covered list now from process_nbi (419); Guam pages removed; 2024 → 2025 in copy, metadata, OG images, embeds; Methodology/About describe one release
+- Numbers: 624,193 bridges (was 623,218), poor 41,685 = 6.7% (was 42,080 = 6.8%), oldest 1697, newest 2025; full pages 24,955 (was 24,817); page ids 70,080 (was 67,341); spatial index 622,772 rows
+- URLs: of 67,341 old page ids, 4,960 left the lists: 2,833 kept as minimal pages + 18 full, 2,109 left the inventory → 841 308 redirects to replacements (782 replacements given a page), 1,268 404; 146 city pages gone
+- Verified: tsc 0; national lists identical to PR #7 (worst stats equal, list files unchanged); curated longest crossings and spans all present with the same lengths; dev renders /, /state/pa, a retained page, /worst-condition-bridges at 390/1280 with no sideways scroll or page errors; /bridge/in/IN-1200059 308 → IN-1200182; /state/gu 404; Vercel preview (dpl_HttRrXAHtoGyRj6Cipko7RmeYD5D) READY and checked in owner's Chrome: retained page 200, redirect, nearby API, counts; lookd-check run 49775462347 on preview/nbi-2025 110/110
+- Commit: data/nbi-2025 (pushed: yes), PR #9; not merged
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

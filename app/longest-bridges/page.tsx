@@ -372,7 +372,7 @@ export default function LongestBridgesPage() {
       <section className="border-t-2 border-ink">
         <div className="mx-auto grid max-w-[1180px] grid-cols-2 px-6 text-[15px] leading-snug md:grid-cols-[2fr_2fr_1fr_1fr]">
           <div className="border-r border-[#c9d2db] py-4 pr-4"><div className="text-ink-3">Drawing</div><div className="font-cond text-xl font-bold">Longest bridges in the U.S.</div></div>
-          <div className="py-4 pl-4 md:border-r md:border-[#c9d2db] md:pr-4"><div className="text-ink-3">Source</div><div>FHWA National Bridge Inventory 2024</div></div>
+          <div className="py-4 pl-4 md:border-r md:border-[#c9d2db] md:pr-4"><div className="text-ink-3">Source</div><div>FHWA National Bridge Inventory 2025</div></div>
           <div className="border-r border-[#c9d2db] py-4 pr-4 md:pl-4"><div className="text-ink-3">Scale</div><div className="font-semibold">As shown</div></div>
           <div className="py-4 pl-4"><div className="text-ink-3">Records</div><div className="font-semibold">{N}</div></div>
         </div>

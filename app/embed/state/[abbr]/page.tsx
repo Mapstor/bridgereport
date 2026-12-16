@@ -69,7 +69,7 @@ export default async function StateWidget({
           </div>
         </div>
         <div className={`text-xs ${theme.textMuted} mt-2 flex items-center justify-between`}>
-          <span>Data: 2024 FHWA National Bridge Inventory</span>
+          <span>Data: 2025 FHWA National Bridge Inventory</span>
           <a
             href={stateUrl}
             target="_blank"
@@ -144,7 +144,7 @@ export default async function StateWidget({
       {/* Attribution */}
       <div className={`border-t ${theme.border} pt-3 flex items-center justify-between`}>
         <span className={`text-xs ${theme.textMuted}`}>
-          2024 FHWA Data
+          2025 FHWA Data
         </span>
         <a
           href={stateUrl}

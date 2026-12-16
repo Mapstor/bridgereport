@@ -79,7 +79,7 @@ export function Fig({ children }: { children: ReactNode }) {
   return <strong className="font-cond text-[22px] tabular-nums">{children}</strong>;
 }
 
-export function TitleBlock({ drawing, source = 'FHWA National Bridge Inventory 2024', scale = 'As shown', sheet }: { drawing: string; source?: string; scale?: string; sheet: ReactNode }) {
+export function TitleBlock({ drawing, source = 'FHWA National Bridge Inventory 2025', scale = 'As shown', sheet }: { drawing: string; source?: string; scale?: string; sheet: ReactNode }) {
   return (
     <section className="border-t-2 border-ink">
       <div className="mx-auto grid max-w-[1180px] grid-cols-2 px-6 text-[15px] leading-snug md:grid-cols-[2fr_2fr_1fr_1fr]">

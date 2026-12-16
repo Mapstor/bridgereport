@@ -9,7 +9,7 @@ const OUT = 'lookd-shots';
 fs.mkdirSync(OUT, { recursive: true });
 
 const PAGES = [
-  { path: '/', expect: ['America has 623,218 highway bridges'], img: true },
+  { path: '/', expect: ['America has 624,193 highway bridges'], img: true },
   { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1'] },
   { path: '/longest-span-bridges', expect: ['Verrazzano-Narrows Bridge', '4,224'] },
   { path: '/most-trafficked-bridges', expect: ['busiest bridges in the United States'] },
@@ -17,11 +17,11 @@ const PAGES = [
   { path: '/covered-bridges', expect: ['timber truss'] },
   { path: '/methodology', expect: ['National Bridge Inventory', 'Corrections'] },
   { path: '/bridges-near-me', expect: ['The nearest is'], near: true },
-  { path: '/state/tx', expect: ['Texas has 56,729 highway bridges'], img: true },
+  { path: '/state/tx', expect: ['Texas has 56,951 highway bridges'], img: true },
   { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor'], img: true },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
-  { path: '/city/tx/houston-city', expect: ['Houston, Texas, has 2,427 highway bridges'] },
+  { path: '/city/tx/houston-city', expect: ['Houston, Texas, has 2,428 highway bridges'] },
   { path: '/rankings', expect: ['has the highest share of bridges rated poor'] },
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge'] },
   { path: '/worst-condition-bridges', expect: ['are rated 3 or lower'] },

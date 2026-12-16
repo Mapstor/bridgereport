@@ -17,10 +17,10 @@ const CANONICAL_DOMAIN = 'https://www.bridgereport.org';
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_DOMAIN),
   title: {
-    default: 'BridgeReport.org — America\'s 623,218 Highway Bridges',
+    default: 'BridgeReport.org — America\'s 624,193 Highway Bridges',
     template: '%s | BridgeReport.org',
   },
-  description: 'Explore bridge condition data for every highway bridge in America. Find bridge ratings, deficiency status, and infrastructure reports by state, county, or location.',
+  description: 'Condition ratings, size, age and traffic for every US highway bridge in the 2025 National Bridge Inventory, by state, city and bridge.',
   keywords: ['bridge conditions', 'highway bridges', 'bridge inspection', 'NBI', 'infrastructure', 'structurally deficient bridges', 'National Bridge Inventory', 'FHWA', 'bridge safety', 'bridge data'],
   authors: [{ name: 'BridgeReport.org', url: CANONICAL_DOMAIN }],
   creator: 'BridgeReport.org',
@@ -33,8 +33,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: CANONICAL_DOMAIN,
     siteName: 'BridgeReport.org',
-    title: 'BridgeReport.org — America\'s 623,218 Highway Bridges',
-    description: 'Explore bridge condition data for every highway bridge in America. Find bridge ratings, deficiency status, and infrastructure reports by state, county, or location.',
+    title: 'BridgeReport.org — America\'s 624,193 Highway Bridges',
+    description: 'Condition ratings, size, age and traffic for every US highway bridge in the 2025 National Bridge Inventory, by state, city and bridge.',
     images: [
       {
         url: '/og-image.png',
@@ -46,8 +46,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'BridgeReport.org — America\'s 623,218 Highway Bridges',
-    description: 'Explore bridge condition data for every highway bridge in America.',
+    title: 'BridgeReport.org — America\'s 624,193 Highway Bridges',
+    description: 'Condition ratings for every US highway bridge in the 2025 National Bridge Inventory.',
     images: ['/og-image.png'],
   },
   robots: {
@@ -89,14 +89,14 @@ function SiteWideJsonLd() {
           height: 512,
         },
         sameAs: [],
-        description: 'Explore bridge condition data for every highway bridge in America. Find bridge ratings, deficiency status, and infrastructure reports by state, county, or location.',
+        description: 'Condition ratings, size, age and traffic for every US highway bridge in the 2025 National Bridge Inventory, by state, city and bridge.',
       },
       {
         '@type': 'WebSite',
         '@id': `${CANONICAL_DOMAIN}/#website`,
         url: CANONICAL_DOMAIN,
         name: 'BridgeReport.org',
-        description: 'Explore bridge condition data for every highway bridge in America.',
+        description: 'Condition ratings for every US highway bridge in the 2025 National Bridge Inventory.',
         publisher: { '@id': `${CANONICAL_DOMAIN}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',

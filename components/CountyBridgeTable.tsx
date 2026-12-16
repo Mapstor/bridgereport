@@ -14,7 +14,7 @@ interface CountyBridgeTableProps {
   state: string;
   defaultSort?: SortField;
   /** Cap initial server-rendered rows to keep HTML payload manageable on large cities
-   * (Houston has 2,427 bridges → 3MB HTML uncapped). Users can expand client-side. */
+   * (Houston has 2,428 bridges → 3MB HTML uncapped). Users can expand client-side. */
   initialDisplayCount?: number;
   /** When provided alongside `totalCount > bridges.length`, the "Show all" button
    * fetches /api/cities/{state}/{slug}/bridges instead of relying on client-side

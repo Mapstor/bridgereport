@@ -115,7 +115,7 @@ const nextConfig: NextConfig = {
   // (needed for getMinimalBridge() which reads state JSONs from bridge detail routes,
   // and for city pages which read place names + per-city bridge JSONs)
   outputFileTracingIncludes: {
-    '/bridge/[state]/[id]': ['./data/states/**/*.json', './data/rankings/**/*.json'],
+    '/bridge/[state]/[id]': ['./data/states/**/*.json', './data/rankings/**/*.json', './data/meta/retained.json', './data/meta/redirects.json'],
     '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json'],
     // Per-state city index (53 files) instead of per-city files (21K files) — 21K files
     // exceeded Vercel's tracing capacity and silently dropped from the bundle. Built by

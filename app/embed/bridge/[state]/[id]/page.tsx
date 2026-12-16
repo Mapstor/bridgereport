@@ -195,7 +195,7 @@ export default async function BridgeWidget({
 
       {/* Attribution */}
       <div className={`border-t ${theme.border} pt-3 flex items-center justify-between`}>
-        <span className={`text-xs ${theme.textMuted}`}>2024 FHWA Data</span>
+        <span className={`text-xs ${theme.textMuted}`}>2025 FHWA Data</span>
         <a
           href={bridgeUrl}
           target="_blank"
