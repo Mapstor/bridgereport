@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
+import { getState, getNational, getCountyName, getBridgeRanking, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import StateBridgeExplorer from '@/components/StateBridgeExplorer';
@@ -13,6 +13,12 @@ import type { Metadata } from 'next';
 import type { StateSummary } from '@/types';
 
 // ISR — state data refreshes annually with NBI release. 24h revalidate is plenty.
+// The 2024 processing dropped years built up to 1800; the full-inventory oldest list keeps them.
+function oldestYearOf(abbr: string, fallback: number) {
+  const listed = getBridgeRanking('oldest_bridges').filter((b) => b.state === abbr.toUpperCase() && b.yearBuilt);
+  return Math.min(fallback, ...listed.map((b) => b.yearBuilt as number));
+}
+
 export const revalidate = 86400;
 
 export async function generateStaticParams() {
@@ -198,7 +204,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
     [`How many bridges are in ${name}?`, `${name} has ${formatNumber(state.total)} highway bridges across ${state.countyCount} counties. ${formatNumber(state.good)} (${formatPct(state.goodPct)}) are rated good, ${formatNumber(state.fair)} (${formatPct(state.fairPct)}) fair and ${formatNumber(state.poor)} (${formatPct(state.poorPct)}) poor.`],
     [`What percentage of ${name} bridges are in poor condition?`, `${formatPct(state.poorPct)} of bridges in ${name} are rated poor (structurally deficient): ${formatNumber(state.poor)} of ${formatNumber(state.total)}. The national figure is ${formatPct(national.poorPct)}.`],
     ['How are bridge conditions rated?', 'Inspectors rate the deck, superstructure and substructure (or the culvert) from 0 to 9. A bridge is counted at its lowest rating: 7–9 is good, 5–6 fair, 0–4 poor.'],
-    [`What is the average age of bridges in ${name}?`, `The average ${name} bridge was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest dates from ${state.oldestYear}, the newest from ${state.newestYear}.`],
+    [`What is the average age of bridges in ${name}?`, `The average ${name} bridge was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest dates from ${oldestYearOf(state.state, state.oldestYear)}, the newest from ${state.newestYear}.`],
   ];
 
   return (
@@ -375,11 +381,11 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         <Notes
           items={[
             <>
-              The average {name} bridge was built in <Fig>{state.avgYearBuilt}</Fig>, making it about {avgAge} years old; the national average
+              The average {name} bridge was built in <Fig>{state.avgYearBuilt}</Fig>, about {avgAge} years ago; the national average
               is {nationalAvgAge} years.
             </>,
             <>
-              The oldest bridge on record dates from <Fig>{state.oldestYear}</Fig>; the newest was finished in {state.newestYear}.
+              The oldest bridge on record dates from <Fig>{oldestYearOf(state.state, state.oldestYear)}</Fig>; the newest was finished in {state.newestYear}.
             </>,
             <>
               A {name} bridge carries <Fig>{formatNumber(state.avgAdt)}</Fig> vehicles a day on average, against {formatNumber(national.avgAdt)}{' '}

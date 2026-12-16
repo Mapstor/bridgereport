@@ -2,12 +2,13 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-15 · BRG-012_
+_last update: 2026-12-16 · BRG-014_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-011 MERGE5 — PR #5 merged aba756b, production READY, lookd-check against www.bridgereport.org 110/110
-- In flight: BRG-012 FULLRANK — rankings from the full NBI on branch data/full-rankings (PR open, waiting for owner's merge OK)
-- Next action: owner OK → merge, check production; then anti-slop prose pass and sourcing check on page copy; then freeze
+- Last confirmed: BRG-013 MERGE7 — PR #7 (full-NBI rankings) merged 51de748, production READY, lookd-check on production 110/110
+- In flight: BRG-014 PROSE-SOURCING — branch claude/prose-pass, PR open, waiting for owner's merge OK
+- Next action: move the whole site to the 2025 release (§5 P0); then freeze
+- Data years: site pages = 2024 release (623,218); national lists, minimal pages from them, and Dec 14 positions/dimensions = 2025 release via BTS NTAD (624,193, as of 2025-06-20). FHWA has no 2026 release as of 2026-12-16
 - Waiting on owner: About-page headshot (optional)
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -31,7 +32,7 @@ _last update: 2026-12-15 · BRG-012_
 ## §2 Decisions in force
 - D-01 · 2026-12-14 · Look D: B's elevation sheet + A's drive (car + rolling odometer) + C's dot map and Louisiana close-up — owner's pick on the canvas; replaces any older brief
 - D-02 · 2026-12-14 · Homepage choropleth has no raster basemap — CARTO keyless tiles carry an "API KEY REQUIRED" watermark; the states carry the picture alone
-- D-03 · 2026-12-14 · NBI corrections come from the BTS NTAD feature service — fhwa.dot.gov refuses GitHub Actions/cloud IPs; same 2024-06-27 release
+- D-03 · 2026-12-14 · NBI corrections come from the BTS NTAD feature service — fhwa.dot.gov refuses GitHub Actions/cloud IPs. Corrected 2026-12-16: NTAD serves the 2025 release (data as of 2025-06-20, 624,193 records), not 2024
 - D-04 · 2026-12-14 · Records missing from the source keep exact x10 dimensions but get null coordinates and leave the near-me index — a blank beats a point ~100 mi off
 - D-05 · 2026-12-14 · Sitemap lastmod = CONTENT_LASTMOD in lib/lastmod.ts, bumped only on real content change — request-time "today" taught Google to ignore it
 - D-06 · portfolio rule · Bing/GSC resubmission only at the site's finishing line (owner made an exception on 2026-12-14: verify + first sitemap-index submit now)
@@ -40,6 +41,7 @@ _last update: 2026-12-15 · BRG-012_
 - D-09 · 2026-12-14 · Ranking pages say what they cover (covered = timber truss/arch) instead of implying more than the data holds
 - D-10 · 2026-12-15 · Traffic, oldest, historic and worst-condition lists come from all 624,193 NBI records (scripts/build_full_rankings.py via .github/workflows/nbi-rankings.yml); longest_span unchanged (every span ≥563 ft was already in it)
 - D-11 · 2026-12-15 · Plausibility rules, stated on the pages: ADT 999999 out; ADT above 57,600 a lane (HCM base capacity 2,400/h × 24) out; year built before the material (steel/concrete <1870, prestressed <1940) out of oldest/historic
+- D-13 · 2026-12-16 · Every page names the release it reads (DataSourceFooter release prop, TitleBlock source); mixed 2024/2025 is disclosed on About and Methodology until the 2025 refresh
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -54,6 +56,7 @@ _last update: 2026-12-15 · BRG-012_
 - Vercel runtime logs keep 1 day on Pro; previews are SSO-protected, so CI browser checks run against production
 - Load ratings are metric tonnes in NBI; bridge pages now say metric tons with US tons alongside
 - Rankings: rebuild with `python3 scripts/build_full_rankings.py nbi_candidates.json.gz` (branch ci/nbi-candidates holds the file) then scripts/build_page_ids.py; a full refetch is the nbi-rankings workflow (push to data/full-rankings or dispatch)
+- process_nbi.py sets yearBuilt/yearReconstructed to None at 1800 or earlier, and national/state/city oldestYear and averages skip them — the Frankford Avenue Bridge (1697) had no year; home and state pages patch oldest from the oldest list until the refresh fixes the parser
 - NTAD field names differ from the coding guide: lanes = TRAFFIC_LANES_ON_028A; a few states file HTML entities (&amp;) in text fields — the build unescapes
 - NBI ADT tops stay suspect after the lane rule (I-80 Berkeley/Emeryville 531,000–550,000 on 10–14 lanes) — never headline the #1 count; the hero stays I-405 over Pico/Exposition
 - Year built 1850 is filed far more than 1849/1851 (104 vs 9/3 inventory-wide) — treat round years as possibly estimated
@@ -61,6 +64,8 @@ _last update: 2026-12-15 · BRG-012_
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
+- [P0] Move the whole site to the 2025 release via NTAD (all fields): fix process_nbi.py (no /10 on metres, SSss seconds, keep years ≤1800), rebuild data/, spatial index, ink maps, page ids, tests' expected counts; decide what to do with bridge pages whose structure left the inventory (redirect or keep with a note); bump CONTENT_LASTMOD
+- [P2] City pages: oldest year skips ≤1800 too (fixed by the refresh)
 - [P3] Embed widgets (/embed/*) still in the old look
 - [P2] Bridge pages: use data/curated/historic-names.json common names in title/H1 (Frankford Avenue Bridge page is titled "FRANKFORD AVENUE, Pennsylvania")
 - [P2] Historic: per-state lists or all 1,898 Register bridges (the page shows the 500 oldest)
@@ -136,6 +141,17 @@ _last update: 2026-12-15 · BRG-012_
 - Verified: nbi-rankings run 49530677033 (fetch + build) ok; tsc 0 (excluding .next); local renders 390/1280/1700 of the four pages, no sideways overflow or page errors; /api/rankings/worst_condition paging ok (9,522); minimal pages for PA-000000000038406 and MA-I010022PQMUNNBI 200; lookd-check run 49533652301 on preview/full-rankings 110/110 (Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7); iPhone shots of oldest/historic reviewed (Barlow, timeline opens at the bulk)
 - Commit: data/full-rankings (pushed: yes), PR to main; not merged
 - Notes: unverified: page copy has had no anti-slop pass yet; I-80 Berkeley counts (531–550K) kept as filed
+
+### 2026-12-16 · BRG-013 MERGE7 · chat (shell) · live
+- What: owner approved; PR #7 merged (51de748); Vercel production build READY
+- Verified: lookd-check workflow_dispatch on https://www.bridgereport.org 110/110 (run 49763557843); in owner's Chrome the four pages show the new H1s, /api/rankings/worst_condition pages through 9,522, 38/38 sampled bridge links on /worst-condition-bridges return 200, Barlow + Clarity load, no sideways scroll
+
+### 2026-12-16 · BRG-014 PROSE-SOURCING · chat (shell) · done (branch)
+- Found: NTAD = 2025 release (FHWA ascii2025: 624,193; FHWA has no 2026 data as of 2026-12-16) — the new lists and the Dec 14 corrections said 2024; methodology held unsourced or wrong claims (300,000+ short bridges, federal-lands exclusion, G/F/P "2016", SD pre-2018 "deck geometry", 48-month intervals "need FHWA approval", "apples-to-apples historical years", 2–4 week update promise, "fixed-width" delimited file); disclaimer said SD "does not mean ... likely to collapse"; homepage said oldest bridge 1801
+- Fixed: methodology rewritten from primary sources (23 CFR 650.305/650.311, 23 CFR 490.409/SD 2018, FHWA highway history, FHWA ascii2025, BTS NTAD); release labels on the four list pages, minimal bridge pages, footer (release prop); About; corrections note; homepage/state oldest year from the oldest list; StateBars thousands separators
+- Anti-slop: rescore of rendered body prose incl. page heads, 20 URLs: 21 tells before (methodology 8, about 2 TitleBlock placeholders) → 3 after (2 TitleBlock placeholders exempt, 1 literal "elevated"); 1 -ing rider fixed on state pages
+- Verified: tsc 0; number/link guard: every number/href change is an intended factual correction (methodology, labels), none from style edits; FAQ guard: JSON-LD = visible on /state/pa, /state/tx, two bridge pages; renders of /methodology at 390/1280/1700 and / at 390, no sideways scroll or page errors; unverified: cross-browser CI for this branch
+- Commit: claude/prose-pass (pushed: yes)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

@@ -70,15 +70,16 @@ export default function AboutPage() {
       <Band title="Where the data comes from">
         <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
           <p className="m-0">
-            The National Bridge Inventory is kept by the Federal Highway Administration. States file a record for every public highway bridge longer than 20
-            feet: where it is, what it is built of, how much traffic it carries and how inspectors rated its deck, superstructure and substructure. The
+            The National Bridge Inventory is kept by the Federal Highway Administration. States, federal agencies and tribes file a record for every public
+            highway bridge with an opening longer than 20 feet: where it is, what it is built of, how much traffic it carries and how inspectors rated its deck, superstructure and substructure. The
             inspection program dates from the National Bridge Inspection Standards of 1971, set after the Silver Bridge between West Virginia and Ohio
             collapsed in 1967.
           </p>
           <p className="m-0">
-            This site uses the 2024 release. Coordinates and dimensions were checked against the same release as published by the Bureau of Transportation
-            Statistics; see the <TextLink href="/methodology#corrections">corrections note</TextLink>. Place names and county codes come from the U.S. Census
-            Bureau. Every figure on a page is read from these records; where a list covers only part of the inventory, the page says so.
+            This site uses the 2024 release. Map positions and dimensions, and the national lists of the busiest, oldest, historic and worst-condition
+            bridges, come from the 2025 release as published by the Bureau of Transportation Statistics; see the{' '}
+            <TextLink href="/methodology#corrections">corrections note</TextLink>. Place names and county codes come from the U.S. Census
+            Bureau. Every figure on a page is read from these records, and each page names the release it reads.
           </p>
         </div>
       </Band>
