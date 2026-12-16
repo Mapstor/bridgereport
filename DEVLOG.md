@@ -2,13 +2,13 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-16 · BRG-016_
+_last update: 2026-12-16 · BRG-018_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-015 MERGE8 — PR #8 merged b06a957, production READY
-- In flight: BRG-016 NBI2025 — whole site on the 2025 release, branch data/nbi-2025, PR open, waiting for owner's merge OK
-- Next action: owner OK → merge, check production (redirects, retained pages, counts); then freeze until 2027-03-16 and review with GSC/GA4
-- Waiting on owner: About-page headshot (optional)
+- Last confirmed: BRG-017 MERGE9 — PR #9 (2025 release) merged 904c78b, production READY
+- In flight: BRG-018 RAPTIVE — readiness fixes on claude/raptive-ready
+- Next action: owner's Raptive steps below; then apply; at the finish line resubmit sitemaps in GSC and Bing, freeze until 2027-03-16
+- Waiting on owner (Raptive): read the 30 pages in §5 and give the date; confirm info@bridgereport.org receives mail; decide the Terms' governing law (Delaware + AAA arbitration, operator is a Slovenian d.o.o.); OK to read GA4 28-day country split; then apply (one application, view-only GA access)
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
 ## §1 Site card
@@ -64,6 +64,8 @@ _last update: 2026-12-16 · BRG-016_
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 ## §5 Backlog (priority order)
+- [Raptive] Owner human review, top pages (log date + URLs here): /, /longest-bridges, /bridges-near-me, /longest-span-bridges, /most-trafficked-bridges, /oldest-bridges, /historic-bridges, /worst-condition-bridges, /covered-bridges, /rankings, /methodology, /about, /state/tx, /state/ca, /state/pa, /state/ny, /state/la, /state/ia, /worst-bridges/ia, /worst-bridges/pa, /city/tx/houston-city, /city/ny/new-york-city, /covered-bridges/pa, /bridge/la/LA-625230123900732, /bridge/ny/NY-000000005521217, /bridge/ca/CA-27%200052, /bridge/pa/PA-000000000038406, /bridge/la/LA-022600000020407, /contact, /privacy
+- [Raptive risk] ~45,000 minimal bridge pages (record table only) are indexable, not in sitemaps; if review or GSC shows thin-content trouble, noindex them (keep follow)
 - [P2] 146 city pages of 2024 no longer exist (place now has fewer than 2 bridges); they 404 — consider redirects to the state page
 - [P2] Bridge pages: show the inspection date (item 90 is fetched, not yet published)
 - [P3] lib/trends*.ts and data/trends are unused since the estimated trend was removed
@@ -163,6 +165,16 @@ _last update: 2026-12-16 · BRG-016_
 - URLs: of 67,341 old page ids, 4,960 left the lists: 2,833 kept as minimal pages + 18 full, 2,109 left the inventory → 841 308 redirects to replacements (782 replacements given a page), 1,268 404; 146 city pages gone
 - Verified: tsc 0; national lists identical to PR #7 (worst stats equal, list files unchanged); curated longest crossings and spans all present with the same lengths; dev renders /, /state/pa, a retained page, /worst-condition-bridges at 390/1280 with no sideways scroll or page errors; /bridge/in/IN-1200059 308 → IN-1200182; /state/gu 404; Vercel preview (dpl_HttRrXAHtoGyRj6Cipko7RmeYD5D) READY and checked in owner's Chrome: retained page 200, redirect, nearby API, counts; lookd-check run 49775462347 on preview/nbi-2025 110/110
 - Commit: data/nbi-2025 (pushed: yes), PR #9; not merged
+
+### 2026-12-16 · BRG-017 MERGE9 · chat (shell) · live
+- What: owner approved ("u can merge yourself"); PR #9 merged 904c78b; Vercel production READY; in owner's Chrome: home 624,193 / 41,685, /state/pa, /state/gu 404, retained AZ page 200, Houston 2,428, oldest 1697, IN-1200059 → IN-1200182; 55 child sitemaps, 33,449 URLs; lookd-check on production dispatched (run 49797544925)
+
+### 2026-12-16 · BRG-018 RAPTIVE · chat (shell) · done (branch)
+- Readiness pass: production = main (904c78b); single GA4 (G-X717PR12L8, 1 config call, no GTM) + Clarity; no fabrications found (grep: experts, testimonials, surveys, report cards); outbound methodology refs live (FHWA nbi, Coding Guide page, eCFR 650/490, NTAD hub, FHWA history); embed routes noindex; favicon + apple icon; custom 404; mobile covered by lookd-check (iPhone 13, Pixel 7)
+- Fixed: Privacy named ad partners, ad cookies, share buttons and a US operator that do not exist → now GA4, Clarity, Vercel, OpenStreetMap tiles, no ads, controller Moving Data Systems d.o.o., EEA rights; Terms listed county pages, historical trends and search that do not exist and claimed open bridges are "determined safe" → removed, operator named; About: Person schema (alumniOf, hasCredential, knowsAbout, sameAs), rel="me" LinkedIn, "How this site is made" (AI-assisted drafting, figures from records, sources checked, Marko approves pages); app/manifest.ts
+- Verified: tsc 0; dev renders /about /privacy /terms at 390/1280, no sideways scroll or page errors; /manifest.webmanifest and /icon 200; lookd-check run 49798365993 on preview/raptive-ready 110/110; production after PR #9: lookd-check run 49797544925 110/110
+- Not changed (owner): Terms governing law (Delaware, AAA arbitration)
+- Commit: claude/raptive-ready (pushed: yes), PR #10; not merged (auto mode needs the owner's OK per PR)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

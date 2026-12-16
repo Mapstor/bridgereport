@@ -85,7 +85,7 @@ function PrivacyJsonLd() {
 }
 
 export default function PrivacyPage() {
-  const lastUpdated = 'December 14, 2026';
+  const lastUpdated = 'December 16, 2026';
 
   return (
     <>
@@ -169,26 +169,12 @@ export default function PrivacyPage() {
 
             <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Cookies and Similar Technologies</h3>
             <p>
-              We and our third-party service providers use cookies, web beacons, pixels, and similar technologies to collect information about your browsing activities. These technologies help us:
+              The Website sets no cookies of its own. Two analytics services set cookies and similar identifiers in your browser: Google Analytics, to count
+              visits and pages, and Microsoft Clarity, to show us where visitors have trouble using a page (both are described below). The Website shows no
+              advertising and sets no advertising cookies.
             </p>
-            <ul>
-              <li>Remember your preferences and settings</li>
-              <li>Understand how you use our Website</li>
-              <li>Improve our Website and services</li>
-              <li>Deliver relevant advertising through our advertising partners</li>
-              <li>Analyze Website traffic and trends</li>
-            </ul>
             <p>
-              <strong>Types of cookies we use:</strong>
-            </p>
-            <ul>
-              <li><strong>Essential Cookies:</strong> Necessary for the Website to function properly. These cannot be disabled.</li>
-              <li><strong>Analytics Cookies:</strong> Help us understand how visitors interact with our Website by collecting information anonymously.</li>
-              <li><strong>Advertising Cookies:</strong> Used by our advertising partners to deliver relevant advertisements and track ad campaign performance.</li>
-              <li><strong>Functionality Cookies:</strong> Remember your preferences and enhance your experience on the Website.</li>
-            </ul>
-            <p>
-              Most web browsers are set to accept cookies by default. You can usually modify your browser settings to decline cookies if you prefer. However, if you choose to decline cookies, you may not be able to fully experience all features of our Website.
+              You can block or delete cookies in your browser settings; every page works without them.
             </p>
           </div>
         </section>
@@ -226,13 +212,6 @@ export default function PrivacyPage() {
               <li>To measure the effectiveness of our content</li>
             </ul>
 
-            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Advertising</h3>
-            <ul>
-              <li>To display relevant advertisements that may be of interest to you</li>
-              <li>To measure and analyze the effectiveness of our advertising</li>
-              <li>To compensate our advertising partners based on ad performance</li>
-            </ul>
-
             <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Legal and Safety Purposes</h3>
             <ul>
               <li>To comply with applicable laws, regulations, and legal processes</li>
@@ -256,25 +235,19 @@ export default function PrivacyPage() {
               We may share information with third-party vendors, consultants, and service providers who perform services on our behalf, such as:
             </p>
             <ul>
-              <li><strong>Web Hosting:</strong> To host and serve our Website</li>
-              <li><strong>Analytics:</strong> To help us understand Website usage (e.g., Google Analytics)</li>
-              <li><strong>Content Delivery:</strong> To deliver Website content efficiently (e.g., CDN providers)</li>
-              <li><strong>Email Services:</strong> To manage and respond to inquiries</li>
+              <li><strong>Hosting:</strong> Vercel Inc. hosts and serves the Website and keeps standard request logs</li>
+              <li><strong>Analytics:</strong> Google (Google Analytics) and Microsoft (Clarity)</li>
+              <li><strong>Maps:</strong> map tiles are loaded from OpenStreetMap&apos;s tile servers</li>
+              <li><strong>Email:</strong> our email provider, to receive and answer messages</li>
             </ul>
             <p>
               These service providers are contractually bound to use your information only for the purposes of providing their services to us and in accordance with this Privacy Policy.
             </p>
 
-            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Advertising Partners</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Advertising</h3>
             <p>
-              We work with advertising partners to display advertisements on our Website. These partners may collect information about your visits to our Website and other websites to provide relevant advertisements. Our advertising partners include:
-            </p>
-            <ul>
-              <li>Advertising networks that serve contextual and interest-based advertisements</li>
-              <li>Analytics providers that help measure ad performance</li>
-            </ul>
-            <p>
-              You may opt out of interest-based advertising through various industry programs, including the Digital Advertising Alliance (&quot;DAA&quot;) at <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.aboutads.info</a> and the Network Advertising Initiative (&quot;NAI&quot;) at <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.networkadvertising.org</a>.
+              The Website shows no advertising at present and shares no information with advertising companies. Before any advertising runs, this policy will
+              name the advertising partner, what it collects and how you can refuse it.
             </p>
 
             <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Legal Requirements</h3>
@@ -321,14 +294,14 @@ export default function PrivacyPage() {
               We use Microsoft Clarity to see how visitors use the Website, through behavioral metrics, heatmaps and session replays, so we can find and fix pages that are hard to use. Clarity collects usage data with first-party and third-party cookies and similar technologies, and masks text you type into forms. The data is processed by Microsoft, which may also use it to improve its products and advertising. Details are in the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Microsoft Privacy Statement</a>.
             </p>
 
-            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Maps and Location Services</h3>
+            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Maps</h3>
             <p>
-              Our Website may use mapping services to display interactive maps. These services may collect information about your device and location in accordance with their own privacy policies.
-            </p>
-
-            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Social Media</h3>
-            <p>
-              If you interact with social media features on our Website (such as share buttons), those features may collect your IP address, which page you are visiting, and may set a cookie. Social media features are governed by the privacy policies of the companies providing them.
+              Maps on the Website load their background tiles from OpenStreetMap&apos;s tile servers, so your browser sends your IP address to them, as it would
+              for any image. See the{' '}
+              <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
+                OpenStreetMap Foundation privacy policy
+              </a>
+              .
             </p>
           </div>
         </section>
@@ -393,16 +366,6 @@ export default function PrivacyPage() {
               Some browsers have a &quot;Do Not Track&quot; feature that signals to websites that you do not want to have your online activity tracked. Due to the lack of a common standard for interpreting Do Not Track signals, our Website does not currently respond to Do Not Track browser signals.
             </p>
 
-            <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Opt-Out of Interest-Based Advertising</h3>
-            <p>
-              You can opt out of interest-based advertising from participating companies through:
-            </p>
-            <ul>
-              <li>Digital Advertising Alliance: <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.aboutads.info</a></li>
-              <li>Network Advertising Initiative: <a href="https://optout.networkadvertising.org" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">optout.networkadvertising.org</a></li>
-              <li>European users: <a href="https://www.youronlinechoices.eu" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">youronlinechoices.eu</a></li>
-            </ul>
-
             <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Access and Deletion</h3>
             <p>
               If you have provided us with personal information through email or other communication, you may request access to, correction of, or deletion of that information by contacting us at <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">info@bridgereport.org</a>. We will respond to your request within a reasonable timeframe.
@@ -438,10 +401,15 @@ export default function PrivacyPage() {
           <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">International Users</h2>
           <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
-              BridgeReport.org is operated from the United States. If you are accessing our Website from outside the United States, please be aware that information may be transferred to, stored, and processed in the United States where our servers are located. The data protection laws of the United States may differ from those in your country.
+              BridgeReport.org is operated by Moving Data Systems d.o.o., a company in Slovenia, which is the controller of the personal information described
+              here. The Website is hosted by Vercel on servers in the United States, and Google and Microsoft process analytics data in the United States, so
+              information about your visit is transferred there under the safeguards those companies provide.
             </p>
             <p>
-              By using our Website, you consent to the transfer of your information to the United States and the use and disclosure of information about you as described in this Privacy Policy. If you are located in the European Economic Area (EEA), United Kingdom, or Switzerland, we will comply with applicable legal requirements providing adequate protection for the transfer of personal information to countries outside the EEA.
+              If you are in the European Economic Area, the United Kingdom or Switzerland, we process analytics data on the basis of our legitimate interest in
+              running and improving the Website, and the information you send us by email to answer you. You may ask for access, correction, deletion or
+              restriction of your information, object to its processing, and complain to your data protection authority (in Slovenia, the Information
+              Commissioner).
             </p>
           </div>
         </section>
@@ -488,6 +456,9 @@ export default function PrivacyPage() {
               <a href="mailto:info@bridgereport.org" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
                 info@bridgereport.org
               </a>
+            </p>
+            <p className="mb-2 text-ink-2">
+              <strong>Controller:</strong> Moving Data Systems d.o.o., Smolnik 62, 2342 Ruse, Slovenia
             </p>
             <p className="text-ink-2">
               <strong>Website:</strong>{' '}

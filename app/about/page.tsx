@@ -29,7 +29,18 @@ function JsonLd() {
       '@type': 'Organization',
       name: 'Moving Data Systems d.o.o.',
       address: { '@type': 'PostalAddress', streetAddress: 'Smolnik 62', postalCode: '2342', addressLocality: 'Ruse', addressCountry: 'SI' },
-      founder: { '@type': 'Person', name: 'Marko Visic', sameAs: ['https://www.linkedin.com/in/marko-visic/'] },
+      founder: {
+        '@type': 'Person',
+        name: 'Marko Visic',
+        url: URL,
+        alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Ljubljana' },
+        hasCredential: [
+          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'BSc Physics' },
+          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'MPharm' },
+        ],
+        knowsAbout: ['National Bridge Inventory', 'public infrastructure data', 'data visualization', 'physics'],
+        sameAs: ['https://www.linkedin.com/in/marko-visic/'],
+      },
     },
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
@@ -58,7 +69,14 @@ export default function AboutPage() {
           <p className="m-0">
             BridgeReport.org is built and run by <strong className="text-ink">Marko Visic</strong> (BSc Physics and MPharm, University of Ljubljana) through his
             company, Moving Data Systems d.o.o., Smolnik 62, 2342 Ruse, Slovenia. He builds data and mapping sites from public datasets.{' '}
-            <TextLink href="https://www.linkedin.com/in/marko-visic/">LinkedIn</TextLink>
+            <a
+              href="https://www.linkedin.com/in/marko-visic/"
+              rel="me noopener"
+              target="_blank"
+              className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil"
+            >
+              Marko Visic on LinkedIn
+            </a>
           </p>
           <p className="m-0">
             The site is independent. It is not affiliated with the Federal Highway Administration, any state department of transportation or any engineering
@@ -79,6 +97,16 @@ export default function AboutPage() {
             This site uses the 2025 release, as published by the Bureau of Transportation Statistics (data as of June 20, 2025); see the{' '}
             <TextLink href="/methodology#corrections">corrections note</TextLink> for how it changed. Place names and county codes come from the U.S. Census
             Bureau. Every figure on a page is read from these records, and each page names the release it reads.
+          </p>
+        </div>
+      </Band>
+
+      <Band title="How this site is made">
+        <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
+          <p className="m-0">
+            Scripts read the bridge figures from the inventory records. The page text is drafted with AI assistance and edited against the data, every
+            outside fact is checked against a primary source named on the{' '}
+            <TextLink href="/methodology">methodology page</TextLink>, and Marko decides what the site covers and approves each page before it goes live.
           </p>
         </div>
       </Band>

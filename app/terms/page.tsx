@@ -85,7 +85,7 @@ function TermsJsonLd() {
 }
 
 export default function TermsPage() {
-  const lastUpdated = 'April 6, 2025';
+  const lastUpdated = 'December 16, 2026';
 
   return (
     <>
@@ -109,7 +109,7 @@ export default function TermsPage() {
           <h2 className="m-0 mb-4 border-t-2 border-ink pt-8 font-cond text-[30px] font-bold leading-tight">Agreement to Terms</h2>
           <div className="flex flex-col gap-4 text-lg leading-relaxed text-ink-2 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-6">
             <p>
-              These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;you&quot; or &quot;your&quot;) and BridgeReport.org (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) governing your access to and use of the BridgeReport.org website located at bridgereport.org, including any subdomains, and all associated services, features, content, and functionality (collectively, the &quot;Website&quot;).
+              These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;you&quot; or &quot;your&quot;) and Moving Data Systems d.o.o., Smolnik 62, 2342 Ruse, Slovenia, which operates BridgeReport.org (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) governing your access to and use of the BridgeReport.org website located at bridgereport.org, including any subdomains, and all associated services, features, content, and functionality (collectively, the &quot;Website&quot;).
             </p>
             <p>
               By accessing or using the Website, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree to these Terms, you must not access or use the Website. We reserve the right to modify these Terms at any time. Your continued use of the Website following the posting of revised Terms constitutes your acceptance of such changes.
@@ -131,15 +131,14 @@ export default function TermsPage() {
               The Website allows users to:
             </p>
             <ul>
-              <li>Browse bridge data by state, county, and city</li>
-              <li>Search for specific bridges by location or characteristics</li>
+              <li>Browse bridge data by state, city and bridge</li>
+              <li>Find bridges near a location</li>
               <li>View bridge condition ratings and related information</li>
               <li>Access interactive maps showing bridge locations</li>
-              <li>Compare bridge conditions across different geographic areas</li>
-              <li>View historical trends in bridge conditions</li>
+              <li>Compare bridge conditions across states and places</li>
             </ul>
             <p>
-              We strive to provide accurate, current, and useful information. However, bridge inspection data is typically updated every 24 months, and there may be delays between inspections and our data updates. The information on this Website is provided for general informational purposes only and should not be relied upon as the sole basis for any decision.
+              We strive to provide accurate, current, and useful information. However, most bridges are inspected every 24 months or less often, and the inventory is published once a year, so a record can be older than two years when you read it. The information on this Website is provided for general informational purposes only and should not be relied upon as the sole basis for any decision.
             </p>
           </div>
         </section>
@@ -251,7 +250,7 @@ export default function TermsPage() {
               The bridge condition information displayed on this Website reflects data from federal inspection records that may be up to 24 months old or older. Bridge conditions can change between inspections due to deterioration, damage, maintenance activities, or reconstruction. A bridge rated &quot;Good&quot; in our data may have deteriorated since its last inspection, and a bridge rated &quot;Poor&quot; may have been improved or replaced.
             </p>
             <p>
-              <strong>We make no representations or warranties regarding the current safety of any bridge.</strong> All bridges listed as open in the National Bridge Inventory have been determined by their owners to be safe for public use under their posted conditions. However, you should always exercise caution, observe all posted signs and restrictions, and report any concerns to local authorities.
+              <strong>We make no representations or warranties regarding the current safety of any bridge.</strong> Always exercise caution, observe all posted signs and restrictions, and report any concerns to local authorities.
             </p>
 
             <h3 className="mb-2 mt-6 font-cond text-[23px] font-bold">Data Accuracy</h3>
