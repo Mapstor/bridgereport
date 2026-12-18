@@ -2,7 +2,7 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-17 · BRG-024_
+_last update: 2026-12-18 · BRG-025_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
 - Last confirmed: BRG-022 MERGE11 — PR #11 merged 8c0ab10 (Slovenian Terms, common names, read-through fixes)
@@ -68,6 +68,8 @@ _last update: 2026-12-17 · BRG-024_
 
 - lookd-check and local dev used to fire GA4/Clarity — keep the PROD_HOSTS gate in components/Analytics.tsx and the analytics route-abort in tests/lookd-check.mjs; any new test script must block analytics too
 
+- Clarity project zsvcwas3lp is not under the "mossmart doo" Clarity login (that login holds 25 other portfolio projects) — owning account ?; the review needs that account in Chrome or mossmart doo added to the project team
+
 ## §5 Backlog (priority order)
 - [Raptive] Owner human review, top pages (log date + URLs here): /, /longest-bridges, /bridges-near-me, /longest-span-bridges, /most-trafficked-bridges, /oldest-bridges, /historic-bridges, /worst-condition-bridges, /covered-bridges, /rankings, /methodology, /about, /state/tx, /state/ca, /state/pa, /state/ny, /state/la, /state/ia, /worst-bridges/ia, /worst-bridges/pa, /city/tx/houston-city, /city/ny/new-york-city, /covered-bridges/pa, /bridge/la/LA-625230123900732, /bridge/ny/NY-000000005521217, /bridge/ca/CA-27%200052, /bridge/pa/PA-000000000038406, /bridge/la/LA-022600000020407, /contact, /privacy
 - [Raptive risk] ~45,000 minimal bridge pages (record table only) are indexable, not in sitemaps; if review or GSC shows thin-content trouble, noindex them (keep follow)
@@ -77,7 +79,7 @@ _last update: 2026-12-17 · BRG-024_
 - [P3] Embed widgets (/embed/*) still in the old look
 - [P2] Historic: per-state lists or all 1,898 Register bridges (the page shows the 500 oldest)
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
-- [P1] Clarity review of US English sessions (check-in scheduled 2026-12-18)
+- [P1] Clarity review of US English sessions — blocked: owner's Chrome is signed in to Clarity as "mossmart doo", which can't see project zsvcwas3lp (2026-12-18)
 - [P1] Fix process_nbi.py parsers (§4) before the next NBI refresh
 - [P1] 2026-12-18: recheck GSC sitemap-index.xml status (showed Couldn't fetch right after submit)
 - [P1] Bot traffic before Raptive: China + Singapore 32% of www users in GA4 (Nov 19–Dec 16, 0 s engagement) — Vercel firewall challenge for CN/SG proposed, needs owner OK (security setting)
@@ -202,6 +204,10 @@ _last update: 2026-12-17 · BRG-024_
 ### 2026-12-17 · BRG-024 GAGATE · chat (shell) · done (branch)
 - What: GA4 28 days (Nov 19–Dec 16, read-only, owner OK): 3,875 users; 848 on hostname localhost (our CI, 0 engaged sessions); www only: US 1,773 (58.6%), China 533 + Singapore 430 (31.8%, ~1–3% engagement, 0s), UK 13, Canada 11. Nov 19–30 US was 39.6% with CN+SG 47.8%; Dec 1–13 US 60.4%, CN+SG 32.1%. Fix: components/Analytics.tsx + Clarity.tsx load only on PROD_HOSTS; tests/lookd-check.mjs aborts googletagmanager/google-analytics/clarity.ms
 - Verified: tsc 0; puppeteer: localhost → no gtag, no clarity, no requests; www.bridgereport.org mapped to the dev server → gtag.js + 1 config call + clarity tag; unverified: Vercel preview hostname (proxy refused), CI run pending
+
+### 2026-12-18 · BRG-025 CLARITYACCESS · chat (scheduled check-in) · blocked
+- What: 10:07 check-in: Chrome unreachable (2 tries); 15:07 retry: Chrome reachable, Clarity signed in as "mossmart doo" → project zsvcwas3lp "doesn't exist or you don't have permissions"; not in that login's 25 projects. Review not done. PR #1 and #2 confirmed merged and live
+- Verified: Clarity /projects list read in owner's Chrome; unblocks when the owner signs in to the account that owns zsvcwas3lp, or adds mossmart doo to the project's team
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
