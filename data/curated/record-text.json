@@ -194,6 +194,10 @@
 "road": "US 101",
 "over": "I-80 ramps and city streets"
 },
+"CA-34 0088": {
+"road": "US 101",
+"over": "city streets"
+},
 "CA-34 0100": {
 "over": "city streets"
 },
@@ -804,6 +808,14 @@
 "road": "I-55",
 "over": "Manchac Swamp and US 51"
 },
+"MA-B160074EGDOTNBI": {
+"road": "Route 2",
+"over": "Charles River"
+},
+"MA-B160144F8DOTNBI": {
+"road": "US 20",
+"over": "Charles River"
+},
 "MA-B160174WYDOTNBI": {
 "road": "US 1 northbound (lower deck)",
 "over": "Chelsea streets"
@@ -812,9 +824,33 @@
 "road": "US 1 southbound (upper deck)",
 "over": "US 1 northbound and Chelsea streets"
 },
+"MA-B160174X3DOTNBI": {
+"road": "US 1",
+"over": "Mystic River"
+},
+"MA-B160174X4DOTNBI": {
+"road": "US 1",
+"over": "Mystic River"
+},
+"MA-B160274F9DOTNBI": {
+"road": "Neponset Valley Parkway",
+"over": "Neponset River"
+},
+"MA-B16029388MUNNBI": {
+"road": "Route 99",
+"over": "Mystic River"
+},
 "MA-B163594RYDOTNBI": {
 "road": "I-90 westbound",
 "over": "railroad and MBTA"
+},
+"MA-B163904F7DOTNBI": {
+"road": "Morrissey Boulevard (Route 3A)",
+"over": "Neponset Avenue and Neponset River"
+},
+"MA-B166009PMDOTNBI": {
+"road": "I-93",
+"over": "Charles River"
 },
 "MA-B166779QKMBTNBI": {
 "road": "South Station Connector",
@@ -1331,9 +1367,82 @@
 "road": "I-678 (Van Wyck Expressway)",
 "over": "Flushing Creek and Meadow Lake"
 },
+"NY-000000001065318": {
+"road": "I-278",
+"over": "city streets"
+},
 "NY-00000000106531E": {
 "road": "I-278 (Gowanus Expressway)",
 "over": "city streets"
+},
+"NY-000000001066669": {
+"road": "I-278",
+"over": "city streets"
+},
+"NY-000000001066889": {
+"road": "I-95",
+"over": "Harlem River"
+},
+"NY-000000001079731": {
+"road": "I-278",
+"over": "Newtown Creek"
+},
+"NY-000000001079732": {
+"road": "I-278",
+"over": "Newtown Creek"
+},
+"NY-000000001240090": {
+"over": "Harlem River"
+},
+"NY-000000002232019": {
+"road": "FDR Drive",
+"over": "the East River shoreline"
+},
+"NY-000000002240019": {
+"over": "East River"
+},
+"NY-000000002240027": {
+"over": "East River"
+},
+"NY-000000002240028": {
+"over": "East River"
+},
+"NY-000000002240039": {
+"over": "East River"
+},
+"NY-000000002240047": {
+"road": "Route 25",
+"over": "East River"
+},
+"NY-000000002240059": {
+"over": "Harlem River"
+},
+"NY-000000002240069": {
+"over": "Harlem River"
+},
+"NY-000000002240079": {
+"over": "Harlem River"
+},
+"NY-000000002240089": {
+"over": "Harlem River"
+},
+"NY-000000002240137": {
+"road": "Broadway",
+"over": "Harlem River"
+},
+"NY-000000002240639": {
+"road": "McGuinness Boulevard",
+"over": "Newtown Creek"
+},
+"NY-000000002240640": {
+"over": "East River"
+},
+"NY-000000002240660": {
+"over": "Rikers Island Channel"
+},
+"NY-000000002246550": {
+"road": "Park Avenue",
+"over": "42nd Street"
 },
 "NY-000000002268517": {
 "road": "I-278 (Brooklyn–Queens Expressway)",
@@ -1355,9 +1464,25 @@
 "road": "I-278",
 "over": "the Narrows"
 },
+"NY-000000005521229": {
+"road": "I-678",
+"over": "East River"
+},
+"NY-000000005521257": {
+"road": "Henry Hudson Parkway",
+"over": "Spuyten Duyvil Creek"
+},
+"NY-000000005521258": {
+"road": "Henry Hudson Parkway",
+"over": "Spuyten Duyvil Creek"
+},
 "NY-000000005521269": {
 "road": "I-295",
 "over": "East River"
+},
+"NY-000000005521889": {
+"road": "I-278",
+"over": "East River and Harlem River"
 },
 "NY-000000005522507": {
 "road": "I-95",
@@ -1446,12 +1571,19 @@
 "OK-317510000000000": {
 "road": "SH 99/US 377"
 },
+"OR-02529 061 00332": {
+"road": "I-405",
+"over": "Willamette River"
+},
 "OR-05054 026 00077": {
 "road": "US 26",
 "over": "Willamette River"
 },
 "OR-06497 123 00091": {
 "road": "US 30 Bypass",
+"over": "Willamette River"
+},
+"OR-06683 01WX00036": {
 "over": "Willamette River"
 },
 "OR-06757A609300000": {
@@ -1473,9 +1605,142 @@
 "OR-07949F00900341": {
 "road": "US 101"
 },
+"OR-08328 001 30038": {
+"road": "I-5",
+"over": "Willamette River"
+},
+"OR-08591D001 30012": {
+"road": "I-5",
+"over": "Willamette River"
+},
+"OR-08883 001 30622": {
+"road": "I-5",
+"over": "Columbia Slough"
+},
+"OR-16526 001 30759": {
+"road": "I-5",
+"over": "Oregon Slough"
+},
+"OR-19656 000 00000": {
+"road": "North Lombard Street",
+"over": "railroad"
+},
+"OR-19732 000 00001": {
+"road": "SE Bybee Boulevard",
+"over": "McLoughlin Boulevard and railroad"
+},
+"OR-22259 000 00000": {
+"road": "SW Harbor Viaduct (light rail)",
+"over": "SW Harbor Drive and River Parkway"
+},
 "OR-25B01 000 00136": {
 "road": "North Burgard Street",
 "over": "railroad"
+},
+"OR-25B15 000 00001": {
+"road": "NW Thurman Street",
+"over": "Macleay Park"
+},
+"OR-25B36 000 00119": {
+"road": "SW Vista Avenue",
+"over": "SW Jefferson Street"
+},
+"OR-51C05 000 00001": {
+"road": "SE Deardorff Road",
+"over": "Johnson Creek"
+},
+"PA-000000000000488": {
+"road": "62nd Street",
+"over": "Allegheny River"
+},
+"PA-000000000000535": {
+"over": "Ohio River"
+},
+"PA-000000000001011": {
+"road": "I-376",
+"over": "Monongahela River"
+},
+"PA-000000000001019": {
+"road": "I-376",
+"over": "Monongahela River"
+},
+"PA-000000000001023": {
+"road": "I-279",
+"over": "Allegheny River"
+},
+"PA-000000000001167": {
+"road": "I-376",
+"over": "Nine Mile Run"
+},
+"PA-000000000001244": {
+"road": "I-579",
+"over": "Allegheny River"
+},
+"PA-000000000001380": {
+"over": "Allegheny River"
+},
+"PA-000000000001640": {
+"over": "Monongahela River"
+},
+"PA-000000000001672": {
+"road": "31st Street",
+"over": "Allegheny River"
+},
+"PA-000000000001674": {
+"road": "40th Street",
+"over": "Allegheny River"
+},
+"PA-000000000001742": {
+"over": "Monongahela River"
+},
+"PA-000000000001808": {
+"over": "Monongahela River"
+},
+"PA-000000000002381": {
+"road": "Sixth Street",
+"over": "Allegheny River"
+},
+"PA-000000000002382": {
+"road": "Seventh Street",
+"over": "Allegheny River"
+},
+"PA-000000000002383": {
+"road": "Ninth Street",
+"over": "Allegheny River"
+},
+"PA-000000000002384": {
+"road": "16th Street",
+"over": "Allegheny River"
+},
+"PA-000000000002388": {
+"road": "South 10th Street",
+"over": "Monongahela River"
+},
+"PA-000000000002394": {
+"over": "Junction Hollow"
+},
+"PA-000000000002398": {
+"over": "railroad and busway"
+},
+"PA-000000000002416": {
+"over": "railroad and busway"
+},
+"PA-000000000002419": {
+"over": "Washington Boulevard"
+},
+"PA-000000000002438": {
+"road": "Schenley Drive",
+"over": "Junction Hollow"
+},
+"PA-000000000002439": {
+"over": "Panther Hollow"
+},
+"PA-000000000002456": {
+"over": "I-279"
+},
+"PA-000000000002503": {
+"road": "West Street",
+"over": "Monongahela River"
 },
 "PA-000000000006734": {
 "road": "US 1 Bypass"
@@ -1507,6 +1772,9 @@
 "road": "I-676/US 30",
 "over": "Delaware River"
 },
+"PA-000000000040785": {
+"over": "Monongahela River"
+},
 "PA-000000000041623": {
 "road": "I-95 (turnpike connection)",
 "over": "Delaware River"
@@ -1518,6 +1786,9 @@
 "PA-000000000045316": {
 "road": "I-76 (Pennsylvania Turnpike)",
 "over": "Susquehanna River"
+},
+"PA-000000000054496": {
+"over": "I-376"
 },
 "PR-001131": {
 "road": "PR 194",
@@ -1630,6 +1901,10 @@
 },
 "SC-000000000008617": {
 "over": "Ashley River and Wappoo Creek"
+},
+"SC-000000000010518": {
+"road": "Heriot Street",
+"over": "a tidal creek"
 },
 "SD-000000008061094": {
 "road": "I-90",

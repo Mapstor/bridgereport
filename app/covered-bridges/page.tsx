@@ -10,7 +10,7 @@ import ExpandableSection from '@/components/ExpandableSection';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import { LineBars } from '@/components/look/Ratings';
 import type { RankingBridge, ConditionCategory } from '@/types';
 
@@ -115,7 +115,7 @@ export default function CoveredBridgesPage() {
 
       <Band title="The ten oldest">
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 780 }}>
+          <table className={`${tableClass} ${hide(4, 5)}`} style={{ minWidth: 780 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '9%' }}>Built</th>
@@ -176,7 +176,7 @@ export default function CoveredBridgesPage() {
       <Band title={`All ${total}, oldest first`} lede={<p className="m-0">Every record as filed. Undated records are at the end.</p>}>
         <ExpandableSection visibleCount={50} totalCount={bridges.length} label="bridges">
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 860 }}>
+            <table className={`${tableClass} ${hide(4, 5, 6)}`} style={{ minWidth: 860 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '8%' }}>Built</th>

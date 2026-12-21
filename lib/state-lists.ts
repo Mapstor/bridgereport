@@ -1,7 +1,7 @@
 import 'server-only';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { labels } from './labels';
+import { labels, underName } from './labels';
 import { getCountyName } from './data';
 import { cityByFips } from './cities';
 
@@ -19,6 +19,8 @@ export interface Crossing {
   named: boolean;
   road: string;
   over: string;
+  /** what to print under the name: road and crossing, when they read as words */
+  under: string;
   /** "Metairie" or "Jefferson Parish" */
   where: string | null;
   county: string | null;
@@ -101,6 +103,7 @@ function crossing(r: Raw): Crossing {
     named: !!r[1],
     road,
     over,
+    under: r[1] ? underName(r[1], road, over) : '',
     where: cityByFips(ST, r[5])?.name ?? county,
     county,
     built: r[6].length > 1 ? `${r[6][0]}, ${r[6][r[6].length - 1]}` : String(r[6][0] ?? '—'),

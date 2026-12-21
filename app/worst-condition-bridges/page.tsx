@@ -12,7 +12,7 @@ import Questions from '@/components/look/Questions';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
 import StateBars from '@/components/look/StateBars';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 
 const URL = 'https://www.bridgereport.org/worst-condition-bridges';
 
@@ -130,7 +130,7 @@ export default function WorstConditionBridgesPage() {
 
       <Band title="By rating">
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 640 }}>
+          <table className={`${tableClass} ${hide(5)}`} style={{ minWidth: 640 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '10%' }}>Rating</th>
@@ -174,7 +174,7 @@ export default function WorstConditionBridgesPage() {
           }
         >
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 860 }}>
+            <table className={`${tableClass} ${hide(3, 4, 5)}`} style={{ minWidth: 860 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '40%' }}>Bridge</th>
@@ -234,7 +234,7 @@ export default function WorstConditionBridgesPage() {
 
       <Band id="by-state" title="Worst bridges by state" lede={<p className="m-0">By share of bridges rated poor. Each state&apos;s page lists its lowest-rated and busiest poor bridges, by county.</p>}>
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 560 }}>
+          <table className={`${tableClass} ${hide(4)}`} style={{ minWidth: 560 }}>
             <thead>
               <tr>
                 <th scope="col">State</th>

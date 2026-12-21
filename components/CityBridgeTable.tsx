@@ -68,7 +68,7 @@ export default function CityBridgeTable({ rows, total, state, slug }: { rows: Ci
   return (
     <div className="flex flex-col gap-3">
       <div className="overflow-x-auto border-t-2 border-ink">
-        <table className={look.table} style={{ minWidth: 760 }}>
+        <table className={`${look.table} ${look.h3} ${look.h4}`} style={{ minWidth: 760 }}>
           <thead>
             <tr>
               {head('road', 'Bridge', '50%', false)}

@@ -366,7 +366,7 @@ export default function BridgesNearMePage() {
           <div className="mx-auto flex max-w-[1180px] flex-col gap-3 px-6 py-10">
             <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">The {nearbyBridges.length} nearest, closest first</h2>
             <div className="overflow-x-auto border-t-2 border-ink">
-              <table className={look.table} style={{ minWidth: 640 }}>
+              <table className={`${look.table} ${look.h5}`} style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
                     <th scope="col" style={{ width: '6%' }}>No.</th>

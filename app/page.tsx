@@ -12,13 +12,13 @@ import { statePaths } from '@/lib/albers';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import InkMap from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import { RatingRuler, ConditionSplit } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = pageMeta({
   title: 'Bridge Reports: Condition Ratings of All 624,193 US Bridges',
-  description: 'Look up any US highway bridge: condition rating, length, age and traffic from the 2025 National Bridge Inventory, by state, city and name, with the worst and longest.',
+  description: 'Condition rating, length, age and traffic of every US highway bridge, from the 2025 National Bridge Inventory. By state, city and name, with the longest and worst.',
   url: 'https://www.bridgereport.org',
 });
 
@@ -107,7 +107,7 @@ export default function Home() {
   const states = [...allStates].filter((x) => x.total > 0).sort((a, b) => b.poorPct - a.poorPct);
   const maxPct = Math.max(...states.map((x) => x.poorPct));
   const avgAge = 2026 - national.avgYearBuilt;
-  const lead = states[0];
+  const lead = states.find((x) => !['VI', 'PR', 'GU'].includes(x.state)) ?? states[0];
   const known = KNOWN.map((id) => getRecord(id)).filter((b): b is NonNullable<typeof b> => !!b);
   const cities = allStates.flatMap((x) => citiesOf(x.state).slice(0, 12)).sort((a, b) => b.total - a.total).slice(0, 36);
 
@@ -160,12 +160,12 @@ export default function Home() {
         title="States by share rated poor"
         lede={
           <p className="m-0">
-            {lead.stateName} has the highest share, {formatPct(lead.poorPct)}. Select a state for its bridges, counties and worst-rated list.
+            {lead.stateName} has the highest share of the 50 states, {formatPct(lead.poorPct)}. Select a state for its bridges, counties and worst-rated list.
           </p>
         }
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 640 }}>
+          <table className={`${tableClass} ${hide(3)}`} style={{ minWidth: 640 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '26%' }}>State</th>
@@ -253,7 +253,7 @@ export default function Home() {
         }
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 760 }}>
+          <table className={`${tableClass} ${hide(3, 5)}`} style={{ minWidth: 760 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '5%' }}>No.</th>
@@ -272,6 +272,7 @@ export default function Home() {
                     <a href={bridgePath(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                       {recordTitle(b)}
                     </a>
+                    <span className="block text-[14px] font-normal text-ink-3 sm:hidden">{b.stateName}</span>
                   </th>
                   <td>{b.stateName}</td>
                   <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>

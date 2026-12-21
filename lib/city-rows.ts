@@ -1,7 +1,7 @@
 import 'server-only';
 import { hasBridgePage } from './pages';
 import { commonName } from './names';
-import { labels } from './labels';
+import { labels, underName } from './labels';
 import type { City, CityBridge } from './cities';
 
 /** one bridge of a city as its table shows it: [id, name, road, crossing, place, built, rating, vehicles, length, has a page] */
@@ -9,7 +9,8 @@ export type CityRow = [string, string | null, string, string, string, number | n
 
 export function cityRow(b: CityBridge): CityRow {
   const { road, over } = labels(b[0], b[1], b[2]);
-  return [b[0], commonName(b[0]), road, over, b[3], b[4], b[5], b[6], b[7] == null ? null : Math.round(b[7]), hasBridgePage(b[0]) ? 1 : 0];
+  const name = commonName(b[0]);
+  return [b[0], name, name ? underName(name, road, over) : road, name ? '' : over, b[3], b[4], b[5], b[6], b[7] == null ? null : Math.round(b[7]), hasBridgePage(b[0]) ? 1 : 0];
 }
 
 export interface MajorBridge {
@@ -47,7 +48,7 @@ export function majorBridges(c: City): MajorBridge[] {
       no: out.length + 1,
       id: first[0],
       name: known ?? filed,
-      filed: known ? filed : null,
+      filed: known ? underName(known, road, over) || null : null,
       built: years.length > 1 ? `${years[0]}, ${years[years.length - 1]}` : String(years[0] ?? '—'),
       lengthFt: Math.max(...g.map((b) => b[7] ?? 0)) || null,
       adt: Math.max(...g.map((b) => b[6] ?? 0)) || null,

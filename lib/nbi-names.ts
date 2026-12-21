@@ -116,10 +116,29 @@ function tidy(raw: string): string {
     .replace(/(\b(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d{1,4}(?: Bypass| Business| Alt)?) (?=(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d)/g, '$1/') // "US 64 US 264"
     .replace(/\s+UNDER$/i, '')
     .replace(/\s*\(?\bCLOSED\b\)?/gi, '')
-    .replace(/\s+\b(?:\d+(?:\.\d+)?\s*KM|KM\s*\d+(?:\.\d+)?)\b/gi, '') // "PR 890 0.4 KM"
-    .replace(/\s+(?:RT|LT)\.?\s+LANES?\b/gi, '') // "I-26 RT LANE"
+    .replace(/\s+KM\.?\s*\d+(?:\.\d+)?\b/gi, '') // "PR 145 KM 1.0"
+    .replace(/(\d)\s+\d+(?:\.\d+)?\s*KM\b/gi, '$1') // "PR 890 0.4 KM"
+    .replace(/\s+(?:RT|LT)\.?\s+(?:LANES?|LNS?)\b/gi, '') // "I-26 RT LANE"
     .replace(/_+/g, ' ')
     .trim();
+}
+
+/** shorthand one state's inspectors use throughout */
+function local(s: string, state: string): string {
+  if (state === 'TX')
+    return s
+      .replace(/\b(IH?|SH|US|LP|BW|SS|FM|RM|LOOP|SPUR)[ -]*(\d+[EW]?)[ -]*([NSEW]B)(?:[ -]*(?:ML|GP|CD))?\b/gi, '$1 $2 $3')
+      .replace(/([NSEW]B) FR\b/gi, '$1 FRONTAGE ROAD')
+      .replace(/([NSEW]B)\/(?=IH|US|SH|LP)/g, '$1  ')
+      .replace(/\bLP[ -]?(?=\d)/gi, 'LOOP ')
+      .replace(/\bBW[ -]?8\b/gi, 'BELTWAY 8')
+      .replace(/\bSS[ -]?(?=\d)/gi, 'SPUR ')
+      .replace(/\s+(?:ML|GP LANES?|MAIN ?LANES?)\b/gi, '')
+      .replace(/\bFR\b$/i, 'FRONTAGE ROAD');
+  if (state === 'CO') return s.replace(/\s+ML\b/g, '');
+  if (state === 'KS') return s.replace(/\b((?:US|I|K)[ -]?\d+[A-Z]?) (?:HWY|HIGHWAY)\b/gi, '$1');
+  if (state === 'NE') return s.replace(/[\s,]+\d{2,3}-\d{3}-[A-Z]\s*$/, '');
+  return s;
 }
 
 function parts(raw: string): string[] {
@@ -134,7 +153,7 @@ function parts(raw: string): string[] {
 
 /** "RYERSON ROAD" → "Ryerson Road", "I0010" → "I-10", "US 17 SB" → "US 17 southbound" */
 export function roadName(raw: string | null | undefined, state: string): string {
-  let s = tidy(raw ?? '');
+  let s = tidy(local(raw ?? '', state));
   if (!s) return 'Unnamed road';
   if (state === 'MA') s = s.replace(/^HWY\s{2,}/i, '');
   const p = parts(s).map((x) => tokens(route(x, state), state, false));
@@ -143,11 +162,17 @@ export function roadName(raw: string | null | undefined, state: string): string 
 
 /** "BR OF PERKIOMEN CRK" → "Branch of Perkiomen Creek" */
 export function crossingName(raw: string | null | undefined, state: string): string {
-  let s = tidy(raw ?? '');
+  let s = tidy(local(raw ?? '', state));
   if (!s) return '';
   if (state === 'MA') s = s.replace(/^(WATER|HWY|RR|COMB|OTHER)\s+/i, '');
   s = s.replace(/^OVER\s+/i, '');
-  if (state === 'PA') s = s.replace(/[\s,/]+\d{4}-?[A-Z]\d{1,2}\b.*$/, ''); // map grid: "ROCK CREEK 3370E08"
+  if (state === 'PA')
+    s = s
+      .replace(/[\s,/]+\d{4}-?[A-Z]\d{1,2}\b.*$/, '') // map grid: "ROCK CREEK 3370E08"
+      .replace(/\bMON\.?\s*R(IV(ER)?)?\b\.?/gi, 'MONONGAHELA RIVER,')
+      .replace(/\bALLEGH?\.?\s*R(IV(ER)?)?\b\.?/gi, 'ALLEGHENY RIVER,')
+      .replace(/\bSCHUYL?\.?\s*R(IV(ER)?)?\b\.?/gi, 'SCHUYLKILL RIVER,')
+      .replace(/\bSUSQ?\.?\s*R(IV(ER)?)?\b\.?/gi, 'SUSQUEHANNA RIVER,');
   if (state === 'MT') s = s.replace(/[\s,]+0\d{2}$/, ''); // milepost: "JEFFERSON RIVER  063"
   if (/^R\.?\s?R\.?$/i.test(s)) return 'railroad';
   const p = parts(s).map((x) => tokens(route(x, state), state, true));

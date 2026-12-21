@@ -11,7 +11,7 @@ import ToScaleRows, { type ScaleRow } from '@/components/look/ToScaleRows';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import EveryState from '@/components/look/EveryState';
 import Questions from '@/components/look/Questions';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, hide } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
 
 const url = `${SITE}/longest-span-bridges`;
@@ -57,7 +57,7 @@ export default function LongestSpanBridgesPage() {
   const filed: Span[] = nationalSpans().map((b) => ({
     key: b.id,
     title: b.title,
-    under: b.named && b.over ? `${b.road} over ${b.over}` : '',
+    under: b.under,
     href: bridgePath(b.id),
     states: [...new Set(b.ids.map((i) => i.slice(0, 2)))],
     span: b.maxSpanFt ?? 0,
@@ -223,7 +223,7 @@ export default function LongestSpanBridgesPage() {
         lede={<p className="m-0">Main span is the longest distance between two supports. Figures are the 2025 National Bridge Inventory&apos;s unless a second figure shows what was filed. Three bridges the inventory does not hold are added from their sources.</p>}
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={`${s.table} ${s.schedule}`} style={{ minWidth: 860 }}>
+          <table className={`${s.table} ${s.schedule} ${hide(4, 5, 6, 7, 8)}`} style={{ minWidth: 860 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '4%' }}>No.</th>
@@ -243,6 +243,9 @@ export default function LongestSpanBridgesPage() {
                   <th scope="row">
                     <a href={x.href}>{x.title}</a>
                     {x.under && <span className={s.under}>{x.under}</span>}
+                    <span className={`${s.under} ${s.narrow}`}>
+                      {x.kind}, {inState(x)}, {x.built}
+                    </span>
                   </th>
                   <td className={s.r}>
                     {ft(x.span)}

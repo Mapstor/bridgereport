@@ -3,7 +3,7 @@ import Link from '@/components/Link';
 import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
 import { getRecord, nearbyRecords, type BridgeRecord } from '@/lib/records';
 import { nameInfo, sameName, commonName } from '@/lib/names';
-import { label } from '@/lib/labels';
+import { label, labels, underName } from '@/lib/labels';
 import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
@@ -11,7 +11,7 @@ import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
 import BridgeElevation from '@/components/look/BridgeElevation';
 import InkMap from '@/components/look/InkMap';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
 import { RatingRows } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 
@@ -138,6 +138,11 @@ function StateSpot({ b, name }: { b: BridgeRecord; name: string }) {
     />
   );
 }
+
+const underOf = (o: { id: string; facilityCarried: string | null; featuresIntersected: string | null }, name: string) => {
+  const { road, over } = labels(o.id, o.facilityCarried, o.featuresIntersected);
+  return underName(name, road, over);
+};
 
 export default async function BridgePage({ params }: { params: Promise<{ state: string; id: string }> }) {
   const { state, id } = await params;
@@ -337,7 +342,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       {near.length > 0 && (
         <Band title="Bridges nearby" lede={<p className="m-0">The closest bridges with a record here, by straight-line distance. <TextLink href="/bridges-near-me">Find the ones closest to you</TextLink></p>}>
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 700 }}>
+            <table className={`${tableClass} ${hide(3, 4)}`} style={{ minWidth: 700 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '50%' }}>Bridge</th>
@@ -356,7 +361,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
                         <Link href={bridgePath(o.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                           {nm ?? label(o.id, o.facilityCarried, o.featuresIntersected)}
                         </Link>
-                        {nm && <span className="block text-[14px] font-normal text-ink-3">{label(o.id, o.facilityCarried, o.featuresIntersected)}</span>}
+                        {nm && underOf(o, nm) && <span className="block text-[14px] font-normal text-ink-3">{underOf(o, nm)}</span>}
                       </th>
                       <td style={{ textAlign: 'right' }}>{miles < 0.1 ? '<0.1' : miles.toFixed(1)} mi</td>
                       <td style={{ textAlign: 'right' }}>{o.yearBuilt ?? '—'}</td>

@@ -10,13 +10,13 @@ import DataSourceFooter from '@/components/DataSourceFooter';
 import { pageMeta } from '@/lib/page-meta';
 import { recordRows, recordTitle } from '@/lib/record-rows';
 import { commonName } from '@/lib/names';
-import { labels } from '@/lib/labels';
+import { labels, underName } from '@/lib/labels';
 import { everyState } from '@/lib/state-lists';
 import { bridgePath } from '@/lib/urls';
 import Timeline, { type TimelineDot } from '@/components/look/Timeline';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import StateBars from '@/components/look/StateBars';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import { LineBars } from '@/components/look/Ratings';
 import s from '@/components/look/look.module.css';
 import type { RankingBridge } from '@/types';
@@ -40,7 +40,7 @@ export default function OldestBridgesPage() {
   const nameOf = (b: RankingBridge) => recordTitle(b);
   const filedAs = (b: RankingBridge) => {
     const { road, over } = labels(b.id, b.facilityCarried, b.featuresIntersected);
-    return over ? `${road} over ${over}` : road;
+    return underName(recordTitle(b), road, over);
   };
   const sorted = [...bridges].filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
   const seen = new Set<string>();
@@ -136,7 +136,7 @@ export default function OldestBridgesPage() {
 
       <Band title="The ten oldest">
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 820 }}>
+          <table className={`${tableClass} ${hide(4, 5, 6)}`} style={{ minWidth: 820 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '8%' }}>Built</th>
@@ -155,7 +155,7 @@ export default function OldestBridgesPage() {
                     <a href={href(x)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                       {nameOf(x)}
                     </a>
-                    {commonName(x.id) && <span className="block text-[14px] font-normal text-ink-3">{filedAs(x)}</span>}
+                    {commonName(x.id) && filedAs(x) && <span className="block text-[14px] font-normal text-ink-3">{filedAs(x)}</span>}
                   </th>
                   <td>{x.stateName}</td>
                   <td style={{ textAlign: 'right' }}>{x.lengthFt ? `${formatNumber(Math.round(x.lengthFt))} ft` : '—'}</td>

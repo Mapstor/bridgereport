@@ -6,7 +6,7 @@ import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 const URL = 'https://www.bridgereport.org/about';
 
 export const metadata: Metadata = {
-  title: { absolute: 'About BridgeReport.org — Who Runs It and Where the Data Comes From' },
+  title: { absolute: 'About BridgeReport.org: Who Runs It and How It Is Made' },
   description:
     'BridgeReport.org publishes the federal National Bridge Inventory as pages for every state, place and long bridge. Run by Marko Visic, Moving Data Systems d.o.o.',
   alternates: { canonical: URL },

@@ -67,7 +67,8 @@ const REDIRECTS = [
 ];
 for (const [from, to] of REDIRECTS) {
   const r = await get(from);
-  const loc = (r.headers.get('location') ?? '').replace(BASE, '').replace(SITE, '');
+  const [loc, twin] = (r.headers.get('location') ?? '').split(', ').map((l) => l.replace(BASE, '').replace(SITE, ''));
+  if (twin !== undefined) warns.push(`${from}: two Location headers`); // next start does this for prebuilt routes
   if (r.status !== 308 || loc !== to) fail(from, `${r.status} ${loc}, expected 308 ${to}`);
 }
 // links between pages go straight to the address, never through a redirect or to a dead end

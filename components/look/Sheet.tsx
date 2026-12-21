@@ -113,3 +113,5 @@ export function TextLink({ href, children }: { href: string; children: ReactNode
 }
 
 export const tableClass = s.table;
+/** columns a phone leaves out, counted from 1 */
+export const hide = (...cols: number[]) => cols.map((n) => s[`h${n}`]).join(' ');

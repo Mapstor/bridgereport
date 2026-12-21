@@ -14,7 +14,7 @@ import DataSourceFooter from '@/components/DataSourceFooter';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import MapJump from '@/components/look/MapJump';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
 import { RatingRuler, ConditionSplit, LineBars } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 import type { StateSummary } from '@/types';
@@ -286,7 +286,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
           }
         >
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 720 }}>
+            <table className={`${tableClass} ${hide(3, 5)}`} style={{ minWidth: 720 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '5%' }}>No.</th>
@@ -514,7 +514,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
 function CountyTable({ rows, unit }: { rows: { fips: string; name: string; total: number; poor: number; poorPct: number; avgAdt: number | null }[]; unit: string }) {
   return (
     <div className="overflow-x-auto border-t-2 border-ink">
-      <table className={tableClass} style={{ minWidth: 620 }}>
+      <table className={`${tableClass} ${hide(5)}`} style={{ minWidth: 620 }}>
         <thead>
           <tr>
             <th scope="col" style={{ width: '36%' }}>{unit}</th>

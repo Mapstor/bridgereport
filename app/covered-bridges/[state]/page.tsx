@@ -14,7 +14,7 @@ import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import type { Metadata } from 'next';
 
 // ISR — covered bridge data refreshes with NBI release.
@@ -177,7 +177,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
 
       <Band title={`All ${bridges.length}, oldest first`}>
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 820 }}>
+          <table className={`${tableClass} ${hide(4, 5, 6)}`} style={{ minWidth: 820 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '8%' }}>Built</th>

@@ -8,9 +8,10 @@ type Col = 'length' | 'span' | 'built' | 'adt' | 'rating' | 'where' | 'state';
 // Bridges as a schedule: one row per crossing, its name first and the filed road under it.
 export default function CrossingTable({ rows, cols, from = 1, stateNames }: { rows: Crossing[]; cols: Col[]; from?: number; stateNames?: Record<string, string> }) {
   const has = (c: Col) => cols.includes(c);
+  const statesOf = (b: Crossing) => [...new Set(b.ids.map((id) => id.slice(0, 2)))].map((st) => stateNames?.[st] ?? st).join(', ');
   return (
     <div className="overflow-x-auto border-t-2 border-ink">
-      <table className={`${s.table} ${s.schedule}`} style={{ minWidth: 320 + cols.length * 88 }}>
+      <table className={`${s.table} ${s.schedule} ${[4, 5, 6, 7, 8, 9].map((n) => s[`h${n}`]).join(' ')}`} style={{ minWidth: 320 + cols.length * 88 }}>
         <thead>
           <tr>
             <th scope="col" style={{ width: '4%' }}>No.</th>
@@ -30,7 +31,8 @@ export default function CrossingTable({ rows, cols, from = 1, stateNames }: { ro
               <td>{from + i}</td>
               <th scope="row">
                 <a href={bridgePath(b.id)}>{b.title}</a>
-                {b.named && b.over && !/ over /.test(b.title) && <span className={s.under}>{b.road} over {b.over}</span>}
+                {b.under && <span className={s.under}>{b.under}</span>}
+                <span className={`${s.under} ${s.narrow}`}>{[has('state') ? statesOf(b) : b.where, b.built === '—' ? null : `built ${b.built}`].filter(Boolean).join(', ')}</span>
               </th>
               {has('length') && (
                 <td className={s.r}>
@@ -39,7 +41,7 @@ export default function CrossingTable({ rows, cols, from = 1, stateNames }: { ro
                 </td>
               )}
               {has('where') && <td>{b.where ?? '—'}</td>}
-              {has('state') && <td>{[...new Set(b.ids.map((id) => id.slice(0, 2)))].map((st) => stateNames?.[st] ?? st).join(', ')}</td>}
+              {has('state') && <td>{statesOf(b)}</td>}
               {has('span') && <td className={s.r}>{b.maxSpanFt ? `${formatNumber(Math.round(b.maxSpanFt))} ft` : '—'}</td>}
               {has('built') && <td className={s.r}>{b.built}</td>}
               {has('adt') && <td className={s.r}>{b.adt ? formatNumber(b.adt) : '—'}</td>}

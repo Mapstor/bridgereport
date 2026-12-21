@@ -139,6 +139,19 @@ for i, v in wiki.items():
             if of.get(n) != g and place[g]["geom"].distance(pt) * 95000 < (recs[n]["lengthFt"] or 0) * 0.3048 + 1200:
                 also[g].append(recs[n])
 
+# and a long bridge known by name also belongs to the city at its other end (Wikidata often says only the state)
+for n, b in enumerate(recs):
+    if b["lat"] is None or not 1500 <= (b["lengthFt"] or 0) <= 30000 or not (b["id"] in curated or wiki.get(b["id"], {}).get("l", 0) >= 3):
+        continue
+    pt = shapely.Point(b["lon"], b["lat"])
+    reach = (0.6 * b["lengthFt"] * 0.3048 + 300) / 111000
+    for g in tree.query(pt.buffer(reach * 1.4)):
+        g = int(g)
+        if place[g]["st"] != b["state"] or of.get(n) == g or any(x is b for x in also[g]):
+            continue
+        if place[g]["geom"].distance(pt) * (0.5 + 0.5 * np.cos(np.radians(b["lat"]))) <= reach:
+            also[g].append(b)
+
 states = collections.defaultdict(dict)
 for g, bs in by.items():
     p = place[g]

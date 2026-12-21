@@ -1,5 +1,5 @@
 import 'server-only';
-import { labels } from './labels';
+import { labels, underName } from './labels';
 import { commonName } from './names';
 import type { RankingBridge } from '@/types';
 
@@ -11,7 +11,7 @@ export function recordRows(bridges: RankingBridge[], value: (b: RankingBridge) =
     const { road, over } = labels(b.id, b.facilityCarried, b.featuresIntersected);
     const filed = over ? `${road} over ${over}` : road;
     const name = commonName(b.id);
-    return [b.id, name ?? filed, name ? filed : '', value(b), b.lowestRating ?? null];
+    return [b.id, name ?? filed, name ? underName(name, road, over) : '', value(b), b.lowestRating ?? null];
   });
 }
 

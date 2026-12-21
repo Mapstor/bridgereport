@@ -14,7 +14,7 @@ import CityBridgeTable from '@/components/CityBridgeTable';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import CityPlan from '@/components/look/CityPlan';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
 import { ConditionSplit, LineBars } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 
@@ -227,7 +227,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
           }
         >
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 760 }}>
+            <table className={`${tableClass} ${hide(3, 5)}`} style={{ minWidth: 760 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '6%' }}>No.</th>

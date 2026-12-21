@@ -13,7 +13,7 @@ import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Closeup, { type CloseupDot } from '@/components/look/Closeup';
 import StateBars from '@/components/look/StateBars';
 import Questions from '@/components/look/Questions';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb, hide } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
 
 const MI = 5280;
@@ -223,7 +223,7 @@ export default function LongestBridgesPage() {
         lede={<p className="m-0">Bridges over water lead where an elevated road is longer; the last column names the road. Select a state for its 100 longest.</p>}
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={`${s.table} ${s.schedule}`} style={{ minWidth: 760 }}>
+          <table className={`${s.table} ${s.schedule} ${hide(4)}`} style={{ minWidth: 760 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '17%' }}>State</th>

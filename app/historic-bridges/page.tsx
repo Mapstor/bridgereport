@@ -123,7 +123,7 @@ export default function HistoricBridgesPage() {
         lede={<p className="m-0">Highway bridges each state marks as listed on the National Register, those it marks as eligible, and the oldest one listed.</p>}
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={`${s.table} ${s.schedule}`} style={{ minWidth: 640 }}>
+          <table className={`${s.table} ${s.schedule} ${s.h3}`} style={{ minWidth: 640 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '22%' }}>State</th>
