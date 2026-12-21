@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getNational, formatNumber, formatPct } from '@/lib/data';
 import { PageHead, tableClass } from '@/components/look/Sheet';
 import { RatingRuler } from '@/components/look/Ratings';
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 const H2 = 'm-0 mb-5 border-t-2 border-ink pt-8 font-cond text-[32px] font-bold leading-tight md:text-[36px]';
 const H3 = 'mb-3 mt-8 font-cond text-[24px] font-bold';

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
@@ -83,7 +83,7 @@ function StatePageJsonLd({ state, breadcrumbItems, faq }: { state: StateSummary;
         url: stateUrl,
         image: `${stateUrl}/opengraph-image`,
         about: { '@type': 'Place', name: state.stateName },
-        author: { '@id': 'https://www.bridgereport.org/#organization' },
+        author: { '@id': 'https://www.bridgereport.org/#author' },
         publisher: { '@id': 'https://www.bridgereport.org/#organization' },
         isPartOf: { '@id': 'https://www.bridgereport.org/#website' },
         mainEntityOfPage: { '@type': 'WebPage', '@id': stateUrl },
@@ -137,13 +137,11 @@ function StatePageJsonLd({ state, breadcrumbItems, faq }: { state: StateSummary;
       // BreadcrumbList schema
       {
         '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems
-          .filter((item) => item.href)
-          .map((item, index) => ({
+        itemListElement: breadcrumbItems.map((item, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             name: item.label,
-            item: `https://www.bridgereport.org${item.href}`,
+            ...(item.href ? { item: `https://www.bridgereport.org${item.href}` } : {}),
           })),
       },
     ],

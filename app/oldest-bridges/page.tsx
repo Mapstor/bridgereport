@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import dynamicImport from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getBridgeRanking, getRankingsMeta, getCountyName, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
@@ -101,6 +101,7 @@ export default function OldestBridgesPage() {
         canonicalUrl={URL}
         items={sorted}
         listName="Oldest long highway bridges in the United States"
+        measured={['Year built', 'Material', 'Structure length', 'Condition rating', 'Location']}
         listDescription={`${N} oldest US highway bridges`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}

@@ -1,5 +1,5 @@
 import dynamicImport from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getBridgeRanking, getRankingsMeta, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
@@ -115,6 +115,7 @@ export default function MostTraffickedBridgesPage() {
         canonicalUrl={URL}
         items={bridges}
         listName="Most Trafficked Bridges in the United States"
+        measured={['Average daily traffic', 'Condition rating', 'Year built', 'Location']}
         listDescription={`Top ${N} US highway bridges by average daily traffic`}
         itemListOrder="Descending"
         breadcrumbItems={breadcrumbItems}

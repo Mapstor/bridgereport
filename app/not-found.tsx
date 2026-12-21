@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { PageHead } from '@/components/look/Sheet';
 
 export default function NotFound() {

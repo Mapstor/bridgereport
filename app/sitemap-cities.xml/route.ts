@@ -1,36 +1,20 @@
 /**
- * Cities Sitemap - All city pages
+ * City pages with enough bridges to be worth a crawl
  * GET /sitemap-cities.xml
  */
 
-import { NextResponse } from 'next/server';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
-import { getAllCitySlugs } from '@/lib/data';
+import { getAllCitySlugs, getCity } from '@/lib/data';
+import { urlset } from '@/lib/sitemap';
 
-const BASE_URL = 'https://www.bridgereport.org';
+const MIN_BRIDGES = 25;
+
+// built once, at deploy
+export const dynamic = 'force-static';
 
 export async function GET() {
-  const cities = getAllCitySlugs();
-  const today = CONTENT_LASTMOD;
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${cities
-  .map(
-    (city) => `  <url>
-    <loc>${BASE_URL}/city/${city.state}/${city.slug}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>`
-  )
-  .join('\n')}
-</urlset>`;
-
-  return new NextResponse(xml, {
-    headers: {
-      'Content-Type': 'application/xml',
-      'Cache-Control': 'public, max-age=86400, s-maxage=86400',
-    },
-  });
+  return urlset(
+    getAllCitySlugs()
+      .filter((c) => (getCity(c.state, c.fips)?.total ?? 0) >= MIN_BRIDGES)
+      .map((c) => `/city/${c.state}/${c.slug}`)
+  );
 }

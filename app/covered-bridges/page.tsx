@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getAllCoveredBridges, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
@@ -83,6 +83,7 @@ export default function CoveredBridgesPage() {
         canonicalUrl={URL}
         items={asRanking}
         listName="Timber truss and arch bridges in the United States"
+        measured={['Length', 'Year built', 'Condition rating', 'Location']}
         listDescription={`${total} timber truss and arch highway bridges, oldest first`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}

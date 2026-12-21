@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { formatNumber, formatPct } from '@/lib/data';
 import { getPoorPctColorClass } from './ConditionBadge';
 

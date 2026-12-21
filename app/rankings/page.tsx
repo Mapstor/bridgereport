@@ -1,5 +1,5 @@
 import { getStateRanking, getNational, formatNumber, formatPct } from '@/lib/data';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { getUsMap, statePaths } from '@/lib/albers';
 import Choropleth, { type ChoroRegion } from '@/components/look/Choropleth';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';

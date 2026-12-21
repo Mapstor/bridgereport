@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import dynamicImport from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getBridgeRanking, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
@@ -22,14 +22,15 @@ const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
 
 const URL = 'https://www.bridgereport.org/longest-span-bridges';
 
+const COUNT = getBridgeRanking('longest_span').length;
+
 export const metadata: Metadata = {
-  title: { absolute: 'Longest Span Bridges in the US: 494 Ranked and Drawn to Scale' },
-  description:
-    'The Verrazzano-Narrows Bridge spans 4,224 feet between its towers. See the 494 longest US bridge spans ranked, drawn to one scale and mapped, from federal inspection data.',
+  title: { absolute: `Longest Span Bridges in the US: ${COUNT} Ranked and Drawn to Scale` },
+  description: `The Verrazzano-Narrows Bridge spans 4,224 feet between its towers. See the ${COUNT} longest US bridge spans ranked, drawn to one scale and mapped, from federal inspection data.`,
   alternates: { canonical: URL },
   openGraph: {
     title: 'Longest Span Bridges in the US, Drawn to Scale',
-    description: 'The 494 longest main spans on US highway bridges, ranked and mapped from the National Bridge Inventory.',
+    description: `The ${COUNT} longest main spans on US highway bridges, ranked and mapped from the National Bridge Inventory.`,
     type: 'website',
     url: URL,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Longest span bridges in the US - BridgeReport.org' }],
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Longest Span Bridges in the US, Drawn to Scale',
-    description: 'The 494 longest main spans on US highway bridges, ranked and mapped from the National Bridge Inventory.',
+    description: `The ${COUNT} longest main spans on US highway bridges, ranked and mapped from the National Bridge Inventory.`,
     images: ['/og-image.png'],
   },
 };
@@ -128,6 +129,7 @@ export default function LongestSpanBridgesPage() {
         canonicalUrl={URL}
         items={bridges}
         listName="Longest Span Bridges in the United States"
+        measured={['Length of maximum span', 'Structure length', 'Year built', 'Design', 'Location']}
         listDescription={`Top ${N} US highway bridges by maximum span length`}
         itemListOrder="Descending"
         breadcrumbItems={breadcrumbItems}

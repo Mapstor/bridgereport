@@ -294,18 +294,10 @@ export function getBridgeRedirect(id: string): string | null {
   return redirects?.[id] ?? null;
 }
 
-/** Get list of all bridge structure IDs for a state */
-export function getBridgeIdsForState(state: string): string[] {
-  const normalized = state.toUpperCase();
-  const bridgeDir = dataPath('bridges', normalized);
-
-  if (!existsSync(bridgeDir)) {
-    return [];
-  }
-
-  return readdirSync(bridgeDir)
-    .filter(f => f.endsWith('.json'))
-    .map(f => f.replace('.json', ''));
+/** Record ids of the bridge pages listed in a state's sitemap (scripts/build_page_ids.py) */
+export function getSitemapBridgeIds(state: string): string[] {
+  const all = readJson<Record<string, string[]>>(dataPath('meta', 'sitemap-bridges.json'));
+  return all?.[state.toUpperCase()] ?? [];
 }
 
 // =============================================================================

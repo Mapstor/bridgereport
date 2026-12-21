@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import dynamicImport from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getBridgeRanking, getRankingsMeta, getCountyName, formatNumber } from '@/lib/data';
 import { designPhrase } from '@/lib/names';
@@ -107,6 +107,7 @@ export default function HistoricBridgesPage() {
         canonicalUrl={URL}
         items={sorted}
         listName="Historic highway bridges on the National Register"
+        measured={['Year built', 'Condition rating', 'Material', 'Design', 'Location']}
         listDescription={`The ${N} oldest highway bridges on the National Register of Historic Places`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}

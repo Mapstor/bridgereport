@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import ConditionBadge from './ConditionBadge';
 import { formatNumber } from '@/lib/data';
 import type { RankingBridge } from '@/types';

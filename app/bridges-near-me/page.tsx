@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { SpatialBridgeEntry, NearbyBridge, ConditionCategory } from '@/types';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import RangePlan from '@/components/look/RangePlan';

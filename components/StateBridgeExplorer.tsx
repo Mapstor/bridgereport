@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import dynamic from 'next/dynamic';
 
 // Dynamically import the map component with no SSR

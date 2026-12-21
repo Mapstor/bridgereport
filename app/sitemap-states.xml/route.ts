@@ -1,54 +1,25 @@
 /**
- * States Sitemap - All 54 state/territory pages
+ * State pages and the per-state lists under them
  * GET /sitemap-states.xml
  */
 
-import { NextResponse } from 'next/server';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
-import { getSitemapStates } from '@/lib/data';
+import { getAllStateAbbrs, getAllCoveredBridges, getState } from '@/lib/data';
+import { urlset } from '@/lib/sitemap';
 
-const BASE_URL = 'https://www.bridgereport.org';
+// built once, at deploy
+export const dynamic = 'force-static';
 
 export async function GET() {
-  const states = getSitemapStates();
-  const today = CONTENT_LASTMOD;
-
-  // Homepage
-  const urls = [
-    {
-      loc: BASE_URL,
-      priority: '1.0',
-      changefreq: 'daily',
-    },
-  ];
-
-  // State pages
-  for (const s of states) {
-    urls.push({
-      loc: `${BASE_URL}/state/${s.state.toLowerCase()}`,
-      priority: '0.9',
-      changefreq: 'weekly',
-    });
-  }
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(
-    (url) => `  <url>
-    <loc>${url.loc}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${url.changefreq}</changefreq>
-    <priority>${url.priority}</priority>
-  </url>`
-  )
-  .join('\n')}
-</urlset>`;
-
-  return new NextResponse(xml, {
-    headers: {
-      'Content-Type': 'application/xml',
-      'Cache-Control': 'public, max-age=86400, s-maxage=86400',
-    },
-  });
+  const states = getAllStateAbbrs();
+  const covered = new Set(getAllCoveredBridges().byState.map((s) => s.state));
+  return urlset(
+    states.flatMap((st) => {
+      const ab = st.toLowerCase();
+      return [
+        `/state/${ab}`,
+        ...((getState(st)?.worstBridges.length ?? 0) > 0 ? [`/worst-bridges/${ab}`] : []),
+        ...(covered.has(st) ? [`/covered-bridges/${ab}`] : []),
+      ];
+    })
+  );
 }

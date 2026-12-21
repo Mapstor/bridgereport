@@ -2,12 +2,13 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-21 · BRG-029_
+_last update: 2026-12-21 · BRG-030_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
 - Last confirmed: BRG-029 MERGE12 — PR #12 merged a18bc16 (analytics gate, full name links, one URL per bridge, longest count, click fixes) — live
-- In flight: none
-- Next action: 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date; apply to Raptive about 2027-01-15 if clean
+- In flight: BRG-030 SEOPLUMB (branch claude/seo-wave1): sitemaps, robots, canonicals, schema, footer links
+- SEO plan (owner 2026-12-21: "everything … superb rankings"): wave 1 plumbing (BRG-030) → wave 2 data layer (names, city limits, full records for every page) and existing pages → wave 3 new pages for proven demand
+- Next action: wave 2 after BRG-030 is live · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date; apply to Raptive about 2027-01-15 if clean
 - Waiting on owner (Raptive): OK to read GA4 again (bot share after the firewall); then apply about 2027-01-15. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -42,6 +43,8 @@ _last update: 2026-12-21 · BRG-029_
 - D-11 · 2026-12-15 · Plausibility rules, stated on the pages: ADT 999999 out; ADT above 57,600 a lane (HCM base capacity 2,400/h × 24) out; year built before the material (steel/concrete <1870, prestressed <1940) out of oldest/historic
 - D-13 · 2026-12-16 · Every page names the release it reads (DataSourceFooter release prop, TitleBlock source; default 2025)
 - D-14 · 2026-12-16 · Whole site on the 2025 release (BTS NTAD, 624,193); Guam has no pages (did not submit 2025)
+- D-21 · 2026-12-21 · Sitemaps name only pages worth a crawl: core, states, cities with 25+ bridges, about 5,900 bridges (data/meta/sitemap-bridges.json, built by build_page_ids.py) — Google fetched ~50 pages a day and had 2,220 of 37,400 addresses indexed; the other pages stay live and linked
+- D-22 · 2026-12-21 · Claude may merge its own SEO pull requests once the cross-browser check passes, then checks the live site (owner, question card)
 - D-20 · 2026-12-21 · Firewall: custom rule "countries" denies CN, SG and HK (owner's portfolio standard, same as countyatlas); set in the Vercel dashboard because the Vercel connector has no firewall write access
 - D-19 · 2026-12-21 · One URL per bridge: /bridge/<state lower>/<STATE-id>; ids without the state prefix, a lower-case prefix or an upper-case state segment 308 to it (they answered 200 with a self canonical, and Google sends visitors to them)
 - D-18 · 2026-12-17 · GA4 and Clarity load only on www.bridgereport.org and bridgereport.org; lookd-check aborts analytics requests — localhost CI runs were counted as 848 US users (Dec 14–16) and production CI runs as more
@@ -69,6 +72,10 @@ _last update: 2026-12-21 · BRG-029_
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
 - lookd-check and local dev used to fire GA4/Clarity — keep the PROD_HOSTS gate in components/Analytics.tsx and the analytics route-abort in tests/lookd-check.mjs; any new test script must block analytics too
+
+- robots.txt must never block /_next/ or /static/ (it did until 2026-12-21: Google could not load CSS or scripts). tests/seo-check.mjs guards this, sitemap addresses, canonicals and redirects; it runs inside lookd-check
+- Links use components/Link.tsx (no viewport prefetch), never next/link directly: prefetch made thousands of ?_rsc= requests
+- Page addresses come from lib/urls.ts bridgePath(record.id); file names in data/bridges are not ids (spaces became underscores)
 
 - Clarity project zsvcwas3lp: owner added mossmart doo as admin 2026-12-21, so the review works from the Chrome login
 - Clarity masks digits in recordings and heatmaps (▫, ↔ where numbers are) — not a site bug
@@ -227,6 +234,13 @@ _last update: 2026-12-21 · BRG-029_
 ### 2026-12-21 · BRG-029 MERGE12 · chat (shell + owner's Chrome) · live
 - What: owner approved ("1 aprrove"); PR #12 merged a18bc16. Owner OK'd a GA4 check in a week ("2 ok") → scheduled 2026-12-28 10:07
 - Verified: Vercel dpl_2Y8Xk5h6L2wNJWgHbneiWLKprfjL READY on www; Chrome on www: gtag once (1 config), Clarity loaded; /bridge/oh/4805860, /bridge/OH/OH-4805860, /bridge/tn/79S82080003 end on the prefixed URL; IN-1200059 → IN-1200182; /longest-bridges "500 Ranked"; /state/ks poor links + #find; NYC #lowest-rated + "over" inside the row link; production lookd-check run 50825201093 110/110
+
+### 2026-12-21 · BRG-030 SEOPLUMB · chat · done
+- What: Search plumbing after reading Search Console, Bing and Keyword Planner. Bridge sitemaps list canonical addresses (since PR #12 all 24,973 were 308s) and only pages worth a crawl (7,039 addresses, was 33,449); covered-state, methodology, about and contact added. robots.txt no longer blocks /_next/ and /static/; share-card images closed to Googlebot/Bingbot. Canonical and redirects from the record id (underscore, FIPS and stateless forms 308). No inherited homepage canonical on 404s. Metadata always in <head>. Schema: Person author, real logo, Dataset on list pages, honest dateModified (was "today"), false SearchAction removed. Footer links all states and lists. New icon and logo.
+- Files: app/sitemap*, app/robots.txt, app/bridge/*, app/layout.tsx, lib/{urls,sitemap,states}.ts, components/{Link,Footer,RankingJsonLd,Breadcrumbs}.tsx, scripts/build_page_ids.py, tests/seo-check.mjs, next.config.ts
+- Verified: tsc clean; tests/seo-check.mjs on the dev server: 56 sitemaps, 7,039 addresses, 127 pages, 0 failures; check_robots.py OK; footer rendered at 390/1280/1700
+- Commit: this commit (pushed: yes)
+- Notes: findings are in the summary of BRG-031 (Search Console: 1,630 clicks, 141K impressions in 3 months; 21 external links)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
