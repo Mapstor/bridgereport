@@ -37,7 +37,7 @@ const PAGES = [
   { path: '/rankings', expect: ['Texas has more bridges than any other state', '2\tIowa'], act: async (page) => { await page.getByRole('button', { name: 'Rated poor' }).click(); await page.waitForTimeout(500); } },
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
   { path: '/worst-condition-bridges', expect: ['are rated 3 or lower', 'Worst bridges by state'] },
-  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 74 covered bridges'] },
+  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 139 covered bridges'] },
   { path: '/about', expect: ['Marko Visic'] },
   { path: '/contact', expect: ['info@bridgereport.org'] },
   { path: '/privacy', expect: ['Privacy Policy'] },
