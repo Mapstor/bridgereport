@@ -11,6 +11,8 @@ const SMALL = new Set(['of', 'the', 'and', 'at', 'over', 'on', 'to', 'in', 'by',
 const BOUND: Record<string, string> = {
   NB: 'northbound', SB: 'southbound', EB: 'eastbound', WB: 'westbound', NBL: 'northbound', SBL: 'southbound', EBL: 'eastbound', WBL: 'westbound',
   'N/B': 'northbound', 'S/B': 'southbound', 'E/B': 'eastbound', 'W/B': 'westbound', 'N.B.': 'northbound', 'S.B.': 'southbound', 'E.B.': 'eastbound', 'W.B.': 'westbound',
+  NORT: 'northbound', SOUT: 'southbound', NORTHB: 'northbound', SOUTHB: 'southbound', EASTB: 'eastbound', WESTB: 'westbound',
+  NORTHBO: 'northbound', SOUTHBO: 'southbound', EASTBO: 'eastbound', WESTBO: 'westbound', NORTHBOU: 'northbound', SOUTHBOU: 'southbound', EASTBOU: 'eastbound', WESTBOU: 'westbound',
   NORTHBOUN: 'northbound', SOUTHBOUN: 'southbound', EASTBOUN: 'eastbound', WESTBOUN: 'westbound',
   NORTHBOUND: 'northbound', SOUTHBOUND: 'southbound', EASTBOUND: 'eastbound', WESTBOUND: 'westbound',
 };
@@ -23,9 +25,11 @@ const ROAD_ANY: Record<string, string> = { TWP: 'Township', CNTY: 'County', MEM:
 const WATER_END: Record<string, string> = {
   CR: 'Creek', CK: 'Creek', CRK: 'Creek', CREE: 'Creek', CRE: 'Creek', CREEK: 'Creek', RV: 'River', RIV: 'River', RVR: 'River', RIVR: 'River', RIVE: 'River', RIVER: 'River', R: 'River', BR: 'Branch', BRNCH: 'Branch', BRAN: 'Branch', FK: 'Fork',
   FRK: 'Fork', DTCH: 'Ditch', DT: 'Ditch', CHAN: 'Channel', CHNL: 'Channel', CNL: 'Canal', CAN: 'Canal', STRM: 'Stream', TRIB: 'Tributary', LK: 'Lake', RD: 'Road', ST: 'Street', AVE: 'Avenue', AV: 'Avenue', BLVD: 'Boulevard', DR: 'Drive',
-  HWY: 'Highway', PKWY: 'Parkway', LN: 'Lane', RR: 'Railroad', RWY: 'Railway', RY: 'Railway', OFLOW: 'Overflow', REL: 'Relief', SL: 'Slough', SLU: 'Slough', GUL: 'Gulch', HOL: 'Hollow', CYN: 'Canyon', DRN: 'Drain', SWP: 'Swamp', BYU: 'Bayou', BK: 'Brook', RES: 'Reservoir',
+  HWY: 'Highway', PKWY: 'Parkway', LN: 'Lane', RR: 'Railroad', RWY: 'Railway', RY: 'Railway', OFLOW: 'Overflow', REL: 'Relief', SL: 'Slough', SLU: 'Slough', GUL: 'Gulch', HOL: 'Hollow', CYN: 'Canyon', DRN: 'Drain', SWP: 'Swamp', BYU: 'Bayou', BAYO: 'Bayou', BAYOUS: 'Bayous', BK: 'Brook', RES: 'Reservoir',
 };
 const DIR: Record<string, string> = { N: 'North', S: 'South', E: 'East', W: 'West', NO: 'North', SO: 'South', EA: 'East', MID: 'Middle', LIT: 'Little', LTL: 'Little' };
+// read the same in a road and in a crossing, wherever they stand
+const ANYWHERE: Record<string, string> = { RDS: 'Roads', STS: 'Streets', LOC: 'Local', RMP: 'Ramp', RMPS: 'Ramps', FRTG: 'Frontage', FRNTG: 'Frontage', RV: 'River', RIV: 'River', RVR: 'River', CRK: 'Creek', TENN: 'Tennessee', MISS: 'Mississippi', INTERCHG: 'Interchange', UNDERCRSG: 'Undercrossing', FLDWY: 'Floodway', FLDWAY: 'Floodway' };
 const FORKISH = new Set(['FK', 'FORK', 'FRK', 'BR', 'BRANCH', 'PRONG', 'CHANNEL', 'CHAN', 'CANAL', 'ARM', 'TRIB']);
 
 const bare = (t: string) => t.replace(/[.,;:]+$/, '').toUpperCase();
@@ -51,6 +55,7 @@ function route(s: string, st: string): string {
   t = t.replace(/^(?:USR|USH|U\.?\s?S\.?)(?:\s*(?:HIGHWAY|HWY|ROUTE|RTE|RT))?[\s-]*0*(\d{1,3})(?=\D|$)/i, 'US $1');
   t = t.replace(/^(?:S\.H\.|SH)[\s-]*0*(\d{1,4})(?=\D|$)/i, 'SH $1').replace(/^(?:S\.R\.|SR)[\s-]*0*(\d{1,4})(?=\D|$)/i, 'SR $1');
   if (st === 'NY' || st === 'NJ' || st === 'CT') t = t.replace(/^(?:RTE|RT|ROUTE)\.?\s+0*(\d{1,3}[A-Z]?)(?=\W|$)/i, 'Route $1');
+  t = t.replace(new RegExp(`^${st}\\s+(?:ROUTE|RTE|RT)\\s+0*(\\d{1,3}[A-Z]?)(?=\\W|$)`, 'i'), st === 'MA' || st === 'CT' || st === 'NJ' || st === 'NY' ? 'Route $1' : `${st} $1`);
   if (st === 'MA') t = t.replace(/^ST\s+(\d{1,3}\s?[A-Z]?)(?=\W|$)/i, (_, n) => `Route ${n.replace(/\s/g, '')}`);
   t = t.replace(/^([A-Z]{2})[\s-]*0*(\d{1,4})(?=\D|$)/i, (m, a, n) => (STATES.has(a.toUpperCase()) && a.toUpperCase() === st ? `${a.toUpperCase()} ${n}` : m));
   return t;
@@ -69,6 +74,7 @@ function tokens(raw: string, st: string, water: boolean): string {
     const next = list[i + 1] ? bare(list[i + 1]) : '';
     if (BOUND[tok.toUpperCase()] || BOUND[b]) return (BOUND[tok.toUpperCase()] ?? BOUND[b]) + tail;
     if (/^I-\d/.test(tok)) return tok.toUpperCase();
+    if (ANYWHERE[b] && !(b === 'MISS' && !next)) return ANYWHERE[b] + tail;
     if (water) {
       if (i === 0 && (b === 'BR' || b === 'BRANCH') && (next === 'OF' || next === 'TO')) return 'Branch';
       if (b === 'TRIB') return 'Tributary' + tail;
@@ -105,6 +111,8 @@ function tidy(raw: string): string {
     .replace(/(\d)(NB|SB|EB|WB)L?\b/g, '$1 $2') // "NC16SBL"
     .replace(/\b(\d+)\s+(ST|ND|RD|TH)\b(?=\s+[A-Z]{2})/g, '$1$2') // "145 TH AVE"
     .replace(/\s*\([^)]*$/, '') // bracket cut off by the field length
+    .replace(/\b(US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|CC|NJ|NY|PA|OH|WV)-?(\d{1,4})(BYP|BUS|ALT)?\b/g, (_, a, n, x) => `${a} ${n}${x ? ` ${{ BYP: 'Bypass', BUS: 'Business', ALT: 'Alt' }[x as 'BYP' | 'BUS' | 'ALT']}` : ''}`) // "US264BYP"
+    .replace(/(\b(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d{1,4}(?: Bypass| Business| Alt)?) (?=(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d)/g, '$1/') // "US 64 US 264"
     .replace(/\s+UNDER$/i, '')
     .replace(/_+/g, ' ')
     .trim();

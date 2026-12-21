@@ -1,5 +1,5 @@
 {
- "_about": "Records of bridges over water whose crossing text (item 6A) names only roads or railroads. Used by lib/state-lists.ts to tell water crossings from viaducts.",
+ "_about": "Records whose crossing text (item 6A) misleads lib/state-lists.ts about water: ids lists bridges over water whose text names only roads or railroads; dry lists elevated roads whose text mentions a creek on the way.",
  "ids": [
   "NY-000000005521269",
   "NY-000000002240047",
@@ -19,6 +19,16 @@
   "GA-000000005101690",
   "NY-000000005525111",
   "NY-000000005521889",
-  "TX-161780010106041"
+  "TX-161780010106041",
+  "WI-B16003800000000",
+  "OH-4806115",
+  "OH-4806107",
+  "OH-4805844",
+  "OH-4805836",
+  "NJ-0901150",
+  "NJ-0704150"
+ ],
+ "dry": [
+  "TX-180570019603470"
  ]
 }

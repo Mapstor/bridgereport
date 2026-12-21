@@ -10,8 +10,8 @@
 "over": "Knik River"
 },
 "AK-1268": {
-"road": "Main Street, Pelican",
-"over": ""
+"road": "Main Street",
+"over": "the Pelican waterfront"
 },
 "AK-1755": {
 "road": "Alaska Marine Highway dock road",
@@ -19,6 +19,20 @@
 },
 "AL-000001014002450": {
 "over": "the Tennessee River at Wheeler Dam"
+},
+"AL-011930": {
+"road": "I-10",
+"over": "Mobile Bay"
+},
+"AL-011931": {
+"road": "I-10",
+"over": "Mobile Bay"
+},
+"AL-012835": {
+"over": "Mississippi Sound and Dauphin Island Bay"
+},
+"AL-015430": {
+"road": "US 90"
 },
 "AL-015508": {
 "road": "I-165 northbound",
@@ -35,6 +49,13 @@
 "AL-021226": {
 "road": "I-59/I-20 eastbound",
 "over": "15th Street North to US 31"
+},
+"AR-000000000002271": {
+"over": "Mississippi River"
+},
+"AR-000000000005141": {
+"road": "I-40",
+"over": "Mississippi River"
 },
 "AR-000000000005320": {
 "road": "I-430",
@@ -116,6 +137,12 @@
 "road": "I-80 to I-880 connector",
 "over": "I-880, I-80 and West Grand Avenue"
 },
+"CA-34 0003": {
+"over": "San Francisco Bay"
+},
+"CA-34 0006": {
+"over": "San Francisco Bay"
+},
 "CA-34 0046": {
 "road": "I-280",
 "over": "Caltrain, Union Pacific Railroad and city streets"
@@ -123,6 +150,16 @@
 "CA-34 0077": {
 "road": "US 101",
 "over": "I-80 ramps and city streets"
+},
+"CA-34 0100": {
+"over": "city streets"
+},
+"CA-35 0054": {
+"road": "SR 92"
+},
+"CA-53 1301": {
+"road": "I-10",
+"over": "I-110 and 29 streets"
 },
 "CO-D-03-V-045(A)": {
 "road": "20th Street HOV lanes",
@@ -152,6 +189,10 @@
 "road": "I-70 westbound",
 "over": "French Creek"
 },
+"CO-F-08-BJ": {
+"road": "I-70 westbound",
+"over": "the hillside of Glenwood Canyon"
+},
 "CO-F-16-JX": {
 "road": "US 40 (Colfax Avenue)",
 "over": "I-25, railroad and the South Platte River"
@@ -160,6 +201,21 @@
 "road": "I-25 southbound",
 "over": "SH 12, railroad and city streets"
 },
+"CT-00174A": {
+"road": "I-95",
+"over": "Quinnipiac River"
+},
+"CT-00174B": {
+"road": "I-95",
+"over": "Quinnipiac River"
+},
+"CT-00524": {
+"over": "Connecticut River, Route 9 and railroad"
+},
+"CT-02514A": {
+"road": "I-95",
+"over": "Thames River"
+},
 "CT-03160A": {
 "road": "I-84 eastbound",
 "over": "Amtrak, local roads and parking"
@@ -167,6 +223,18 @@
 "CT-03191A": {
 "road": "I-84 eastbound",
 "over": "I-84 westbound, Route 8 and the Naugatuck River"
+},
+"CT-03819": {
+"road": "I-95",
+"over": "Thames River"
+},
+"CT-06000A": {
+"road": "Route 15",
+"over": "Connecticut River"
+},
+"CT-06000B": {
+"road": "Route 15",
+"over": "Connecticut River"
 },
 "CT-06015": {
 "road": "I-95",
@@ -179,9 +247,49 @@
 "DC-0032": {
 "over": "K Street NW"
 },
+"DC-0169-1": {
+"road": "I-395 express lanes",
+"over": "Potomac River"
+},
+"DC-0170-1": {
+"road": "I-395 northbound",
+"over": "Potomac River"
+},
+"DC-0233": {
+"over": "Anacostia River"
+},
 "DC-0505": {
 "road": "Anacostia Freeway",
 "over": "the railroad yards"
+},
+"DC-1113": {
+"road": "I-395",
+"over": "Washington Channel"
+},
+"DC-1200(MAIN)": {
+"road": "I-66",
+"over": "Potomac River"
+},
+"DC-3300016P0000000": {
+"over": "Potomac River"
+},
+"DE-000000001494016": {
+"road": "SR 896",
+"over": "Chesapeake & Delaware Canal"
+},
+"DE-000000001495034": {
+"over": "Chesapeake & Delaware Canal"
+},
+"DE-000000001496002": {
+"over": "Chesapeake & Delaware Canal"
+},
+"DE-1737A056": {
+"road": "I-295/US 40",
+"over": "Delaware River"
+},
+"DE-1737B056": {
+"road": "I-295/US 40",
+"over": "Delaware River"
 },
 "DE-1748 059": {
 "road": "I-95",
@@ -195,9 +303,35 @@
 "road": "I-495",
 "over": "Christina River and railroad"
 },
+"DE-1902 082": {
+"road": "SR 1",
+"over": "Chesapeake & Delaware Canal"
+},
+"DE-2007B008": {
+"road": "Bay Road"
+},
+"DE-3156 050": {
+"road": "SR 1"
+},
 "FL-100806": {
 "road": "Selmon Expressway express lanes",
 "over": "39th Street to 78th Street"
+},
+"FL-480213": {
+"road": "I-10",
+"over": "Escambia Bay and railroad"
+},
+"FL-480214": {
+"road": "I-10",
+"over": "Escambia Bay and railroad"
+},
+"FL-720518": {
+"road": "I-295",
+"over": "St. Johns River"
+},
+"GA-000000005101690": {
+"road": "US 17",
+"over": "Savannah River"
 },
 "GA-000000005150470": {
 "road": "Truman Parkway",
@@ -214,6 +348,22 @@
 "GA-000000012105510": {
 "road": "I-85",
 "over": "SR 237, SR 13 ramps and city streets"
+},
+"GA-000000012750200": {
+"road": "US 17",
+"over": "Brunswick River"
+},
+"HI-003000H10200922": {
+"road": "H-1",
+"over": "Pearl City"
+},
+"HI-003000H10201581": {
+"road": "H-1",
+"over": "city streets"
+},
+"HI-003000H10201582": {
+"road": "H-1",
+"over": "city streets"
 },
 "HI-003000H10201767": {
 "road": "Keehi Interchange viaduct",
@@ -239,14 +389,27 @@
 "road": "H-3",
 "over": "North Halawa Stream"
 },
+"IA-000000000023880": {
+"over": "Mississippi River"
+},
 "IA-000000000035200": {
 "over": "the Des Moines River and Lake Red Rock"
+},
+"IA-000000000043571": {
+"road": "US 275/IA 92",
+"over": "Missouri River"
+},
+"IA-000000000047020": {
+"over": "Mississippi River"
 },
 "IA-000000000052830": {
 "over": "BNSF Railway, Floyd River and city streets"
 },
 "IA-000000000361170": {
 "over": "Saylorville Lake"
+},
+"IA-000000000600690": {
+"over": "Mississippi River"
 },
 "IA-000000000606260": {
 "road": "US 61/151",
@@ -264,9 +427,40 @@
 "road": "I-90",
 "over": "Business 90 and Canyon Creek"
 },
+"ID-000000000018715": {
+"over": "Pend Oreille River"
+},
+"ID-000000000020295": {
+"road": "Dent Bridge Road",
+"over": "North Fork Clearwater River"
+},
+"ID-000000000021495": {
+"road": "Bryden Canyon Road",
+"over": "Snake River"
+},
+"IL-002000500000000": {
+"road": "US 60/US 62"
+},
+"IL-016262900000000": {
+"road": "I-355",
+"over": "Des Plaines River valley"
+},
 "IL-016279200000000": {
 "road": "I-80/I-94 (Kingery Expressway)",
 "over": "Bikeway Avenue"
+},
+"IL-043000100000000": {
+"over": "Mississippi River"
+},
+"IL-050019100000000": {
+"road": "I-39/US 51",
+"over": "Illinois River"
+},
+"IL-060600200000000": {
+"road": "Salisbury Street"
+},
+"IL-082034800000000": {
+"road": "I-70"
 },
 "IN-036660": {
 "road": "I-65",
@@ -280,9 +474,16 @@
 "road": "I-69 northbound",
 "over": "the Patoka River floodplain"
 },
+"IN-080777": {
+"over": "Indiana Harbor Canal and railroads"
+},
+"KS-999900400892331": {
+"road": "K-4",
+"over": "Kansas River"
+},
 "KS-999913500872901": {
 "road": "I-135 southbound",
-"over": "railroad, 12 city streets and a stream"
+"over": "a railroad, 12 city streets and a stream"
 },
 "KS-999943501052351": {
 "road": "I-435 southbound"
@@ -294,17 +495,152 @@
 "road": "I-635 southbound",
 "over": "K-32 and the BNSF Railway yard"
 },
+"KS-999967001052431": {
+"road": "I-670",
+"over": "Kansas River, railroads and ramps"
+},
+"KS-999967001052441": {
+"road": "I-670",
+"over": "Kansas River, railroads and ramps"
+},
+"KY-004B00021N": {
+"over": "Ohio River"
+},
+"KY-056B00136N": {
+"road": "US 31 (2nd Street)"
+},
+"LA-022602830900001": {
+"road": "US 90 Business",
+"over": "Harvey Canal, streets and railroad"
+},
+"LA-022602830900002": {
+"road": "US 90 Business",
+"over": "Harvey Canal, streets and railroad"
+},
 "LA-022900000020469": {
 "over": "wetlands south of Leeville"
+},
+"LA-023600000020467": {
+"road": "I-10",
+"over": "Lake Pontchartrain"
+},
+"LA-023600000020468": {
+"road": "I-10",
+"over": "Lake Pontchartrain"
 },
 "LA-023604509008511": {
 "over": "Inner Harbor Navigation Canal"
 },
+"LA-024504501400001": {
+"road": "I-10",
+"over": "Bonnet Carré Spillway"
+},
+"LA-024504501400002": {
+"road": "I-10",
+"over": "Bonnet Carré Spillway"
+},
 "LA-024504503600412": {
 "over": "US 61, railroad, swamp and LA 626"
 },
+"LA-025504240708361": {
+"road": "US 90",
+"over": "drainage canals, LA 20 and railroad"
+},
+"LA-025504240708362": {
+"road": "US 90",
+"over": "drainage canals, LA 20 and railroad"
+},
+"LA-035004500609931": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-035004500609932": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-035004500614371": {
+"road": "I-10",
+"over": "Atchafalaya River"
+},
+"LA-035004500614951": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-035004500614952": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-035004500619091": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-035104240533051": {
+"over": "LA 182, LA 70 and drainage canals"
+},
+"LA-084004550530131": {
+"over": "highways, streets and railroad"
+},
+"LA-084004550530132": {
+"over": "highways, streets and railroad"
+},
+"LA-612404500700001": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-612404500700141": {
+"road": "I-10",
+"over": "Whiskey Bay Pilot Channel"
+},
+"LA-612404500700651": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
+"LA-612404500700652": {
+"road": "I-10",
+"over": "the Atchafalaya Floodway"
+},
 "LA-616104500812101": {
 "over": "LA 1 and railroad"
+},
+"LA-624804501312071": {
+"road": "I-10",
+"over": "US 51 and swamp"
+},
+"LA-624804501312072": {
+"road": "I-10",
+"over": "US 51 and swamp"
+},
+"LA-624804520100001": {
+"road": "I-55",
+"over": "Manchac Swamp and US 51"
+},
+"LA-624804520100002": {
+"road": "I-55",
+"over": "Manchac Swamp and US 51"
+},
+"LA-625230123900731": {
+"road": "Causeway Bridge southbound",
+"over": "Lake Pontchartrain"
+},
+"LA-625230123900732": {
+"road": "Causeway Bridge northbound",
+"over": "Lake Pontchartrain"
+},
+"LA-625304529000001": {
+"road": "I-55",
+"over": "Pass Manchac"
+},
+"LA-625304529000002": {
+"road": "I-55",
+"over": "Pass Manchac"
+},
+"LA-625304529000581": {
+"road": "I-55",
+"over": "Manchac Swamp and US 51"
+},
+"LA-625304529000582": {
+"road": "I-55",
+"over": "Manchac Swamp and US 51"
 },
 "MA-B160174WYDOTNBI": {
 "road": "US 1 northbound (lower deck)",
@@ -326,6 +662,9 @@
 "road": "I-391",
 "over": "Chicopee River, streets and railroad"
 },
+"MA-F020583TKDOTNBI": {
+"over": "Taunton River"
+},
 "MA-H210600WTDOTNBI": {
 "road": "I-391",
 "over": "Main Street and railroad"
@@ -338,9 +677,35 @@
 "road": "I-91",
 "over": "I-291 and city streets"
 },
+"MD-100000040019010": {
+"over": "Patuxent River"
+},
+"MD-100000160173015": {
+"road": "I-95/I-495"
+},
+"MD-100000160173016": {
+"road": "I-95/I-495"
+},
 "ME-1141": {
 "road": "Carter Memorial Drive",
 "over": "Kennebec River, Water Street and railroad"
+},
+"ME-3641": {
+"road": "US 1 Bypass",
+"over": "Piscataqua River"
+},
+"ME-5196": {
+"over": "Kennebec River"
+},
+"ME-6330": {
+"over": "Piscataqua River"
+},
+"MI-000000000000747": {
+"over": "Saginaw River"
+},
+"MI-000000000001582": {
+"road": "I-75",
+"over": "St. Marys River"
 },
 "MI-000000000004764": {
 "road": "I-196 westbound",
@@ -349,6 +714,15 @@
 "MI-000000000009115": {
 "over": "Saginaw River, railroads and M-13"
 },
+"MI-000000000009168": {
+"over": "Saginaw River"
+},
+"MI-000000000009169": {
+"over": "Saginaw River"
+},
+"MI-000000000011716": {
+"over": "Rouge River and railroad"
+},
 "MI-000000000013365": {
 "road": "Midfield ramp A (Detroit Metro Airport)",
 "over": "Midfield ramp B2"
@@ -356,13 +730,32 @@
 "MN-10004": {
 "over": "Minnesota River channel and floodplain"
 },
+"MN-27816N": {
+"road": "I-94 ramp (Highway 52)",
+"over": "I-94, railroad and streets"
+},
 "MN-27816S": {
-"road": "I-94 ramp (Hwy 52)",
-"over": "I-94 ramp, railroad and streets"
+"road": "I-94 ramp (Highway 52)",
+"over": "I-94, railroad and streets"
+},
+"MN-69100": {
+"road": "US 2",
+"over": "St. Louis River"
+},
+"MN-82045": {
+"over": "St. Croix River"
+},
+"MN-9030": {
+"road": "I-535",
+"over": "St. Louis River"
 },
 "MO-1245": {
 "road": "I-64 eastbound",
 "over": "I-44 and South 4th Street"
+},
+"MO-1396": {
+"road": "I-155",
+"over": "Mississippi River"
 },
 "MO-1910": {
 "road": "I-229 northbound",
@@ -376,6 +769,10 @@
 "road": "I-64 westbound",
 "over": "Clayton Avenue and I-64 eastbound"
 },
+"MO-33066": {
+"road": "I-70",
+"over": "Mississippi River"
+},
 "MS-110002002504560": {
 "road": "I-20 westbound"
 },
@@ -388,6 +785,9 @@
 "MT-000000201908003": {
 "road": "Billings Bypass"
 },
+"MT-011401000000046": {
+"over": "Lake Koocanusa"
+},
 "MT-I00015239+01772": {
 "road": "I-15",
 "over": "Missouri River, railroad and local road"
@@ -399,6 +799,20 @@
 "MT-P00001210+01961": {
 "road": "US 2"
 },
+"MT-P00005061+01811": {
+"road": "US 93"
+},
+"MT-P00057327+03371": {
+"road": "Towne Street (S-200)"
+},
+"MT-P00060094+08281": {
+"road": "10th Avenue South",
+"over": "Missouri River"
+},
+"MT-P00060094+08282": {
+"road": "10th Avenue South",
+"over": "Missouri River"
+},
 "MT-U01020001+08852": {
 "over": "railroad and Sixth Avenue"
 },
@@ -409,6 +823,16 @@
 "NC-000000000490231": {
 "road": "US 17/NC 55",
 "over": "Neuse River and US 70"
+},
+"NC-000000000530016": {
+"road": "US 158 eastbound"
+},
+"NC-000000000530035": {
+"road": "US 158 westbound"
+},
+"ND-0023046203": {
+"road": "ND 23",
+"over": "Missouri River (Lake Sakakawea)"
 },
 "ND-0059001010": {
 "road": "ND 59"
@@ -429,6 +853,18 @@
 "ND-200-178-423": {
 "road": "ND 200"
 },
+"NE-S006 36428A": {
+"road": "US 6",
+"over": "city streets"
+},
+"NE-S006 36428B": {
+"road": "US 6",
+"over": "city streets"
+},
+"NE-S015 20985": {
+"road": "NE 15",
+"over": "Missouri River"
+},
 "NE-S034 38800": {
 "over": "Missouri River"
 },
@@ -441,6 +877,10 @@
 },
 "NE-S129 00321": {
 "road": "I-129/US 75"
+},
+"NE-S275 19041": {
+"road": "US 275/NE 92",
+"over": "Missouri River"
 },
 "NE-S480 00378R": {
 "road": "I-480 eastbound",
@@ -458,8 +898,30 @@
 "road": "Raymond Wieczorek Drive",
 "over": "Merrimack River, NH 3A and railroad"
 },
+"NH-006502010002400": {
+"road": "Spaulding Turnpike",
+"over": "Little Bay"
+},
+"NH-006502010002500": {
+"road": "Spaulding Turnpike",
+"over": "Little Bay"
+},
 "NH-012500430004400": {
 "over": "Connecticut River and railroad"
+},
+"NH-016101220007300": {
+"over": "Merrimack River"
+},
+"NH-016101230007300": {
+"over": "Merrimack River"
+},
+"NH-016101510006500": {
+"road": "US 3/NH 3A",
+"over": "Merrimack River"
+},
+"NH-021702500011000": {
+"road": "US 1 Bypass",
+"over": "Piscataqua River"
 },
 "NH-021702570012700": {
 "over": "Preble Way and railroad"
@@ -468,9 +930,56 @@
 "road": "Rockingham Mall entrance",
 "over": "Rockingham Park Boulevard"
 },
+"NJ-0704150": {
+"road": "US 1/9",
+"over": "the Hackensack and Passaic rivers"
+},
+"NJ-0901150": {
+"road": "US 1/9",
+"over": "the Hackensack and Passaic rivers"
+},
+"NJ-3200004": {
+"road": "I-295/US 40",
+"over": "Delaware River"
+},
+"NJ-3200005": {
+"road": "I-295/US 40",
+"over": "Delaware River"
+},
 "NJ-3800018": {
 "road": "I-95 (upper level)",
 "over": "I-95 tunnels"
+},
+"NJ-4500001": {
+"over": "Delaware River"
+},
+"NJ-4500003": {
+"road": "I-76",
+"over": "Delaware River"
+},
+"NJ-4500010": {
+"road": "I-676/US 30",
+"over": "Delaware River"
+},
+"NJ-4500011": {
+"road": "NJ 90",
+"over": "Delaware River"
+},
+"NJ-E107880": {
+"road": "New Jersey Turnpike (eastern spur)",
+"over": "Passaic River"
+},
+"NJ-N002010": {
+"road": "I-78 (turnpike extension)",
+"over": "Newark Bay"
+},
+"NJ-P000000": {
+"road": "I-95 (turnpike connection)",
+"over": "Delaware River"
+},
+"NJ-W107870": {
+"road": "New Jersey Turnpike (western spur)",
+"over": "Passaic River"
 },
 "NM-000000000007354": {
 "road": "I-25 northbound",
@@ -547,9 +1056,74 @@
 "road": "I-678 (Van Wyck Expressway)",
 "over": "Flushing Creek and Meadow Lake"
 },
+"NY-000000005516341": {
+"road": "I-87/I-287",
+"over": "Hudson River"
+},
+"NY-000000005516342": {
+"road": "I-87/I-287",
+"over": "Hudson River"
+},
+"NY-000000005521269": {
+"road": "I-295",
+"over": "East River"
+},
+"OH-1800035": {
+"over": "Cuyahoga River"
+},
+"OH-1801503": {
+"over": "Cuyahoga River"
+},
+"OH-1808788": {
+"road": "I-90",
+"over": "Cuyahoga River"
+},
+"OH-1809431": {
+"road": "I-90",
+"over": "Cuyahoga River"
+},
+"OH-1812521": {
+"road": "I-480",
+"over": "Cuyahoga River"
+},
+"OH-1812522": {
+"road": "I-480",
+"over": "Cuyahoga River"
+},
+"OH-1812548": {
+"road": "I-480",
+"over": "Cuyahoga River"
+},
+"OH-4400089": {
+"road": "SR 775",
+"over": "Ohio River"
+},
+"OH-4805836": {
+"road": "I-280",
+"over": "Maumee River"
+},
+"OH-4805844": {
+"road": "I-280",
+"over": "Maumee River"
+},
+"OH-4805909": {
+"road": "I-280",
+"over": "Maumee River"
+},
+"OH-4806107": {
+"road": "I-280",
+"over": "Maumee River"
+},
+"OH-4806115": {
+"road": "I-280",
+"over": "Maumee River"
+},
 "OH-7708653": {
 "road": "SR 261",
 "over": "Little Cuyahoga River and railroads"
+},
+"OH-CEPORHKY4028601": {
+"road": "SR 253"
 },
 "OK-224260000000000": {
 "road": "I-235 southbound",
@@ -562,8 +1136,64 @@
 "OK-270630000000000": {
 "road": "I-44 westbound"
 },
+"OK-317510000000000": {
+"road": "SH 99/US 377"
+},
+"OR-05054 026 00077": {
+"road": "US 26",
+"over": "Willamette River"
+},
+"OR-06497 123 00091": {
+"road": "US 30 Bypass",
+"over": "Willamette River"
+},
+"OR-07949A009 00000": {
+"road": "US 101"
+},
+"OR-07949B009 00028": {
+"road": "US 101"
+},
+"OR-07949C009 00241": {
+"road": "US 101"
+},
+"OR-07949E00900254": {
+"road": "US 101"
+},
+"OR-07949F00900341": {
+"road": "US 101"
+},
+"PA-000000000020997": {
+"over": "Susquehanna River"
+},
 "PA-000000000038477": {
 "over": "the Schuylkill River bank"
+},
+"PA-000000000038666": {
+"over": "Schuylkill River"
+},
+"PA-000000000039190": {
+"road": "I-76",
+"over": "Delaware River"
+},
+"PA-000000000039199": {
+"road": "NJ 90",
+"over": "Delaware River"
+},
+"PA-000000000039265": {
+"road": "I-676/US 30",
+"over": "Delaware River"
+},
+"PA-000000000041623": {
+"road": "I-95 (turnpike connection)",
+"over": "Delaware River"
+},
+"PA-000000000045139": {
+"road": "I-76 (Pennsylvania Turnpike)",
+"over": "Susquehanna River"
+},
+"PA-000000000045316": {
+"road": "I-76 (Pennsylvania Turnpike)",
+"over": "Susquehanna River"
 },
 "PR-001131": {
 "road": "PR 194",
@@ -602,9 +1232,22 @@
 "PR-028911": {
 "road": "PR 778"
 },
+"RI-000000000002000": {
+"road": "I-195",
+"over": "Seekonk River"
+},
+"RI-000000000002505": {
+"road": "RI 24/RI 138"
+},
 "RI-000000000005782": {
 "road": "I-95 southbound",
 "over": "US 6, Woonasquatucket River and Amtrak"
+},
+"RI-000000000006005": {
+"over": "Seekonk River"
+},
+"RI-000000000009000": {
+"over": "the East Passage of Narragansett Bay"
 },
 "RI-000000000010710": {
 "road": "I-195 westbound to I-95 southbound ramp",
@@ -618,17 +1261,48 @@
 "road": "I-95 southbound to I-195 eastbound ramp",
 "over": "I-95 ramps, US 1 and Eddy Street"
 },
+"SC-000000000001793": {
+"road": "SC 700 (Maybank Highway)",
+"over": "Stono River"
+},
 "SC-000000000005231": {
 "road": "I-26 eastbound",
 "over": "Heriot Street"
+},
+"SC-000000000008235": {
+"over": "Wando River"
+},
+"SC-000000000008238": {
+"over": "Wando River"
 },
 "SC-000000000008519": {
 "road": "I-526 eastbound",
 "over": "US 52 and railroads"
 },
+"SC-000000000008617": {
+"over": "Ashley River and Wappoo Creek"
+},
+"SD-000000008061094": {
+"road": "I-90",
+"over": "Missouri River (Lake Francis Case)"
+},
+"SD-000000008068084": {
+"road": "Business 90",
+"over": "Missouri River (Lake Francis Case)"
+},
+"SD-000000012085080": {
+"over": "Missouri River (Lake Francis Case)"
+},
+"SD-000000014104249": {
+"over": "Missouri River"
+},
 "SD-000000016737253": {
 "road": "SD 1806",
 "over": "Grand River (Lake Oahe)"
+},
+"SD-000000054056158": {
+"road": "US 212",
+"over": "Missouri River (Lake Oahe)"
 },
 "SD-000000065000020": {
 "road": "US 12",
@@ -645,12 +1319,25 @@
 "road": "I-40",
 "over": "five routes"
 },
+"TN-23I01550001": {
+"road": "I-155",
+"over": "Mississippi River"
+},
+"TN-33SR1530021": {
+"over": "Tennessee River at Chickamauga Dam"
+},
 "TN-36SR1280001": {
 "over": "Tennessee River and Plant Road"
 },
 "TN-40SR0760021": {
 "road": "US 79",
 "over": "Tennessee River"
+},
+"TN-79I00400001": {
+"over": "Mississippi River"
+},
+"TN-79I00550101": {
+"over": "Mississippi River"
 },
 "TN-79SR0230001": {
 "road": "SR 23",
@@ -668,6 +1355,14 @@
 "road": "I-345",
 "over": "I-30, US 75 and DART rail"
 },
+"TX-180570009214256": {
+"road": "I-45",
+"over": "Trinity River, railroad and streets"
+},
+"TX-180570009214257": {
+"road": "I-45",
+"over": "Trinity River, railroad and streets"
+},
 "TX-180570019603470": {
 "road": "I-35E to I-635 connector",
 "over": "Joes Creek and West Northwest Highway"
@@ -676,6 +1371,13 @@
 "road": "I-635 to I-35E connector",
 "over": "I-635, I-35E and Royal Lane"
 },
+"TX-211090M00027001": {
+"over": "Rio Grande"
+},
+"TX-211090R00565001": {
+"over": "Rio Grande",
+"road": "Pharr–Reynosa bridge road"
+},
 "UT-035252F": {
 "road": "Terminal Drive",
 "over": "Salt Lake City airport terminal"
@@ -683,6 +1385,10 @@
 "UT-0C 560": {
 "road": "US 40",
 "over": "Starvation Reservoir"
+},
+"UT-0C 655": {
+"road": "SR 53",
+"over": "Weber River and the railroad yard"
 },
 "UT-1C 860N": {
 "road": "I-15 northbound",
@@ -724,6 +1430,52 @@
 "road": "I-80 westbound to SR 201 westbound ramp",
 "over": "I-15 and collector roads"
 },
+"VA-000000000012747": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000012750": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000012754": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000012755": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000020750": {
+"road": "I-664",
+"over": "Terminal Avenue and the boat harbor"
+},
+"VA-000000000021868": {
+"over": "South Branch Elizabeth River"
+},
+"VA-000000000026056": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000026075": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000026628": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000026630": {
+"road": "US 13",
+"over": "Chesapeake Bay"
+},
+"VA-000000000030831": {
+"over": "South Branch Elizabeth River"
+},
+"VT-200028000107012": {
+"road": "US 2",
+"over": "Lake Champlain"
+},
 "VT-200089011N14082": {
 "road": "I-89",
 "over": "White River, railroad and VT 14"
@@ -757,6 +1509,12 @@
 "WA-0008378E0000000": {
 "road": "US 2 trestle"
 },
+"WA-0010833A0000000": {
+"over": "Columbia River"
+},
+"WA-0012271A0000000": {
+"road": "I-90"
+},
 "WI-B05014900000000": {
 "road": "WIS 172",
 "over": "WIS 57, Riverside Drive and the Fox River"
@@ -773,6 +1531,18 @@
 "road": "US 12/18 (South Beltline) eastbound",
 "over": "Yahara River"
 },
+"WI-B16000500000000": {
+"road": "I-535",
+"over": "St. Louis River"
+},
+"WI-B16003800000000": {
+"road": "US 2",
+"over": "St. Louis River"
+},
+"WI-B22006000000000": {
+"road": "US 61/US 151",
+"over": "Mississippi River"
+},
 "WI-B40003300000000": {
 "road": "I-94 (East-West Freeway)",
 "over": "North 32nd Street"
@@ -780,6 +1550,21 @@
 "WI-B40008100000000": {
 "road": "I-94 (East-West Freeway)",
 "over": "Hawley Road"
+},
+"WI-B55022400000000": {
+"road": "WIS 64"
+},
+"WI-B70006100000000": {
+"road": "US 10/WIS 441",
+"over": "Little Lake Butte des Morts"
+},
+"WI-B70040300000000": {
+"road": "US 10/WIS 441",
+"over": "Little Lake Butte des Morts"
+},
+"WI-P40084700000000": {
+"road": "35th Street",
+"over": "West Pierce Street and the Menomonee Valley"
 },
 "WV-00000000020A842": {
 "road": "I-64 eastbound",
@@ -790,6 +1575,12 @@
 },
 "WV-00000000035A126": {
 "over": "Ohio River approach and US 250"
+},
+"WV-00000000054A141": {
+"over": "Ohio River"
+},
+"WV-00000000054A200": {
+"over": "Ohio River"
 },
 "WY-CLV": {
 "road": "South 6th Street",

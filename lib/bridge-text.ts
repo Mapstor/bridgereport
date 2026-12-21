@@ -125,6 +125,10 @@ export function bridgeText(b: BridgeRecord): BridgeText {
   return { title: known ?? filed, road, over, filed, known, ref, county, city, place, isCulvert, part, metaTitle, metaDescription };
 }
 
+export const detour = (km: number) => {
+  const mi = Math.max(1, Math.round(km * 0.621371));
+  return `${mi} ${mi === 1 ? 'mile' : 'miles'}`;
+};
 const ft = (v: number) => `${formatNumber(Math.round(v))} feet`;
 
 /** questions people type about a bridge, answered from its record */
@@ -155,7 +159,7 @@ export function bridgeQuestions(b: BridgeRecord, t: BridgeText): [string, string
   if (STATUS[b.status]) {
     out.push([
       `Is ${t.ref} open?`,
-      `The 2025 inventory files it as ${STATUS[b.status]}${seen ? `, as of its ${seen} inspection` : ''}. Closures since then do not show here; ask the ${ownerWord(b)}.${b.detourKm && b.detourKm < 199 ? ` The filed detour around it is ${Math.max(1, Math.round(b.detourKm * 0.621371))} miles.` : ''}`,
+      `The 2025 inventory files it as ${STATUS[b.status]}${seen ? `, as of its ${seen} inspection` : ''}. Closures since then do not show here; ask the ${ownerWord(b)}.${b.detourKm && b.detourKm < 199 ? ` The filed detour around it is ${detour(b.detourKm)}.` : ''}`,
     ]);
   }
   if (b.yearBuilt) out.push([`When was ${t.ref} built?`, `In ${b.yearBuilt}${b.yearReconstructed ? `, with a reconstruction in ${b.yearReconstructed}` : ''}.`]);

@@ -86,6 +86,14 @@
 .table th, .table td { padding: 10px 12px; border-bottom: 1px solid #c9d2db; text-align: left; }
 .table thead th { border-bottom: 2px solid #17212b; font-family: var(--font-barlow-cond), 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; }
 
+/* long schedules: cell styles by class, so a hundred rows stay light */
+.schedule tbody th { font-weight: 600; }
+.schedule a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.schedule a:hover { color: #c62828; }
+.table .r { text-align: right; }
+.table .bad { color: #c62828; font-weight: 700; }
+.under { display: block; font-size: 14px; font-weight: 400; color: #4b5866; }
+
 /* clickable state outlines over an ink map */
 .region { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
 .region:hover, a:focus-visible > .region { stroke: #c62828; fill: rgba(198, 40, 40, 0.06); }

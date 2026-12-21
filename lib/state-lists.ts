@@ -32,6 +32,8 @@ export interface Crossing {
   lon: number | null;
   design: string;
   water: boolean;
+  /** records end to end that add up to the length; 0 when one record covers it */
+  sections: number;
 }
 
 export interface CountyRow {
@@ -51,11 +53,52 @@ export interface StateLists {
 }
 
 const WATER = /\b(RIVER|RIV|RVR|RIVS?|RV|R|CREEK|CRK|CR|CK|BAYOU|BAY|LAKE|LK|CANAL|HARBOR|HBR|SOUND|INLET|CHANNEL|CHAN|STRAITS?|SLOUGH|PASS|ICWW|WATERWAY|SPILLWAY|SWAMP|FLOODWAY|FLDWAY|RESERVOIR|RESRVR|RES|RESV|NARROWS|KILL|LAGOON|HUDSON|MISSISSIPPI|DELAWARE|OCEAN|GULF|COVE|BASIN|POND|BRANCH|FORK|DAM|MARSH|WASH|ARROYO)\b/;
-let waterIds: Set<string> | null = null;
+let known: { wet: Set<string>; dry: Set<string> } | null = null;
 
 function isWater(r: Raw): boolean {
-  if (!waterIds) waterIds = new Set(JSON.parse(readFileSync(join(process.cwd(), 'data', 'curated', 'over-water.json'), 'utf-8')).ids as string[]);
-  return r[0].some((i) => waterIds!.has(i)) || WATER.test(r[3].toUpperCase().replace(/[.,;/&@-]/g, ' '));
+  if (!known) {
+    const j = JSON.parse(readFileSync(join(process.cwd(), 'data', 'curated', 'over-water.json'), 'utf-8')) as { ids: string[]; dry: string[] };
+    known = { wet: new Set(j.ids), dry: new Set(j.dry) };
+  }
+  if (r[0].some((i) => known!.dry.has(i))) return false;
+  return r[0].some((i) => known!.wet.has(i)) || WATER.test(r[3].toUpperCase().replace(/[.,;/&@-]/g, ' '));
+}
+
+function crossing(r: Raw): Crossing {
+  const ST = r[0][0].slice(0, 2);
+  const text = labels(r[0][0], r[2], r[3]);
+  const road = text.road.replace(r[0].length > 1 ? / (north|south|east|west)bound\b/ : /$^/, '');
+  const over = text.over;
+  const county = getCountyName(ST, r[4]);
+  return {
+    id: r[0][0],
+    ids: r[0],
+    title: r[1] ?? (over ? `${road} over ${over}` : road),
+    named: !!r[1],
+    road,
+    over,
+    where: cityByFips(ST, r[5])?.name ?? county,
+    county,
+    built: r[6].length > 1 ? `${r[6][0]}, ${r[6][r[6].length - 1]}` : String(r[6][0] ?? '—'),
+    year: r[6][0] ?? null,
+    lengthFt: r[7],
+    maxSpanFt: r[8],
+    adt: r[9],
+    rating: r[10],
+    lat: r[11],
+    lon: r[12],
+    design: r[13],
+    water: isWater(r),
+    sections: r[14] ?? 0,
+  };
+}
+
+let nation: Crossing[] | null = null;
+
+/** the 100 longest crossings in the country, longest first */
+export function nationalLongest(): Crossing[] {
+  if (!nation) nation = (JSON.parse(readFileSync(join(process.cwd(), 'data', 'crossings.json'), 'utf-8')) as Raw[]).map(crossing);
+  return nation;
 }
 
 const cache = new Map<string, StateLists | null>();
@@ -72,33 +115,7 @@ export function stateLists(state: string): StateLists | null {
         oldest: Raw[];
         counties: [string, number, number, number, number | null][];
       };
-      const row = (r: Raw): Crossing => {
-        const twins = r[0].length > 1;
-        const text = labels(r[0][0], r[2], r[3]);
-        const road = text.road.replace(twins ? / (north|south|east|west)bound\b/ : /$^/, '');
-        const over = text.over;
-        const county = getCountyName(ST, r[4]);
-        return {
-          id: r[0][0],
-          ids: r[0],
-          title: r[1] ?? (over ? `${road} over ${over}` : road),
-          named: !!r[1],
-          road,
-          over,
-          where: cityByFips(ST, r[5])?.name ?? county,
-          county,
-          built: r[6].length > 1 ? `${r[6][0]}, ${r[6][r[6].length - 1]}` : String(r[6][0] ?? '—'),
-          year: r[6][0] ?? null,
-          lengthFt: r[7],
-          maxSpanFt: r[8],
-          adt: r[9],
-          rating: r[10],
-          lat: r[11],
-          lon: r[12],
-          design: r[13],
-          water: isWater(r),
-        };
-      };
+      const row = crossing;
       out = {
         longest: j.longest.map(row),
         busiest: j.busiest.map(row),
@@ -115,4 +132,50 @@ export function stateLists(state: string): StateLists | null {
 export function lengthPhrase(ft: number): string {
   const mi = ft / 5280;
   return mi >= 1 ? `${mi.toFixed(1)} miles` : `${Math.round(ft).toLocaleString('en-US')} feet`;
+}
+
+const the = (n: string) => n.replace(/^the /i, '');
+/** "Mobile Bay" and "Pelican Creek" stay, "Pascagoula River" becomes "the Pascagoula River" */
+const article = (over: string) => (/^the /i.test(over) || !/^(\p{Lu}[\p{L}.'’-]* ){1,3}(River|Canal|Floodway|Spillway|Channel)\b|^Rio Grande\b|^Straits?\b/u.test(over) ? over : `the ${over}`);
+
+/** how a sentence calls a crossing: "the Mackinac Bridge", "the I-10 bridge over the Pascagoula River",
+ *  "the I-135 viaduct in Wichita" */
+export function refTo(b: Crossing): string {
+  if (b.named) return /^(I-|US )\d+( over|,)/.test(b.title) ? b.title : `the ${the(b.title)}`;
+  const road = b.road.replace(/ \((?!Lorain|I-)[^)]*\)$/, '').replace(/ (north|south|east|west)bound$/, '');
+  if (b.water && b.over && b.over.length < 48) return `the ${road} bridge over ${article(b.over)}`;
+  const kind = /ramp|connector|viaduct|trestle|flyover|boardwalk|bridge/i.test(road) ? '' : ' viaduct';
+  return `the ${road}${kind}${b.where && b.where !== 'Washington, D.C.' ? ` in ${b.where}` : ''}`;
+}
+
+/** The answer to "longest bridge in X". The inventory counts elevated roads as bridges; when one of
+ *  those tops the list, a well-known bridge over water is still what people mean, so it leads and
+ *  the road is named as the longer structure. */
+export function longestIn(all: Crossing[]): { lead: Crossing; longer: Crossing | null } {
+  const [top] = all;
+  const wet = top.water ? null : all.find((b) => b.water);
+  return wet && (wet.named || /ramp|connector/i.test(top.road)) ? { lead: wet, longer: top } : { lead: top, longer: null };
+}
+
+/** what a bridge does, for a sentence: "carries US 90 over the Mississippi River in Jefferson Parish" */
+export function whatItDoes(b: Crossing): string {
+  const at = b.where && b.where !== 'Washington, D.C.' ? (b.where === b.county ? ` in ${b.where}` : ` at ${b.where}`) : '';
+  const over = b.over ? article(b.over) : '';
+  const road = b.road.replace(/ (north|south|east|west)bound$/, '');
+  if (!b.named) return refTo(b).includes(' bridge over ') ? `stands${at}` : `crosses ${over || 'city streets'}`;
+  const isRoute = /\d|\b(Street|Road|Avenue|Highway|Parkway|Boulevard|Drive|Expressway|Freeway|Turnpike)\b/.test(road) && !b.title.includes(road);
+  if (isRoute) return `carries ${road}${over ? ` over ${over}` : ''}${at}`;
+  return over ? `crosses ${over}${at}` : `stands${at || ' here'}`;
+}
+
+export interface LengthNote {
+  text: string;
+  source: string;
+  url: string;
+}
+let notes: Record<string, LengthNote[]> | null = null;
+/** sourced notes where the usual answer to "how long" differs from the inventory's */
+export function lengthNotes(state: string): LengthNote[] {
+  if (!notes) notes = JSON.parse(readFileSync(join(process.cwd(), 'data', 'curated', 'length-notes.json'), 'utf-8')).states;
+  return notes![state.toUpperCase()] ?? [];
 }
