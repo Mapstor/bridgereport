@@ -17,8 +17,11 @@ export function labels(id: string, road: string | null, crossing: string | null)
   }
   const o = text![id];
   const st = id.slice(0, 2);
-  return { road: o?.road ?? roadName(road, st), over: o?.over ?? crossingName(crossing, st) };
+  return { road: o?.road ?? both(roadName(road, st)), over: o?.over ?? both(crossingName(crossing, st)) };
 }
+
+/** "I-95 northbound & southbound" says nothing more than "I-95" */
+const both = (t: string) => t.replace(/ (?:north|east)bound ?(?:&|and|\/|-|,) ?(?:south|west)bound\b/g, '');
 
 /** "Ryerson Road over Cedar Creek" */
 export function label(id: string, road: string | null, crossing: string | null): string {

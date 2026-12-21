@@ -1,108 +1,44 @@
 import { notFound } from 'next/navigation';
-import Link from '@/components/Link';
-import { getState, getAllStateAbbrs, getCountyName, getNational, formatNumber, formatPct } from '@/lib/data';
+import type { Metadata } from 'next';
+import { adtHolds, getState, getStateName, getAllStateAbbrs, getCountyName, getNational, getBridgeRanking, stateNameMap, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
-import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
-import ExpandableSection from '@/components/ExpandableSection';
+import { pageMeta } from '@/lib/page-meta';
+import { recordRef, recordRows, recordTitle } from '@/lib/record-rows';
+import { stateLists } from '@/lib/state-lists';
+import { cityOf } from '@/lib/cities';
+import { SITE, bridgePath } from '@/lib/urls';
+import RankingJsonLd from '@/components/RankingJsonLd';
+import RecordList from '@/components/RecordList';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import Questions from '@/components/look/Questions';
+import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 import { RatingRuler } from '@/components/look/Ratings';
-import type { Metadata } from 'next';
+import s from '@/components/look/look.module.css';
+import type { RankingBridge } from '@/types';
 
-const SSR_VISIBLE_COUNT = 50;
+type Props = { params: Promise<{ state: string }> };
 
-// Generate static params for all states
-export async function generateStaticParams() {
-  const states = getAllStateAbbrs();
-  return states.map((state) => ({
-    state: state.toLowerCase(),
-  }));
+const LISTED = 300; // keeps the page light; every bridge rated poor is on its city's and county's lists
+
+export function generateStaticParams() {
+  return getAllStateAbbrs().map((state) => ({ state: state.toLowerCase() }));
 }
 
-// Dynamic metadata
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ state: string }>;
-}): Promise<Metadata> {
+const place = (ab: string) => (ab === 'DC' ? 'Washington, D.C.' : getStateName(ab) ?? ab);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { state } = await params;
-  const stateData = getState(state);
-
-  if (!stateData) {
-    return {
-      title: 'State Not Found',
-    };
-  }
-
-  const title = `Worst Bridges in ${stateData.stateName} — Lowest Rated Bridges`;
-  const description = `View the bridges with the lowest condition ratings in ${stateData.stateName}. ${formatNumber(stateData.poor)} bridges (${formatPct(stateData.poorPct)}) are in poor condition.`;
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `https://www.bridgereport.org/worst-bridges/${state.toLowerCase()}`,
-    },
-    openGraph: {
-      title: `Worst Bridges in ${stateData.stateName}`,
-      description,
-      type: 'website',
-      url: `https://www.bridgereport.org/worst-bridges/${state.toLowerCase()}`,
-      images: [
-        {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: `Worst Bridges in ${stateData.stateName} - BridgeReport.org`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `Worst Bridges in ${stateData.stateName}`,
-      description,
-      images: ['/og-image.png'],
-    },
-  };
-}
-
-function ListJsonLd({
-  stateName,
-  stateAbbr,
-  bridges,
-}: {
-  stateName: string;
-  stateAbbr: string;
-  bridges: Array<{ id: string; facilityCarried?: string | null; featuresIntersected?: string | null }>;
-}) {
-  const stateLower = stateAbbr.toLowerCase();
-  const itemListElement = bridges.slice(0, 100).map((b, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name: b.facilityCarried
-      ? (b.featuresIntersected ? `${b.facilityCarried} over ${b.featuresIntersected}` : b.facilityCarried)
-      : 'Bridge',
-    url: `https://www.bridgereport.org/bridge/${stateLower}/${b.id}`,
-  }));
-
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: `Worst Bridges in ${stateName}`,
-    description: `Top ${itemListElement.length} bridges with the lowest condition ratings in ${stateName}`,
-    numberOfItems: itemListElement.length,
-    itemListOrder: 'https://schema.org/ItemListOrderAscending',
-    itemListElement,
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
+  const d = getState(state);
+  if (!d) return { title: 'State not found' };
+  const name = place(d.state);
+  const top = busiest(d.worstBridges ?? [])[0];
+  return pageMeta({
+    title: `Worst Bridges in ${name}: ${formatNumber(d.poor)} Rated Poor${d.countyCount > 1 && name.length < 16 ? ', by County' : ''}`,
+    description: `${formatNumber(d.poor)} of ${name}'s ${formatNumber(d.total)} bridges, ${formatPct(d.poorPct)}, are rated poor. The busiest${top?.adt ? ` carries ${formatNumber(top.adt)} vehicles a day` : ''}. The lowest-rated, on a map${d.countyCount > 1 ? ' and by county' : ''}.`,
+    url: `${SITE}/worst-bridges/${d.state.toLowerCase()}`,
+  });
 }
 
 const SCALE_WORDS: [number, string][] = [
@@ -112,53 +48,87 @@ const SCALE_WORDS: [number, string][] = [
   [1, '"Imminent" failure'],
   [0, 'Failed'],
 ];
+// NBI item 41
+const STATUS: Record<string, string> = { A: 'Open', B: 'Open, posting advised', D: 'Open on temporary shoring', P: 'Open, weight limit', R: 'Open, restricted' };
 
-export default async function WorstBridgesStatePage({ params }: { params: Promise<{ state: string }> }) {
+const busiest = <T extends { id: string; adt?: number | null }>(b: T[]) => b.filter(adtHolds).sort((p, q) => (q.adt ?? 0) - (p.adt ?? 0));
+
+function CountyList({ rows }: { rows: { fips: string; name: string; poor: number; total: number }[] }) {
+  return (
+    <ol className="m-0 list-none gap-x-10 p-0 md:columns-2">
+      {rows.map((c) => (
+        <li key={c.fips} className="flex break-inside-avoid items-baseline justify-between gap-3 border-b border-rule py-1.5 text-[17px]">
+          <span>{c.name}</span>
+          <span className="tabular-nums">
+            <strong className="text-pencil">{formatNumber(c.poor)}</strong> <span className="text-ink-3">of {formatNumber(c.total)}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export default async function WorstBridgesStatePage({ params }: Props) {
   const { state } = await params;
-  const stateData = getState(state);
+  const d = getState(state);
   const national = getNational();
-  if (!stateData || !national) {
-    notFound();
-  }
-  const ab = stateData.state.toLowerCase();
-  const name = stateData.stateName;
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: name, href: `/state/${ab}` },
-    { label: 'Worst Bridges' },
-  ];
-  const all = stateData.worstBridges || [];
-  const MAX_RENDERED = 200; // keeps the HTML reasonable; every record still has its own page
-  const SSR_VISIBLE = 50;
-  const rows = all.slice(0, MAX_RENDERED);
-  const worst = all[0];
-  const href = (id: string) => `/bridge/${ab}/${encodeURIComponent(id)}`;
+  if (!d || !national) notFound();
+  const ab = d.state.toLowerCase();
+  const name = place(d.state);
+  const poor = [...((d.worstBridges ?? []) as unknown as RankingBridge[])].sort((a, b) => (a.lowestRating ?? 9) - (b.lowestRating ?? 9) || (b.adt ?? 0) - (a.adt ?? 0));
+  const where = (b: { id: string; countyFips?: string | null }) => cityOf(b.id)?.name ?? (b.countyFips ? getCountyName(d.state, b.countyFips) : null) ?? '';
+  const ten = busiest(poor).slice(0, 10);
+  const low = getBridgeRanking('worst_condition').filter((b) => b.state === d.state);
+  const open = busiest(low.filter((b) => b.status && STATUS[b.status]));
+  const counties = (stateLists(ab)?.counties ?? []).filter((c) => c.poor > 0).sort((a, b) => b.poor - a.poor);
+  const names = stateNameMap();
+  const crumbs = [{ label: 'Home', href: '/' }, { label: name, href: `/state/${ab}` }, { label: 'Worst bridges' }];
+  const url = `${SITE}/worst-bridges/${ab}`;
 
-  const map = getInkMap(stateData.state);
+  const map = getInkMap(d.state);
   const marks: InkMark[] = map
-    ? all
-        .slice(0, 20)
+    ? ten
         .filter((b) => b.lat != null && b.lon != null)
         .map((b) => {
           const [x, y] = map.project(b.lon as number, b.lat as number);
-          return { key: b.id, x, y, href: href(b.id), title: `${b.facilityCarried} over ${b.featuresIntersected}: lowest rating ${b.lowestRating ?? '—'} of 9` };
+          return { key: b.id, x, y, href: bridgePath(b.id), title: `${recordTitle(b)}: lowest rating ${b.lowestRating ?? '—'}, ${formatNumber(b.adt ?? 0)} vehicles a day` };
         })
         .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
     : [];
-  const byRating = [0, 1, 2, 3, 4].map((r) => stateData.ratingDistribution[String(r)] ?? 0);
+  const byRating = [0, 1, 2, 3, 4].map((r) => d.ratingDistribution[String(r)] ?? 0);
+  const than = d.poorPct > national.poorPct ? 'above' : d.poorPct < national.poorPct ? 'below' : 'equal to';
+
+  const faq: [string, string][] = [
+    [`How many bridges in ${name} are in poor condition?`, `${formatNumber(d.poor)} of ${formatNumber(d.total)}, or ${formatPct(d.poorPct)}, in the 2025 National Bridge Inventory. That is ${than} the national share of ${formatPct(national.poorPct)}.`],
+    ...(open.length
+      ? [[`What is the worst bridge in ${name} still open to traffic?`, `The busiest one rated 3 or lower is ${recordRef(open[0])}${where(open[0]) ? ` in ${where(open[0])}` : ''}, rated ${open[0].lowestRating} with ${formatNumber(open[0].adt ?? 0)} vehicles a day. ${formatNumber(open.length)} ${open.length === 1 ? 'bridge' : 'bridges'} in ${name} rated 3 or lower ${open.length === 1 ? 'is' : 'are'} open.`] as [string, string]]
+      : []),
+    ...(counties.length > 1 ? [[`Which county in ${name} has the most poor bridges?`, `${counties[0].name}, with ${formatNumber(counties[0].poor)} of its ${formatNumber(counties[0].total)} bridges rated poor. ${counties[1].name} is next with ${formatNumber(counties[1].poor)}.`] as [string, string]] : []),
+    ['Is it dangerous to drive over a bridge rated poor?', 'A poor rating means a main part of the bridge has deteriorated, not that it is about to fail. Under federal inspection rules a bridge that cannot carry legal loads must be posted with a weight limit or closed.'],
+  ];
 
   return (
     <>
-      <BreadcrumbJsonLd items={breadcrumbItems} />
-      <ListJsonLd stateName={name} stateAbbr={stateData.state} bridges={rows} />
+      <RankingJsonLd
+        headline={`Worst bridges in ${name}`}
+        description={`${formatNumber(d.poor)} bridges in ${name} rated poor in the 2025 National Bridge Inventory, lowest-rated first.`}
+        canonicalUrl={url}
+        items={poor.slice(0, 100)}
+        listName={`Lowest-rated bridges in ${name}`}
+        measured={['Lowest condition rating', 'Average daily traffic', 'Year built', 'Location']}
+        listDescription={`Bridges in ${name} with the lowest condition ratings in the 2025 National Bridge Inventory`}
+        itemListOrder="Ascending"
+        breadcrumbItems={crumbs}
+        place={name}
+        faq={faq}
+      />
 
       <PageHead
-        crumbs={breadcrumbItems}
+        crumbs={crumbs}
         title={
-          worst ? (
+          d.poor > 0 ? (
             <>
-              {formatNumber(stateData.poor)} bridges in {name} are rated poor. The lowest-rated is {worst.facilityCarried} over {worst.featuresIntersected}, at{' '}
-              {worst.lowestRating} of 9.
+              {formatNumber(d.poor)} bridges in {name} are rated poor, {formatPct(d.poorPct)} of all the bridges there.
             </>
           ) : (
             <>No bridge in {name} is rated poor.</>
@@ -166,70 +136,115 @@ export default async function WorstBridgesStatePage({ params }: { params: Promis
         }
         lede={
           <p className="m-0">
-            A bridge is rated poor when its deck, superstructure or substructure (or its culvert) scores 4 or lower on the federal 0–9 scale.
-            That is {formatPct(stateData.poorPct)} of {name}&apos;s {formatNumber(stateData.total)} bridges; nationally it is {formatPct(national.poorPct)}.
+            {ten[0] && (
+              <>
+                The busiest is {recordRef(ten[0])}
+                {where(ten[0]) ? ` in ${where(ten[0])}` : ''}, with {formatNumber(ten[0].adt ?? 0)} vehicles a day.{' '}
+              </>
+            )}
+            {low.length > 0 && (
+              <>
+                {formatNumber(low.length)} {low.length === 1 ? 'bridge is' : 'bridges are'} rated 3 or lower, and {open.length ? formatNumber(open.length) : 'none'} of those{' '}
+                {open.length === 1 ? 'is' : 'are'} still open.{' '}
+              </>
+            )}
+            Nationally {formatPct(national.poorPct)} of bridges are poor: a deck, superstructure, substructure or culvert scoring 4 or lower out of 9.
           </p>
         }
       >
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
-          <Counter value={stateData.poor} name="worstPoor" className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${formatNumber(stateData.poor)} bridges rated poor`} />
+          <Counter value={d.poor} name="worstPoor" className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${formatNumber(d.poor)} bridges rated poor`} />
           <span className="text-[24px] text-pencil md:text-[32px]">rated poor</span>
-          <span className="text-[20px] font-semibold text-ink-2 md:text-[24px]">of {formatNumber(stateData.total)}</span>
+          <span className="text-[20px] font-semibold text-ink-2 md:text-[24px]">of {formatNumber(d.total)}</span>
         </div>
         {map && (
           <figure className="m-0 flex flex-col gap-3">
-            <InkMap map={map} priority marks={marks} alt={`Map of ${name} with its mapped bridges as dots; the ${formatNumber(map.poor)} rated poor are red and the 20 lowest-rated are ringed.`} />
-            <figcaption className="text-[15px] text-ink-2">
-              Red: rated poor. Ringed: the {marks.length} lowest-rated with coordinates; select one to open its record.
-            </figcaption>
+            <InkMap map={map} priority marks={marks} alt={`Map of ${name} with its bridges as dots; the ${formatNumber(map.poor)} rated poor are red and the ten busiest of them are ringed.`} />
+            <figcaption className="text-[15px] text-ink-2">Red: rated poor. Ringed: the {marks.length} busiest of them; select one to open its record.</figcaption>
           </figure>
         )}
       </PageHead>
 
-      {rows.length > 0 && (
-        <Band
-          title="Lowest-rated first"
-          lede={
-            <p className="m-0">
-              {formatNumber(all.length)} bridges rated 0–4, sorted by their lowest element rating.
-              {all.length > MAX_RENDERED ? ` The first ${MAX_RENDERED} are listed here; every one has its own record page.` : ''}
-            </p>
-          }
-        >
-          <ExpandableSection visibleCount={SSR_VISIBLE} totalCount={rows.length} label="bridges">
-            <div className="overflow-x-auto border-t-2 border-ink">
-              <table className={tableClass} style={{ minWidth: 820 }}>
-                <thead>
-                  <tr>
-                    <th scope="col" style={{ width: '6%' }}>No.</th>
-                    <th scope="col" style={{ width: '40%' }}>Bridge</th>
-                    <th scope="col" style={{ width: '18%' }}>County</th>
-                    <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Rating</th>
-                    <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Built</th>
-                    <th scope="col" style={{ width: '16%', textAlign: 'right' }}>Vehicles a day</th>
+      {ten.length > 0 && (
+        <Band title={`The busiest poor bridges in ${name}`} lede={<p className="m-0">Rated 4 or lower at the last inspection, by vehicles a day.</p>}>
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={`${s.table} ${s.schedule}`}>
+              <thead>
+                <tr>
+                  <th scope="col">Bridge</th>
+                  <th scope="col" className={`${s.r} w-20 sm:w-[17%]`}>Vehicles a day</th>
+                  <th scope="col" className={`${s.r} w-14 sm:w-[12%]`}>Lowest rating</th>
+                  <th scope="col" className={`${s.r} ${s.wide} w-[10%]`}>Built</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ten.map((b) => (
+                  <tr key={b.id}>
+                    <th scope="row">
+                      <a href={bridgePath(b.id)}>{recordTitle(b)}</a>
+                      {where(b) && <span className={s.under}>{where(b)}</span>}
+                    </th>
+                    <td className={s.r}>{formatNumber(b.adt ?? 0)}</td>
+                    <td className={`${s.r} ${s.bad}`}>{b.lowestRating}</td>
+                    <td className={`${s.r} ${s.wide}`}>{b.yearBuilt ?? '—'}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {rows.map((b, i) => (
-                    <tr key={b.id}>
-                      <td>{i + 1}</td>
-                      <th scope="row" style={{ fontWeight: 600 }}>
-                        <Link href={href(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                          {b.facilityCarried || 'Unnamed road'}
-                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
-                        </Link>
-                        {b.location && <span className="block text-[14px] font-normal text-ink-3">{b.location}</span>}
-                      </th>
-                      <td>{getCountyName(stateData.state, b.countyFips) ?? '—'}</td>
-                      <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>
-                      <td style={{ textAlign: 'right' }}>{b.yearBuilt ?? '—'}</td>
-                      <td style={{ textAlign: 'right' }}>{b.adt ? formatNumber(b.adt) : '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </ExpandableSection>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Band>
+      )}
+
+      {open.length > 0 && (
+        <Band title="Rated 3 or lower and still open" lede={<p className="m-0">{open.length > 25 ? `The 25 busiest of ${formatNumber(open.length)}.` : 'Busiest first.'} The status is the one on file at the last inspection.</p>}>
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={`${s.table} ${s.schedule}`}>
+              <thead>
+                <tr>
+                  <th scope="col">Bridge</th>
+                  <th scope="col" className={`${s.r} w-14 sm:w-[12%]`}>Lowest rating</th>
+                  <th scope="col" className={`${s.wide} w-[24%]`}>Status</th>
+                  <th scope="col" className={`${s.r} w-20 sm:w-[16%]`}>Vehicles a day</th>
+                </tr>
+              </thead>
+              <tbody>
+                {open.slice(0, 25).map((b) => (
+                  <tr key={b.id}>
+                    <th scope="row">
+                      <a href={bridgePath(b.id)}>{recordTitle(b)}</a>
+                      {where(b) && <span className={s.under}>{where(b)}</span>}
+                      <span className={`${s.under} ${s.narrow}`}>{STATUS[b.status as string]}</span>
+                    </th>
+                    <td className={`${s.r} ${s.bad}`}>{b.lowestRating}</td>
+                    <td className={s.wide}>{STATUS[b.status as string]}</td>
+                    <td className={s.r}>{formatNumber(b.adt ?? 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Band>
+      )}
+
+      {counties.length > 1 && (
+        <Band id="by-county" title={`Poor bridges by county`} lede={<p className="m-0">Every county in {name} with a bridge rated poor.</p>}>
+          <CountyList rows={counties.slice(0, 24)} />
+          {counties.length > 24 && (
+            <details>
+              <summary className="cursor-pointer py-3 text-[17px] font-semibold underline decoration-1 underline-offset-2">The other {counties.length - 24} counties</summary>
+              <CountyList rows={counties.slice(24)} />
+            </details>
+          )}
+        </Band>
+      )}
+
+      {poor.length > 0 && (
+        <Band
+          id="list"
+          title={`The lowest-rated bridges in ${name}`}
+          lede={<p className="m-0">{poor.length > LISTED ? `The ${LISTED} lowest of ${formatNumber(poor.length)} rated poor` : `All ${formatNumber(poor.length)} rated poor`}, lowest rating first and then by traffic. Many of those rated 0 are closed.</p>}
+        >
+          <RecordList rows={recordRows(poor.slice(0, LISTED), (b) => (adtHolds(b) ? formatNumber(b.adt as number) : '—'))} valueLabel="Vehicles a day" stateNames={names} hideState />
         </Band>
       )}
 
@@ -237,7 +252,7 @@ export default async function WorstBridgesStatePage({ params }: { params: Promis
         title={`How ${name}'s bridges rate`}
         lede={
           <p className="m-0">
-            Each bridge counted once, at its lowest main element. Of the {formatNumber(stateData.poor)} rated poor,{' '}
+            Each bridge counted once, at its lowest main element. Of the {formatNumber(d.poor)} rated poor,{' '}
             {byRating
               .map((n, r) => [n, r] as const)
               .filter(([n]) => n > 0)
@@ -247,40 +262,26 @@ export default async function WorstBridgesStatePage({ params }: { params: Promis
           </p>
         }
       >
-        <RatingRuler distribution={stateData.ratingDistribution} label={`Bar chart of ${name} bridges by lowest condition rating from 0 to 9`} />
+        <RatingRuler distribution={d.ratingDistribution} label={`Bar chart of ${name} bridges by lowest condition rating from 0 to 9`} />
+        <dl className="m-0 flex flex-wrap gap-x-10 gap-y-2 text-lg">
+          {SCALE_WORDS.map(([r, w]) => (
+            <div key={r} className="flex items-baseline gap-3">
+              <dt className="font-cond text-[26px] font-bold text-pencil">{r}</dt>
+              <dd className="m-0">{w}</dd>
+            </div>
+          ))}
+        </dl>
       </Band>
 
-      <Band title="What the low ratings mean">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-          <dl className="m-0 flex flex-col gap-2 text-lg">
-            {SCALE_WORDS.map(([r, w]) => (
-              <div key={r} className="flex items-baseline gap-4 border-b border-rule pb-2">
-                <dt className="w-8 font-cond text-[28px] font-bold text-pencil">{r}</dt>
-                <dd className="m-0">{w}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="flex flex-col gap-4 text-lg leading-normal text-ink-2">
-            <p className="m-0">
-              The words are the federal coding guide&apos;s names for each score. Inspectors rate three main elements: the deck (the riding
-              surface), the superstructure (beams, girders, trusses or arches that carry it) and the substructure (piers, abutments and
-              foundations). A culvert gets one score in their place.
-            </p>
-            <p className="m-0">
-              A poor rating describes condition; it is not a closure order. Under the National Bridge Inspection Standards (23 CFR 650,
-              subpart C) a bridge that cannot safely carry legal loads must be load-posted or closed, and low-rated bridges may be inspected
-              more often than the usual 24 months.
-            </p>
-            <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
-              <TextLink href={`/state/${ab}`}>All {name} bridges</TextLink>
-              <TextLink href="/worst-condition-bridges">Worst bridges nationwide</TextLink>
-              <TextLink href="/methodology">How the ratings work</TextLink>
-            </p>
-          </div>
-        </div>
-      </Band>
+      <Questions title={`Questions about ${name}'s worst bridges`} faq={faq}>
+        <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          <TextLink href={`/state/${ab}`}>All {name} bridges</TextLink>
+          <TextLink href="/worst-condition-bridges">Worst bridges nationwide</TextLink>
+          <TextLink href="/methodology">How the ratings work</TextLink>
+        </p>
+      </Questions>
 
-      <TitleBlock drawing={`Bridges rated poor, ${name}`} sheet={formatNumber(stateData.poor)} scale="Map not to scale" />
+      <TitleBlock drawing={`Bridges rated poor, ${name}`} sheet={formatNumber(d.poor)} scale="Map not to scale" />
       <DataSourceFooter />
     </>
   );

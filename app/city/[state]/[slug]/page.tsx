@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getNational, getState, getStateName, formatNumber, formatPct } from '@/lib/data';
+import { adtHolds, getNational, getState, getStateName, formatNumber, formatPct } from '@/lib/data';
 import { cityBySlug, cityPath, cityFull, cityIndexed, citiesOf, movedCity, nearbyCities, type City } from '@/lib/cities';
 import { cityRow, majorBridges, type MajorBridge } from '@/lib/city-rows';
 import { label } from '@/lib/labels';
@@ -140,14 +140,15 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
   const nameOf = (b: (typeof every)[number]) => commonName(b[0]) ?? label(b[0], b[1], b[2]);
   const refOf = (b: (typeof every)[number]) => (commonName(b[0]) ? `the ${the(commonName(b[0]) as string)}` : `${nameOf(b)}`);
   const longest = [...every].filter((b) => b[7]).sort((a, b) => (b[7] ?? 0) - (a[7] ?? 0))[0];
-  const busiest = [...every].filter((b) => b[6]).sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0))[0];
+  const busiest = [...every].filter((b) => adtHolds({ id: b[0], adt: b[6] })).sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0))[0];
   const oldest = [...every].filter((b) => b[4] && b[4] >= c.oldestYear).sort((a, b) => (a[4] ?? 0) - (b[4] ?? 0))[0];
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 
+  const notes = notesFor(c);
   const faq: [string, string][] = [
     [
       `How many bridges are in ${c.name}?`,
-      `${full} has ${formatNumber(c.total)} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, by position in the 2025 National Bridge Inventory. That counts public road bridges longer than 20 feet; footbridges and railroad bridges are not in the inventory.`,
+      `${full} has ${formatNumber(c.total)} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, by position in the 2025 National Bridge Inventory. That counts public road bridges longer than 20 feet; footbridges and railroad bridges are not in the inventory.${notes[0] ? ` ${notes[0].text}` : ''}`,
     ],
     ...(longest?.[7] ? [[`What is the longest bridge in ${c.name}?`, `${cap(refOf(longest))}, ${formatNumber(Math.round(longest[7]))} feet${longest[7] >= 2640 ? ` (${(longest[7] / 5280).toFixed(1)} miles)` : ''}${longest[4] ? `, built in ${longest[4]}` : ''}.`] as [string, string]] : []),
     ...(busiest?.[6] ? [[`What is the busiest bridge in ${c.name}?`, `${cap(refOf(busiest))}, with about ${formatNumber(busiest[6])} vehicles a day on the count filed with the inventory.`] as [string, string]] : []),
@@ -165,7 +166,6 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
   const owners = sorted(c.owners);
   const vsState = stateData && !isDC ? (c.poorPct < stateData.poorPct ? 'below' : c.poorPct > stateData.poorPct ? 'above' : 'the same as') : null;
   const near = isDC ? [] : nearbyCities(c, 12);
-  const notes = notesFor(c);
   const planMarks = shownMajor.slice(0, 12);
   const limits = /city|town|village|borough/.test(c.kind ?? 'city') ? `${(c.kind ?? 'city').replace(/ .*/, '')} limits` : 'boundary';
 

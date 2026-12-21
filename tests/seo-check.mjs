@@ -61,6 +61,8 @@ const REDIRECTS = [
   ['/bridge/CA/CA-27%200052', '/bridge/ca/CA-27%200052'],
   ['/bridge/39/OH-1537229', '/bridge/oh/OH-1537229'],
   ['/bridge/fl', '/state/fl'],
+  ['/state/TX', '/state/tx'],
+  ['/city/tx/houston-city', '/city/tx/houston'],
   ['/sitemap.xml', '/sitemap-index.xml'],
 ];
 for (const [from, to] of REDIRECTS) {
@@ -68,6 +70,18 @@ for (const [from, to] of REDIRECTS) {
   const loc = (r.headers.get('location') ?? '').replace(BASE, '').replace(SITE, '');
   if (r.status !== 308 || loc !== to) fail(from, `${r.status} ${loc}, expected 308 ${to}`);
 }
+// links between pages go straight to the address, never through a redirect or to a dead end
+const linked = new Map();
+for (const p of ['/', '/longest-bridges', '/longest-bridges/oh', '/longest-span-bridges', '/oldest-bridges', '/historic-bridges', '/most-trafficked-bridges', '/worst-condition-bridges', '/worst-bridges/pa', '/covered-bridges', '/rankings', '/state/ny', '/state/pr', '/city/pa/pittsburgh', '/bridge/mi/MI-000000000002456']) {
+  const h = await (await get(p)).text();
+  const own = [...new Set([...h.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)].map((m) => decode(m[1])))].filter((u) => !seen.has(u) && !linked.has(u));
+  for (const u of pick(own, PER * 2)) linked.set(u, p);
+}
+const todo = [...linked];
+for (let i = 0; i < todo.length; i += 6)
+  await Promise.all(todo.slice(i, i + 6).map(async ([u, p]) => { const r = await get(u).catch(() => null); if (r?.status !== 200) fail(u, `linked from ${p}, status ${r?.status} ${r?.headers.get('location') ?? ''}`); }));
+console.log(`${todo.length} linked addresses outside the sitemaps checked`);
+
 const lost = await get('/no-such-page-here');
 if (lost.status !== 404 || /rel="canonical"/.test(await lost.text())) fail('/no-such-page-here', `status ${lost.status} or carries a canonical`);
 

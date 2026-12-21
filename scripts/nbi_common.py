@@ -77,6 +77,39 @@ def whole_length(group):
     return round(longest, 1)
 
 
+BEAMS = {"01", "02", "03", "04", "05", "06", "07", "08", "21", "22"}
+BIG_WATER = re.compile(r"\b(RIV|RIVER|RVR|RV|R|CANAL|BAY|RESERVOIR|LAKE|CHANNEL|ICWW|SOUND|STRAITS?|HARBOR|INLET|WATERWAY|PASS(AGE)?|HUDSON|MISS|MISSISSIPPI)\b")
+BEAM_SPAN_MAX = 760  # ft; the longest US girder spans are about 750 (Houston Ship Channel, San Mateo)
+
+
+def plausible_span(b):
+    """A main span the bridge's own design can have. States now and then file the total length, or a
+    tunnel's, as the main span: a 1,409-ft "slab", a floating bridge as one span."""
+    span, length, d = b["maxSpanFt"] or 0, b["lengthFt"] or 0, b["designType"]
+    if not span or d in ("18", "19"):
+        return False
+    r = span / length if length else 1
+    if d == "00" and r >= 0.98:  # floating bridges
+        return False
+    if span < 300:
+        return True
+    if d in BEAMS:
+        return d != "01" and span <= BEAM_SPAN_MAX and r <= 0.6 and bool(BIG_WATER.search((b["featuresIntersected"] or "").upper().replace(".", " ")))
+    if d in ("09", "10") and span > 700:  # Montana's Koocanusa Bridge: 2,382 of 2,437 ft
+        return r < 0.9
+    return True
+
+
+# The coding guide asks for a best estimate when nobody knows the year, and estimates pile up on
+# round ones: 12 bridges say 1800 (1 says 1801), 104 say 1850 (3 say 1851), 2,977 say 1900 (65 say 1899).
+ROUND_YEARS = {1800, 1850, 1900}
+
+
+def stand_in_year(b_id, year, on_register, names):
+    """a round year that nothing else backs up: no name, not on the National Register"""
+    return year in ROUND_YEARS and not on_register and b_id not in names
+
+
 def miles(a, b, c, d):
     r = math.radians
     h = math.sin(r(c - a) / 2) ** 2 + math.cos(r(a)) * math.cos(r(c)) * math.sin(r(d - b) / 2) ** 2

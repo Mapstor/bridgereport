@@ -30,6 +30,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fix_nbi_units_coords import FIPS_TO_STATE, fnum, parse_dms  # noqa: E402
+import nbi_common as C  # noqa: E402
 
 MATERIAL = {"1": "Concrete", "2": "Concrete Continuous", "3": "Steel", "4": "Steel Continuous", "5": "Prestressed Concrete",
             "6": "Prestressed Concrete Continuous", "7": "Wood or Timber", "8": "Masonry", "9": "Aluminum/Wrought Iron/Cast Iron", "0": "Other"}
@@ -166,7 +167,10 @@ def build(c):
     dropped_traffic = [b for b in over_lanes if b["adt"] >= floor]
 
     dated = sorted([b for b in recs if b["yearBuilt"] and 1600 <= b["yearBuilt"] <= this_year], key=lambda b: (b["yearBuilt"], -(b["adt"] or 0)))
-    ok_dated = [b for b in dated if plausible_year(b)]
+    names, _ = C.load_names()
+    rounded = [b for b in dated if plausible_year(b) and C.stand_in_year(b["id"], b["yearBuilt"], b["_hist"] == "1", names)]
+    out = {b["id"] for b in rounded}
+    ok_dated = [b for b in dated if plausible_year(b) and b["id"] not in out]
     oldest = [clean(b) for b in ok_dated[:500]]
     last_year = oldest[-1]["yearBuilt"]
     dropped_old = [b for b in dated if not plausible_year(b) and b["yearBuilt"] <= last_year]
@@ -197,15 +201,15 @@ def build(c):
         "with_adt": c["with_adt"],
         "traffic_lane_day_max": LANE_DAY_MAX,
         "traffic_dropped": len(dropped_traffic),
+        "traffic_implausible": [b["id"] for b in over_lanes],
         "traffic_dropped_examples": [[b["id"], b["adt"], b["lanes"], b["facilityCarried"]] for b in dropped_traffic[:12]],
         "historic_total": c["historic_total"],
         "historic_dropped": len(dropped_hist),
         "oldest_dropped": len(dropped_old),
         "oldest_dropped_by_material": {m: sum(1 for b in dropped_old if b["materialName"] == m) for m in sorted({b["materialName"] for b in dropped_old})},
-        "year_1850": yc.get("1850", yc.get(1850, 0)),
-        "year_1849": yc.get("1849", yc.get(1849, 0)),
-        "year_1851": yc.get("1851", yc.get(1851, 0)),
-        "year_1860": yc.get("1860", yc.get(1860, 0)),
+        # how round years pile up, and how many the oldest list leaves out for it
+        "year_counts": {str(y): yc.get(str(y), yc.get(y, 0)) for y in (1799, 1800, 1801, 1849, 1850, 1851, 1899, 1900, 1901)},
+        "oldest_round": sum(1 for b in rounded if b["yearBuilt"] <= last_year),
     }
     dump("rankings_meta", meta)
     print(json.dumps(meta)[:3000])

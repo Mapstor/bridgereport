@@ -1,4 +1,4 @@
-// Look D cross-browser check: the eleven redesigned pages in Chromium, Firefox and WebKit
+// Look D cross-browser check: every page type in Chromium, Firefox and WebKit
 // (Safari's engine), desktop and phone. Run against a dev or preview server:
 //   node tests/lookd-check.mjs http://localhost:3000
 import { chromium, firefox, webkit, devices } from 'playwright';
@@ -8,24 +8,36 @@ const BASE = process.argv[2] || 'http://localhost:3000';
 const OUT = 'lookd-shots';
 fs.mkdirSync(OUT, { recursive: true });
 
+const type = (label, text) => async (page) => { await page.getByLabel(label).first().fill(text); await page.waitForTimeout(700); };
 const PAGES = [
-  { path: '/', expect: ['America has 624,193 highway bridges'], img: true },
-  { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1'] },
-  { path: '/longest-span-bridges', expect: ['Verrazzano-Narrows Bridge', '4,224'] },
-  { path: '/most-trafficked-bridges', expect: ['busiest bridges in the United States'] },
-  { path: '/historic-bridges', expect: ['Frankford Avenue Bridge'] },
-  { path: '/covered-bridges', expect: ['timber truss'] },
+  { path: '/', expect: ['America has 624,193 highway bridges', 'Well-known bridges', 'Cities with the most bridges'], img: true },
+  { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1', 'The longest bridge in every state'] },
+  { path: '/longest-bridges/mi', expect: ['Mackinac Bridge', 'The 100 longest bridges in Michigan'] },
+  { path: '/longest-span-bridges', expect: ['Verrazzano-Narrows Bridge', '4,260', 'Gordie Howe International Bridge'] },
+  { path: '/most-trafficked-bridges', expect: ['busiest bridges in the United States', '1 of 500 match'], act: type('Road, water, bridge name or state', 'gilman') },
+  { path: '/historic-bridges', expect: ['National Register of Historic Places', 'Frankford Avenue Bridge', 'Historic bridges by state'] },
+  { path: '/covered-bridges', expect: ['covered bridges'] },
   { path: '/methodology', expect: ['National Bridge Inventory', 'Corrections'] },
   { path: '/bridges-near-me', expect: ['The nearest is'], near: true },
-  { path: '/state/tx', expect: ['Texas has 56,951 highway bridges'], img: true },
-  { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor'], img: true },
+  { path: '/state/tx', expect: ['Texas has 56,951 highway bridges'] },
+  // the search map loads on approach: scroll to it, search, expect the one bridge people mean
+  { path: '/state/la', expect: ['Lake Pontchartrain Causeway', 'of 12,684'], act: async (page) => {
+    await page.locator('input[type=search]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(4000);
+    await page.locator('input[type=search]').fill('pontchartrain');
+    await page.waitForTimeout(1500);
+  } },
+  { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor', 'Poor bridges by county'], img: true },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
-  { path: '/city/tx/houston-city', expect: ['Houston, Texas, has 2,428 highway bridges'] },
-  { path: '/rankings', expect: ['has the highest share of bridges rated poor'] },
-  { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge'] },
-  { path: '/worst-condition-bridges', expect: ['are rated 3 or lower'] },
-  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 74 timber truss'] },
+  { path: '/bridge/mi/MI-000000000002456', expect: ['Mackinac Bridge', '3.6'] },
+  { path: '/city/tx/houston', expect: ['highway bridges in Houston, Texas'] },
+  { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania'] },
+  // a column heading sorts: Iowa has the largest share rated poor
+  { path: '/rankings', expect: ['Texas has more bridges than any other state', '1\tIowa'], act: async (page) => { await page.getByRole('button', { name: 'Rated poor' }).click(); await page.waitForTimeout(500); } },
+  { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
+  { path: '/worst-condition-bridges', expect: ['are rated 3 or lower', 'Worst bridges by state'] },
+  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 74 covered bridges'] },
   { path: '/about', expect: ['Marko Visic'] },
   { path: '/contact', expect: ['info@bridgereport.org'] },
   { path: '/privacy', expect: ['Privacy Policy'] },
@@ -62,7 +74,8 @@ for (const run of RUNS) {
         await page.getByRole('button', { name: 'Use my location' }).click();
         await page.waitForSelector('text=The nearest is', { timeout: 60000 });
       }
-      await page.waitForTimeout(5000);
+      await page.waitForTimeout(pg.act ? 3000 : 5000);
+      if (pg.act) await pg.act(page);
       const text = await page.evaluate(() => document.body.innerText);
       for (const e of pg.expect) if (!text.includes(e)) { row.ok = false; row.notes.push('missing text: ' + e); }
       const m = await page.evaluate(() => ({

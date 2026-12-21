@@ -1,0 +1,23 @@
+{
+  "PA-61000": [
+    {
+      "text": "The 446 often quoted for Pittsburgh comes from Bob Regan's 2006 book The Bridges of Pittsburgh, which counted footbridges and railroad bridges along with road bridges.",
+      "source": "Pittsburgh Magazine",
+      "url": "https://www.pittsburghmagazine.com/?p=149871"
+    }
+  ],
+  "NY-51000": [
+    {
+      "text": "New York City's Department of Transportation had 792 bridges under its own care in its 2019 report. The state, the MTA, the Port Authority and others own the rest.",
+      "source": "NYC DOT condition report",
+      "url": "https://a860-gpp.nyc.gov/downloads/gm80hx363?locale=en"
+    }
+  ],
+  "OR-59000": [
+    {
+      "text": "Twelve bridges cross the Willamette River inside Portland.",
+      "source": "Travel Portland",
+      "url": "https://www.travelportland.com/attractions/portland-bridges/"
+    }
+  ]
+}

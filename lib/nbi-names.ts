@@ -35,6 +35,7 @@ const FORKISH = new Set(['FK', 'FORK', 'FRK', 'BR', 'BRANCH', 'PRONG', 'CHANNEL'
 const bare = (t: string) => t.replace(/[.,;:]+$/, '').toUpperCase();
 
 function cap(t: string): string {
+  if (/^Mc[A-Z]{3,}$/.test(t)) return t.slice(0, 3) + t.slice(3).toLowerCase(); // "McEVER"
   if (/[a-z]/.test(t) && !/^[a-z]+$/.test(t)) return t; // already cased by the state
   const u = t.toUpperCase();
   if (/^\(?[^AEIOUY\d]{2,}\)?$/.test(u) && /[A-Z]{2}/.test(u)) return u; // no vowel: an abbreviation (HCFCD, CST)
@@ -114,6 +115,9 @@ function tidy(raw: string): string {
     .replace(/\b(US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|CC|NJ|NY|PA|OH|WV)-?(\d{1,4})(BYP|BUS|ALT)?\b/g, (_, a, n, x) => `${a} ${n}${x ? ` ${{ BYP: 'Bypass', BUS: 'Business', ALT: 'Alt' }[x as 'BYP' | 'BUS' | 'ALT']}` : ''}`) // "US264BYP"
     .replace(/(\b(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d{1,4}(?: Bypass| Business| Alt)?) (?=(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d)/g, '$1/') // "US 64 US 264"
     .replace(/\s+UNDER$/i, '')
+    .replace(/\s*\(?\bCLOSED\b\)?/gi, '')
+    .replace(/\s+\b(?:\d+(?:\.\d+)?\s*KM|KM\s*\d+(?:\.\d+)?)\b/gi, '') // "PR 890 0.4 KM"
+    .replace(/\s+(?:RT|LT)\.?\s+LANES?\b/gi, '') // "I-26 RT LANE"
     .replace(/_+/g, ' ')
     .trim();
 }
@@ -143,6 +147,8 @@ export function crossingName(raw: string | null | undefined, state: string): str
   if (!s) return '';
   if (state === 'MA') s = s.replace(/^(WATER|HWY|RR|COMB|OTHER)\s+/i, '');
   s = s.replace(/^OVER\s+/i, '');
+  if (state === 'PA') s = s.replace(/[\s,/]+\d{4}-?[A-Z]\d{1,2}\b.*$/, ''); // map grid: "ROCK CREEK 3370E08"
+  if (state === 'MT') s = s.replace(/[\s,]+0\d{2}$/, ''); // milepost: "JEFFERSON RIVER  063"
   if (/^R\.?\s?R\.?$/i.test(s)) return 'railroad';
   const p = parts(s).map((x) => tokens(route(x, state), state, true));
   return p.slice(0, 3).join(', ');

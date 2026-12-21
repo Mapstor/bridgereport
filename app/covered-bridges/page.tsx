@@ -2,6 +2,9 @@ import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getAllCoveredBridges, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
+import { pageMeta } from '@/lib/page-meta';
+import { recordTitle } from '@/lib/record-rows';
+import { bridgePath } from '@/lib/urls';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import ExpandableSection from '@/components/ExpandableSection';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -13,33 +16,21 @@ import type { RankingBridge, ConditionCategory } from '@/types';
 
 const URL = 'https://www.bridgereport.org/covered-bridges';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Covered Bridges in America: 419 Timber Truss Bridges Mapped by State' },
-  description:
-    'Map and list of the 419 timber truss and arch bridges in the federal highway inventory, the closest match it has to covered bridges. Pennsylvania has the most.',
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'Covered Bridges in America, Mapped',
-    description: 'The 419 timber truss and arch bridges in the National Bridge Inventory, by state, with condition and year built.',
-    type: 'website',
+export function generateMetadata(): Metadata {
+  const { total, byState } = getAllCoveredBridges();
+  return pageMeta({
+    title: `Covered Bridges in America: ${total} by State, Mapped`,
+    description: `${byState[0].stateName} has the most covered bridges on public roads, ${byState[0].count} of ${total} in the federal inventory. Every one by state, with its name, year built and condition.`,
     url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Covered bridges in America - BridgeReport.org' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Covered Bridges in America, Mapped',
-    description: 'The 419 timber truss and arch bridges in the National Bridge Inventory, by state.',
-    images: ['/og-image.png'],
-  },
-};
+  });
+}
 
 export const revalidate = 86400;
 
 export default function CoveredBridgesPage() {
   const { total, byState, bridges } = getAllCoveredBridges();
-  const href = (b: { state: string; id: string }) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
-  const name = (b: { facilityCarried: string | null; featuresIntersected: string | null }) =>
-    `${b.facilityCarried || 'Unnamed road'}${b.featuresIntersected ? ` over ${b.featuresIntersected}` : ''}`;
+  const href = (b: { id: string }) => bridgePath(b.id);
+  const name = recordTitle;
   const dated = bridges.filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
   const oldest = dated[0];
   const ten = dated.slice(0, 10);
@@ -93,7 +84,7 @@ export default function CoveredBridgesPage() {
         crumbs={breadcrumbItems}
         title={
           <>
-            {first.stateName} has the most covered bridges in the highway inventory: {first.count} of {total} timber truss bridges.
+            {first.stateName} has the most covered bridges on public roads: {first.count} of the {total} in the federal highway inventory.
           </>
         }
         lede={

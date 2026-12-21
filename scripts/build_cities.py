@@ -102,11 +102,14 @@ for gr in C.crossings(long_ones, names):
             of[n] = best[1]
 print(inside, "records inside a place,", len(of) - inside, "long bridges reaching one")
 
-pop = {}
+pop, state_pop = {}, {}  # Census estimates for July 1, 2025
 FIPS_ST = {v: k for k, v in C.P.FIPS_TO_STATE.items()}
 for r in csv.DictReader(open(POP, encoding="latin-1")):
     if r["SUMLEV"] in ("162", "170", "172") and r["PLACE"] != "00000":
         pop[(r["STATE"].zfill(2), r["PLACE"])] = int(r["POPESTIMATE2025"])
+    elif r["SUMLEV"] == "040":
+        state_pop[C.P.FIPS_TO_STATE[r["STATE"].zfill(2)]] = int(r["POPESTIMATE2025"])
+json.dump(dict(sorted(state_pop.items())), open("data/meta/state-population.json", "w"), separators=(",", ":"))
 by = collections.defaultdict(list)
 for n, g in of.items():
     by[g].append(recs[n])

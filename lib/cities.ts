@@ -84,6 +84,19 @@ export const cityIndexed = (c: City) => c.total >= CITY_INDEX_MIN;
 
 let moves: { to: Record<string, Record<string, string>>; gone: Record<string, string[]> } | null = null;
 
+let placeOf: Record<string, string> | null = null;
+/** the city a bridge stands in, for pages built ahead of time (the map covers every record, 4 MB) */
+export function cityOf(id: string): City | null {
+  if (!placeOf) {
+    try {
+      placeOf = JSON.parse(readFileSync(join(process.cwd(), 'data', 'meta', 'city-of.json'), 'utf-8')) as Record<string, string>;
+    } catch {
+      placeOf = {};
+    }
+  }
+  return cityByFips(id.slice(0, 2), placeOf[id]);
+}
+
 /** where an address used before 2026-12-21 leads now: "houston-city" → /city/tx/houston, or the
  *  state's page when no bridge stands inside the place's limits */
 export function movedCity(state: string, slug: string): string | null {

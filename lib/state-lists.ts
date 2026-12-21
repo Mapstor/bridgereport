@@ -34,6 +34,15 @@ export interface Crossing {
   water: boolean;
   /** records end to end that add up to the length; 0 when one record covers it */
   sections: number;
+  /** set when maxSpanFt is the owner's or engineer's figure instead of the inventory's */
+  spanSource?: { filedFt: number | null; by: string; url: string };
+}
+
+export interface Register {
+  /** bridges on the National Register of Historic Places */
+  count: number;
+  eligible: number;
+  oldest: Crossing[];
 }
 
 export interface CountyRow {
@@ -49,7 +58,20 @@ export interface StateLists {
   longest: Crossing[];
   busiest: Crossing[];
   oldest: Crossing[];
+  /** by main span, longest first */
+  spans: Crossing[];
+  register: Register;
   counties: CountyRow[];
+}
+
+interface SpanFacts {
+  fixes: Record<string, { ft: number; by: string; url: string }>;
+  designs: Record<string, string>;
+  unfiled: { name: string; states: string[]; where: string; ft: number; year: number; design: string; lat: number; lon: number; why: string; url: string }[];
+}
+let facts: SpanFacts | null = null;
+export function spanFacts(): SpanFacts {
+  return (facts ??= JSON.parse(readFileSync(join(process.cwd(), 'data', 'curated', 'span-facts.json'), 'utf-8')) as SpanFacts);
 }
 
 const WATER = /\b(RIVER|RIV|RVR|RIVS?|RV|R|CREEK|CRK|CR|CK|BAYOU|BAY|LAKE|LK|CANAL|HARBOR|HBR|SOUND|INLET|CHANNEL|CHAN|STRAITS?|SLOUGH|PASS|ICWW|WATERWAY|SPILLWAY|SWAMP|FLOODWAY|FLDWAY|RESERVOIR|RESRVR|RES|RESV|NARROWS|KILL|LAGOON|HUDSON|MISSISSIPPI|DELAWARE|OCEAN|GULF|COVE|BASIN|POND|BRANCH|FORK|DAM|MARSH|WASH|ARROYO)\b/;
@@ -70,6 +92,8 @@ function crossing(r: Raw): Crossing {
   const road = text.road.replace(r[0].length > 1 ? / (north|south|east|west)bound\b/ : /$^/, '');
   const over = text.over;
   const county = getCountyName(ST, r[4]);
+  const f = spanFacts();
+  const fixed = r[0].map((i) => f.fixes[i]).find(Boolean);
   return {
     id: r[0][0],
     ids: r[0],
@@ -82,14 +106,15 @@ function crossing(r: Raw): Crossing {
     built: r[6].length > 1 ? `${r[6][0]}, ${r[6][r[6].length - 1]}` : String(r[6][0] ?? '—'),
     year: r[6][0] ?? null,
     lengthFt: r[7],
-    maxSpanFt: r[8],
+    maxSpanFt: fixed?.ft ?? r[8],
     adt: r[9],
     rating: r[10],
     lat: r[11],
     lon: r[12],
-    design: r[13],
+    design: r[0].map((i) => f.designs[i]).find(Boolean) ?? r[13],
     water: isWater(r),
     sections: r[14] ?? 0,
+    ...(fixed ? { spanSource: { filedFt: r[8], by: fixed.by, url: fixed.url } } : {}),
   };
 }
 
@@ -99,6 +124,15 @@ let nation: Crossing[] | null = null;
 export function nationalLongest(): Crossing[] {
   if (!nation) nation = (JSON.parse(readFileSync(join(process.cwd(), 'data', 'crossings.json'), 'utf-8')) as Raw[]).map(crossing);
   return nation;
+}
+
+let wide: Crossing[] | null = null;
+
+/** the 100 longest main spans in the country, longest first */
+export function nationalSpans(): Crossing[] {
+  if (!wide)
+    wide = (JSON.parse(readFileSync(join(process.cwd(), 'data', 'spans.json'), 'utf-8')) as Raw[]).map(crossing).sort((a, b) => (b.maxSpanFt ?? 0) - (a.maxSpanFt ?? 0));
+  return wide;
 }
 
 const cache = new Map<string, StateLists | null>();
@@ -113,6 +147,8 @@ export function stateLists(state: string): StateLists | null {
         longest: Raw[];
         busiest: Raw[];
         oldest: Raw[];
+        spans: Raw[];
+        register: { count: number; eligible: number; oldest: Raw[] };
         counties: [string, number, number, number, number | null][];
       };
       const row = crossing;
@@ -120,12 +156,22 @@ export function stateLists(state: string): StateLists | null {
         longest: j.longest.map(row),
         busiest: j.busiest.map(row),
         oldest: j.oldest.map(row),
+        spans: j.spans.map(row).sort((a, b) => (b.maxSpanFt ?? 0) - (a.maxSpanFt ?? 0)),
+        register: { count: j.register.count, eligible: j.register.eligible, oldest: j.register.oldest.map(row) },
         counties: j.counties.map(([fips, total, poor, poorPct, avgAdt]) => ({ fips, name: getCountyName(ST, fips) ?? `County ${fips}`, total, poor, poorPct, avgAdt })),
       };
     } catch {}
   }
   cache.set(ST, out);
   return out;
+}
+
+const STATES = 'AK AL AR AZ CA CO CT DC DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA PR RI SC SD TN TX UT VA VT WA WI WV WY'.split(' ');
+/** the lists of the 50 states, D.C. and Puerto Rico, in order of name */
+export function everyState(names: Record<string, string>): { st: string; name: string; lists: StateLists }[] {
+  return STATES.map((st) => ({ st, name: names[st], lists: stateLists(st) }))
+    .filter((x): x is { st: string; name: string; lists: StateLists } => !!x.lists && !!x.name)
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** "24.1 miles" from half a mile up, else "1,210 feet" */

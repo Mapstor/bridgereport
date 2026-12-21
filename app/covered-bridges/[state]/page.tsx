@@ -8,6 +8,9 @@ import {
 } from '@/lib/data';
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import { pageMeta } from '@/lib/page-meta';
+import { recordTitle } from '@/lib/record-rows';
+import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
@@ -49,53 +52,27 @@ export async function generateMetadata({
     };
   }
 
-  return {
-    title: { absolute: `Covered Bridges in ${stateName}: ${count} Timber Truss Bridges Mapped` },
-    description: `Map and list of the ${count} timber truss and arch bridges in ${stateName} in the federal highway inventory, the closest match it has to covered bridges, with year built and condition.`,
-    alternates: {
-      canonical: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
-    },
-    openGraph: {
-      title: `Covered Bridges in ${stateName}`,
-      description: `Explore ${count} covered bridges in ${stateName} with condition ratings and locations.`,
-      type: 'website',
-      url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
-      images: [
-        {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: `Covered Bridges in ${stateName} - BridgeReport.org`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `Covered Bridges in ${stateName}`,
-      description: `Explore ${count} covered bridges in ${stateName} with condition ratings and locations.`,
-      images: ['/og-image.png'],
-    },
-  };
+  const dated = bridges.filter((b) => b.yearBuilt).sort((x, y) => (x.yearBuilt ?? 0) - (y.yearBuilt ?? 0))[0];
+  return pageMeta({
+    title: `Covered Bridges in ${stateName}: ${count === 1 ? 'the One' : `All ${count}`} on Public Roads`,
+    description: `Map and list of the ${count === 1 ? 'covered bridge' : `${count} covered bridges`} on ${stateName}'s public roads, with names, year built and condition.${dated ? ` The oldest is the ${recordTitle(dated).replace(/^the /i, '')}, ${dated.yearBuilt}.` : ''}`,
+    url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
+  });
 }
 
 // JSON-LD
 function StateJsonLd({
   stateName,
-  stateAbbr,
   bridges,
 }: {
   stateName: string;
-  stateAbbr: string;
   bridges: Array<{ id: string; facilityCarried: string | null; featuresIntersected: string | null }>;
 }) {
-  const stateLower = stateAbbr.toLowerCase();
   const itemListElement = bridges.slice(0, 100).map((b, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    name: b.facilityCarried
-      ? (b.featuresIntersected ? `${b.facilityCarried} over ${b.featuresIntersected}` : b.facilityCarried)
-      : 'Covered Bridge',
-    url: `https://www.bridgereport.org/bridge/${stateLower}/${b.id}`,
+    name: recordTitle(b),
+    url: SITE + bridgePath(b.id),
   }));
 
   const structuredData = {
@@ -130,8 +107,8 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
     { label: 'Covered Bridges', href: '/covered-bridges' },
     { label: stateName },
   ];
-  const href = (id: string) => `/bridge/${st}/${encodeURIComponent(id)}`;
-  const name = (b: { facilityCarried: string | null; featuresIntersected: string | null }) => `${b.facilityCarried || 'Unnamed road'}${b.featuresIntersected ? ` over ${b.featuresIntersected}` : ''}`;
+  const href = bridgePath;
+  const name = recordTitle;
   const dated = bridges.filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
   const rows = dated.concat(bridges.filter((b) => !b.yearBuilt));
   const oldest = dated[0];
@@ -169,14 +146,14 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
   return (
     <>
       <BreadcrumbJsonLd items={breadcrumbs} />
-      <StateJsonLd stateName={stateName} stateAbbr={stateAbbr} bridges={rows} />
+      <StateJsonLd stateName={stateName} bridges={rows} />
 
       <PageHead
         crumbs={breadcrumbs}
         title={
           <>
-            {stateName} has {bridges.length} timber truss {bridges.length === 1 ? 'bridge' : 'and arch bridges'} in the highway inventory
-            {oldest ? `; the oldest dates from ${oldest.yearBuilt}` : ''}.
+            {stateName} has {bridges.length} covered {bridges.length === 1 ? 'bridge' : 'bridges'} on public roads
+            {oldest && bridges.length > 1 ? `; the oldest dates from ${oldest.yearBuilt}` : ''}.
           </>
         }
         lede={

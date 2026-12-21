@@ -132,14 +132,24 @@ export interface RankingsMeta {
   traffic_dropped: number;
   historic_total: number;
   historic_dropped: number;
+  /** records whose daily count no road that wide can carry */
+  traffic_implausible: string[];
   oldest_dropped: number;
   oldest_dropped_by_material: Record<string, number>;
-  year_1849: number;
-  year_1850: number;
-  year_1851: number;
+  /** bridges filed for a few years around the round ones */
+  year_counts: Record<string, number>;
+  /** round years left out of the oldest list */
+  oldest_round: number;
 }
 export function getRankingsMeta(): RankingsMeta | null {
   return readJson<RankingsMeta>(dataPath('rankings', 'rankings_meta.json'));
+}
+
+let implausible: Set<string> | null = null;
+/** false for placeholder counts and those above what the bridge's lanes can carry */
+export function adtHolds(b: { id: string; adt?: number | null }): boolean {
+  implausible ??= new Set(getRankingsMeta()?.traffic_implausible ?? []);
+  return !!b.adt && b.adt < 999999 && !implausible.has(b.id);
 }
 
 /** Get bridge rankings */
@@ -323,4 +333,10 @@ export function getAllCoveredBridges(): {
 } {
   const data = loadCoveredBridgesData();
   return data || { total: 0, byState: [], bridges: [] };
+}
+
+let names_: Record<string, string> | null = null;
+/** every state and territory in the inventory by its two letters, with "Washington, D.C." for DC */
+export function stateNameMap(): Record<string, string> {
+  return (names_ ??= Object.fromEntries(getAllStateAbbrs().map((st) => [st, st === 'DC' ? 'Washington, D.C.' : getStateName(st) ?? st])));
 }

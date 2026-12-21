@@ -1,257 +1,259 @@
-import fs from 'fs';
-import path from 'path';
-import dynamicImport from 'next/dynamic';
-import Link from '@/components/Link';
 import type { Metadata } from 'next';
-import { getBridgeRanking, formatNumber } from '@/lib/data';
+import { getNational, stateNameMap, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
+import { pageMeta } from '@/lib/page-meta';
+import { nationalSpans, spanFacts, everyState, type Crossing } from '@/lib/state-lists';
+import { SITE, bridgePath } from '@/lib/urls';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import BridgeElevation from '@/components/look/BridgeElevation';
 import ToScaleRows, { type ScaleRow } from '@/components/look/ToScaleRows';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
-import StateBars from '@/components/look/StateBars';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
-import { LineBars } from '@/components/look/Ratings';
+import EveryState from '@/components/look/EveryState';
+import Questions from '@/components/look/Questions';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
-import type { RankingBridge } from '@/types';
 
-const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
-  loading: () => <div className="h-96 animate-pulse bg-[#f5f7f9]" />,
-});
+const url = `${SITE}/longest-span-bridges`;
+const title = 'Longest Suspension Bridges in the US & 100 Longest Spans';
+const description =
+  'The longest suspension bridge in the US is the Verrazzano-Narrows, 4,260 feet between towers. The 100 longest spans by type, to scale, and the longest in each state.';
 
-const URL = 'https://www.bridgereport.org/longest-span-bridges';
+export const metadata: Metadata = pageMeta({ title, description, url });
 
-const COUNT = getBridgeRanking('longest_span').length;
-
-export const metadata: Metadata = {
-  title: { absolute: `Longest Span Bridges in the US: ${COUNT} Ranked and Drawn to Scale` },
-  description: `The Verrazzano-Narrows Bridge spans 4,224 feet between its towers. See the ${COUNT} longest US bridge spans ranked, drawn to one scale and mapped, from federal inspection data.`,
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'Longest Span Bridges in the US, Drawn to Scale',
-    description: `The ${COUNT} longest main spans on US highway bridges, ranked and mapped from the National Bridge Inventory.`,
-    type: 'website',
-    url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Longest span bridges in the US - BridgeReport.org' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Longest Span Bridges in the US, Drawn to Scale',
-    description: `The ${COUNT} longest main spans on US highway bridges, ranked and mapped from the National Bridge Inventory.`,
-    images: ['/og-image.png'],
-  },
+const KIND: Record<string, string> = {
+  Suspension: 'Suspension',
+  'Cable-Stayed': 'Cable-stayed',
+  'Arch - Deck': 'Arch',
+  'Arch - Thru': 'Arch',
+  'Truss - Deck': 'Truss',
+  'Truss - Thru': 'Truss',
+  'Movable - Lift': 'Lift bridge',
+  'Movable - Bascule': 'Drawbridge',
+  'Movable - Swing': 'Swing bridge',
 };
+const kind = (d: string) => KIND[d] ?? 'Girder';
+const ft = (n: number) => `${formatNumber(Math.round(n))} ft`;
 
-interface Crossing {
-  name: string;
-  ids: string[];
-  place: string;
-  water?: boolean;
-  caution?: string;
+interface Span {
+  key: string;
+  title: string;
+  under: string;
+  href: string;
+  states: string[];
+  span: number;
+  kind: string;
+  built: string;
+  length: number | null;
+  lat: number | null;
+  lon: number | null;
+  b?: Crossing;
+  why?: string;
 }
 
-const href = (b: RankingBridge) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
-
 export default function LongestSpanBridgesPage() {
-  const bridges = getBridgeRanking('longest_span');
-  const byId = new Map(bridges.map((b) => [b.id, b]));
-  const curated: Crossing[] = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'curated', 'longest-spans.json'), 'utf-8')).crossings;
+  const names = stateNameMap();
+  const facts = spanFacts();
+  const filed: Span[] = nationalSpans().map((b) => ({
+    key: b.id,
+    title: b.title,
+    under: b.named && b.over ? `${b.road} over ${b.over}` : '',
+    href: bridgePath(b.id),
+    states: [...new Set(b.ids.map((i) => i.slice(0, 2)))],
+    span: b.maxSpanFt ?? 0,
+    kind: kind(b.design),
+    built: b.built,
+    length: b.lengthFt,
+    lat: b.lat,
+    lon: b.lon,
+    b,
+  }));
+  const added: Span[] = facts.unfiled.map((u) => ({
+    key: u.name,
+    title: u.name,
+    under: u.where,
+    href: u.url,
+    states: u.states,
+    span: u.ft,
+    kind: kind(u.design),
+    built: String(u.year),
+    length: null,
+    lat: u.lat,
+    lon: u.lon,
+    why: u.why,
+  }));
+  const all = [...filed, ...added].sort((a, b) => b.span - a.span);
+  const inState = (x: Span) => x.states.map((st) => names[st]).join('–');
+  const [top, second, third] = all;
+  const of = (k: string) => all.filter((x) => x.kind === k);
+  const kinds: [string, string, number][] = [
+    ['Suspension', 'Longest suspension bridges', 10],
+    ['Cable-stayed', 'Longest cable-stayed bridges', 10],
+    ['Arch', 'Longest arch bridges', 8],
+    ['Truss', 'Longest truss bridges', 8],
+  ];
+  const [stayed, stayedUs] = [of('Cable-stayed')[0], of('Cable-stayed').filter((x) => x.states[0] !== 'MI')[0]];
+  const over1000 = all.filter((x) => x.span >= 1000).length;
+  const last = filed.reduce((a, b) => (b.span < a.span ? b : a));
+  const oldest = filed.reduce((a, b) => ((b.b?.year ?? 9999) < (a.b?.year ?? 9999) ? b : a));
+  const designs = (getNational()?.designTypes ?? {}) as Record<string, number>;
 
-  const crossings = curated
-    .map((c) => {
-      const recs = c.ids.map((id) => byId.get(id)).filter((b): b is RankingBridge => !!b && !!b.maxSpanFt);
-      if (!recs.length) return null;
-      const rep = recs.reduce((a, b) => ((b.maxSpanFt ?? 0) > (a.maxSpanFt ?? 0) ? b : a));
-      const years = [...new Set(recs.map((b) => b.yearBuilt).filter(Boolean))].sort();
-      return { ...c, rep, recs, span: rep.maxSpanFt ?? 0, length: rep.lengthFt ?? 0, years: years.join(', ') };
-    })
-    .filter((c): c is NonNullable<typeof c> => !!c);
-  const top = crossings[0];
-  const second = crossings[1];
-  const highlight = new Set(crossings.flatMap((c) => c.ids));
-
-  const N = bridges.length;
-  const minSpan = Math.round(bridges[N - 1]?.maxSpanFt ?? 0);
-  const over1000 = bridges.filter((b) => (b.maxSpanFt ?? 0) >= 1000).length;
-  const designs = Object.entries(
-    bridges.reduce<Record<string, number>>((acc, b) => {
-      const k = b.designTypeName || 'Not recorded';
-      acc[k] = (acc[k] ?? 0) + 1;
-      return acc;
-    }, {})
-  ).sort((a, b) => b[1] - a[1]);
-  const suspension = designs.find(([k]) => k === 'Suspension')?.[1] ?? 0;
-  const stateName: Record<string, string> = {};
-  for (const b of bridges) stateName[b.state] = b.stateName;
-  const stateCounts = Object.entries(bridges.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]);
-  const poor = bridges.filter((b) => b.conditionCategory === 'poor').length;
-  const oldestTen = crossings.reduce((a, c) => (Number(c.years.split(', ')[0]) < Number(a.years.split(', ')[0]) ? c : a));
+  const rows: ScaleRow[] = all.slice(0, 10).map((x, i) => ({
+    rank: i + 1,
+    name: x.title,
+    state: inState(x),
+    miles: x.span / 5280,
+    feet: x.span,
+    href: x.href,
+    note: x.kind.toLowerCase(),
+  }));
 
   const usMap = getUsMap();
-  const off = new Set(['AK', 'HI', 'PR', 'GU', 'VI']);
-  const mapped = bridges.map((b, i) => ({ b, rank: i + 1 })).filter(({ b }) => b.lat != null && b.lon != null && !off.has(b.state));
-  const dots: MapDot[] = mapped
-    .map(({ b, rank }) => {
-      const [x, y] = usMap.project(b.lon as number, b.lat as number);
-      const span = b.maxSpanFt ?? 0;
-      return {
-        key: b.id,
-        href: href(b),
-        title: `${b.facilityCarried} over ${b.featuresIntersected}, ${b.stateName}: ${formatNumber(Math.round(span))}-ft main span`,
-        x,
-        y,
-        r: 1.4 + Math.sqrt(span / 1000) * 3.2,
-        highlight: highlight.has(b.id),
-        enter: ((N - rank) / N) * 70,
-      };
+  const dots: MapDot[] = all
+    .map((x, i) => ({ x, i }))
+    .filter(({ x }) => x.lat != null && x.lon != null)
+    .map(({ x, i }) => {
+      const [px, py] = usMap.project(x.lon as number, x.lat as number);
+      return { key: x.key, href: x.href, title: `${x.title}, ${inState(x)}: ${ft(x.span)} span`, x: px, y: py, r: 1.8 + Math.sqrt(x.span / 1000) * 3.2, highlight: i < 10, enter: ((all.length - i) / all.length) * 60 };
     })
     .reverse();
-  const [lx, ly] = top.rep.lat != null && top.rep.lon != null ? usMap.project(top.rep.lon, top.rep.lat) : [0, 0];
+  const [lx, ly] = usMap.project(top.lon as number, top.lat as number);
 
-  const rows: ScaleRow[] = crossings.map((c, i) => ({
-    rank: i + 1,
-    name: c.name,
-    state: c.place,
-    miles: c.span / 5280,
-    feet: c.span,
-    href: href(c.rep),
-    note: c.caution ? 'span as filed, see note' : undefined,
-  }));
-  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Longest Span Bridges' }];
-  const cond = (b: RankingBridge) => (b.conditionCategory ? b.conditionCategory[0].toUpperCase() + b.conditionCategory.slice(1) : '—');
+  const perState = everyState(names).filter((x) => x.lists.spans[0]);
+  const crumbs = [{ label: 'Home', href: '/' }, { label: 'Longest spans' }];
+  const fixes = all.filter((x) => x.b?.spanSource);
+
+  const faq: [string, string][] = [
+    [
+      'What is the longest suspension bridge in the United States?',
+      `The Verrazzano-Narrows Bridge in New York City, with ${formatNumber(top.span)} feet between its towers. The Golden Gate Bridge is ${Math.round(top.span - second.span)} feet shorter at ${formatNumber(Math.round(second.span))} feet, and Michigan's Mackinac Bridge is third at ${formatNumber(Math.round(third.span))}.`,
+    ],
+    [
+      'What is the longest cable-stayed bridge in the United States?',
+      `The ${stayed.title} between Detroit and Windsor, Ontario, opened on July 27, 2026, with a main span of ${formatNumber(stayed.span)} feet. The longest entirely inside the country is the ${stayedUs.title} in Corpus Christi, Texas, at ${formatNumber(stayedUs.span)} feet, opened in June 2025.`,
+    ],
+    ['What is the longest arch bridge in the United States?', `The ${of('Arch')[0].title} in West Virginia: its steel arch spans ${formatNumber(of('Arch')[0].span)} feet. The ${of('Arch')[1].title} between New Jersey and Staten Island is next at ${formatNumber(of('Arch')[1].span)} feet.`],
+    ['What is the longest truss bridge in the United States?', `The ${of('Truss')[0].title} over the Delaware River between New Jersey and Pennsylvania, a cantilever truss with a main span of ${formatNumber(Math.round(of('Truss')[0].span))} feet.`],
+    ['How many suspension bridges are there in the United States?', `The 2025 National Bridge Inventory holds ${designs['Suspension'] ?? 96} suspension bridge records and ${designs['Cable-Stayed'] ?? 70} cable-stayed ones, out of ${formatNumber(getNational()?.total ?? 624193)}. Twin bridges and bridges between two states are filed more than once, and footbridges are not in it.`],
+    ['Is the bridge with the longest span also the longest bridge?', "No. The longest bridge from end to end is Louisiana's Lake Pontchartrain Causeway, 24.1 miles on spans of 56 feet. A span is the distance between two supports; a suspension bridge reaches farthest because cables hold the deck from above."],
+  ];
 
   return (
     <>
       <RankingJsonLd
-        headline="Longest Span Bridges in the United States"
-        description={`The ${N} US highway bridges with the longest main spans, from the National Bridge Inventory.`}
-        canonicalUrl={URL}
-        items={bridges}
-        listName="Longest Span Bridges in the United States"
-        measured={['Length of maximum span', 'Structure length', 'Year built', 'Design', 'Location']}
-        listDescription={`Top ${N} US highway bridges by maximum span length`}
+        headline="Longest suspension bridges and longest bridge spans in the United States"
+        description={description}
+        canonicalUrl={url}
+        items={filed.map((x) => ({ id: x.key, title: x.title }))}
+        listName="The 100 longest bridge spans in the United States"
+        measured={['Main span length', 'Structure length', 'Year built', 'Design', 'Location']}
+        listDescription="The 100 US highway bridges with the longest main spans in the 2025 National Bridge Inventory, each crossing once"
         itemListOrder="Descending"
-        breadcrumbItems={breadcrumbItems}
+        breadcrumbItems={crumbs}
+        faq={faq}
       />
 
       <PageHead
-        crumbs={breadcrumbItems}
+        crumbs={crumbs}
         title={
           <>
-            The longest bridge span in the United States belongs to the {top.name}: {formatNumber(Math.round(top.span))}&nbsp;feet between its towers.
+            The longest suspension bridge in the United States is the {top.title}: {formatNumber(top.span)}&nbsp;feet between its towers.
           </>
         }
         lede={
           <p className="m-0">
-            A main span is the longest stretch of deck between two supports. The {second.name} follows at {formatNumber(Math.round(second.span))} feet. The
-            {N} longest main spans in the federal bridge inventory are all {formatNumber(minSpan)} feet or more.
+            The {second.title} follows at {formatNumber(Math.round(second.span))} feet and the {third.title} at {formatNumber(Math.round(third.span))}. No other kind of bridge
+            in the country reaches as far. Below are the 100 longest spans, suspension, cable-stayed, arch and truss, and the longest in every state.
           </p>
         }
       >
-        <BridgeElevation
-          lengthFt={top.length}
-          maxSpanFt={top.span}
-          design={top.rep.designTypeName}
-          feature={top.rep.featuresIntersected}
-          water={top.water}
-          name={top.name}
-          measure="span"
-        />
+        <BridgeElevation lengthFt={top.length ?? 0} maxSpanFt={top.span} design="Suspension" feature={top.b?.over ?? ''} water name={top.title} measure="span" />
       </PageHead>
 
-      <Band
-        title="The ten longest spans, drawn to one scale"
-        lede={<p className="m-0">Twin bridges, double decks and crossings filed by two states appear once, at their longest span.</p>}
-      >
+      <Band title="The ten longest spans, drawn to one scale" lede={<p className="m-0">Twin bridges, double decks and bridges filed by two states count once.</p>}>
         <ToScaleRows rows={rows} feetOnly />
-        {crossings
-          .filter((c) => c.caution)
-          .map((c) => (
-            <p key={c.name} className="m-0 text-[15px] text-ink-2">
-              {c.name}: {c.caution}
-            </p>
+      </Band>
+
+      <Band title="The longest of each kind">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-9 md:grid-cols-2">
+          {kinds.map(([k, h, n]) => (
+            <div key={k} className="flex flex-col gap-2.5">
+              <h3 className="m-0 font-cond text-[26px] font-bold">{h}</h3>
+              <ol className="m-0 list-none border-t border-ink p-0">
+                {of(k)
+                  .slice(0, n)
+                  .map((x, i) => (
+                    <li key={x.key} className="flex items-baseline gap-3 border-b border-rule py-2 text-[17px]">
+                      <span className="w-6 flex-none text-ink-3">{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <a href={x.href} className="font-semibold underline decoration-1 underline-offset-2 hover:text-pencil">
+                          {x.title}
+                        </a>{' '}
+                        <span className="text-ink-3">{inState(x)}</span>
+                      </span>
+                      <span className="flex-none tabular-nums">{ft(x.span)}</span>
+                    </li>
+                  ))}
+              </ol>
+            </div>
           ))}
+        </div>
       </Band>
 
       <section className="border-t-2 border-ink">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 pb-2 pt-10">
           <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">Where the long spans are</h2>
-          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">
-            Each dot is one of the {N} records, sized by main span; select one to open it. Red dots are the ten crossings above.
-          </p>
+          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">Every dot is a bridge below, sized by its main span. Red dots are the ten longest.</p>
         </div>
-        <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pt-2`}>
+        <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pb-9 pt-2`}>
           <DotMap
             width={usMap.width}
             height={usMap.height}
             statesPath={usMap.statesPath}
             dots={dots}
-            label={top.rep.lat != null ? { x: lx, y: ly, line1: top.name.replace(/ Bridge$/, ''), line2: `${formatNumber(Math.round(top.span))} ft span` } : undefined}
-            ariaLabel={`Map of the contiguous United States with ${dots.length} long-span bridges as dots, clustered around New York, San Francisco Bay and the Great Lakes`}
+            label={{ x: lx, y: ly, line1: 'Verrazzano-Narrows', line2: `${formatNumber(top.span)} ft span` }}
+            ariaLabel={`Map of the contiguous United States with ${dots.length} long-span bridges as dots, most of them in New York Harbor, along the Ohio and Mississippi rivers and around San Francisco Bay`}
           />
-          <figcaption className="pb-2 pt-2.5 text-[15px] text-ink-2">{N - dots.length} records outside the contiguous states are not drawn.</figcaption>
         </figure>
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-10 px-6 pb-11 pt-7 md:grid-cols-2">
-          <div className="flex flex-col gap-3.5">
-            <h3 className="m-0 font-cond text-[28px] font-bold">What carries them</h3>
-            <LineBars rows={designs.slice(0, 7).map(([k, v]) => ({ label: k, value: v, red: k === 'Suspension' }))} />
-          </div>
-          <div className="flex flex-col gap-3.5">
-            <h3 className="m-0 font-cond text-[28px] font-bold">Which states hold them</h3>
-            <StateBars bars={stateCounts.slice(0, 6).map(([st, count]) => ({ name: stateName[st], href: `/state/${st.toLowerCase()}`, count, highlight: st === top.rep.state }))} />
-          </div>
-        </div>
       </section>
 
-      <Band panel title="General notes">
-        <Notes
-          items={[
-            <>
-              <Fig>{over1000}</Fig> records have a main span of 1,000 feet or more.
-            </>,
-            <>
-              <Fig>{suspension}</Fig> of the {N} are suspension bridges, more than any other design.
-            </>,
-            <>
-              The oldest of the ten is the {oldestTen.name}, built in <Fig>{oldestTen.years.split(', ')[0]}</Fig>.
-            </>,
-            <>
-              <Fig>{poor}</Fig> of the {N} were rated poor at their last inspection.
-            </>,
-          ]}
-        />
-      </Band>
-
-      <Band title="Schedule of the ten">
+      <Band
+        id="list"
+        title="The 100 longest bridge spans in the US"
+        lede={<p className="m-0">Main span is the longest distance between two supports. Figures are the 2025 National Bridge Inventory&apos;s unless a second figure shows what was filed. Three bridges the inventory does not hold are added from their sources.</p>}
+      >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 860 }}>
+          <table className={`${s.table} ${s.schedule}`} style={{ minWidth: 860 }}>
             <thead>
               <tr>
-                <th scope="col" style={{ width: '5%' }}>No.</th>
-                <th scope="col" style={{ width: '30%' }}>Crossing</th>
-                <th scope="col" style={{ width: '13%', textAlign: 'right' }}>Main span</th>
-                <th scope="col" style={{ width: '13%', textAlign: 'right' }}>Total length</th>
-                <th scope="col" style={{ width: '14%' }}>Design</th>
-                <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Built</th>
-                <th scope="col" style={{ width: '13%' }}>Condition</th>
+                <th scope="col" style={{ width: '4%' }}>No.</th>
+                <th scope="col">Bridge</th>
+                <th scope="col" className={s.r} style={{ width: '12%' }}>Main span</th>
+                <th scope="col" style={{ width: '12%' }}>Kind</th>
+                <th scope="col" style={{ width: '16%' }}>State</th>
+                <th scope="col" className={s.r} style={{ width: '11%' }}>Total length</th>
+                <th scope="col" className={s.r} style={{ width: '9%' }}>Built</th>
+                <th scope="col" className={s.r} style={{ width: '8%' }}>Lowest rating</th>
               </tr>
             </thead>
             <tbody>
-              {crossings.map((c, i) => (
-                <tr key={c.name}>
+              {all.map((x, i) => (
+                <tr key={x.key}>
                   <td>{i + 1}</td>
-                  <th scope="row" style={{ fontWeight: 600 }}>
-                    <Link href={href(c.rep)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                      {c.name}
-                    </Link>
-                    <span className="block text-[14px] font-normal text-ink-3">{c.place}</span>
+                  <th scope="row">
+                    <a href={x.href}>{x.title}</a>
+                    {x.under && <span className={s.under}>{x.under}</span>}
                   </th>
-                  <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatNumber(Math.round(c.span))} ft</td>
-                  <td style={{ textAlign: 'right' }}>{formatNumber(Math.round(c.length))} ft</td>
-                  <td>{c.rep.designTypeName}</td>
-                  <td style={{ textAlign: 'right' }}>{c.years || '—'}</td>
-                  <td style={c.rep.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>{cond(c.rep)}</td>
+                  <td className={s.r}>
+                    {ft(x.span)}
+                    {x.b?.spanSource?.filedFt && <span className={s.under}>filed {ft(x.b.spanSource.filedFt)}</span>}
+                    {x.why && <span className={s.under}>not in inventory</span>}
+                  </td>
+                  <td>{x.kind}</td>
+                  <td>{inState(x)}</td>
+                  <td className={s.r}>{x.length ? ft(x.length) : '—'}</td>
+                  <td className={s.r}>{x.built}</td>
+                  <td className={x.b?.rating != null && x.b.rating <= 4 ? `${s.r} ${s.bad}` : s.r}>{x.b?.rating ?? '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -259,31 +261,68 @@ export default function LongestSpanBridgesPage() {
         </div>
       </Band>
 
-      <Band title={`All ${N} records`} lede={<p className="m-0">Every bridge in the list, longest main span first, as filed. Search by road, crossing, place or state.</p>}>
-        <RankingTable bridges={bridges} valueColumn="maxSpanFt" valueLabel="Main span" formatType="feet" sortAscending={false} showDescription={true} descriptionType="span" />
+      <Band id="by-state" title="The longest bridge span in every state" lede={<p className="m-0">A bridge between two states appears in both.</p>}>
+        <EveryState
+          bridge="Longest span"
+          value="Main span"
+          extra="Kind"
+          rows={perState.map((x) => {
+            const own = x.lists.spans[0];
+            const u = facts.unfiled.filter((v) => v.states.includes(x.st) && v.ft > (own.maxSpanFt ?? 0)).sort((a, b) => b.ft - a.ft)[0];
+            return u
+              ? { name: x.name, href: `/state/${x.st.toLowerCase()}`, id: u.url, title: u.name, under: u.where, value: ft(u.ft), extra: kind(u.design) }
+              : { name: x.name, href: `/state/${x.st.toLowerCase()}`, id: own.id, title: own.title, value: ft(own.maxSpanFt ?? 0), extra: kind(own.design) };
+          })}
+        />
       </Band>
 
-      <Band title="How the inventory measures a span">
-        <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
-          <p className="m-0">
-            The figure here is the inventory&apos;s maximum span length: the longest distance between two supports, such as piers or towers.
-            Total length is a different measure; see <TextLink href="/longest-bridges">the longest bridges</TextLink> for that. A causeway can
-            run for miles on short spans, while a suspension bridge reaches thousands of feet between towers on a shorter deck.
-          </p>
-          <p className="m-0">
-            Some crossings appear more than once. The George Washington Bridge is filed by New Jersey and New York, one record per deck, and the
-            records do not give the same span. The table of all records keeps each one as filed; the drawing and the ten above take the longest.
-          </p>
-          <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
-            <TextLink href="/longest-bridges">Longest bridges</TextLink>
-            <TextLink href="/most-trafficked-bridges">Most trafficked bridges</TextLink>
-            <TextLink href="/historic-bridges">Historic bridges</TextLink>
-            <TextLink href="/rankings">State rankings</TextLink>
-          </p>
-        </div>
+      <Band panel title="General notes">
+        <Notes
+          items={[
+            <>
+              <Fig>{over1000}</Fig> bridges here have a main span of 1,000 feet or more. The shortest of the 100 filed spans is {ft(last.span)}.
+            </>,
+            <>
+              The oldest is the <TextLink href={oldest.href}>{oldest.title}</TextLink>, built in <Fig>{oldest.b?.year}</Fig>.
+            </>,
+            <>
+              Five filed spans are replaced by the owner&apos;s or engineers&apos; figure:{' '}
+              {fixes.map((x, i) => (
+                <span key={x.key}>
+                  {i ? '; ' : ''}
+                  {x.title}, <TextLink href={x.b!.spanSource!.url}>{x.b!.spanSource!.by.replace(/^the /, '')}</TextLink>
+                </span>
+              ))}
+              .
+            </>,
+            <>
+              Added from other sources:{' '}
+              {facts.unfiled.map((u, i) => (
+                <span key={u.name}>
+                  {i ? '; ' : ''}
+                  the <TextLink href={u.url}>{u.name}</TextLink>, {u.why}
+                </span>
+              ))}
+              .
+            </>,
+            <>
+              Left out: spans a bridge&apos;s own design cannot reach, such as Washington&apos;s floating bridges, filed as one span from shore to shore, and Montana&apos;s Koocanusa Bridge, a truss filed with a
+              2,382-foot span on a 2,437-foot deck.
+            </>,
+          ]}
+        />
       </Band>
 
-      <TitleBlock drawing="Longest bridge spans in the U.S." sheet={N} />
+      <Questions title="Questions about long-span bridges" faq={faq}>
+        <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          <TextLink href="/longest-bridges">Longest bridges, end to end</TextLink>
+          <TextLink href="/most-trafficked-bridges">Busiest bridges</TextLink>
+          <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
+          <TextLink href="/rankings">Bridges by state</TextLink>
+        </p>
+      </Questions>
+
+      <TitleBlock drawing="Longest bridge spans in the U.S." sheet={all.length} />
       <DataSourceFooter />
     </>
   );

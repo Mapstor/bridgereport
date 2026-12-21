@@ -1,0 +1,78 @@
+{
+ "note": "Main spans on /longest-span-bridges that differ from the inventory, with the source of each figure, a design the inventory files wrong, and long spans the 2025 inventory does not hold. Feet.",
+ "fixes": {
+  "NY-000000005521218": {
+   "ft": 4260,
+   "by": "MTA Bridges and Tunnels",
+   "url": "https://www.mta.info/bridges-and-tunnels/about/verrazzano-narrows-bridge"
+  },
+  "WV-00000000010A214": {
+   "ft": 1700,
+   "by": "the National Park Service",
+   "url": "https://www.nps.gov/places/new-river-gorge-bridge.htm"
+  },
+  "KY-056B00543N": {
+   "ft": 1200,
+   "by": "Engineering News-Record",
+   "url": "https://www.enr.com/articles/5637-dynamic-duo-ohio-river-bridges-rise-in-and-around-louisville"
+  },
+  "SC-000000000009824": {
+   "ft": 1546,
+   "by": "its engineers in Modern Steel Construction",
+   "url": "https://www.aisc.org/globalassets/modern-steel/archives/2005/11/2005v11_ravanel.pdf"
+  },
+  "NJ-3823040": {
+   "ft": 1652,
+   "by": "the West Virginia Division of Highways",
+   "url": "https://transportation.wv.gov/highways/bridge_facts/Modern-Bridges/Pages/NewRiver.aspx"
+  }
+ },
+ "designs": {
+  "TX-121020038912090": "Cable-Stayed",
+  "UT-0C 372": "Suspension"
+ },
+ "unfiled": [
+  {
+   "name": "Gordie Howe International Bridge",
+   "states": [
+    "MI"
+   ],
+   "where": "Detroit–Windsor, Ontario",
+   "ft": 2798,
+   "year": 2026,
+   "design": "Cable-Stayed",
+   "lat": 42.2886,
+   "lon": -83.0986,
+   "why": "opened to traffic on July 27, 2026, after this inventory was filed",
+   "url": "https://www.enr.com/articles/63375-44b-gordie-howe-bridge-opens-ending-political-standoff-over-border-crossing"
+  },
+  {
+   "name": "Ambassador Bridge",
+   "states": [
+    "MI"
+   ],
+   "where": "Detroit–Windsor, Ontario",
+   "ft": 1850,
+   "year": 1929,
+   "design": "Suspension",
+   "lat": 42.3117,
+   "lon": -83.0742,
+   "why": "privately owned and not in the inventory",
+   "url": "https://detroithistorical.org/learn/encyclopedia-of-detroit/ambassador-bridge"
+  },
+  {
+   "name": "Harbor Bridge",
+   "states": [
+    "TX"
+   ],
+   "where": "Corpus Christi",
+   "ft": 1661,
+   "year": 2025,
+   "design": "Cable-Stayed",
+   "lat": 27.8158,
+   "lon": -97.4056,
+   "why": "opened on June 28, 2025, after this inventory was filed",
+   "url": "https://www.txdot.gov/about/newsroom/stories/2025/txdot-celebrates-new-harbor-bridge.html"
+  }
+ ]
+}
