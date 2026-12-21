@@ -151,7 +151,7 @@ export default function Home() {
             </figcaption>
           </figure>
         )}
-        <ConditionSplit good={national.good} fair={national.fair} poor={national.poor} />
+        <ConditionSplit good={national.good} fair={national.fair} poor={national.poor} poorHref="/worst-condition-bridges" />
       </PageHead>
 
       <Band title="Look up a bridge">

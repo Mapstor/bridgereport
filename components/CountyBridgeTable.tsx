@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import ConditionBadge from './ConditionBadge';
 import { formatNumber } from '@/lib/format';
 import type { BridgeSlim, ConditionCategory } from '@/types';
@@ -43,6 +44,7 @@ export default function CountyBridgeTable({
   const [sortField, setSortField] = useState<SortField>(defaultSort);
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [allBridges, setAllBridges] = useState<BridgeSlim[] | null>(null);
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState(false);
 
@@ -162,7 +164,18 @@ export default function CountyBridgeTable({
         </thead>
         <tbody className="divide-y divide-rule">
           {visibleBridges.map((bridge) => (
-            <tr key={bridge.id} className="hover:bg-[#f5f7f9]">
+            <tr
+              key={bridge.id}
+              className={(bridge as BridgeSlim & { hasPage?: boolean }).hasPage === false ? undefined : 'cursor-pointer hover:bg-[#f5f7f9]'}
+              onClick={
+                (bridge as BridgeSlim & { hasPage?: boolean }).hasPage === false
+                  ? undefined
+                  : (e) => {
+                      if ((e.target as HTMLElement).closest('a')) return;
+                      router.push(`/bridge/${state.toLowerCase()}/${encodeURIComponent(bridge.id)}`);
+                    }
+              }
+            >
               <td className="px-4 py-3">
                 {(bridge as BridgeSlim & { hasPage?: boolean }).hasPage === false ? (
                   <div>

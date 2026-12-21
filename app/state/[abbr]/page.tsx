@@ -6,6 +6,7 @@ import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import StateBridgeExplorer from '@/components/StateBridgeExplorer';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
+import MapJump from '@/components/look/MapJump';
 import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
 import { RatingRuler, ConditionSplit, LineBars } from '@/components/look/Ratings';
@@ -231,12 +232,14 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         </div>
         {map && (
           <figure className="m-0 flex flex-col gap-3">
-            <InkMap
-              map={map}
-              priority
-              marks={marks}
-              alt={`Map of ${name} with each of its ${formatNumber(map.mapped)} mapped highway bridges as a dot; the ${formatNumber(map.poor)} rated poor are red.`}
-            />
+            <MapJump to="find">
+              <InkMap
+                map={map}
+                priority
+                marks={marks}
+                alt={`Map of ${name} with each of its ${formatNumber(map.mapped)} mapped highway bridges as a dot; the ${formatNumber(map.poor)} rated poor are red.`}
+              />
+            </MapJump>
             <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-ink-2">
               <span className="flex items-center gap-2">
                 <svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="#17212b" fillOpacity=".5" /></svg>Good or fair
@@ -249,6 +252,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
                   <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#c62828" stroke="#fff" strokeWidth="1.5" /></svg>The {marks.length} lowest-rated
                 </span>
               )}
+              <a href="#find" className="underline decoration-1 underline-offset-2 hover:text-pencil">Search these bridges on a map</a>
               <span>
                 {formatNumber(map.mapped)} of {formatNumber(state.total)} bridges mapped
                 {state.total > map.mapped ? `; ${formatNumber(state.total - map.mapped)} ${state.total - map.mapped === 1 ? 'has' : 'have'} no usable coordinates in the inventory` : ''}.
@@ -256,7 +260,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
             </figcaption>
           </figure>
         )}
-        <ConditionSplit good={state.good} fair={state.fair} poor={state.poor} />
+        <ConditionSplit good={state.good} fair={state.fair} poor={state.poor} poorHref={`/worst-bridges/${abbr.toLowerCase()}`} />
       </PageHead>
 
       {worst.length > 0 && (
@@ -343,7 +347,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         </Band>
       )}
 
-      <Band title={`Find a bridge in ${name}`} lede={<p className="m-0">Search by road, crossing or place, or pan the map. Select a bridge to open its inspection record.</p>}>
+      <Band id="find" title={`Find a bridge in ${name}`} lede={<p className="m-0">Search by road, crossing or place, or pan the map. Select a bridge to open its inspection record.</p>}>
         <StateBridgeExplorer stateAbbr={state.state} stateName={name} />
       </Band>
 
