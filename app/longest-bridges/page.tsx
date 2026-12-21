@@ -22,14 +22,17 @@ const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
 const MI = 5280;
 const URL = 'https://www.bridgereport.org/longest-bridges';
 
+// count from the data, so the title follows the list after each NBI refresh
+const N_LONGEST = getBridgeRanking('longest_bridges').length;
+
 export const metadata: Metadata = {
-  title: { absolute: 'Longest Bridges in the US: 495 Ranked and Drawn to Scale' },
+  title: { absolute: `Longest Bridges in the US: ${N_LONGEST} Ranked and Drawn to Scale` },
   description:
-    'The Lake Pontchartrain Causeway runs 24.1 miles. See the 495 longest US highway bridges ranked, drawn to one scale and mapped, from federal inspection data.',
+    `The Lake Pontchartrain Causeway runs 24.1 miles. See the ${N_LONGEST} longest US highway bridges ranked, drawn to one scale and mapped, from federal inspection data.`,
   alternates: { canonical: URL },
   openGraph: {
     title: 'Longest Bridges in the US, Drawn to Scale',
-    description: 'The 495 longest US highway bridges, ranked and mapped from the National Bridge Inventory.',
+    description: `The ${N_LONGEST} longest US highway bridges, ranked and mapped from the National Bridge Inventory.`,
     type: 'website',
     url: URL,
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Longest bridges in the US - BridgeReport.org' }],
@@ -37,7 +40,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Longest Bridges in the US, Drawn to Scale',
-    description: 'The 495 longest US highway bridges, ranked and mapped from the National Bridge Inventory.',
+    description: `The ${N_LONGEST} longest US highway bridges, ranked and mapped from the National Bridge Inventory.`,
     images: ['/og-image.png'],
   },
 };

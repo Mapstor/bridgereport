@@ -47,6 +47,8 @@ for (const run of RUNS) {
   const browser = await run.type.launch();
   for (const pg of PAGES) {
     const ctx = await browser.newContext({ ...run.ctx, geolocation: { latitude: 41.5868, longitude: -93.625 }, permissions: ['geolocation'] });
+    // keep test runs out of GA4 and Clarity when checking production
+    await ctx.route(/googletagmanager\.com|google-analytics\.com|clarity\.ms/, (r) => r.abort());
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

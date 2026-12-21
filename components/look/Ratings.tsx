@@ -45,7 +45,8 @@ export function RatingRuler({ distribution, label }: { distribution: Record<stri
 }
 
 // Good / fair / poor as one deck drawn to scale.
-export function ConditionSplit({ good, fair, poor }: { good: number; fair: number; poor: number }) {
+// poorHref: where the Poor part leads (people click the bar expecting the poor bridges).
+export function ConditionSplit({ good, fair, poor, poorHref }: { good: number; fair: number; poor: number; poorHref?: string }) {
   const total = good + fair + poor || 1;
   const pct = (n: number) => ((n / total) * 100).toFixed(1);
   const seg = [
@@ -56,16 +57,26 @@ export function ConditionSplit({ good, fair, poor }: { good: number; fair: numbe
   return (
     <div className="flex flex-col gap-2">
       <div className="flex h-[18px] w-full border border-ink" aria-hidden="true">
-        {seg.map((x) => (
-          <div key={x.k} style={{ width: `${pct(x.n)}%`, minWidth: x.n ? 3 : 0, background: x.bg }} />
-        ))}
+        {seg.map((x) =>
+          x.k === 'Poor' && poorHref && x.n ? (
+            <a key={x.k} href={poorHref} tabIndex={-1} style={{ width: `${pct(x.n)}%`, minWidth: 3, background: x.bg }} />
+          ) : (
+            <div key={x.k} style={{ width: `${pct(x.n)}%`, minWidth: x.n ? 3 : 0, background: x.bg }} />
+          )
+        )}
       </div>
       <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 text-[17px]">
         {seg.map((x) => (
           <span key={x.k}>
-            <span className="font-semibold" style={{ color: x.fg }}>
-              {x.k}
-            </span>{' '}
+            {x.k === 'Poor' && poorHref && x.n ? (
+              <a href={poorHref} className="font-semibold underline decoration-1 underline-offset-2" style={{ color: x.fg }}>
+                {x.k}
+              </a>
+            ) : (
+              <span className="font-semibold" style={{ color: x.fg }}>
+                {x.k}
+              </span>
+            )}{' '}
             <span className="font-cond text-xl font-bold tabular-nums" style={{ color: x.fg }}>
               {fmt(x.n)}
             </span>{' '}

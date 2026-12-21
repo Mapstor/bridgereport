@@ -2,13 +2,13 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-16 · BRG-021_
+_last update: 2026-12-21 · BRG-028_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-019 MERGE10 — PR #10 (Raptive readiness) merged b6ac805
-- In flight: BRG-020 READ30 — Slovenian law in Terms + fixes from reading the 30 pages, branch claude/terms-slovenia, PR open, waiting for owner's merge OK
-- Next action: owner OK → merge; owner's human review on record; GA4 country split; apply to Raptive; then GSC/Bing resubmit and freeze until 2027-03-16
-- Waiting on owner (Raptive): say whether he read the 30 pages himself (date) — Claude's read is logged as BRG-020, not as his review; OK to read GA4 28-day country split; then apply (one application, view-only GA access). Done: mailbox info@bridgereport.org confirmed working (owner, 2026-12-16); Terms law = Slovenia (owner, 2026-12-16)
+- Last confirmed: BRG-022 MERGE11 — PR #11 merged 8c0ab10 (Slovenian Terms, common names, read-through fixes)
+- In flight: PR #12 (BRG-024, 026, 028) — merge on owner's "fix all this" 2026-12-21
+- Next action: owner decides on a Vercel firewall rule for CN/SG bot traffic; then apply to Raptive once the last 28 days in GA4 are clean (bots and CI spike out, about mid-January 2027)
+- Waiting on owner (Raptive): OK to read GA4 again (bot share after the firewall); then apply about 2027-01-15. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
 ## §1 Site card
@@ -42,6 +42,9 @@ _last update: 2026-12-16 · BRG-021_
 - D-11 · 2026-12-15 · Plausibility rules, stated on the pages: ADT 999999 out; ADT above 57,600 a lane (HCM base capacity 2,400/h × 24) out; year built before the material (steel/concrete <1870, prestressed <1940) out of oldest/historic
 - D-13 · 2026-12-16 · Every page names the release it reads (DataSourceFooter release prop, TitleBlock source; default 2025)
 - D-14 · 2026-12-16 · Whole site on the 2025 release (BTS NTAD, 624,193); Guam has no pages (did not submit 2025)
+- D-20 · 2026-12-21 · Firewall: custom rule "countries" denies CN, SG and HK (owner's portfolio standard, same as countyatlas); set in the Vercel dashboard because the Vercel connector has no firewall write access
+- D-19 · 2026-12-21 · One URL per bridge: /bridge/<state lower>/<STATE-id>; ids without the state prefix, a lower-case prefix or an upper-case state segment 308 to it (they answered 200 with a self canonical, and Google sends visitors to them)
+- D-18 · 2026-12-17 · GA4 and Clarity load only on www.bridgereport.org and bridgereport.org; lookd-check aborts analytics requests — localhost CI runs were counted as 848 US users (Dec 14–16) and production CI runs as more
 - D-16 · 2026-12-16 · Terms governed by Slovenian law, court in Maribor, consumer protections of the user's country kept (owner's decision; operator is Moving Data Systems d.o.o.)
 - D-17 · 2026-12-16 · Bridge pages of well-known bridges use the common name from data/curated (longest crossings, longest spans, historic names) in H1, title, schema and FAQ; the lede says how the inventory files it
 - D-15 · 2026-12-16 · Bridge URLs survive releases (scripts/carry_pages.py): a bridge that had a page and is still in the inventory keeps it (data/meta/retained.json); one that left gets a 308 to its replacement when one is clear (new structure, same county + feature, same road or built in the last 10 years; data/meta/redirects.json), else 404
@@ -65,6 +68,11 @@ _last update: 2026-12-16 · BRG-021_
 - After any change to public/spatial-index.json re-run scripts/render_ink_maps.py; after any data change re-run scripts/build_page_ids.py
 - WebKit refuses screenshots taller than 32,767 device px — cap full-page shots (tests/lookd-check.mjs does)
 
+- lookd-check and local dev used to fire GA4/Clarity — keep the PROD_HOSTS gate in components/Analytics.tsx and the analytics route-abort in tests/lookd-check.mjs; any new test script must block analytics too
+
+- Clarity project zsvcwas3lp: owner added mossmart doo as admin 2026-12-21, so the review works from the Chrome login
+- Clarity masks digits in recordings and heatmaps (▫, ↔ where numbers are) — not a site bug
+
 ## §5 Backlog (priority order)
 - [Raptive] Owner human review, top pages (log date + URLs here): /, /longest-bridges, /bridges-near-me, /longest-span-bridges, /most-trafficked-bridges, /oldest-bridges, /historic-bridges, /worst-condition-bridges, /covered-bridges, /rankings, /methodology, /about, /state/tx, /state/ca, /state/pa, /state/ny, /state/la, /state/ia, /worst-bridges/ia, /worst-bridges/pa, /city/tx/houston-city, /city/ny/new-york-city, /covered-bridges/pa, /bridge/la/LA-625230123900732, /bridge/ny/NY-000000005521217, /bridge/ca/CA-27%200052, /bridge/pa/PA-000000000038406, /bridge/la/LA-022600000020407, /contact, /privacy
 - [Raptive risk] ~45,000 minimal bridge pages (record table only) are indexable, not in sitemaps; if review or GSC shows thin-content trouble, noindex them (keep follow)
@@ -72,13 +80,12 @@ _last update: 2026-12-16 · BRG-021_
 - [P2] Bridge pages: show the inspection date (item 90 is fetched, not yet published)
 - [P3] lib/trends*.ts and data/trends are unused since the estimated trend was removed
 - [P3] Embed widgets (/embed/*) still in the old look
-- [P2] Bridge pages: use data/curated/historic-names.json common names in title/H1 (Frankford Avenue Bridge page is titled "FRANKFORD AVENUE, Pennsylvania")
 - [P2] Historic: per-state lists or all 1,898 Register bridges (the page shows the 500 oldest)
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
-- [P1] Clarity review of US English sessions (check-in scheduled 2026-12-18)
+- [P2] City tables and waffle: most listed bridges have no page (Fort Scott: 1 of 9); rows without one no longer highlight on hover; a real fix needs coordinates in data/cities to link each row to a map point
+- [P1] New bot crawl in Clarity Dec 18–21: 7,194 sessions in 3 days, 1 s, 99% Chrome, US 2,331 + BR 500 + VN 427 + CO 342 + EC 313 — check GA4 (owner OK needed) and include in the firewall decision
 - [P1] Fix process_nbi.py parsers (§4) before the next NBI refresh
 - [P1] 2026-12-18: recheck GSC sitemap-index.xml status (showed Couldn't fetch right after submit)
-- [P2] Bot traffic: Singapore 56% and China 6% of GA4 users (0 s engagement) — WAF challenge or GA4 filter
 - [P2] Verify page-copy claims against primary sources (e.g. "over 40,000 vehicles daily" on /longest-bridges)
 - [P2] Author identity per raptive-ready (byline, About, Person schema)
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
@@ -188,6 +195,34 @@ _last update: 2026-12-16 · BRG-021_
 ### 2026-12-16 · BRG-021 TWINTITLE · chat (shell) · done (branch)
 - What: named bridges with twin records (GW Bridge upper/lower level, I-10 Twin Span EB/WB, 8 pairs) got identical titles → title "<common name>, NBI record <structure no.> | <state>"; lede ends with the record number; breadcrumb uses the common name
 - Verified: tsc 0; 8 duplicate (name, facility) pairs found by script, titles now unique by record; Golden Gate rendered at 390/1280/1700, no sideways scroll; unverified: cross-browser CI (pending)
+
+### 2026-12-16 · BRG-022 MERGE11 · chat (shell) · live
+- What: owner approved; PR #11 merged 8c0ab10 (Slovenian Terms, common names on named bridges, read-through fixes)
+- Verified: Vercel dpl_HHm3pSQKJnMBznKcQZDi9RicXbRA READY on www; Chrome on www: Golden Gate, GW Bridge (both records), Causeway titles/H1/breadcrumb = common name, twin titles unique, home "500 longest" + "States file a record", Terms Slovenia + Maribor, no US clauses, longest-span lede, 2,742.3 m; production lookd-check run 49816531003 110/110
+
+### 2026-12-17 · BRG-023 REVIEW30 · chat · done
+- What: owner (Marko Visic) read the 30 review pages himself on 2026-12-17 (list: /home/claude/nbi/bridgereport-review-30.txt, same as §5 review-30). Raptive human-review evidence. Claude's own read is BRG-020
+- Verified: owner's answer in chat 2026-12-17 ("I read them today")
+
+### 2026-12-17 · BRG-024 GAGATE · chat (shell) · done (branch)
+- What: GA4 28 days (Nov 19–Dec 16, read-only, owner OK): 3,875 users; 848 on hostname localhost (our CI, 0 engaged sessions); www only: US 1,773 (58.6%), China 533 + Singapore 430 (31.8%, ~1–3% engagement, 0s), UK 13, Canada 11. Nov 19–30 US was 39.6% with CN+SG 47.8%; Dec 1–13 US 60.4%, CN+SG 32.1%. Fix: components/Analytics.tsx + Clarity.tsx load only on PROD_HOSTS; tests/lookd-check.mjs aborts googletagmanager/google-analytics/clarity.ms
+- Verified: tsc 0; puppeteer: localhost → no gtag, no clarity, no requests; www.bridgereport.org mapped to the dev server → gtag.js + 1 config call + clarity tag; unverified: Vercel preview hostname (proxy refused), CI run pending
+
+### 2026-12-18 · BRG-025 CLARITYACCESS · chat (scheduled check-in) · blocked
+- What: 10:07 check-in: Chrome unreachable (2 tries); 15:07 retry: Chrome reachable, Clarity signed in as "mossmart doo" → project zsvcwas3lp "doesn't exist or you don't have permissions"; not in that login's 25 projects. Review not done. PR #1 and #2 confirmed merged and live
+- Verified: Clarity /projects list read in owner's Chrome; unblocks when the owner signs in to the account that owns zsvcwas3lp, or adds mossmart doo to the project's team
+
+### 2026-12-21 · BRG-026 CLARITYFIX · chat (shell) · done (branch)
+- What: Clarity review, last 3 days (Dec 18–21), US + english=yes: 2,330 sessions, ~62 from search engines are people, the rest a 1-second crawl. Friction: 12 dead-click sessions, 7 quick backs, 1 excessive scroll, 0 rage clicks, 0 JS errors. Dead clicks: the " over …" half of bridge names in row headers (Near Me iPhone, city/state tables), rows with no page, header figure and condition bar (desktop). Fixes: " over …" inside the link in 6 tables (home, state, city, worst-condition, worst-bridges/[state], bridges-near-me); bridge URLs without the state prefix 308 to the prefixed one (were 200 duplicates, D-19); /longest-bridges title and descriptions said 495, now the data count (500)
+- Verified: tsc 0; local: /bridge/oh/4805860, /bridge/OH/OH-4805860, /bridge/oh/oh-4805860 → 308 /bridge/oh/OH-4805860; unknown id 404; IN-1200059 replacement redirect intact; longest title "500 Ranked"; city page 390/1280 rendered, no sideways scroll; unverified: CI run pending
+
+### 2026-12-21 · BRG-027 FIREWALL · chat (owner's Chrome) · live
+- What: owner: "do rule for china, singapur, hong kong like i have for many other repos". Template from countyatlas (rule "countries", deny HK/SG/CN). Connector write → 403, so added in the Vercel dashboard and published
+- Verified: get_firewall_config bridgereport active: rule_countries_pihzYj, geo_country inc [HK, SG, CN], deny, firewallEnabled true
+
+### 2026-12-21 · BRG-028 CLICKFIX · chat (shell) · done (branch)
+- What: rest of the Clarity findings: Poor part of the condition bar links to /worst-bridges/<st> (state), /worst-condition-bridges (home), #lowest-rated (city, only when poor > 0); sortable city table: whole row opens the record when it has a page, no hover on rows without one; state header map: a click off the ringed bridges scrolls to the searchable map (#find), plus a caption link
+- Verified: tsc 0; puppeteer 390 px: /state/ks and / have the poor links, Fort Scott (0 poor) none, NYC 2 + anchor; tapping the condition cell of the linked row opened /bridge/ks/KS-999906900060091; 8 plain rows without hover; 1280 px: click on the Kansas map → #find at top; /state/ks rendered 390/1280/1700, no sideways scroll; unverified: CI run pending
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

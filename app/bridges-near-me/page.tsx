@@ -384,11 +384,14 @@ export default function BridgesNearMePage() {
                         {b.hasPage ? (
                           <Link href={`/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`} className={linkCls}>
                             {b.facilityCarried}
+                            <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                           </Link>
                         ) : (
-                          b.facilityCarried
+                          <>
+                            {b.facilityCarried}
+                            <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
+                          </>
                         )}
-                        <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                       </th>
                       <td style={{ textAlign: 'right' }}>{b.distanceMiles.toFixed(1)} mi</td>
                       <td style={b.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>

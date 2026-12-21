@@ -247,11 +247,11 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
           />
           <figcaption className="text-[15px] text-ink-2">One square per bridge. Red squares with a record page open it.</figcaption>
         </figure>
-        <ConditionSplit good={city.good} fair={city.fair} poor={city.poor} />
+        <ConditionSplit good={city.good} fair={city.fair} poor={city.poor} poorHref="#lowest-rated" />
       </PageHead>
 
       {worst.length > 0 && (
-        <Band title={`The lowest-rated bridges in ${cityName}`} lede={<p className="m-0">Ranked by the lowest of each bridge&apos;s deck, superstructure and substructure ratings.</p>}>
+        <Band id="lowest-rated" title={`The lowest-rated bridges in ${cityName}`} lede={<p className="m-0">Ranked by the lowest of each bridge&apos;s deck, superstructure and substructure ratings.</p>}>
           <div className="overflow-x-auto border-t-2 border-ink">
             <table className={tableClass} style={{ minWidth: 760 }}>
               <thead>
@@ -272,11 +272,14 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
                       {b.hasPage ? (
                         <Link href={href(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                           {b.facilityCarried || 'Unnamed road'}
+                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
                         </Link>
                       ) : (
-                        b.facilityCarried || 'Unnamed road'
+                        <>
+                          {b.facilityCarried || 'Unnamed road'}
+                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
+                        </>
                       )}
-                      <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
                       {b.location && <span className="block text-[14px] font-normal text-ink-3">{b.location}</span>}
                     </th>
                     <td style={{ textAlign: 'right', fontWeight: 700, color: (b.lowestRating ?? 9) <= 4 ? '#c62828' : undefined }}>{b.lowestRating ?? '—'}</td>

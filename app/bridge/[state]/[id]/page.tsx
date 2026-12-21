@@ -448,6 +448,17 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
 
 export default async function BridgePage({ params }: { params: Promise<{ state: string; id: string }> }) {
   const { state, id } = await params;
+  // One URL per bridge: /bridge/<state lower>/<STATE-id>. The same record also answered at
+  // /bridge/oh/4805860 and /bridge/OH/..., each with a self canonical (duplicate pages).
+  const ST = state.toUpperCase();
+  let rawId = id;
+  try {
+    rawId = decodeURIComponent(id);
+  } catch {}
+  const prefixed = rawId.toUpperCase().startsWith(`${ST}-`) ? `${ST}-${rawId.slice(ST.length + 1)}` : `${ST}-${rawId}`;
+  if ((prefixed !== rawId || state !== state.toLowerCase()) && (getBridge(ST, prefixed) || getMinimalBridge(ST, prefixed))) {
+    permanentRedirect(`/bridge/${state.toLowerCase()}/${encodeURIComponent(prefixed)}`);
+  }
   const bridge = getBridge(state.toUpperCase(), id);
   if (!bridge) {
     const minimalBridge = getMinimalBridge(state.toUpperCase(), id);
