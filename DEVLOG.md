@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-21 · BRG-028_
+_last update: 2026-12-21 · BRG-029_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-022 MERGE11 — PR #11 merged 8c0ab10 (Slovenian Terms, common names, read-through fixes)
-- In flight: PR #12 (BRG-024, 026, 028) — merge on owner's "fix all this" 2026-12-21
-- Next action: owner decides on a Vercel firewall rule for CN/SG bot traffic; then apply to Raptive once the last 28 days in GA4 are clean (bots and CI spike out, about mid-January 2027)
+- Last confirmed: BRG-029 MERGE12 — PR #12 merged a18bc16 (analytics gate, full name links, one URL per bridge, longest count, click fixes) — live
+- In flight: none
+- Next action: 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date; apply to Raptive about 2027-01-15 if clean
 - Waiting on owner (Raptive): OK to read GA4 again (bot share after the firewall); then apply about 2027-01-15. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
 
@@ -223,6 +223,10 @@ _last update: 2026-12-21 · BRG-028_
 ### 2026-12-21 · BRG-028 CLICKFIX · chat (shell) · done (branch)
 - What: rest of the Clarity findings: Poor part of the condition bar links to /worst-bridges/<st> (state), /worst-condition-bridges (home), #lowest-rated (city, only when poor > 0); sortable city table: whole row opens the record when it has a page, no hover on rows without one; state header map: a click off the ringed bridges scrolls to the searchable map (#find), plus a caption link
 - Verified: tsc 0; puppeteer 390 px: /state/ks and / have the poor links, Fort Scott (0 poor) none, NYC 2 + anchor; tapping the condition cell of the linked row opened /bridge/ks/KS-999906900060091; 8 plain rows without hover; 1280 px: click on the Kansas map → #find at top; /state/ks rendered 390/1280/1700, no sideways scroll; unverified: CI run pending
+
+### 2026-12-21 · BRG-029 MERGE12 · chat (shell + owner's Chrome) · live
+- What: owner approved ("1 aprrove"); PR #12 merged a18bc16. Owner OK'd a GA4 check in a week ("2 ok") → scheduled 2026-12-28 10:07
+- Verified: Vercel dpl_2Y8Xk5h6L2wNJWgHbneiWLKprfjL READY on www; Chrome on www: gtag once (1 config), Clarity loaded; /bridge/oh/4805860, /bridge/OH/OH-4805860, /bridge/tn/79S82080003 end on the prefixed URL; IN-1200059 → IN-1200182; /longest-bridges "500 Ranked"; /state/ks poor links + #find; NYC #lowest-rated + "over" inside the row link; production lookd-check run 50825201093 110/110
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
