@@ -1,0 +1,79 @@
+saved cb_2024_us_place_500k.zip 22957701
+saved 2025_Gaz_zcta_national.zip 952026
+saved 2025_Gaz_place_national.zip 1214053
+saved sub-est2025.csv 7464556
+saved NST-EST2025-ALLDATA.csv 53555
+saved ne_10m_rivers_lake_centerlines.zip 2079507
+saved ne_10m_rivers_north_america.zip 3216024
+gnis keys 855
+  cand StagedProducts/GeographicNames/Archive/Antarctica/ANTARCTICA.zip 1853270
+  cand StagedProducts/GeographicNames/Archive/FederalCodes/AllStatesFedCodes.zip 5507603
+  cand StagedProducts/GeographicNames/Archive/FederalCodes/NationalFedCodes.zip 5574868
+  cand StagedProducts/GeographicNames/Archive/MainDomestic/AllStates.zip 85439697
+  cand StagedProducts/GeographicNames/Archive/MainDomestic/NationalFile.zip 85685122
+  cand StagedProducts/GeographicNames/Archive/TopicalGazetteers/AllNames.zip 39113394
+  cand StagedProducts/GeographicNames/Archive/TopicalGazetteers/Feature_Description_History.zip 6929483
+  cand StagedProducts/GeographicNames/Archive/TopicalGazetteers/GOVT_UNITS.zip 47584
+  cand StagedProducts/GeographicNames/Archive/TopicalGazetteers/HIST_FEATURES.zip 5106950
+  cand StagedProducts/GeographicNames/Archive/TopicalGazetteers/POP_PLACES.zip 7067529
+  cand StagedProducts/GeographicNames/Archive/TopicalGazetteers/US_CONCISE.zip 1525167
+  cand StagedProducts/GeographicNames/DomesticNames/DomesticNames_National_Text.zip 47259272
+  cand StagedProducts/GeographicNames/FederalCodes/FedCodes_National_Text.zip 8289524
+  cand StagedProducts/GeographicNames/Topical/AllNames_National_Text.zip 23969009
+  cand StagedProducts/GeographicNames/Topical/FeatureDescriptionHistory_National_Text.zip 5468218
+  cand StagedProducts/GeographicNames/Topical/GovernmentUnits_National_Text.zip 130826
+  cand StagedProducts/GeographicNames/Topical/HistoricalFeatures_National_Text.zip 1115553
+  cand StagedProducts/GeographicNames/Topical/PopulatedPlaces_National_Text.zip 7307224
+  try 1 https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/NationalFile_20210825.zip <HTTPError 404: 'Not Found'>
+  try 1 https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/Archive/NationalFile_20210825.zip <HTTPError 404: 'Not Found'>
+  try 1 https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/NationalFile.zip <HTTPError 404: 'Not Found'>
+  bridges NationalFedCodes_20210825.txt 2
+GNIS StagedProducts/GeographicNames/Archive/FederalCodes/NationalFedCodes.zip 5574868 bridge rows 2
+  bridges NationalFile_20210825.txt 7407
+GNIS StagedProducts/GeographicNames/Archive/MainDomestic/NationalFile.zip 85685122 bridge rows 7407
+nps links ['/subjects/nationalregister/upload/National-Historic-Landmarks_20260522.xlsx', '/subjects/nationalregister/upload/federal-DOEs_20260522.xlsx', '/subjects/nationalregister/upload/national-register-everything_20260522.xlsx', '/subjects/nationalregister/upload/national-register-listed_20260522.xlsx', '/subjects/nationalregister/upload/national-register-mps-covers_20260522.xlsx', '/subjects/nationalregister/upload/national-register-removed_20260522.xlsx']
+saved nps_national-register-everything_20260522.xlsx 16049192
+saved nps_national-register-listed_20260522.xlsx 14511749
+saved nps_national-register-mps-covers_20260522.xlsx 123519
+saved nps_national-register-removed_20260522.xlsx 274712
+saved wd_bridges.csv 623606
+  via https://query.wikidata.org/sparql lines 6443
+saved wd_types.csv 897393
+  via https://query.wikidata.org/sparql lines 9531
+saved wd_crosses.csv 446046
+  via https://query.wikidata.org/sparql lines 4583
+saved wd_carries.csv 169939
+  via https://query.wikidata.org/sparql lines 1660
+saved wd_length.csv 32581
+  via https://query.wikidata.org/sparql lines 656
+saved wd_longest_span.csv 7092
+  via https://query.wikidata.org/sparql lines 144
+saved wd_height.csv 4470
+  via https://query.wikidata.org/sparql lines 96
+saved wd_clearance.csv 3263
+  via https://query.wikidata.org/sparql lines 66
+  try 1 https://qlever.cs.uni-freiburg.de/api/wikidata <HTTPError 308: 'Permanent Redirect'>
+  try 2 https://qlever.cs.uni-freiburg.de/api/wikidata <HTTPError 308: 'Permanent Redirect'>
+SPARQL FAILED wd_horizontal_depth.csv
+saved wd_inception.csv 160138
+  via https://query.wikidata.org/sparql lines 2538
+saved wd_opened.csv 81061
+  via https://query.wikidata.org/sparql lines 1303
+saved wd_nrhp.csv 133380
+  via https://query.wikidata.org/sparql lines 2631
+saved wd_heritage.csv 251994
+  via https://query.wikidata.org/sparql lines 3049
+saved wd_state_of_conservation.csv 17560
+  via https://query.wikidata.org/sparql lines 211
+saved wd_closed.csv 4454
+  via https://query.wikidata.org/sparql lines 72
+saved wd_dissolved.csv 37057
+  via https://query.wikidata.org/sparql lines 521
+saved wd_enwiki.csv 410714
+  via https://query.wikidata.org/sparql lines 4180
+saved wd_alt.csv 122665
+  via https://query.wikidata.org/sparql lines 1842
+saved wd_classes.csv 345
+  via https://query.wikidata.org/sparql lines 7
+saved wd_admin.csv 629750
+  via https://query.wikidata.org/sparql lines 6835
