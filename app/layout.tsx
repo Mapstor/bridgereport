@@ -21,13 +21,11 @@ export const metadata: Metadata = {
     template: '%s | BridgeReport.org',
   },
   description: 'Condition ratings, size, age and traffic for every US highway bridge in the 2025 National Bridge Inventory, by state, city and bridge.',
-  keywords: ['bridge conditions', 'highway bridges', 'bridge inspection', 'NBI', 'infrastructure', 'structurally deficient bridges', 'National Bridge Inventory', 'FHWA', 'bridge safety', 'bridge data'],
-  authors: [{ name: 'BridgeReport.org', url: CANONICAL_DOMAIN }],
-  creator: 'BridgeReport.org',
+  authors: [{ name: 'Marko Visic', url: `${CANONICAL_DOMAIN}/about` }],
+  creator: 'Marko Visic',
   publisher: 'BridgeReport.org',
-  alternates: {
-    canonical: '/',
-  },
+  // No canonical here: every page sets its own. A default of '/' was inherited by 404s and
+  // noindexed pages, which told Google they were copies of the homepage.
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -69,10 +67,8 @@ export const metadata: Metadata = {
   },
 };
 
-// Site-wide Organization + WebSite schemas, linked via stable @id so per-page graphs
-// can reference them (e.g. `publisher: { '@id': 'https://www.bridgereport.org/#organization' }`)
-// instead of redeclaring them. Page-level graphs should add page-specific entities only
-// (Article, Dataset, Bridge, FAQPage, etc.) — not duplicate these two.
+// Site-wide entities, linked by stable @id so page graphs reference them
+// (`author: { '@id': 'https://www.bridgereport.org/#author' }`) instead of redeclaring them.
 function SiteWideJsonLd() {
   const structuredData = {
     '@context': 'https://schema.org',
@@ -81,31 +77,44 @@ function SiteWideJsonLd() {
         '@type': 'Organization',
         '@id': `${CANONICAL_DOMAIN}/#organization`,
         name: 'BridgeReport.org',
+        legalName: 'Moving Data Systems d.o.o.',
         url: CANONICAL_DOMAIN,
         logo: {
           '@type': 'ImageObject',
-          url: `${CANONICAL_DOMAIN}/icon.png`,
+          '@id': `${CANONICAL_DOMAIN}/#logo`,
+          url: `${CANONICAL_DOMAIN}/logo.png`,
+          contentUrl: `${CANONICAL_DOMAIN}/logo.png`,
           width: 512,
           height: 512,
+          caption: 'BridgeReport.org',
         },
-        sameAs: [],
-        description: 'Condition ratings, size, age and traffic for every US highway bridge in the 2025 National Bridge Inventory, by state, city and bridge.',
+        address: { '@type': 'PostalAddress', streetAddress: 'Smolnik 62', postalCode: '2342', addressLocality: 'Ruse', addressCountry: 'SI' },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'data corrections', url: `${CANONICAL_DOMAIN}/contact` },
+        founder: { '@id': `${CANONICAL_DOMAIN}/#author` },
+        description: 'Publishes the federal National Bridge Inventory as pages for every state, place and long bridge in the United States.',
+      },
+      {
+        '@type': 'Person',
+        '@id': `${CANONICAL_DOMAIN}/#author`,
+        name: 'Marko Visic',
+        url: `${CANONICAL_DOMAIN}/about`,
+        alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Ljubljana' },
+        hasCredential: [
+          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'BSc Physics' },
+          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'MPharm' },
+        ],
+        knowsAbout: ['National Bridge Inventory', 'public infrastructure data', 'data visualization', 'physics'],
+        sameAs: ['https://www.linkedin.com/in/marko-visic/'],
       },
       {
         '@type': 'WebSite',
         '@id': `${CANONICAL_DOMAIN}/#website`,
         url: CANONICAL_DOMAIN,
         name: 'BridgeReport.org',
+        alternateName: ['Bridge Report', 'BridgeReport'],
+        inLanguage: 'en-US',
         description: 'Condition ratings for every US highway bridge in the 2025 National Bridge Inventory.',
         publisher: { '@id': `${CANONICAL_DOMAIN}/#organization` },
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: `${CANONICAL_DOMAIN}/bridges-near-me?q={search_term_string}`,
-          },
-          'query-input': 'required name=search_term_string',
-        },
       },
     ],
   };

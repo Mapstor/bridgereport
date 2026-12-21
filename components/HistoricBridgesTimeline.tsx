@@ -1,5 +1,5 @@
 import type { RankingBridge } from '@/types';
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 interface HistoricBridgesTimelineProps {
   bridges: RankingBridge[];

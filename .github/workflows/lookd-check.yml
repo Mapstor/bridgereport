@@ -35,6 +35,10 @@ jobs:
           for p in / /longest-bridges /longest-span-bridges /most-trafficked-bridges /historic-bridges /covered-bridges /methodology /bridges-near-me /state/tx /worst-bridges/ia /bridge/la/LA-022600000020407 /bridge/ny/NY-000000005521217 /city/tx/houston-city /rankings /oldest-bridges /worst-condition-bridges /covered-bridges/pa /about /contact /privacy /terms; do
             curl -s -o /dev/null -w "%{http_code} $p\n" --max-time 300 "http://localhost:3000$p"
           done
+      - name: Search plumbing (sitemaps, canonicals, redirects)
+        run: node tests/seo-check.mjs "${BASE:-http://localhost:3000}" 3
+        env:
+          BASE: ${{ inputs.base }}
       - name: Install Playwright (Chromium, Firefox, WebKit)
         run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null

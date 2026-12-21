@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { formatNumber } from '@/lib/format';
 import ConditionBadge from './ConditionBadge';
 import type { RankingBridge } from '@/types';

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getWorstConditionStats, getBridgeRanking, getBridgeRankingPaginated, getNational, formatNumber } from '@/lib/data';
 import type { RankingBridge } from '@/types';
@@ -86,6 +86,7 @@ export default function WorstConditionBridgesPage() {
         canonicalUrl={URL}
         items={all}
         listName="Worst Condition Bridges in America"
+        measured={['Lowest condition rating', 'Operating status', 'Average daily traffic', 'Year built', 'Location']}
         listDescription={`${formatNumber(total)} US highway bridges with the lowest condition ratings`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}

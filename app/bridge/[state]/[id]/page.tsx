@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getBridge, getMinimalBridge, getBridgeRedirect, getCountyName, formatNumber } from '@/lib/data';
 import { commonName, designPhrase } from '@/lib/names';
+import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
@@ -14,6 +15,24 @@ import type { Bridge, RankingBridge } from '@/types';
 // Use dynamic rendering to avoid memory issues during build (623K+ pages)
 export const dynamic = 'force-dynamic';
 
+function rawId(id: string): string {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id;
+  }
+}
+
+/** The record behind a URL, whatever form the id was linked in (encoded, unprefixed, underscores for spaces). */
+function findRecord(state: string, id: string): { full: Bridge | null; minimal: RankingBridge | null; asked: string } {
+  const raw = rawId(id);
+  // old links carried the state's FIPS number: /bridge/39/OH-1537229
+  const ST = /^\d\d$/.test(state) && /^[A-Za-z]{2}-/.test(raw) ? raw.slice(0, 2).toUpperCase() : state.toUpperCase();
+  const asked = raw.toUpperCase().startsWith(`${ST}-`) ? `${ST}-${raw.slice(3)}` : `${ST}-${raw}`;
+  const full = getBridge(ST, asked);
+  return { full, minimal: full ? null : getMinimalBridge(ST, asked), asked };
+}
+
 // Dynamic metadata
 export async function generateMetadata({
   params,
@@ -21,7 +40,8 @@ export async function generateMetadata({
   params: Promise<{ state: string; id: string }>;
 }): Promise<Metadata> {
   const { state, id } = await params;
-  const bridge = getBridge(state.toUpperCase(), id) || getMinimalBridge(state.toUpperCase(), id);
+  const found = findRecord(state, id);
+  const bridge = found.full ?? found.minimal;
 
   if (!bridge) {
     return {
@@ -50,14 +70,12 @@ export async function generateMetadata({
   return {
     title: { absolute: shortTitle },
     description,
-    alternates: {
-      canonical: `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}`,
-    },
+    alternates: { canonical: SITE + bridgePath(bridge.id) },
     openGraph: {
       title: shortTitle,
       description,
       type: 'article',
-      url: `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}`,
+      url: SITE + bridgePath(bridge.id),
     },
     twitter: {
       card: 'summary_large_image',
@@ -73,10 +91,8 @@ interface BreadcrumbItem {
 }
 
 // Combined JSON-LD with @graph for Bridge + FAQ + BreadcrumbList.
-// `state` and `id` come from URL params and must be used in schema URLs so that
-// schema @id/url match the canonical (the page may be reachable via either the
-// prefixed form "CA-54C0411" or unprefixed "54C0411").
-function BridgePageJsonLd({ bridge, countyName, breadcrumbItems, state, id }: { bridge: Bridge; countyName: string | null; breadcrumbItems: BreadcrumbItem[]; state: string; id: string }) {
+function BridgePageJsonLd({ bridge, countyName, breadcrumbItems }: { bridge: Bridge; countyName: string | null; breadcrumbItems: BreadcrumbItem[] }) {
+  const url = SITE + bridgePath(bridge.id);
   const known = commonName(bridge.id);
   const bridgeName = known ?? `${bridge.facilityCarried || 'Bridge'} over ${bridge.featuresIntersected || 'Unknown'}`;
   const currentYear = new Date().getFullYear();
@@ -90,11 +106,10 @@ function BridgePageJsonLd({ bridge, countyName, breadcrumbItems, state, id }: { 
       // Bridge schema
       {
         '@type': 'Bridge',
-        '@id': `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}`,
+        '@id': url,
         name: bridgeName,
         description: `${bridgeName} in ${countyName && countyName !== bridge.stateName ? `${countyName}, ` : ''}${bridge.stateName}. ${bridge.materialName || ''} ${bridge.designTypeName || ''} structure${bridge.yearBuilt ? ` built in ${bridge.yearBuilt}` : ''}. Current condition: ${bridge.conditionCategory || 'unknown'}.${bridge.adt ? ` Carries ${formatNumber(bridge.adt)} vehicles daily.` : ''}`,
-        url: `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}`,
-        image: `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}/opengraph-image`,
+        url,
         address: {
           '@type': 'PostalAddress',
           addressLocality: bridge.location || countyName || undefined,
@@ -154,13 +169,11 @@ function BridgePageJsonLd({ bridge, countyName, breadcrumbItems, state, id }: { 
       // BreadcrumbList schema
       {
         '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems
-          .filter((item) => item.href)
-          .map((item, index) => ({
+        itemListElement: breadcrumbItems.map((item, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             name: item.label,
-            item: `https://www.bridgereport.org${item.href}`,
+            ...(item.href ? { item: `https://www.bridgereport.org${item.href}` } : {}),
           })),
       },
     ],
@@ -178,24 +191,12 @@ function BridgePageJsonLd({ bridge, countyName, breadcrumbItems, state, id }: { 
 // JSON-LD for MinimalBridgePage. RankingBridge has fewer fields than Bridge
 // (no truckPct/conditions per component, etc.) but still enough for Bridge entity,
 // a 2-question FAQ, and the BreadcrumbList — better than zero schema.
-function MinimalBridgePageJsonLd({
-  bridge,
-  countyName,
-  breadcrumbItems,
-  state,
-  id,
-}: {
-  bridge: RankingBridge;
-  countyName: string | null;
-  breadcrumbItems: BreadcrumbItem[];
-  state: string;
-  id: string;
-}) {
+function MinimalBridgePageJsonLd({ bridge, countyName, breadcrumbItems }: { bridge: RankingBridge; countyName: string | null; breadcrumbItems: BreadcrumbItem[] }) {
   const facility = bridge.facilityCarried || 'Bridge';
   const features = bridge.featuresIntersected || 'crossing';
   const known = commonName(bridge.id);
   const bridgeName = known ?? `${facility} over ${features}`;
-  const url = `https://www.bridgereport.org/bridge/${state.toLowerCase()}/${id}`;
+  const url = SITE + bridgePath(bridge.id);
 
   const faq = bridgeFaq(bridge, countyName, known).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
 
@@ -208,7 +209,6 @@ function MinimalBridgePageJsonLd({
         name: bridgeName,
         description: `${bridgeName} in ${countyName && countyName !== bridge.stateName ? `${countyName}, ` : ''}${bridge.stateName}.${bridge.yearBuilt ? ` Built in ${bridge.yearBuilt}.` : ''} Current condition: ${bridge.conditionCategory || 'unknown'}.`,
         url,
-        image: `${url}/opengraph-image`,
         address: {
           '@type': 'PostalAddress',
           addressLocality: bridge.location || countyName || undefined,
@@ -234,13 +234,11 @@ function MinimalBridgePageJsonLd({
       { '@type': 'FAQPage', mainEntity: faq },
       {
         '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems
-          .filter((item) => item.href)
-          .map((item, index) => ({
+        itemListElement: breadcrumbItems.map((item, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             name: item.label,
-            item: `https://www.bridgereport.org${item.href}`,
+            ...(item.href ? { item: `https://www.bridgereport.org${item.href}` } : {}),
           })),
       },
     ],
@@ -372,9 +370,9 @@ function Questions({ faq }: { faq: [string, string][] }) {
   );
 }
 
-function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingBridge; state: string; id: string; countyName: string | null }) {
-  const st = state.toLowerCase();
-  const href = `/bridge/${st}/${id}`;
+function MinimalBridgePage({ bridge, countyName }: { bridge: RankingBridge; countyName: string | null }) {
+  const st = bridge.state.toLowerCase();
+  const href = bridgePath(bridge.id);
   const filed = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
   const known = commonName(bridge.id);
   const name = known ?? filed;
@@ -387,7 +385,7 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
   const faq = bridgeFaq(bridge, countyName, known);
   return (
     <>
-      <MinimalBridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} state={state} id={id} />
+      <MinimalBridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} />
       <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
         {bridge.lengthFt ? (
           <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt ?? null} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
@@ -448,34 +446,24 @@ function MinimalBridgePage({ bridge, state, id, countyName }: { bridge: RankingB
 
 export default async function BridgePage({ params }: { params: Promise<{ state: string; id: string }> }) {
   const { state, id } = await params;
-  // One URL per bridge: /bridge/<state lower>/<STATE-id>. The same record also answered at
-  // /bridge/oh/4805860 and /bridge/OH/..., each with a self canonical (duplicate pages).
-  const ST = state.toUpperCase();
-  let rawId = id;
-  try {
-    rawId = decodeURIComponent(id);
-  } catch {}
-  const prefixed = rawId.toUpperCase().startsWith(`${ST}-`) ? `${ST}-${rawId.slice(ST.length + 1)}` : `${ST}-${rawId}`;
-  if ((prefixed !== rawId || state !== state.toLowerCase()) && (getBridge(ST, prefixed) || getMinimalBridge(ST, prefixed))) {
-    permanentRedirect(`/bridge/${state.toLowerCase()}/${encodeURIComponent(prefixed)}`);
-  }
-  const bridge = getBridge(state.toUpperCase(), id);
-  if (!bridge) {
-    const minimalBridge = getMinimalBridge(state.toUpperCase(), id);
-    if (minimalBridge) {
-      const countyName = getCountyName(state, minimalBridge.countyFips);
-      return <MinimalBridgePage bridge={minimalBridge} state={state} id={id} countyName={countyName} />;
-    }
+  const { full: bridge, minimal, asked } = findRecord(state, id);
+  const record = bridge ?? minimal;
+  if (!record) {
     // a bridge that left the inventory and was replaced points to its replacement
-    const raw = decodeURIComponent(id);
-    const target = getBridgeRedirect(raw.toUpperCase().startsWith(`${state.toUpperCase()}-`) ? raw : `${state.toUpperCase()}-${raw}`);
-    if (target) permanentRedirect(`/bridge/${state.toLowerCase()}/${encodeURIComponent(target)}`);
+    const target = getBridgeRedirect(asked);
+    if (target) permanentRedirect(bridgePath(target));
     notFound();
   }
+  // One URL per bridge, built from the record's own id. The same record also answered without
+  // the state prefix, with an upper-case state and with underscores for spaces, each with a
+  // self canonical (duplicate pages).
+  const canonicalPath = bridgePath(record.id);
+  if (`/bridge/${state}/${encodeURIComponent(rawId(id))}` !== canonicalPath) permanentRedirect(canonicalPath);
+  if (!bridge) return <MinimalBridgePage bridge={record as RankingBridge} countyName={getCountyName(record.state, record.countyFips)} />;
 
-  const countyName = getCountyName(state, bridge.countyFips);
-  const st = state.toLowerCase();
-  const href = `/bridge/${st}/${id}`;
+  const countyName = getCountyName(bridge.state, bridge.countyFips);
+  const st = bridge.state.toLowerCase();
+  const href = canonicalPath;
   const filed = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
   const known = commonName(bridge.id);
   const name = known ?? filed;
@@ -502,7 +490,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
 
   return (
     <>
-      <BridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} state={state} id={id} />
+      <BridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} />
       <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
         {bridge.lengthFt ? (
           <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />

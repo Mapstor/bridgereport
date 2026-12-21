@@ -1,0 +1,77 @@
+// Search plumbing check, plain HTTP: every sitemap address answers 200 with itself as the
+// canonical, one H1, valid JSON-LD and no noindex; old address forms redirect to the canonical.
+//   node tests/seo-check.mjs http://localhost:3000 [pages per sitemap]
+const BASE = (process.argv[2] || 'http://localhost:3000').replace(/\/$/, '');
+const PER = Number(process.argv[3] || 4);
+const SITE = 'https://www.bridgereport.org';
+const fails = [];
+const warns = [];
+const fail = (p, m) => fails.push(`${p}: ${m}`);
+const get = (p) => fetch(BASE + p, { redirect: 'manual', signal: AbortSignal.timeout(240000) });
+const pick = (list, n) => (list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.floor((i * (list.length - 1)) / (n - 1 || 1))]));
+const decode = (s) => s.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+const robots = await (await get('/robots.txt')).text();
+if (/Disallow:\s*\/(_next|static)/.test(robots)) fail('/robots.txt', 'blocks page assets');
+if (!robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`)) fail('/robots.txt', 'no sitemap line');
+
+const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&').replace(SITE, '') || '/');
+const maps = locs(await (await get('/sitemap-index.xml')).text());
+let total = 0;
+const seen = new Set();
+const pages = [];
+for (const m of maps) {
+  const r = await get(m);
+  if (r.status !== 200) { fail(m, `status ${r.status}`); continue; }
+  const list = locs(await r.text());
+  if (!list.length) fail(m, 'empty');
+  for (const l of list) { if (seen.has(l)) fail(l, `listed twice (${m})`); seen.add(l); }
+  total += list.length;
+  pages.push(...pick(list, /rankings/.test(m) ? 100 : /states/.test(m) ? PER * 3 : PER));
+}
+console.log(`${maps.length} sitemaps, ${total} addresses, checking ${pages.length}`);
+
+async function check(p) {
+  const r = await get(p);
+  if (r.status !== 200) return fail(p, `status ${r.status} ${r.headers.get('location') ?? ''}`);
+  const h = await r.text();
+  const canon = h.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const want = p === '/' ? SITE : SITE + p;
+  if (decode(canon ?? '') !== want) fail(p, `canonical ${canon}`);
+  if (/<meta name="robots" content="[^"]*noindex/.test(h)) fail(p, 'noindex in a sitemap');
+  const h1 = (h.match(/<h1[\s>]/g) || []).length;
+  if (h1 !== 1) fail(p, `${h1} h1`);
+  const head = h.slice(0, h.indexOf('</head>'));
+  const title = decode(head.match(/<title>([^<]*)/)?.[1] ?? '');
+  const desc = decode(head.match(/<meta name="description" content="([^"]*)/)?.[1] ?? '');
+  if (!title) fail(p, 'no title in <head>');
+  if (title.length > 65) warns.push(`${p}: title ${title.length} chars: ${title}`);
+  if (desc.length < 60 || desc.length > 165) warns.push(`${p}: description ${desc.length} chars`);
+  const ld = [...h.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  if (!ld.length) fail(p, 'no JSON-LD');
+  for (const [, t] of ld) { try { JSON.parse(t); } catch { fail(p, 'broken JSON-LD'); } }
+  const kb = Math.round(h.length / 1024);
+  if (kb > 900) warns.push(`${p}: ${kb} KB of HTML`);
+}
+for (let i = 0; i < pages.length; i += 4) await Promise.all(pages.slice(i, i + 4).map((p) => check(p).catch((e) => fail(p, e.message))));
+
+const REDIRECTS = [
+  ['/bridge/ca/27%200052', '/bridge/ca/CA-27%200052'],
+  ['/bridge/ca/CA-27_0052', '/bridge/ca/CA-27%200052'],
+  ['/bridge/CA/CA-27%200052', '/bridge/ca/CA-27%200052'],
+  ['/bridge/39/OH-1537229', '/bridge/oh/OH-1537229'],
+  ['/bridge/fl', '/state/fl'],
+  ['/sitemap.xml', '/sitemap-index.xml'],
+];
+for (const [from, to] of REDIRECTS) {
+  const r = await get(from);
+  const loc = (r.headers.get('location') ?? '').replace(BASE, '').replace(SITE, '');
+  if (r.status !== 308 || loc !== to) fail(from, `${r.status} ${loc}, expected 308 ${to}`);
+}
+const lost = await get('/no-such-page-here');
+if (lost.status !== 404 || /rel="canonical"/.test(await lost.text())) fail('/no-such-page-here', `status ${lost.status} or carries a canonical`);
+
+for (const w of warns) console.log('WARN', w);
+for (const f of fails) console.log('FAIL', f);
+console.log(`seo-check: ${fails.length} failures, ${warns.length} warnings`);
+process.exit(fails.length ? 1 : 0);

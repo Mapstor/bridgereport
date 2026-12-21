@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { formatNumber, formatPct } from '@/lib/format';
 import { getPoorPctColorClass } from './ConditionBadge';
 import type { RankingState } from '@/types';

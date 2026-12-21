@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { getState, getAllStateAbbrs, getCountyName, getNational, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';

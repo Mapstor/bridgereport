@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import dynamicImport from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getBridgeRanking, formatNumber } from '@/lib/data';
 import { getUsMap, getRegionLand } from '@/lib/albers';
@@ -168,6 +168,7 @@ export default function LongestBridgesPage() {
         canonicalUrl={URL}
         items={bridges}
         listName="Longest Bridges in the United States"
+        measured={['Structure length', 'Year built', 'Average daily traffic', 'Condition rating', 'Location']}
         listDescription={`Top ${N} longest highway bridges in the United States by total length`}
         itemListOrder="Descending"
         breadcrumbItems={breadcrumbItems}

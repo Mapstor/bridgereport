@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PageHead } from '@/components/look/Sheet';
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 export const metadata: Metadata = {
   title: { absolute: 'Terms of Use — BridgeReport.org Bridge Data Platform' },

@@ -1,12 +1,13 @@
 /**
- * JSON-LD Schema component for ranking pages
- * Outputs Article + ItemList using @graph pattern
+ * JSON-LD for the national list pages: Article + ItemList + Dataset + BreadcrumbList,
+ * tied to the site-wide author and organization by @id (app/layout.tsx).
  */
+import { CONTENT_LASTMOD } from '@/lib/lastmod';
+import { commonName } from '@/lib/names';
+import { SITE, bridgePath } from '@/lib/urls';
 
 interface RankingItem {
-  id?: string;
-  structureNumber?: string;
-  state: string;
+  id: string;
   facilityCarried?: string | null;
   featuresIntersected?: string | null;
 }
@@ -25,6 +26,10 @@ interface RankingJsonLdProps {
   listDescription: string;
   itemListOrder?: 'Ascending' | 'Descending';
   breadcrumbItems?: BreadcrumbItem[];
+  /** what the list measures, for the Dataset node */
+  measured?: string[];
+  /** place the list covers */
+  place?: string;
 }
 
 export default function RankingJsonLd({
@@ -36,75 +41,74 @@ export default function RankingJsonLd({
   listDescription,
   itemListOrder = 'Descending',
   breadcrumbItems,
+  measured,
+  place = 'United States',
 }: RankingJsonLdProps) {
-  // Get today's date in ISO format
-  const today = new Date().toISOString().split('T')[0];
-
-  // Build up to 100 list items (Google honors longer lists; 10 was leaving rich-result coverage on the table)
-  const listItems = items.slice(0, 100).map((item, index) => {
-    const bridgeId = item.id || item.structureNumber || '';
-    const bridgeName = item.facilityCarried || item.featuresIntersected || 'Bridge';
-    const bridgeUrl = `https://www.bridgereport.org/bridge/${item.state.toLowerCase()}/${encodeURIComponent(bridgeId)}`;
-
-    return {
-      '@type': 'ListItem',
-      position: index + 1,
-      name: bridgeName,
-      url: bridgeUrl,
-    };
-  });
-
-  // Build breadcrumb list if provided
-  const breadcrumbList = breadcrumbItems
-    ? {
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems
-          .filter((item) => item.href)
-          .map((item, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: item.label,
-            item: `https://www.bridgereport.org${item.href}`,
-          })),
-      }
-    : null;
+  const listItems = items.slice(0, 100).map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: commonName(item.id) ?? ([item.facilityCarried, item.featuresIntersected].filter(Boolean).join(' over ') || 'Bridge'),
+    url: SITE + bridgePath(item.id),
+  }));
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Article',
+        '@id': `${canonicalUrl}#article`,
         headline,
         description,
         url: canonicalUrl,
-        dateModified: today,
-        author: {
-          '@type': 'Organization',
-          name: 'BridgeReport.org',
-          url: 'https://www.bridgereport.org',
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'BridgeReport.org',
-          url: 'https://www.bridgereport.org',
-        },
+        mainEntityOfPage: canonicalUrl,
+        inLanguage: 'en-US',
+        dateModified: CONTENT_LASTMOD,
+        author: { '@id': `${SITE}/#author` },
+        publisher: { '@id': `${SITE}/#organization` },
+        isPartOf: { '@id': `${SITE}/#website` },
       },
       {
         '@type': 'ItemList',
         name: listName,
         description: listDescription,
         numberOfItems: items.length,
-        itemListOrder,
+        itemListOrder: `https://schema.org/ItemListOrder${itemListOrder}`,
         itemListElement: listItems,
       },
-      ...(breadcrumbList ? [breadcrumbList] : []),
+      ...(measured
+        ? [
+            {
+              '@type': 'Dataset',
+              '@id': `${canonicalUrl}#dataset`,
+              name: listName,
+              description: listDescription.length >= 50 ? listDescription : `${listDescription}. From the 2025 National Bridge Inventory, published by the Federal Highway Administration.`,
+              url: canonicalUrl,
+              dateModified: CONTENT_LASTMOD,
+              temporalCoverage: '2025',
+              spatialCoverage: { '@type': 'Place', name: place },
+              variableMeasured: measured,
+              isAccessibleForFree: true,
+              license: 'https://www.usa.gov/government-works',
+              creator: { '@id': `${SITE}/#organization` },
+              isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi.cfm',
+            },
+          ]
+        : []),
+      ...(breadcrumbItems
+        ? [
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: breadcrumbItems.map((item, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                name: item.label,
+                ...(item.href ? { item: SITE + item.href } : {}),
+              })),
+            },
+          ]
+        : []),
     ],
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />;
 }

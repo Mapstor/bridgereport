@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import dynamicImport from 'next/dynamic';
 import {
   getCityBySlug,

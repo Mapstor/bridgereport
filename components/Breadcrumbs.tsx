@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 interface BreadcrumbItem {
   label: string;
@@ -45,19 +45,17 @@ export default function Breadcrumbs({ items, className = '' }: BreadcrumbsProps)
   );
 }
 
-// JSON-LD structured data for breadcrumbs
+// JSON-LD structured data for breadcrumbs. The current page closes the trail without a link.
 export function BreadcrumbJsonLd({ items }: { items: BreadcrumbItem[] }) {
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items
-      .filter((item) => item.href)
-      .map((item, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name: item.label,
-        item: item.href ? `https://www.bridgereport.org${item.href}` : undefined,
-      })),
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.label,
+      ...(item.href ? { item: `https://www.bridgereport.org${item.href}` } : {}),
+    })),
   };
 
   return (

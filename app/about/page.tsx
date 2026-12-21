@@ -25,23 +25,9 @@ function JsonLd() {
     '@type': 'AboutPage',
     url: URL,
     name: 'About BridgeReport.org',
-    publisher: {
-      '@type': 'Organization',
-      name: 'Moving Data Systems d.o.o.',
-      address: { '@type': 'PostalAddress', streetAddress: 'Smolnik 62', postalCode: '2342', addressLocality: 'Ruse', addressCountry: 'SI' },
-      founder: {
-        '@type': 'Person',
-        name: 'Marko Visic',
-        url: URL,
-        alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Ljubljana' },
-        hasCredential: [
-          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'BSc Physics' },
-          { '@type': 'EducationalOccupationalCredential', credentialCategory: 'degree', name: 'MPharm' },
-        ],
-        knowsAbout: ['National Bridge Inventory', 'public infrastructure data', 'data visualization', 'physics'],
-        sameAs: ['https://www.linkedin.com/in/marko-visic/'],
-      },
-    },
+    mainEntity: { '@id': 'https://www.bridgereport.org/#organization' },
+    about: { '@id': 'https://www.bridgereport.org/#author' },
+    isPartOf: { '@id': 'https://www.bridgereport.org/#website' },
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }

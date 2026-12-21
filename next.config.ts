@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Title, description and canonical always go out in <head>. Next streams them into the body
+  // for browsers and for Googlebot, which then only sees them if it runs our scripts.
+  htmlLimitedBots: /.*/,
+
   // Skip type checking during build (faster builds)
   typescript: {
     ignoreBuildErrors: process.env.SKIP_TYPE_CHECK === 'true',
@@ -121,7 +125,6 @@ const nextConfig: NextConfig = {
     // exceeded Vercel's tracing capacity and silently dropped from the bundle. Built by
     // scripts/build-cities-index.js as a prebuild step.
     '/city/[state]/[slug]': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
-    '/sitemap-cities.xml': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
     // Lazy-load route serves the full bridges array for a city when user clicks
     // "Show all" — same data dependency as the city page itself.
     '/api/cities/[state]/[slug]/bridges': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
