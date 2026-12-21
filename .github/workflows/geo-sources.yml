@@ -1,0 +1,28 @@
+name: Geo sources fetch
+
+# Public-domain and CC0 reference data for names, city limits and rivers:
+# Census place boundaries and gazetteers, USGS GNIS bridge names, NPS National Register,
+# Natural Earth rivers, Wikidata bridges. Kept on branch ci/geo-sources.
+on:
+  push:
+    branches: [ci/geo-sources-job]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch.py && ls -la out
+      - name: Keep the files on branch ci/geo-sources
+        if: always()
+        run: |
+          find out -size +98M -delete || true
+          mkdir -p /tmp/raw && cp out/* /tmp/raw/ && cd /tmp/raw
+          git init -q && git checkout -q -b ci/geo-sources
+          git config user.name "Marko Visic" && git config user.email "marko.visic7@gmail.com"
+          git add . && git commit -q -m "Reference data for names, city limits and rivers"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/geo-sources
