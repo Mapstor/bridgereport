@@ -1,0 +1,39 @@
+name: Covered bridge and extra inventory sources
+
+on:
+  push:
+    branches: [ci/covered-sources-job]
+
+permissions:
+  contents: write
+
+jobs:
+  wiki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch_wiki.py && ls -la out
+      - run: |
+          mkdir -p /tmp/raw && cp out/* /tmp/raw/ && cd /tmp/raw
+          git init -q && git checkout -q -b ci/covered-sources
+          git config user.name "Marko Visic" && git config user.email "marko.visic7@gmail.com"
+          git add . && git commit -q -m "Which covered bridges still stand"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/covered-sources
+  extra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          NBI_EXTRA: FRACTURE_092A,VERT_CLR_OVER_MT_053,VERT_CLR_UND_REF_054A,VERT_CLR_UND_054B,NAVIGATION_038,NAV_VERT_CLR_MT_039,NAV_HORR_CLR_MT_040,POSTING_EVAL_070,DESIGN_LOAD_031,MAIN_UNIT_SPANS_045,OPEN_CLOSED_POSTED_041,SERVICE_ON_042A,SERVICE_UND_042B,INSPECT_FREQ_MONTHS_091
+        run: python3 fetch_nbi_ntad.py nbi2025_extra.zip && ls -la nbi2025_extra.zip
+      - run: |
+          mkdir /tmp/raw && cp nbi2025_extra.zip /tmp/raw/ && cd /tmp/raw
+          git init -q && git checkout -q -b ci/nbi-2025-extra
+          git config user.name "Marko Visic" && git config user.email "marko.visic7@gmail.com"
+          git add . && git commit -q -m "NBI 2025 release (BTS NTAD): clearances, posting, fracture critical members"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/nbi-2025-extra
