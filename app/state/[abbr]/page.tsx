@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from '@/components/Link';
-import { getState, getNational, getCountyName, getCoveredBridgeCountForState, formatNumber, formatPct } from '@/lib/data';
+import { coveredPage } from '@/lib/covered';
+import { getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
@@ -499,7 +500,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
           {hasLong && <TextLink href={`/longest-bridges/${ab}`}>Longest bridges in {name}</TextLink>}
           {state.poor > 0 && <TextLink href={`/worst-bridges/${ab}`}>Worst bridges in {name}</TextLink>}
           {isDC && cities[0] && <TextLink href={cityPath(cities[0])}>Bridges in Washington, mapped</TextLink>}
-          {getCoveredBridgeCountForState(state.state) > 0 && <TextLink href={`/covered-bridges/${ab}`}>Covered bridges in {name}</TextLink>}
+          {coveredPage(state.state) && <TextLink href={`/covered-bridges/${ab}`}>Covered bridges in {name}</TextLink>}
           <TextLink href="/rankings">All states ranked</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>

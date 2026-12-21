@@ -1,20 +1,21 @@
-import { getAllCoveredBridges } from '@/lib/data';
+import { allCovered, coveredStates } from '@/lib/covered';
 import { shareCard, cardSize } from '@/lib/share-card';
 
-export const alt = 'Covered bridges in America by state';
+export const alt = 'Covered bridges of the United States by state';
 export const size = cardSize;
 export const contentType = 'image/png';
 
 export default function Card() {
-  const { total, byState } = getAllCoveredBridges();
   return shareCard({
-    where: 'National Bridge Inventory 2025',
-    title: 'Covered bridges in America',
-    sub: 'On public roads, by state',
+    where: 'All that still stand, mapped',
+    title: 'Covered bridges near you',
+    sub: 'And in every state',
     design: 'Truss - Thru',
     stats: [
-      { label: 'On public roads', value: String(total), red: true },
-      ...byState.slice(0, 3).map((s) => ({ label: s.stateName, value: String(s.count) })),
+      { label: 'Still standing', value: String(allCovered().length), red: true },
+      ...coveredStates()
+        .slice(0, 3)
+        .map((x) => ({ label: x.name, value: String(x.count) })),
     ],
   });
 }

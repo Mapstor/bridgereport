@@ -1,102 +1,94 @@
-import Link from '@/components/Link';
 import type { Metadata } from 'next';
-import { getAllCoveredBridges, formatNumber } from '@/lib/data';
+import { formatNumber, stateNameMap } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
 import { pageMeta } from '@/lib/page-meta';
-import { recordTitle } from '@/lib/record-rows';
 import { bridgePath } from '@/lib/urls';
-import RankingJsonLd from '@/components/RankingJsonLd';
-import ExpandableSection from '@/components/ExpandableSection';
+import { allCovered, byAge, coveredStates, theBridge, type Covered } from '@/lib/covered';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import Finder from '@/components/near/Finder';
+import CoveredTable from '@/components/CoveredTable';
+import CoveredJsonLd from '@/components/CoveredJsonLd';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
-import { LineBars } from '@/components/look/Ratings';
-import type { RankingBridge, ConditionCategory } from '@/types';
+import Questions from '@/components/look/Questions';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import s from '@/components/look/look.module.css';
 
 const URL = 'https://www.bridgereport.org/covered-bridges';
+const MANUAL = 'https://www.fhwa.dot.gov/publications/research/infrastructure/structures/04098/01.cfm';
+const INTRANS = 'https://www.intrans.iastate.edu/news/preserving-americas-historical-covered-bridges/';
+
+export const revalidate = 86400;
 
 export function generateMetadata(): Metadata {
-  const { total, byState } = getAllCoveredBridges();
+  const total = allCovered().length;
+  const [a, b, c] = coveredStates();
   return pageMeta({
-    title: `Covered Bridges by State: ${total} on Public Roads, Mapped`,
-    description: `${byState[0].stateName} has the most covered bridges on public roads, ${byState[0].count} of ${total} in the federal inventory. Every one by state, with its name, year built and condition.`,
+    title: `Covered Bridges Near Me and by State: All ${total}, Mapped`,
+    description: `Find the covered bridges closest to you by city or ZIP code. ${total} still stand in the US: ${a.count} in ${a.name}, ${b.count} in ${b.name}, ${c.count} in ${c.name}. With ages, map links and which ones cars may cross.`,
     url: URL,
   });
 }
 
-export const revalidate = 86400;
-
 export default function CoveredBridgesPage() {
-  const { total, byState, bridges } = getAllCoveredBridges();
-  const href = (b: { id: string }) => bridgePath(b.id);
-  const name = recordTitle;
-  const dated = bridges.filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
-  const oldest = dated[0];
-  const ten = dated.slice(0, 10);
-  const tenIds = new Set(ten.map((b) => b.id));
-  const [first, second, third] = byState;
-  const pre1900 = dated.filter((b) => (b.yearBuilt ?? 0) < 1900).length;
-  const poor = bridges.filter((b) => b.conditionCategory === 'poor').length;
-  const register = bridges.filter((b) => b.historical === '1').length;
-  const medianLen = [...bridges].map((b) => b.lengthFt ?? 0).sort((a, b) => a - b)[Math.floor(bridges.length / 2)];
+  const all = allCovered();
+  const states = coveredStates();
+  const names = stateNameMap();
+  const [first, second, third, fourth] = states;
+  const aged = byAge(all);
+  const ten = aged.slice(0, 10);
+  const tenKeys = new Set(ten.map((b) => b.key));
+  const long = all.filter((b) => b.ft).sort((a, b) => b.ft! - a.ft!);
+  const open = all.filter((b) => b.status === 1).length;
+  const old = aged.filter((b) => b.year! < 1900).length;
+  const modern = aged.filter((b) => b.year! >= 1955).length;
+  const listed = all.filter((b) => b.listed).length;
+  const named = (b: Covered) => `${theBridge(b)} in ${b.states.map((x) => names[x]).join(' and ')}`;
+  const hyde = all.find((b) => b.name === 'Hyde Hall Bridge');
+  const statePage = new Map(states.map((x) => [x.st, x.page]));
+  const href = (b: Covered) => (b.ids[0] ? bridgePath(b.ids[0]) : statePage.get(b.states[0]) ? `/covered-bridges/${b.states[0].toLowerCase()}#${b.key}` : '#by-state');
 
   const usMap = getUsMap();
-  const off = new Set(['AK', 'HI', 'PR', 'GU', 'VI']);
-  const dots: MapDot[] = dated
-    .concat(bridges.filter((b) => !b.yearBuilt))
-    .map((b, i, arr) => ({ b, i, n: arr.length }))
-    .filter(({ b }) => b.lat != null && b.lon != null && !off.has(b.state))
-    .map(({ b, i, n }) => {
+  const dots: MapDot[] = aged
+    .concat(all.filter((b) => !b.year))
+    .filter((b) => b.lat != null && b.lon != null)
+    .map((b, i, arr) => {
       const [x, y] = usMap.project(b.lon as number, b.lat as number);
-      return {
-        key: b.id,
-        href: href(b),
-        title: `${name(b)}, ${b.stateName}${b.yearBuilt ? `, built ${b.yearBuilt}` : ''}`,
-        x,
-        y,
-        r: 3.2,
-        highlight: tenIds.has(b.id),
-        enter: (i / n) * 70, // oldest first
-      };
+      return { key: b.key, href: href(b), title: `${b.name}, ${b.states.map((x2) => names[x2]).join(' and ')}${b.year ? `, built ${b.year}` : ''}`, x, y, r: 3, highlight: tenKeys.has(b.key), enter: (i / arr.length) * 70 };
     })
     .reverse();
-  const [ox, oy] = oldest && oldest.lat != null && oldest.lon != null ? usMap.project(oldest.lon, oldest.lat) : [0, 0];
-  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Covered Bridges' }];
-  const cond = (c: string | null) => (c ? c[0].toUpperCase() + c.slice(1) : '—');
-  const asRanking = dated as unknown as RankingBridge[];
+
+  const faq: [string, string][] = [
+    ['Which state has the most covered bridges?', `${first.name}, with ${first.count}. ${second.name} follows with ${second.count}, ${third.name} with ${third.count} and ${fourth.name} with ${fourth.count}. For its size Vermont has the most: about one for every ${Math.round(9217 / third.count)} square miles of land.`],
+    ['How many covered bridges are left in the United States?', `At least ${total(all)} that can be named and placed. ${old} of those with a known year were built before 1900 and ${modern} since 1955. The federal covered bridge manual counts fewer than 900 historic ones left of about 14,000 that once stood.`],
+    ['Why were bridges covered?', 'To keep the weather off the timber. The roof and walls protect the trusses that carry the load; engineers at Iowa State University put the life of a covered timber bridge at up to five times that of an uncovered one.'],
+    ['What is the oldest covered bridge in the United States?', hyde ? `Hyde Hall Bridge in Glimmerglass State Park, New York, built in 1825, is the oldest with documents to show it. Pennsylvania’s Hassenplug Bridge is also dated 1825. The oldest still open to cars on public roads are ${listOf(aged.filter((b) => b.status === 1 && b.name !== 'Hassenplug Bridge').slice(0, 2).map((b) => `${named(b)} (${b.year})`))}.` : ''],
+    ['What is the longest covered bridge in the United States?', `${cap(theBridge(long[0]))} near Ashtabula, Ohio: ${formatNumber(Math.round(long[0].ft!))} feet, opened in ${long[0].year}. The longest from the 19th century is ${theBridge(long.find((b) => b.year && b.year < 1900)!)} between New Hampshire and Vermont, ${formatNumber(Math.round(long.find((b) => b.year && b.year < 1900)!.ft!))} feet, built in ${long.find((b) => b.year && b.year < 1900)!.year}.`],
+    ['Can you drive through a covered bridge?', `Through ${open} of them: they are on public roads and filed as open to cars, most with a posted weight limit and a single lane. The others are kept for walkers, stand in parks or on private land, or are closed.`],
+  ];
+  const crumbs = [{ label: 'Home', href: '/' }, { label: 'Covered Bridges' }];
 
   return (
     <>
-      <RankingJsonLd
-        headline="Covered Bridges by State"
-        description={`The ${total} covered bridges in the National Bridge Inventory, oldest first.`}
-        canonicalUrl={URL}
-        items={asRanking}
-        listName="Covered bridges on public roads in the United States"
-        measured={['Length', 'Year built', 'Condition rating', 'Location']}
-        listDescription={`${total} covered bridges on public roads, oldest first`}
-        itemListOrder="Ascending"
-        breadcrumbItems={breadcrumbItems}
-      />
+      <CoveredJsonLd name="Covered Bridges in the United States" description={`${all.length} covered bridges standing in the United States, with position, year built and access.`} url={URL} rows={aged} crumbs={crumbs} faq={faq} csv="/data/covered-bridges.csv" />
 
       <PageHead
-        crumbs={breadcrumbItems}
+        crumbs={crumbs}
         title={
           <>
-            {first.stateName} has the most covered bridges on public roads: {first.count} of the {total} in the federal highway inventory.
+            {all.length} covered bridges still stand in the United States. {first.name} has the most: {first.count}.
           </>
         }
         lede={
           <p className="m-0">
-            {second.stateName} has {second.count} and {third.stateName} {third.count}. The oldest, in {oldest.stateName}, dates from {oldest.yearBuilt}. Covered bridges kept
-            for walkers only are not in the inventory, so they are not counted here.
+            Type a city or ZIP code to see the ones closest to you, or go by state. Cars may still cross {open} of them.
           </p>
         }
       >
+        <Finder lead="covered" stateNames={names} />
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
-          <Counter value={total} name="covered" duration={2.6} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${total} covered bridges on public roads`} />
-          <span className="text-[24px] text-pencil md:text-[32px]">covered bridges on public roads</span>
+          <Counter value={all.length} name="covered" duration={2.6} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${all.length} covered bridges`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">covered bridges, mapped</span>
         </div>
         <figure className="m-0 flex flex-col gap-2">
           <DotMap
@@ -105,38 +97,32 @@ export default function CoveredBridgesPage() {
             height={usMap.height}
             statesPath={usMap.statesPath}
             dots={dots}
-            label={oldest.lat != null ? { x: ox, y: oy, line1: `Oldest: ${oldest.stateName}`, line2: `built ${oldest.yearBuilt}` } : undefined}
-            ariaLabel={`Map of the contiguous United States with ${dots.length} covered bridges as dots, clustered in Pennsylvania, Vermont, Ohio and Indiana`}
+            ariaLabel={`Map of the contiguous United States with ${dots.length} covered bridges as dots, clustered in Pennsylvania, Ohio, Vermont, Indiana and western Oregon`}
           />
-          <figcaption className="text-[15px] text-ink-2">Dots drop in oldest first. Red: the ten oldest. Select a dot to open its record.</figcaption>
+          <figcaption className="text-[15px] text-ink-2">Dots drop in oldest first. Red: the ten oldest. Select a dot for the bridge.</figcaption>
         </figure>
       </PageHead>
 
-      <Band title="The ten oldest">
+      <Band id="by-state" title="Covered bridges by state" lede={<p className="m-0">Every state that has one. Open to cars means on a public road and not filed as closed.</p>}>
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={`${tableClass} ${hide(4, 5)}`} style={{ minWidth: 780 }}>
+          <table className={`${s.table} ${s.schedule}`}>
             <thead>
               <tr>
-                <th scope="col" style={{ width: '9%' }}>Built</th>
-                <th scope="col" style={{ width: '43%' }}>Bridge</th>
-                <th scope="col" style={{ width: '18%' }}>State</th>
-                <th scope="col" style={{ width: '14%', textAlign: 'right' }}>Length</th>
-                <th scope="col" style={{ width: '16%' }}>Condition</th>
+                <th scope="col" className="w-8 sm:w-[6%]">No.</th>
+                <th scope="col">State</th>
+                <th scope="col" className={`${s.r} w-[22%] sm:w-[14%]`}>Covered bridges</th>
+                <th scope="col" className={`${s.r} w-[22%] sm:w-[14%]`}>Open to cars</th>
+                <th scope="col" className={`${s.wide} w-[36%]`}>Oldest</th>
               </tr>
             </thead>
             <tbody>
-              {ten.map((b) => (
-                <tr key={b.id}>
-                  <td style={{ fontWeight: 700 }}>{b.yearBuilt}</td>
-                  <th scope="row" style={{ fontWeight: 600 }}>
-                    <Link href={href(b)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                      {name(b)}
-                    </Link>
-                    {b.countyName && <span className="block text-[14px] font-normal text-ink-3">{b.countyName}</span>}
-                  </th>
-                  <td>{b.stateName}</td>
-                  <td style={{ textAlign: 'right' }}>{b.lengthFt ? `${formatNumber(Math.round(b.lengthFt))} ft` : '—'}</td>
-                  <td style={b.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>{cond(b.conditionCategory as ConditionCategory | null)}</td>
+              {states.map((x, i) => (
+                <tr key={x.st}>
+                  <td>{i + 1}</td>
+                  <th scope="row">{x.page ? <a href={`/covered-bridges/${x.st.toLowerCase()}`}>{x.name}</a> : x.name}</th>
+                  <td className={s.r}>{x.count}</td>
+                  <td className={s.r}>{x.open || '—'}</td>
+                  <td className={s.wide}>{x.oldest ? `${x.oldest.name}, ${x.oldest.year}` : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -144,86 +130,51 @@ export default function CoveredBridgesPage() {
         </div>
       </Band>
 
-      <section className="border-t-2 border-ink">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-4">
-            <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">By state</h2>
-            <LineBars rows={byState.slice(0, 12).map((s) => ({ label: s.stateName, value: s.count, href: `/covered-bridges/${s.state.toLowerCase()}`, red: s.state === first.state }))} />
-          </div>
-          <div className="flex flex-col gap-4">
-            <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">General notes</h2>
-            <Notes
-              items={[
-                <>
-                  <Fig>{pre1900}</Fig> were built before 1900.
-                </>,
-                <>
-                  <Fig>{register}</Fig> are listed on the National Register of Historic Places.
-                </>,
-                <>
-                  Half are <Fig>{formatNumber(Math.round(medianLen))}</Fig> feet long or shorter.
-                </>,
-                <>
-                  <Fig>{poor}</Fig> were rated poor at their last inspection.
-                </>,
-              ]}
-            />
-          </div>
-        </div>
-      </section>
-
-      <Band title={`All ${total}, oldest first`} lede={<p className="m-0">Every record as filed. Undated records are at the end.</p>}>
-        <ExpandableSection visibleCount={50} totalCount={bridges.length} label="bridges">
-          <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={`${tableClass} ${hide(4, 5, 6)}`} style={{ minWidth: 860 }}>
-              <thead>
-                <tr>
-                  <th scope="col" style={{ width: '8%' }}>Built</th>
-                  <th scope="col" style={{ width: '40%' }}>Bridge</th>
-                  <th scope="col" style={{ width: '16%' }}>State</th>
-                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Length</th>
-                  <th scope="col" style={{ width: '12%' }}>Design</th>
-                  <th scope="col" style={{ width: '12%' }}>Condition</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dated.concat(bridges.filter((b) => !b.yearBuilt)).map((b) => (
-                  <tr key={b.id}>
-                    <td>{b.yearBuilt ?? '—'}</td>
-                    <th scope="row" style={{ fontWeight: 600 }}>
-                      <Link href={href(b)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                        {name(b)}
-                      </Link>
-                    </th>
-                    <td>{b.stateName}</td>
-                    <td style={{ textAlign: 'right' }}>{b.lengthFt ? `${formatNumber(Math.round(b.lengthFt))} ft` : '—'}</td>
-                    <td>{(b.designTypeName || '—').replace('Truss - Thru', 'Through truss').replace('Truss - Deck', 'Deck truss')}</td>
-                    <td style={b.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>{cond(b.conditionCategory)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ExpandableSection>
+      <Band title="The ten oldest">
+        <CoveredTable rows={ten} names={names} numbered />
       </Band>
 
-      <Band title="What counts here">
-        <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
-          <p className="m-0">
-            The inventory records what a bridge is made of and how it is built, not whether it has a roof. Each bridge here was matched by name and
-            position with Wikidata&apos;s covered bridges and the National Register of Historic Places. Covered bridges that were bypassed and kept for
-            walkers, or stand on private land, have no record in the inventory and are missing from this list.
-          </p>
-          <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
-            <TextLink href="/historic-bridges">Historic bridges</TextLink>
-            <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
-            <TextLink href="/rankings">State rankings</TextLink>
-          </p>
-        </div>
+      <Band title="The ten longest on public roads" lede={<p className="m-0">Length as the federal inventory files it, approaches included.</p>}>
+        <CoveredTable rows={long.slice(0, 10)} names={names} numbered />
       </Band>
 
-      <TitleBlock drawing="Covered bridges on public roads, U.S." sheet={total} scale="Map not to scale" />
+      <Band title="In states without a page of their own">
+        <CoveredTable rows={states.filter((x) => !x.page).flatMap((x) => all.filter((b) => b.states[0] === x.st))} names={names} />
+      </Band>
+
+      <Questions title="Questions about covered bridges" faq={faq}>
+        <p className="m-0 mt-2 text-[15px] text-ink-2">
+          Sources: <TextLink href={MANUAL}>Covered Bridge Manual, Federal Highway Administration</TextLink>; <TextLink href={INTRANS}>Institute for Transportation, Iowa State University</TextLink>.
+        </p>
+      </Questions>
+
+      <Band panel title="How they were counted">
+        <Notes
+          items={[
+            <>The National Bridge Inventory has no field for a roof and leaves out bridges closed to road traffic, so the list starts elsewhere: Wikidata, Wikipedia&apos;s state lists and the National Register of Historic Places.</>,
+            <>Each bridge was then matched to its inventory record by position, name and material. A concrete bridge beside a covered one does not count as it.</>,
+            <>
+              Burned, washed-out and dismantled bridges were taken out. <Fig>{listed}</Fig> of the rest are on the National Register.
+            </>,
+            <>Small roofed footbridges on golf courses, farms and private drives are mostly missing, so the true number is higher.</>,
+          ]}
+        />
+        <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          <a href="/data/covered-bridges.csv" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
+            Download the list (CSV)
+          </a>
+          <TextLink href="/historic-bridges">Historic bridges</TextLink>
+          <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
+          <TextLink href="/bridges-near-me">All bridges near you</TextLink>
+        </p>
+      </Band>
+
+      <TitleBlock drawing="Covered bridges of the United States" source="Wikidata, National Register of Historic Places, FHWA National Bridge Inventory 2025" sheet={all.length} scale="Map not to scale" />
       <DataSourceFooter />
     </>
   );
 }
+
+const total = (l: Covered[]) => formatNumber(l.length);
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+const listOf = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);

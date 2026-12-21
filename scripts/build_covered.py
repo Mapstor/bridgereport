@@ -7,8 +7,9 @@ Wikidata's covered bridges, joined to the inventory by position and name, with t
 listing of each. data/curated/covered.json holds what the open data gets wrong.
   python3 scripts/build_covered.py <nbi zip> <checkout of branch ci/geo-sources>
 Runs after build_names.py. Row: [key, record ids, name, states, county FIPS, lat, lon, year,
-length ft, status, National Register 0/1, Wikipedia article, what it crosses]. status: 1 open to
-cars, 2 in the inventory but closed, 0 not in the road inventory (walkers only, private, a park)."""
+length ft, status, National Register 0/1, Wikipedia article, what it crosses, road and crossing as
+filed]. status: 1 open to cars, 2 in the inventory but closed, 0 not in the road inventory (walkers
+only, private, a park)."""
 import collections
 import csv
 import glob
@@ -55,6 +56,10 @@ for f in ("wd_inception.csv", "wd_opened.csv"):
     for k, v in second(f).items():
         if year4(v):
             years[k].append(year4(v))
+county_no = {(k[:2], n.lower()): k[3:] for k, n in json.load(open("data/meta/fips_counties.json")).items()}
+admin = collections.defaultdict(set)
+for r in rows("wd_admin.csv"):
+    admin[q(r["item"])].add(r["admLabel"])
 crosses = {q(r["item"]): r["crossesLabel"] for r in rows("wd_crosses.csv")}
 items = {}
 for r in rows("wd_bridges.csv"):
@@ -109,16 +114,21 @@ for k, (label, la, lo) in items.items():
     r = [by_id[i] for i in record[k]]
     home = r[0] if r else placed[all_tree.query([la, lo * 0.77])[1]]
     main = next((x for x in r if x["lengthFt"]), None)
+    county = home["countyFips"]
+    if not r:  # the nearest road bridge may stand across the county line
+        county = next((county_no[home["state"], a.lower()] for a in sorted(admin[k]) if (home["state"], a.lower()) in county_no), county)
+    county = fix["county"].get(k, county)
     lat, lon = (r[0]["lat"], r[0]["lon"]) if r and r[0]["lat"] is not None else (la, lo)
     built = [x["yearBuilt"] for x in r if x["yearBuilt"] and not C.stand_in_year(x["id"], x["yearBuilt"], x["historical"] == "1", names)]
-    out.append([k, record[k], fix["names"].get(k, tidy(label)), sorted({x["state"] for x in r} or {home["state"]}), home["countyFips"], round(lat, 5), round(lon, 5),
-                fix["years"].get(k) or (min(built) if built else min(years[k]) if years[k] else None), main["lengthFt"] if main else None,
+    out.append([k, record[k], fix["names"].get(k, tidy(label)), sorted({x["state"] for x in r} or {home["state"]}), county, round(lat, 5), round(lon, 5),
+                fix["years"][k] if k in fix["years"] else min(built) if built else min(years[k]) if years[k] else None, main["lengthFt"] if main else None,
                 0 if not r else 2 if all(x["status"] in CLOSED for x in r) else 1, int(k in register or any(x["historical"] == "1" for x in r)),
-                article.get(k, "").rsplit("/wiki/", 1)[-1] or None, crosses[k] if k in crosses and not re.match(r"Q\d+$", crosses[k]) else None])
+                article.get(k, "").rsplit("/wiki/", 1)[-1] or None, crosses[k] if k in crosses and not re.match(r"Q\d+$", crosses[k]) else None,
+                *((r[0]["facilityCarried"], r[0]["featuresIntersected"]) if r else ())])
 for i, n in fix["add"].items():
     x = by_id[i]
     out.append([i, [i], n, [x["state"]], x["countyFips"], round(x["lat"], 5), round(x["lon"], 5), fix["years"].get(i, x["yearBuilt"]), x["lengthFt"], 2 if x["status"] in CLOSED else 1,
-                int(x["historical"] == "1"), None, None])
+                int(x["historical"] == "1"), None, None, x["facilityCarried"], x["featuresIntersected"]])
 for n, st, county, la, lo, year, over in fix["more"]:
     out.append([re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-"), [], n, [st], county, la, lo, year, None, 0, 0, None, over])
 

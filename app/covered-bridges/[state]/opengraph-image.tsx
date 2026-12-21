@@ -1,5 +1,5 @@
-import { getCoveredBridgesForState, getStateName } from '@/lib/data';
-import { recordTitle } from '@/lib/record-rows';
+import { getStateName } from '@/lib/data';
+import { byAge, coveredIn } from '@/lib/covered';
 import { shareCard, cardSize } from '@/lib/share-card';
 
 export const alt = 'Covered bridges of a state';
@@ -9,16 +9,17 @@ export const revalidate = 86400;
 
 export default async function Card({ params }: { params: Promise<{ state: string }> }) {
   const { state } = await params;
-  const b = getCoveredBridgesForState(state.toUpperCase());
-  const oldest = b.filter((x) => x.yearBuilt).sort((x, y) => (x.yearBuilt ?? 0) - (y.yearBuilt ?? 0))[0];
+  const l = coveredIn(state);
+  const oldest = byAge(l)[0];
   return shareCard({
-    where: 'National Bridge Inventory 2025',
+    where: 'All that still stand, mapped',
     title: `Covered bridges in ${getStateName(state.toUpperCase()) ?? 'the US'}`,
-    sub: oldest ? recordTitle(oldest) : undefined,
+    sub: oldest ? `Oldest: ${oldest.name}` : undefined,
     design: 'Truss - Thru',
     stats: [
-      { label: 'On public roads', value: String(b.length), red: true },
-      ...(oldest ? [{ label: 'The oldest', value: String(oldest.yearBuilt) }] : []),
+      { label: 'Still standing', value: String(l.length), red: true },
+      { label: 'Open to cars', value: String(l.filter((b) => b.status === 1).length) },
+      ...(oldest ? [{ label: 'The oldest', value: String(oldest.year) }] : []),
     ],
   });
 }

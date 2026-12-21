@@ -11,4 +11,5 @@ rm -rf data/cities
 python3 scripts/build_cities.py "$ZIP" "$TMP" "$(ls "$GEO"/sub-est*.csv | head -1)" | cut -c1-200
 python3 scripts/build_records.py "$ZIP"
 python3 scripts/build_state_lists.py "$ZIP" | tail -1
+python3 scripts/build_near.py "$ZIP" "$GEO" | tail -2 | cut -c1-120
 rm -rf "$TMP"

@@ -86,7 +86,13 @@
   "Q43080382",
   "Q6486230"
  ],
- "names": {},
+ "names": {
+  "Q2799396": "Sandy Creek Covered Bridge",
+  "Q976050": "Union Covered Bridge",
+  "Q6451794": "Kymulga Covered Bridge",
+  "Q111590922": "Morrison Covered Bridge",
+  "Q7083481": "Blenheim Covered Bridge"
+ },
  "filed": [
   "IL-099330000000000",
   "PA-000000000048663",
@@ -683,6 +689,12 @@
   "Q7521079": 1881,
   "Q7595686": 1887,
   "Q7962379": 1903,
-  "Q7083481": 2018
+  "Q7083481": 2018,
+  "Q58904077": 1840,
+  "Q58904058": null
+ },
+ "county": {
+  "Q14689055": "121",
+  "Q7856691": "025"
  }
 }
