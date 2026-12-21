@@ -36,6 +36,14 @@ export default function StateBridgeExplorer({ stateAbbr, stateName, total }: { s
   const [sampled, setSampled] = useState(false);
   const [ready, setReady] = useState(false);
 
+  // sent here by the lookup on /national-bridge-inventory: /state/tx?find=houston#find
+  useEffect(() => {
+    const f = new URLSearchParams(window.location.search).get('find');
+    if (!f) return;
+    setQ(f.slice(0, 80));
+    setNear(true);
+  }, []);
+
   useEffect(() => {
     if (!box.current) return;
     const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setNear(true), { rootMargin: '500px' });

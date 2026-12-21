@@ -84,11 +84,16 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
     : [];
 
+  const filed = n - none;
+  const inventory =
+    filed === 0
+      ? 'None is in the federal road inventory: they are kept for walkers, stand in parks or on private land, or were bypassed.'
+      : `${filed === n ? 'All of them are' : filed === 1 ? 'One is' : `${filed} are`} in the federal road inventory${open.length === filed ? ' and open to cars' : open.length ? `, ${open.length} of those open to cars` : ', none of them open to cars'}${none ? `; the other ${none === 1 ? 'one is' : `${none} are`} kept for walkers, stand${none === 1 ? 's' : ''} in parks or on private land, or ${none === 1 ? 'was' : 'were'} bypassed` : ''}.`;
   const faq: [string, string][] = [
-    [`How many covered bridges are in ${name}?`, `${n} that can be named and placed${rank === 0 ? ', more than in any other state' : rank < 6 ? `, the ${['', 'second', 'third', 'fourth', 'fifth', 'sixth'][rank]} most of any state` : ''}. ${n - none} of them are in the federal road inventory${open.length ? `, ${open.length} of those open to cars` : ''}; ${none ? `the other ${none} are kept for walkers, stand in parks or on private land, or were bypassed.` : 'none is kept for walkers only.'}`],
+    [`How many covered bridges are in ${name}?`, `${n} that can be named and placed${rank === 0 ? ', more than in any other state' : rank < 6 ? `, the ${['', 'second', 'third', 'fourth', 'fifth', 'sixth'][rank]} most of any state` : ''}. ${inventory}`],
     ...(oldest ? ([[`What is the oldest covered bridge in ${name}?`, `${cap(theBridge(oldest))}${oldest.countyName ? ` in ${oldest.countyName}` : ''}, built in ${oldest.year}${aged[1] ? `. Next comes ${theBridge(aged[1])}, ${aged[1].year}` : ''}.`]] as [string, string][]) : []),
     ...(longest ? ([[`What is the longest covered bridge in ${name}?`, `Of those in the road inventory, ${theBridge(longest)}: ${formatNumber(Math.round(longest.ft!))} feet with its approaches${longest.year ? `, built in ${longest.year}` : ''}.`]] as [string, string][]) : []),
-    ...(by.length > 1 && by[0].count > 1
+    ...(by.length > 1 && by[0].count > 2
       ? ([[`Which county in ${name} has the most covered bridges?`, ties.length > 2 ? `${listOf(ties)} have ${by[0].count} each.` : `${listOf(ties)}, with ${by[0].count}${ties.length > 1 ? ' each' : ''}${by[ties.length] ? `, ahead of ${by[ties.length].name} with ${by[ties.length].count}` : ''}.`]] as [string, string][])
       : []),
   ];
@@ -107,7 +112,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         lede={
           <p className="m-0">
             {open.length === 0 ? 'None of them is on a public road open to cars. ' : open.length === n ? 'Cars may cross all of them. ' : `Cars may cross ${open.length}; the rest are for walkers, in parks, on private land or closed. `}
-            {by.length > 1 && by[0].count > 1 && `${ties.length === 1 ? `${by[0].name} has the most, ${by[0].count}.` : ''}`}
+            {by.length > 1 && by[0].count > 2 && ties.length === 1 && `${by[0].name} has the most, ${by[0].count}.`}
           </p>
         }
       >
@@ -128,9 +133,10 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
 
       <Band title={`All ${n} covered bridges in ${name}, by county`}>
         <CoveredTable rows={rows} names={names} inState={st} />
+        {none > 0 && <p className="m-0 text-[15px] text-ink-2">Cars: a dash marks a bridge that is not in the road inventory. It is for walkers, in a park, on private land or bypassed; check access before you go.</p>}
       </Band>
 
-      {by.length > 3 && (
+      {by.length > 3 && by[0].count > 2 && (
         <Band title="By county">
           <div className="grid grid-cols-1 gap-x-14 gap-y-3.5 md:grid-cols-2">
             <LineBars rows={by.slice(0, Math.min(8, Math.ceil(by.length / 2))).map((c, i) => ({ label: c.name, value: c.count, red: i === 0 }))} />

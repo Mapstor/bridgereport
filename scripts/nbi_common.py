@@ -218,3 +218,26 @@ def covered_itself(rid, material, historical, year, item_years, fix):
     if year and any(abs(y - year) <= 3 for y in item_years):
         return True
     return bool(year) and year < 1945 and material in ("0", "3", "4", "8", "9")
+
+
+def main_span(g):
+    """the record whose design and main span people know the bridge by"""
+    ok = [b for b in g if plausible_span(b)]
+    return max(ok or g, key=lambda b: b["maxSpanFt"] or 0)
+
+
+def rower(names, pages, city_of):
+    """what the list files hold of a crossing (lib/state-lists.ts reads it)"""
+    def row(g):
+        """[ids, name, road, crossing, county, place FIPS, years, length ft, longest span ft, vehicles a day, lowest rating, lat, lon, design, records end to end]"""
+        first = next((b for b in g if b["id"] in pages), g[0])
+        years = sorted({b["yearBuilt"] for b in g if b["yearBuilt"]})
+        adts = [b["adt"] for b in g if b["adt"] and P.plausible_adt(b)]
+        rates = [b["lowestRating"] for b in g if b["lowestRating"] is not None]
+        pos = next(((b["lat"], b["lon"]) for b in [first, *g] if b["lat"] is not None), (None, None))
+        span = main_span(g)
+        parts = [len(line) for _, lines in load_sections() for line in lines if first["id"] in line]
+        return [[first["id"], *[b["id"] for b in g if b is not first]], next((names[b["id"]] for b in g if b["id"] in names), None), first["facilityCarried"], first["featuresIntersected"],
+                first["countyFips"], city_of.get(first["id"]), years, whole_length(g), span["maxSpanFt"] or None, max(adts) if adts else None,
+                min(rates) if rates else None, *[round(p, 4) if p is not None else None for p in pos], span["designTypeName"], parts[0] if parts else 0]
+    return row
