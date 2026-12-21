@@ -6,6 +6,7 @@ set -euo pipefail
 ZIP="$1"; GEO="$2"
 TMP=$(mktemp -d); unzip -o -q "$GEO"/cb_*_us_place_500k.zip -d "$TMP"
 python3 scripts/build_names.py "$GEO" "$ZIP" | tail -1
+python3 scripts/build_covered.py "$ZIP" "$GEO" | tail -3
 rm -rf data/cities
 python3 scripts/build_cities.py "$ZIP" "$TMP" "$(ls "$GEO"/sub-est*.csv | head -1)" | cut -c1-200
 python3 scripts/build_records.py "$ZIP"

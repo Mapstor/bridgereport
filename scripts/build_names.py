@@ -22,7 +22,8 @@ import zipfile
 import numpy as np
 from scipy.spatial import cKDTree
 
-sys.path.insert(0, ".")
+sys.path[:0] = [".", "scripts"]
+import nbi_common as C  # noqa: E402
 import process_nbi as P  # noqa: E402
 
 SRC, ZIP = sys.argv[1].rstrip("/") + "/", sys.argv[2]
@@ -40,8 +41,8 @@ with z.open(z.infolist()[0]) as f:
         b = P.parse_bridge(row, cm)
         if b and b["id"] in pos:
             recs.append((b["id"], b["facilityCarried"] or "", b["featuresIntersected"] or "", b["location"] or "", b["yearBuilt"], b["yearReconstructed"],
-                         b["material"], b["lengthFt"] or 0, *pos[b["id"]]))
-ID, FAC, FEA, LOC, YB, YR, MAT, LEN, LAT, LON = range(10)
+                         b["material"], b["lengthFt"] or 0, *pos[b["id"]], b["historical"], b["designType"]))
+ID, FAC, FEA, LOC, YB, YR, MAT, LEN, LAT, LON, HIS, DES = range(12)
 la = np.radians([r[LAT] for r in recs])
 lo = np.radians([r[LON] for r in recs])
 xyz = np.c_[np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)]
@@ -119,6 +120,9 @@ for r in table("wd_length.csv"):
 for t in ("wd_dissolved.csv", "wd_closed.csv"):
     for r in table(t):
         wd[qid(r["item"])]["gone"] = True
+for r in table("wd_state_of_conservation.csv"):
+    if qid(r["v"]) in ("Q56556915", "Q111050392"):  # demolished or destroyed, collapsed
+        wd[qid(r["item"])]["gone"] = True
 for r in table("wd_admin.csv"):
     wd[qid(r["item"])].setdefault("adm", set()).add(r["admLabel"])
 for r in table("wd_enwiki.csv"):
@@ -141,6 +145,14 @@ def usable(d):
 
 def covered(d):
     return "covered bridge" in d["types"] or "covered bridge" in d["name"].lower()
+
+
+FIX = json.load(open("data/curated/covered.json"))
+
+
+def itself(d, j):
+    r = recs[j]
+    return C.covered_itself(r[ID], r[MAT], r[HIS], r[YB], d["years"], FIX)
 
 
 def score(d, dist, j):
@@ -220,10 +232,12 @@ def counterparts(j):
 names, stats = {}, collections.Counter()
 direct = []  # (record, entry): spread to twins and the other bank's record once every direct match is placed
 for q, d in sorted(wd.items(), key=lambda kv: -kv[1]["links"]):
+    if q in FIX["drop"]:
+        d["gone"] = True
     if not usable(d):
         stats["wikidata not a road bridge, gone or without a position"] += 1
         continue
-    c = candidates(d["lat"], d["lon"])
+    c = [(dist, j) for dist, j in candidates(d["lat"], d["lon"]) if not covered(d) or itself(d, j)]
     if not c:
         stats["wikidata: no record near"] += 1
         continue
@@ -246,12 +260,23 @@ for q, d in sorted(wd.items(), key=lambda kv: -kv[1]["links"]):
 
 def spread():
     for j, entry in direct:
+        roof = "q" in entry and covered(wd[entry["q"]])
         for k in twins(j) + counterparts(j):
-            names.setdefault(recs[k][ID], entry)
+            if not roof or itself(wd[entry["q"]], k):
+                names.setdefault(recs[k][ID], entry)
     direct.clear()
 
 
 spread()
+
+roofed = [(d["lat"], d["lon"], d) for d in wd.values() if "lat" in d and covered(d) and not d["gone"]]
+rtree = cKDTree(np.c_[[a * 69 for a, _, _ in roofed], [b * 53 for _, b, _ in roofed]])
+
+
+def beside_covered(j):
+    """the road bridge next to a covered bridge that is still there: the name belongs to the other one"""
+    return any(not itself(roofed[i][2], j) for i in rtree.query_ball_point([recs[j][LAT] * 69, recs[j][LON] * 53], 0.12))
+
 
 # --- GNIS ------------------------------------------------------------------------------------
 for line in open(next(__import__("pathlib").Path(SRC).glob("gnis_bridge_NationalFile*")), encoding="utf-8").read().split("\n")[1:]:
@@ -274,7 +299,7 @@ for line in open(next(__import__("pathlib").Path(SRC).glob("gnis_bridge_National
         others = [o for dist, o in c if dist <= 300 and set(words(recs[o][FEA])) != set(words(recs[j][FEA]))]
         if not others:
             pick = j
-    if pick is None or ramp(recs[pick]) or ("covered" in name.lower() and recs[pick][MAT] != "7"):
+    if pick is None or ramp(recs[pick]) or beside_covered(pick) or ("covered" in name.lower() and (recs[pick][MAT] != "7" or recs[pick][DES] not in ("09", "10", "11", "12") or recs[pick][ID] in FIX["notfiled"])):
         stats["gnis: no certain record"] += 1
         continue
     if recs[pick][ID] in names:

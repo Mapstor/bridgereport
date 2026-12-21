@@ -47,7 +47,7 @@ export async function generateMetadata({
   if (count === 0) {
     return {
       title: `No Covered Bridges in ${stateName}`,
-      description: `${stateName} has no timber truss or arch bridges in the National Bridge Inventory.`,
+      description: `No covered bridge in ${stateName} is in the National Bridge Inventory.`,
       robots: { index: false, follow: true },
     };
   }
@@ -132,7 +132,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
     return (
       <>
         <BreadcrumbJsonLd items={breadcrumbs} />
-        <PageHead crumbs={breadcrumbs} title={<>{stateName} has no timber truss or arch bridges in the highway inventory.</>} lede={<p className="m-0">The inventory has no field for covered bridges; this site counts timber trusses and arches, how covered bridges are built.</p>}>
+        <PageHead crumbs={breadcrumbs} title={<>{stateName} has no covered bridge in the highway inventory.</>} lede={<p className="m-0">The inventory covers bridges on public roads. Covered bridges kept for walkers, or on private land, are not in it.</p>}>
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-lg">
             <TextLink href="/covered-bridges">Covered bridges in every state</TextLink>
             <TextLink href={`/state/${st}`}>All {stateName} bridges</TextLink>
@@ -158,19 +158,19 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         }
         lede={
           <p className="m-0">
-            The National Bridge Inventory has no field for a covered bridge, so this page counts its closest match: highway bridges filed as wood or timber trusses
-            or arches. They are the red dots on the map of {stateName}&apos;s bridges.
+            They are the red dots on the map of {stateName}&apos;s bridges. Covered bridges kept for walkers only, or on private land, are not in the National Bridge
+            Inventory and are not counted here.
           </p>
         }
       >
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
-          <Counter value={bridges.length} name="coveredState" duration={2} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${bridges.length} timber truss and arch bridges`} />
-          <span className="text-[24px] text-pencil md:text-[32px]">timber truss and arch {bridges.length === 1 ? 'bridge' : 'bridges'}</span>
+          <Counter value={bridges.length} name="coveredState" duration={2} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${bridges.length} covered bridges on public roads`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">covered {bridges.length === 1 ? 'bridge' : 'bridges'} on public roads</span>
         </div>
         {map && (
           <figure className="m-0 flex flex-col gap-3">
-            <InkMap map={map} priority showPoor={false} markDelay={0.4} marks={marks} alt={`Map of ${stateName}'s bridges with ${marks.length} timber truss and arch bridges in red`} />
-            <figcaption className="text-[15px] text-ink-2">Red: timber truss and arch bridges with coordinates ({marks.length} of {bridges.length}); select one to open its record.</figcaption>
+            <InkMap map={map} priority showPoor={false} markDelay={0.4} marks={marks} alt={`Map of ${stateName}'s bridges with ${marks.length} covered bridges in red`} />
+            <figcaption className="text-[15px] text-ink-2">Red: covered bridges with coordinates ({marks.length} of {bridges.length}); select one to open its record.</figcaption>
           </figure>
         )}
       </PageHead>
@@ -222,7 +222,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
               <Fig>{poor}</Fig> were rated poor at their last inspection.
             </>,
             <>
-              A few uncovered timber trusses may be counted here, and covered bridges filed under another design are not.
+              The inventory has no field for a roof: each bridge was matched by name and position with Wikidata and the National Register.
             </>,
           ]}
         />
@@ -233,7 +233,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         </p>
       </Band>
 
-      <TitleBlock drawing={`Timber truss and arch bridges, ${stateName}`} sheet={bridges.length} scale="Map not to scale" />
+      <TitleBlock drawing={`Covered bridges on public roads, ${stateName}`} sheet={bridges.length} scale="Map not to scale" />
       <DataSourceFooter />
     </>
   );

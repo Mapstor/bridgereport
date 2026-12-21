@@ -206,3 +206,15 @@ def crossings(recs, names):
     for n in range(len(recs)):
         groups[find(n)].append(recs[n])
     return [sorted(g, key=lambda b: -(b["lengthFt"] or 0)) for g in groups.values()]
+
+
+def covered_itself(rid, material, historical, year, item_years, fix):
+    """is this record the covered bridge, and not the road bridge that took its traffic beside it?
+    Some covered bridges are filed in steel (beams were slid under the truss), so material alone does not tell."""
+    if rid in fix["notfiled"]:
+        return False
+    if material == "7" or rid in fix["filed"] or historical == "1":
+        return True
+    if year and any(abs(y - year) <= 3 for y in item_years):
+        return True
+    return bool(year) and year < 1945 and material in ("0", "3", "4", "8", "9")
