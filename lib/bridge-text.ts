@@ -1,6 +1,7 @@
 import { formatNumber } from './format';
 import { nameInfo, sameName, designPhrase } from './names';
-import { roadName, crossingName } from './nbi-names';
+import { labels } from './labels';
+import { wholeBridge } from './sections';
 import { getCountyName } from './data';
 import { cityByFips, cityPath, cityIndexed, type City } from './cities';
 import type { BridgeRecord } from './records';
@@ -70,8 +71,7 @@ const LIMIT = 62;
 export function bridgeText(b: BridgeRecord): BridgeText {
   const info = nameInfo(b.id);
   const known = info?.name ?? null;
-  const road = roadName(b.facilityCarried, b.state);
-  const over = crossingName(b.featuresIntersected, b.state);
+  const { road, over } = labels(b.id, b.facilityCarried, b.featuresIntersected);
   const filed = over ? `${road} over ${over}` : road;
   const county = getCountyName(b.state, b.countyFips);
   const cityRec = cityByFips(b.state, b.city);
@@ -136,11 +136,14 @@ export function bridgeQuestions(b: BridgeRecord, t: BridgeText): [string, string
   if (b.lengthFt && (t.known || b.lengthFt >= 500)) {
     const mi = b.lengthFt / 5280;
     const size = `${ft(b.lengthFt)}${mi >= 0.5 ? ` (${mi.toFixed(2)} miles, ${formatNumber(Math.round(b.lengthM ?? 0))} meters)` : ` (${formatNumber(Math.round(b.lengthM ?? 0))} meters)`}`;
+    const whole = wholeBridge(b.id);
     out.push([
       `How long is ${t.ref}?`,
-      kin && !t.part?.endsWith('bound')
-        ? `This record covers ${size}. The inventory files the bridge as more than one structure, so the whole crossing can be longer.`
-        : `${size}, measured as structure length in the National Bridge Inventory${b.maxSpanFt && b.maxSpanFt < b.lengthFt * 0.98 ? `. Its longest span is ${ft(b.maxSpanFt)}` : ''}.`,
+      whole
+        ? `The whole crossing is ${(whole.lengthFt / 5280).toFixed(1)} miles (${ft(whole.lengthFt)}): the inventory files it as ${whole.parts} records end to end, and this one covers ${size}.`
+        : kin && !t.part?.endsWith('bound')
+          ? `This record covers ${size}. The inventory files the bridge as more than one structure, so the whole crossing can be longer.`
+          : `${size}, measured as structure length in the National Bridge Inventory${b.maxSpanFt && b.maxSpanFt < b.lengthFt * 0.98 ? `. Its longest span is ${ft(b.maxSpanFt)}` : ''}.`,
     ]);
   }
   out.push([

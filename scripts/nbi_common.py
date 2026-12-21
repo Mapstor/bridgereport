@@ -50,10 +50,31 @@ def load_names():
     for f in ("historic-names", "known-bridges"):
         for i, n in json.load(open(f"data/curated/{f}.json"))["names"].items():
             names.setdefault(i, n)
-    curated = set(names)
+    curated = {i for i, n in names.items() if n}
     for i, v in json.load(open("data/meta/bridge-names.json")).items():
         names.setdefault(i, v["n"])
-    return names, curated
+    return {i: n for i, n in names.items() if n}, curated
+
+
+def load_sections():
+    """crossings filed as consecutive records: [(name, [line of ids, ...])]"""
+    return [(c["name"], c["lines"]) for c in json.load(open("data/curated/sections.json"))["crossings"]]
+
+
+_lines = None
+
+
+def whole_length(group):
+    """length of a crossing in feet: the longest record, or the sum of its sections"""
+    global _lines
+    if _lines is None:
+        _lines = {i: lines for _, lines in load_sections() for line in lines for i in line}
+    longest = max(b["lengthFt"] or 0 for b in group)
+    by = {b["id"]: b["lengthFt"] or 0 for b in group}
+    for b in group:
+        if b["id"] in _lines:
+            longest = max([longest] + [sum(by.get(i, 0) for i in line) for line in _lines[b["id"]]])
+    return round(longest, 1)
 
 
 def miles(a, b, c, d):
@@ -68,6 +89,7 @@ WEAK = set("RIVER CREEK THE OF OVER AND AT ROAD STREET AVENUE RAILROAD RR US I S
 
 
 def words(t):
+    t = re.sub(r"\bB\.(?=[A-Z])", "BAYOU ", (t or "").upper())
     return [ABBR.get(x, x) for x in re.findall(r"[A-Z]+|\d+", re.sub(r"[’'.]", "", (t or "").upper()))]
 
 
@@ -91,6 +113,33 @@ def crossings(recs, names):
             i = parent[i]
         return i
 
+    def join(i, j):
+        parent[find(j)] = find(i)
+
+    # sections of one bridge, and records with one name close enough to be the same bridge
+    at = {b["id"]: n for n, b in enumerate(recs)}
+    for _, lines in load_sections():
+        here = [at[i] for line in lines for i in line if i in at]
+        for n in here[1:]:
+            join(here[0], n)
+    called = collections.defaultdict(list)
+    for n, b in enumerate(recs):
+        if names.get(b["id"]):
+            called[names[b["id"]]].append(n)
+
+    def one_name(a, b):
+        la, lb = a["lengthFt"] or 0, b["lengthFt"] or 0
+        d = miles(a["lat"], a["lon"], b["lat"], b["lon"]) * 5280
+        share = bool((set(words(a["featuresIntersected"])) - WEAK) & (set(words(b["featuresIntersected"])) - WEAK))
+        return d < 1000 + 1.2 * max(la, lb) and (share or d < 400 + 0.35 * max(la, lb) or min(la, lb) / max(la, lb) > 0.8)
+
+    for ns in called.values():
+        for x, i in enumerate(ns):
+            for j in ns[x + 1:]:
+                a, b = recs[i], recs[j]
+                if a["lat"] is not None and b["lat"] is not None and a["lengthFt"] and b["lengthFt"] and one_name(a, b):
+                    join(i, j)
+
     for (cy, cx), here in cell.items():
         around = [n for dy in (-1, 0, 1) for dx in (-1, 0, 1) for n in cell.get((cy + dy, cx + dx), ())]
         for i in here:
@@ -102,23 +151,24 @@ def crossings(recs, names):
                 la, lb = a["lengthFt"] or 0, b["lengthFt"] or 0
                 if not la or not lb:
                     continue
-                d = miles(a["lat"], a["lon"], b["lat"], b["lon"]) * 5280
                 na, nb = names.get(a["id"]), names.get(b["id"])
+                if na and nb:  # same name was settled above
+                    continue
+                d = miles(a["lat"], a["lon"], b["lat"], b["lon"]) * 5280
                 wa, wb = set(words(a["featuresIntersected"])) - WEAK, set(words(b["featuresIntersected"])) - WEAK
                 share = bool(wa & wb) or (not wa and not wb)
-                near = d < 400 + 0.35 * max(la, lb)
                 ratio = min(la, lb) / max(la, lb)
-                same = False
-                if na and na == nb and d < 1000 + 1.2 * max(la, lb):
-                    same = share or near or ratio > 0.8
-                elif na and nb and na != nb:
-                    same = False
-                elif a["state"] != b["state"]:
-                    same = share and ratio > 0.93 and d < 1500 + 1.1 * max(la, lb) and abs((a["yearBuilt"] or 0) - (b["yearBuilt"] or 0)) <= 2
+                years = abs((a["yearBuilt"] or 0) - (b["yearBuilt"] or 0))
+                if a["state"] != b["state"]:
+                    same = share and ratio > 0.93 and d < 1500 + 1.1 * max(la, lb) and years <= 2
                 else:
-                    same = near and share and ratio > 0.7 and bool(road(a["facilityCarried"])) and road(a["facilityCarried"]) == road(b["facilityCarried"])
+                    ra = road(a["facilityCarried"])
+                    same = share and bool(ra) and ra == road(b["facilityCarried"]) and (
+                        (d < 400 + 0.35 * max(la, lb) and ratio > 0.7)
+                        # long twins filed with positions at opposite ends
+                        or (max(la, lb) >= 2000 and ratio > 0.98 and years <= 1 and d < 1500 + 1.2 * max(la, lb)))
                 if same:
-                    parent[find(j)] = find(i)
+                    join(i, j)
     groups = collections.defaultdict(list)
     for n in range(len(recs)):
         groups[find(n)].append(recs[n])

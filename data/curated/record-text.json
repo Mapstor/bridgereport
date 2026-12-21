@@ -1,0 +1,822 @@
+{
+"_about": "Road and crossing of prominent records whose filed text is cut down past what lib/nbi-names.ts can spell out. Each is a reading of the record's own text and position; the filed text stays on the bridge's page.",
+"records": {
+"AK-0455": {
+"road": "Loop Road and C Street",
+"over": "the Port of Alaska access road"
+},
+"AK-1121": {
+"road": "Glenn Highway northbound",
+"over": "Knik River"
+},
+"AK-1268": {
+"road": "Main Street, Pelican",
+"over": ""
+},
+"AK-1755": {
+"road": "Alaska Marine Highway dock road",
+"over": "Cold Bay"
+},
+"AL-000001014002450": {
+"over": "the Tennessee River at Wheeler Dam"
+},
+"AL-015508": {
+"road": "I-165 northbound",
+"over": "city streets and streams"
+},
+"AL-015820": {
+"road": "I-565",
+"over": "railroad and city streets"
+},
+"AL-021144": {
+"road": "11th Avenue ramp to I-65",
+"over": "I-65, I-20 and I-59"
+},
+"AL-021226": {
+"road": "I-59/I-20 eastbound",
+"over": "15th Street North to US 31"
+},
+"AR-000000000005320": {
+"road": "I-430",
+"over": "Arkansas River"
+},
+"AR-000000000006830": {
+"road": "US 79",
+"over": "White River, railroad and River Road"
+},
+"AR-0000000000A5700": {
+"road": "I-440 westbound",
+"over": "I-30, Frazier Pike and Fourche Creek"
+},
+"AR-0000000000A7490": {
+"road": "I-30",
+"over": "Arkansas River"
+},
+"AR-0000000000A7492": {
+"road": "I-30",
+"over": "US 70 (Broadway)"
+},
+"AR-0000000000B5700": {
+"road": "I-440 eastbound",
+"over": "I-30, I-530 and Frazier Pike"
+},
+"AR-0000000000B7490": {
+"road": "I-30",
+"over": "Arkansas River"
+},
+"AR-0000000000B7491": {
+"road": "I-30",
+"over": "Washington Avenue"
+},
+"AR-0000000000H2768": {
+"road": "I-30",
+"over": "East 19th Street"
+},
+"AR-CEPSWLARSANDERS": {
+"road": "US 63/79",
+"over": "Emmett Sanders Lock and Dam"
+},
+"AZ-01700": {
+"road": "I-8 eastbound",
+"over": "Colorado River, Penitentiary Avenue and the railroad"
+},
+"AZ-01935": {
+"road": "I-10",
+"over": "I-17, ramps and city streets"
+},
+"AZ-01940": {
+"road": "I-17 northbound ramp",
+"over": "I-10, I-17 and city streets"
+},
+"AZ-02268": {
+"road": "SR 202L eastbound",
+"over": "McClintock Drive and the Salt River"
+},
+"AZ-02358": {
+"road": "SR 101L ramp",
+"over": "Rio Salado Parkway and the Pima Freeway"
+},
+"AZ-02983": {
+"road": "Ramp to SR 303L",
+"over": "I-10"
+},
+"AZ-02997": {
+"road": "SR 24 flyover ramp",
+"over": "Santan Freeway (SR 202L)"
+},
+"AZ-02999": {
+"road": "SR 24 ramp",
+"over": "Hawes Road"
+},
+"AZ-20070": {
+"road": "Ramp from SR 303L",
+"over": "I-10"
+},
+"CA-33 0612E": {
+"road": "I-80 to I-880 connector",
+"over": "I-880, I-80 and West Grand Avenue"
+},
+"CA-34 0046": {
+"road": "I-280",
+"over": "Caltrain, Union Pacific Railroad and city streets"
+},
+"CA-34 0077": {
+"road": "US 101",
+"over": "I-80 ramps and city streets"
+},
+"CO-D-03-V-045(A)": {
+"road": "20th Street HOV lanes",
+"over": "streets, railroad and the South Platte River"
+},
+"CO-D-03-V-150A": {
+"road": "8th Avenue",
+"over": "BNSF Railway, Navajo Street and Osage Street"
+},
+"CO-E-16-MR": {
+"road": "I-70 eastbound",
+"over": "I-25 and ramps"
+},
+"CO-E-16-MS": {
+"road": "I-70 westbound",
+"over": "I-25 and ramps"
+},
+"CO-E-16-RS": {
+"road": "SH 58 ramp",
+"over": "I-70, SH 58 and Clear Creek"
+},
+"CO-E-17-QK": {
+"road": "I-270 southbound to I-76 eastbound ramp",
+"over": "I-76 ramps, SH 224 and Clear Creek"
+},
+"CO-F-08-BH": {
+"road": "I-70 westbound",
+"over": "French Creek"
+},
+"CO-F-16-JX": {
+"road": "US 40 (Colfax Avenue)",
+"over": "I-25, railroad and the South Platte River"
+},
+"CO-P-18-CE": {
+"road": "I-25 southbound",
+"over": "SH 12, railroad and city streets"
+},
+"CT-03160A": {
+"road": "I-84 eastbound",
+"over": "Amtrak, local roads and parking"
+},
+"CT-03191A": {
+"road": "I-84 eastbound",
+"over": "I-84 westbound, Route 8 and the Naugatuck River"
+},
+"CT-06015": {
+"road": "I-95",
+"over": "Mianus River and local roads"
+},
+"CT-06200A": {
+"road": "I-95 northbound",
+"over": "Connecticut River and Ferry Road"
+},
+"DC-0032": {
+"over": "K Street NW"
+},
+"DC-0505": {
+"road": "Anacostia Freeway",
+"over": "the railroad yards"
+},
+"DE-1748 059": {
+"road": "I-95",
+"over": "city streets and Amtrak"
+},
+"DE-1748S059": {
+"road": "I-95 southbound",
+"over": "SR 4 and SR 48"
+},
+"DE-1813 060": {
+"road": "I-495",
+"over": "Christina River and railroad"
+},
+"FL-100806": {
+"road": "Selmon Expressway express lanes",
+"over": "39th Street to 78th Street"
+},
+"GA-000000005150470": {
+"road": "Truman Parkway",
+"over": "President Street and railroad"
+},
+"GA-000000006753200": {
+"road": "I-75 express lanes",
+"over": "SR 5 (Canton Road) and railroad"
+},
+"GA-000000006753400": {
+"road": "I-75 express lanes",
+"over": "South Marietta Parkway ramp"
+},
+"GA-000000012105510": {
+"road": "I-85",
+"over": "SR 237, SR 13 ramps and city streets"
+},
+"HI-003000H10201767": {
+"road": "Keehi Interchange viaduct",
+"over": "Moanalua Stream"
+},
+"HI-003000H10202514": {
+"road": "H-1 ramp",
+"over": "Kapiolani off-ramp"
+},
+"HI-003000H30200056": {
+"road": "H-3",
+"over": "Quarry Road and Halawa Stream"
+},
+"HI-003000H30200192": {
+"road": "H-3 inbound",
+"over": "North Halawa Stream"
+},
+"HI-003000H30200193": {
+"road": "H-3 outbound",
+"over": "North Halawa Stream"
+},
+"HI-003000H30200423": {
+"road": "H-3",
+"over": "North Halawa Stream"
+},
+"IA-000000000035200": {
+"over": "the Des Moines River and Lake Red Rock"
+},
+"IA-000000000052830": {
+"over": "BNSF Railway, Floyd River and city streets"
+},
+"IA-000000000361170": {
+"over": "Saylorville Lake"
+},
+"IA-000000000606260": {
+"road": "US 61/151",
+"over": "Peosta Channel and city streets"
+},
+"IA-000000000700395": {
+"road": "I-80 westbound flyover",
+"over": "I-80, US 6, I-29 and railroads"
+},
+"ID-000000000015581": {
+"road": "I-84",
+"over": "Union Pacific Railroad and East Lateral Canal"
+},
+"ID-000000000017247": {
+"road": "I-90",
+"over": "Business 90 and Canyon Creek"
+},
+"IL-016279200000000": {
+"road": "I-80/I-94 (Kingery Expressway)",
+"over": "Bikeway Avenue"
+},
+"IN-036660": {
+"road": "I-65",
+"over": "seven streets"
+},
+"IN-046480": {
+"road": "I-90 eastbound",
+"over": "SR 53, Virginia Street and railroad"
+},
+"IN-080140": {
+"road": "I-69 northbound",
+"over": "the Patoka River floodplain"
+},
+"KS-999913500872901": {
+"road": "I-135 southbound",
+"over": "railroad, 12 city streets and a stream"
+},
+"KS-999943501052351": {
+"road": "I-435 southbound"
+},
+"KS-999943501052401": {
+"road": "I-435 northbound"
+},
+"KS-999963501050401": {
+"road": "I-635 southbound",
+"over": "K-32 and the BNSF Railway yard"
+},
+"LA-022900000020469": {
+"over": "wetlands south of Leeville"
+},
+"LA-023604509008511": {
+"over": "Inner Harbor Navigation Canal"
+},
+"LA-024504503600412": {
+"over": "US 61, railroad, swamp and LA 626"
+},
+"LA-616104500812101": {
+"over": "LA 1 and railroad"
+},
+"MA-B160174WYDOTNBI": {
+"road": "US 1 northbound (lower deck)",
+"over": "Chelsea streets"
+},
+"MA-B160174X0DOTNBI": {
+"road": "US 1 southbound (upper deck)",
+"over": "US 1 northbound and Chelsea streets"
+},
+"MA-B163594RYDOTNBI": {
+"road": "I-90 westbound",
+"over": "railroad and MBTA"
+},
+"MA-B166779QKMBTNBI": {
+"road": "South Station Connector",
+"over": "I-93 ramps"
+},
+"MA-C130410WLDOTNBI": {
+"road": "I-391",
+"over": "Chicopee River, streets and railroad"
+},
+"MA-H210600WTDOTNBI": {
+"road": "I-391",
+"over": "Main Street and railroad"
+},
+"MA-S170313BHDOTNBI": {
+"road": "I-93",
+"over": "Route 28, Route 38 and Temple Street"
+},
+"MA-S2406110LDOTNBI": {
+"road": "I-91",
+"over": "I-291 and city streets"
+},
+"ME-1141": {
+"road": "Carter Memorial Drive",
+"over": "Kennebec River, Water Street and railroad"
+},
+"MI-000000000004764": {
+"road": "I-196 westbound",
+"over": "Grand River and I-296"
+},
+"MI-000000000009115": {
+"over": "Saginaw River, railroads and M-13"
+},
+"MI-000000000013365": {
+"road": "Midfield ramp A (Detroit Metro Airport)",
+"over": "Midfield ramp B2"
+},
+"MN-10004": {
+"over": "Minnesota River channel and floodplain"
+},
+"MN-27816S": {
+"road": "I-94 ramp (Hwy 52)",
+"over": "I-94 ramp, railroad and streets"
+},
+"MO-1245": {
+"road": "I-64 eastbound",
+"over": "I-44 and South 4th Street"
+},
+"MO-1910": {
+"road": "I-229 northbound",
+"over": "I-229 southbound and 4th Street"
+},
+"MO-2910": {
+"road": "Route 7",
+"over": "Truman Reservoir"
+},
+"MO-3004": {
+"road": "I-64 westbound",
+"over": "Clayton Avenue and I-64 eastbound"
+},
+"MS-110002002504560": {
+"road": "I-20 westbound"
+},
+"MS-110011002400010": {
+"over": "railroad and Keegan Bayou"
+},
+"MS-110011002400130": {
+"over": "Biloxi Back Bay"
+},
+"MT-000000201908003": {
+"road": "Billings Bypass"
+},
+"MT-I00015239+01772": {
+"road": "I-15",
+"over": "Missouri River, railroad and local road"
+},
+"MT-I00090039+08051": {
+"road": "I-90",
+"over": "Clark Fork River and local road"
+},
+"MT-P00001210+01961": {
+"road": "US 2"
+},
+"MT-U01020001+08852": {
+"over": "railroad and Sixth Avenue"
+},
+"NC-000000000130353": {
+"road": "US 17 bypass",
+"over": "Business US 17 and the Tar River"
+},
+"NC-000000000490231": {
+"road": "US 17/NC 55",
+"over": "Neuse River and US 70"
+},
+"ND-0059001010": {
+"road": "ND 59"
+},
+"ND-0066138720": {
+"road": "ND 66"
+},
+"ND-0085181526": {
+"over": "Missouri River and BNSF Railway"
+},
+"ND-0200003465": {
+"road": "ND 200"
+},
+"ND-0294000965": {
+"road": "12th Avenue North",
+"over": "BNSF Railway"
+},
+"ND-200-178-423": {
+"road": "ND 200"
+},
+"NE-S034 38800": {
+"over": "Missouri River"
+},
+"NE-S080 44984": {
+"over": "Little Papio Creek"
+},
+"NE-S080 45531L": {
+"road": "I-80 westbound",
+"over": "BNSF Railway and the Missouri River"
+},
+"NE-S129 00321": {
+"road": "I-129/US 75"
+},
+"NE-S480 00378R": {
+"road": "I-480 eastbound",
+"over": "11th Street to the Missouri River bridge"
+},
+"NE-U142503430L": {
+"road": "Rosa Parks Way",
+"over": "J, 7th and 8th streets and Union Pacific Railroad"
+},
+"NE-U142503430R": {
+"road": "K Street",
+"over": "J, 7th and 8th streets and railroads"
+},
+"NH-001902090008500": {
+"road": "Raymond Wieczorek Drive",
+"over": "Merrimack River, NH 3A and railroad"
+},
+"NH-012500430004400": {
+"over": "Connecticut River and railroad"
+},
+"NH-021702570012700": {
+"over": "Preble Way and railroad"
+},
+"NH-022800870006300": {
+"road": "Rockingham Mall entrance",
+"over": "Rockingham Park Boulevard"
+},
+"NJ-3800018": {
+"road": "I-95 (upper level)",
+"over": "I-95 tunnels"
+},
+"NM-000000000007354": {
+"road": "I-25 northbound",
+"over": "Rio Grande and irrigation canal"
+},
+"NM-000000000007893": {
+"over": "I-25, railroad, city streets and waterway"
+},
+"NM-000000000008830": {
+"road": "I-40 eastbound",
+"over": "Rio Grande"
+},
+"NM-000000000009018": {
+"road": "Montaño Road",
+"over": "Rio Grande"
+},
+"NM-000000000009683": {
+"road": "I-25 interchange ramp",
+"over": "I-25 and frontage roads"
+},
+"NM-000000000009954": {
+"road": "I-25/I-40 interchange ramp",
+"over": "I-25, I-40 and frontage roads"
+},
+"NM-000000000009958": {
+"road": "I-25/I-40 interchange ramp",
+"over": "I-25, I-40 and frontage roads"
+},
+"NV-G 851E": {
+"road": "I-80 eastbound",
+"over": "SR 396, SR 397 and railroad"
+},
+"NV-G 851W": {
+"road": "I-80 westbound",
+"over": "SR 396, SR 397 and railroad"
+},
+"NV-G 947": {
+"road": "I-515/US 95/US 93",
+"over": "Union Pacific Railroad and Main Street"
+},
+"NV-H3055": {
+"road": "I-15 to US 95 HOV ramp",
+"over": "I-15, US 95 and Martin Luther King Boulevard"
+},
+"NV-I 947": {
+"road": "I-515/US 95/US 93",
+"over": "SR 604 and Maryland Parkway"
+},
+"NV-I1210": {
+"road": "Rainbow Boulevard (SR 595)",
+"over": "US 95"
+},
+"NV-I2109": {
+"road": "I-215 to I-515 ramp",
+"over": "I-515, I-215 and ramps"
+},
+"NV-I2744": {
+"road": "Summerlin Parkway HOV ramp",
+"over": "US 95, Rainbow Boulevard and ramps"
+},
+"NV-I2885R": {
+"road": "Airport connector to I-215 eastbound",
+"over": "I-215"
+},
+"NV-I3020": {
+"road": "US 95 northbound to 215 southbound ramp",
+"over": "CC 215, US 95 and Oso Blanco Road"
+},
+"NV-I3035": {
+"road": "CC 215 westbound to US 95 southbound ramp",
+"over": "CC 215, US 95 and Sky Pointe Drive"
+},
+"NY-000000001055789": {
+"road": "I-678 (Van Wyck Expressway)",
+"over": "Flushing Creek and Meadow Lake"
+},
+"OH-7708653": {
+"road": "SR 261",
+"over": "Little Cuyahoga River and railroads"
+},
+"OK-224260000000000": {
+"road": "I-235 southbound",
+"over": "NE 16th to 23rd streets and railroad"
+},
+"OK-259750000000000": {
+"road": "Creek Turnpike",
+"over": "Haikey Creek and Garnett Road"
+},
+"OK-270630000000000": {
+"road": "I-44 westbound"
+},
+"PA-000000000038477": {
+"over": "the Schuylkill River bank"
+},
+"PR-001131": {
+"road": "PR 194",
+"over": "Linea Creek"
+},
+"PR-010382": {
+"road": "PR 2",
+"over": "Río Grande de Arecibo"
+},
+"PR-018472": {
+"road": "PR 22",
+"over": "La Plata River"
+},
+"PR-019522": {
+"road": "PR 22 eastbound",
+"over": "La Plata River"
+},
+"PR-020582": {
+"road": "PR 22 eastbound",
+"over": "Río Grande de Arecibo"
+},
+"PR-022842": {
+"road": "PR 22 westbound",
+"over": "Manatí River"
+},
+"PR-023151": {
+"over": "Río Grande de Patillas"
+},
+"PR-025251": {
+"road": "PR 53"
+},
+"PR-027602": {
+"road": "PR 2",
+"over": "Río Grande de Arecibo"
+},
+"PR-028911": {
+"road": "PR 778"
+},
+"RI-000000000005782": {
+"road": "I-95 southbound",
+"over": "US 6, Woonasquatucket River and Amtrak"
+},
+"RI-000000000010710": {
+"road": "I-195 westbound to I-95 southbound ramp",
+"over": "US 1 and I-95"
+},
+"RI-000000000010730": {
+"road": "I-95 northbound to I-195 eastbound ramp",
+"over": "US 1 and Blackstone Street"
+},
+"RI-000000000010740": {
+"road": "I-95 southbound to I-195 eastbound ramp",
+"over": "I-95 ramps, US 1 and Eddy Street"
+},
+"SC-000000000005231": {
+"road": "I-26 eastbound",
+"over": "Heriot Street"
+},
+"SC-000000000008519": {
+"road": "I-526 eastbound",
+"over": "US 52 and railroads"
+},
+"SD-000000016737253": {
+"road": "SD 1806",
+"over": "Grand River (Lake Oahe)"
+},
+"SD-000000065000020": {
+"road": "US 12",
+"over": "Missouri River (Lake Oahe)"
+},
+"SD-000000069390535": {
+"road": "SD 63"
+},
+"TN-19I00400163": {
+"road": "SR 155 (Briley Parkway)",
+"over": "six routes"
+},
+"TN-19I00400166": {
+"road": "I-40",
+"over": "five routes"
+},
+"TN-36SR1280001": {
+"over": "Tennessee River and Plant Road"
+},
+"TN-40SR0760021": {
+"road": "US 79",
+"over": "Tennessee River"
+},
+"TN-79SR0230001": {
+"road": "SR 23",
+"over": "railroads"
+},
+"TX-121020027114696": {
+"road": "I-610/US 290 connector",
+"over": "I-610, US 290 and Mangum Road"
+},
+"TX-180570009214197": {
+"road": "I-345",
+"over": "I-30, US 75 and DART rail"
+},
+"TX-180570009214198": {
+"road": "I-345",
+"over": "I-30, US 75 and DART rail"
+},
+"TX-180570019603470": {
+"road": "I-35E to I-635 connector",
+"over": "Joes Creek and West Northwest Highway"
+},
+"TX-180570019603473": {
+"road": "I-635 to I-35E connector",
+"over": "I-635, I-35E and Royal Lane"
+},
+"UT-035252F": {
+"road": "Terminal Drive",
+"over": "Salt Lake City airport terminal"
+},
+"UT-0C 560": {
+"road": "US 40",
+"over": "Starvation Reservoir"
+},
+"UT-1C 860N": {
+"road": "I-15 northbound",
+"over": "Andy Avenue"
+},
+"UT-1C1074": {
+"road": "SR 177",
+"over": "SR 67, railroad and FrontRunner"
+},
+"UT-1F 631": {
+"road": "I-15 northbound collector road",
+"over": "2100 South"
+},
+"UT-2C 844": {
+"road": "SR 201 eastbound to I-15 northbound ramp",
+"over": "I-15, railroad and ramps"
+},
+"UT-2C 845": {
+"road": "SR 201 eastbound to I-15 and I-80 ramp",
+"over": "railroad, 600 West and I-15"
+},
+"UT-2C 871": {
+"road": "I-80 off-ramp to 600 South (SR 269)",
+"over": "I-15, ramps and railroad"
+},
+"UT-2C 884": {
+"road": "I-80 eastbound to I-15 northbound ramp",
+"over": "I-80, I-15 and 900 West"
+},
+"UT-3C 842": {
+"road": "I-15 southbound to SR 201 westbound ramp",
+"over": "I-15 ramps, railroad and 2100 South"
+},
+"UT-3F 630S": {
+"road": "I-15",
+"over": "2100 South"
+},
+"UT-4C 846": {
+"road": "I-80 westbound to SR 201 westbound ramp",
+"over": "I-15 and collector roads"
+},
+"VT-200089011N14082": {
+"road": "I-89",
+"over": "White River, railroad and VT 14"
+},
+"VT-200089026N14162": {
+"road": "I-89",
+"over": "White River, railroad and VT 107"
+},
+"VT-200089042S12112": {
+"road": "I-89",
+"over": "US 2, Winooski River and railroad"
+},
+"VT-200089070N04142": {
+"road": "I-89"
+},
+"VT-200091044N14082": {
+"road": "I-91",
+"over": "US 4, VT 14 and the White River"
+},
+"VT-200113007314082": {
+"road": "US 5",
+"over": "White River and railroad"
+},
+"WA-0006800A0000000": {
+"over": "Denny Way to Lakeview Viaduct"
+},
+"WA-0007741D0000000": {
+"road": "I-5 southbound",
+"over": "the Beacon Hill slope"
+},
+"WA-0008378E0000000": {
+"road": "US 2 trestle"
+},
+"WI-B05014900000000": {
+"road": "WIS 172",
+"over": "WIS 57, Riverside Drive and the Fox River"
+},
+"WI-B05066000000000": {
+"road": "I-41 northbound to WIS 32 ramp",
+"over": "I-41 and WIS 32"
+},
+"WI-B05067800000000": {
+"road": "I-43 northbound off-ramp",
+"over": "I-41"
+},
+"WI-B13031500000000": {
+"road": "US 12/18 (South Beltline) eastbound",
+"over": "Yahara River"
+},
+"WI-B40003300000000": {
+"road": "I-94 (East-West Freeway)",
+"over": "North 32nd Street"
+},
+"WI-B40008100000000": {
+"road": "I-94 (East-West Freeway)",
+"over": "Hawley Road"
+},
+"WV-00000000020A842": {
+"road": "I-64 eastbound",
+"over": "Kanawha River, US 60 and railroad"
+},
+"WV-00000000035A108": {
+"over": "Wheeling Creek and city streets"
+},
+"WV-00000000035A126": {
+"over": "Ohio River approach and US 250"
+},
+"WY-CLV": {
+"road": "South 6th Street",
+"over": "Union Pacific Railroad"
+},
+"WY-CMF": {
+"road": "WYO 72",
+"over": "Union Pacific Railroad and Front Street"
+},
+"WY-DDH": {
+"road": "WYO 530 southbound",
+"over": "Union Pacific Railroad and Business 80"
+},
+"WY-EAI": {
+"road": "I-180 northbound",
+"over": "Union Pacific Railroad"
+},
+"WY-FBR": {
+"road": "South Gurley Avenue",
+"over": "BNSF Railway and US 14/16"
+},
+"WY-NDR": {
+"road": "I-25",
+"over": "Walsh Drive"
+},
+"WY-NEG": {
+"road": "WYO 22"
+}
+}
+}

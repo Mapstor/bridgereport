@@ -1,7 +1,8 @@
 import s from './look.module.css';
 
 // A city as a site plan: its boundary, one dot per bridge at its recorded position (red when
-// rated poor), the best-known bridges numbered as in the table below it, and a scale bar.
+// rated poor), the best-known bridges numbered as in the table below it (from 768 px up; on a
+// phone the numbers would be 5 px high), and a scale bar.
 export interface PlanPoint {
   lon: number;
   lat: number;
@@ -86,21 +87,21 @@ export default function CityPlan({ outline, points, marks, label }: { outline: [
       <path d={dots(false)} stroke="#17212b" strokeOpacity={many ? 0.42 : 0.55} strokeWidth={many ? 4.2 : 6} strokeLinecap="round" fill="none" />
       <path d={dots(true)} stroke="#c62828" strokeWidth={many ? 6 : 8} strokeLinecap="round" fill="none" className={s.rowIn} />
       {tags.map((t) => (
-        <path key={`l${t.no}`} d={`M${t.ax.toFixed(1)},${t.ay.toFixed(1)}L${t.x.toFixed(1)},${t.y.toFixed(1)}`} stroke="#17212b" strokeWidth="1.2" />
+        <path key={`l${t.no}`} className="hidden md:block" d={`M${t.ax.toFixed(1)},${t.ay.toFixed(1)}L${t.x.toFixed(1)},${t.y.toFixed(1)}`} stroke="#17212b" strokeWidth="1.2" />
       ))}
       {tags.map((t) => (
         <a key={t.no} href={t.href} aria-label={t.title}>
           <title>{t.title}</title>
           <circle cx={t.ax.toFixed(1)} cy={t.ay.toFixed(1)} r="4" fill="#17212b" stroke="#fff" strokeWidth="1.2" />
-          <circle cx={t.x.toFixed(1)} cy={t.y.toFixed(1)} r={R} fill="#fff" stroke="#17212b" strokeWidth="1.6" />
-          <text x={t.x.toFixed(1)} y={(t.y + 5.5).toFixed(1)} textAnchor="middle" fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif" fontWeight="700" fontSize="16" fill="#17212b">
+          <circle className="hidden md:block" cx={t.x.toFixed(1)} cy={t.y.toFixed(1)} r={R} fill="#fff" stroke="#17212b" strokeWidth="1.6" />
+          <text className="hidden md:block" x={t.x.toFixed(1)} y={(t.y + 5.5).toFixed(1)} textAnchor="middle" fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif" fontWeight="700" fontSize="16" fill="#17212b">
             {t.no}
           </text>
         </a>
       ))}
-      <g fontFamily="var(--font-barlow), Barlow, sans-serif" fontSize="15" fill="#3b4652">
+      <g fontFamily="var(--font-barlow), Barlow, sans-serif" className="text-[32px] md:text-[15px]" fill="#3b4652">
         <path d={`M12,${(h - 12).toFixed(1)}v-7m0,3.5h${(miles * perMile).toFixed(1)}m0,-3.5v7`} stroke="#17212b" strokeWidth="1.6" fill="none" />
-        <text x={(20 + miles * perMile).toFixed(1)} y={(h - 10).toFixed(1)}>
+        <text x={(20 + miles * perMile).toFixed(1)} y={(h - 9).toFixed(1)}>
           {miles} mi
         </text>
       </g>

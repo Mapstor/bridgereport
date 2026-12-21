@@ -3,7 +3,7 @@ import Link from '@/components/Link';
 import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
 import { getRecord, nearbyRecords, type BridgeRecord } from '@/lib/records';
 import { nameInfo, sameName, commonName } from '@/lib/names';
-import { recordName } from '@/lib/nbi-names';
+import { label } from '@/lib/labels';
 import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
@@ -322,7 +322,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
           <ul className="m-0 flex list-none flex-col gap-2 p-0 text-lg">
             {kin.slice(0, 10).map((k) => (
               <li key={k.id}>
-                <TextLink href={bridgePath(k.id)}>{recordName(k)}</TextLink>
+                <TextLink href={bridgePath(k.id)}>{label(k.id, k.facilityCarried, k.featuresIntersected)}</TextLink>
                 <span className="text-ink-2">
                   : {k.lengthFt ? `${formatNumber(Math.round(k.lengthFt))} ft` : 'length not filed'}
                   {k.yearBuilt ? `, built in ${k.yearBuilt}` : ''}
@@ -354,9 +354,9 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
                     <tr key={o.id}>
                       <th scope="row" style={{ fontWeight: 600 }}>
                         <Link href={bridgePath(o.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                          {nm ?? recordName(o)}
+                          {nm ?? label(o.id, o.facilityCarried, o.featuresIntersected)}
                         </Link>
-                        {nm && <span className="block text-[14px] font-normal text-ink-3">{recordName(o)}</span>}
+                        {nm && <span className="block text-[14px] font-normal text-ink-3">{label(o.id, o.facilityCarried, o.featuresIntersected)}</span>}
                       </th>
                       <td style={{ textAlign: 'right' }}>{miles < 0.1 ? '<0.1' : miles.toFixed(1)} mi</td>
                       <td style={{ textAlign: 'right' }}>{o.yearBuilt ?? '—'}</td>

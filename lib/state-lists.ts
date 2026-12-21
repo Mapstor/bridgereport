@@ -1,14 +1,14 @@
 import 'server-only';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { roadName, crossingName } from './nbi-names';
+import { labels } from './labels';
 import { getCountyName } from './data';
 import { cityByFips } from './cities';
 
 // Per-state lists from scripts/build_state_lists.py: one row per crossing, parallel spans and the
 // two banks' records of one bridge together.
 
-type Raw = [string[], string | null, string, string, string, string | null, number[], number, number | null, number | null, number | null, number | null, number | null, string];
+type Raw = [string[], string | null, string, string, string, string | null, number[], number, number | null, number | null, number | null, number | null, number | null, string, number];
 
 export interface Crossing {
   id: string;
@@ -74,8 +74,9 @@ export function stateLists(state: string): StateLists | null {
       };
       const row = (r: Raw): Crossing => {
         const twins = r[0].length > 1;
-        const road = roadName(r[2], ST).replace(twins ? / (north|south|east|west)bound\b/ : /$^/, '');
-        const over = crossingName(r[3], ST);
+        const text = labels(r[0][0], r[2], r[3]);
+        const road = text.road.replace(twins ? / (north|south|east|west)bound\b/ : /$^/, '');
+        const over = text.over;
         const county = getCountyName(ST, r[4]);
         return {
           id: r[0][0],

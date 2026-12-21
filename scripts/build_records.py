@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """One full record for every bridge that has a page, in data/records/{ST}.json. Until 2026-12-21
 only bridges of 500 ft and longer had one (data/bridges, 25,000 files); the other 45,000 pages
-showed a stub from a list. Pages: every bridge that had one, plus every bridge with a name.
-Also writes data/meta/page-ids.json and data/meta/sitemap-bridges.json (replaces
-build_page_ids.py) and the state ranks shown on the pages.
+showed a stub from a list. Which bridges have a page is decided here and nowhere else.
+Also writes data/meta/page-ids.json, data/meta/sitemap-bridges.json (the pages worth a crawl) and
+the state ranks shown on the pages.
 Run after build_names.py and build_cities.py:
   python3 scripts/build_records.py <nbi zip>"""
 import collections
+import glob
 import json
 import os
 import sys
@@ -23,9 +24,27 @@ recs = C.load_records(sys.argv[1])
 names, curated = C.load_names()
 wiki = json.load(open("data/meta/bridge-names.json"))
 city_of = json.load(open("data/meta/city-of.json"))
-ids = set(json.load(open("data/meta/page-ids.json"))) | set(names)
 live = {b["id"] for b in recs}
-print(len(ids - live), "ids no longer in the inventory dropped")
+
+# which bridges get a page: every one that had a page (addresses stay alive while the bridge is in
+# the inventory), every one on a list, 500 ft and longer, covered, with a name, or standing in for
+# one that left (data/meta/redirects.json from carry_pages.py)
+ids = set(json.load(open("data/meta/page-ids.json"))) if os.path.exists("data/meta/page-ids.json") else set()
+gone = ids - live
+ids |= set(names)
+for f in glob.glob("data/states/*.json"):
+    d = json.load(open(f))
+    for key in ("worstBridges", "mostTrafficked"):
+        ids.update(b["id"] for b in d.get(key) or [])
+for f in glob.glob("data/rankings/*.json"):
+    d = json.load(open(f))
+    for b in (d.get("bridges") if isinstance(d, dict) else d) or []:
+        if isinstance(b, dict) and "id" in b:
+            ids.add(b["id"])
+ids.update(b["id"] for b in recs if (b["lengthFt"] or 0) >= C.P.PAGE_MIN_FT or C.P.is_covered(b))
+if os.path.exists("data/meta/redirects.json"):
+    ids.update(json.load(open("data/meta/redirects.json")).values())
+print(len(gone), "ids no longer in the inventory dropped")
 ids &= live
 
 # rank inside the state: length (all structures) and plausible traffic counts

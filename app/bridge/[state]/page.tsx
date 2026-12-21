@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getBridge, getMinimalBridge, getBridgeRedirect, getState } from '@/lib/data';
+import { getBridgeRedirect, getState } from '@/lib/data';
+import { getRecord } from '@/lib/records';
 import { bridgePath } from '@/lib/urls';
 
 export const dynamic = 'force-dynamic';
@@ -14,9 +15,8 @@ export default async function BridgeStateRedirect({ params }: { params: Promise<
   } catch {}
   if (/^[A-Za-z]{2}$/.test(raw) && getState(raw)) permanentRedirect(`/state/${raw.toLowerCase()}`);
   if (/^[A-Za-z]{2}-./.test(raw)) {
-    const ST = raw.slice(0, 2).toUpperCase();
-    const asked = `${ST}-${raw.slice(3)}`;
-    const id = (getBridge(ST, asked) ?? getMinimalBridge(ST, asked))?.id ?? getBridgeRedirect(asked);
+    const asked = `${raw.slice(0, 2).toUpperCase()}-${raw.slice(3)}`;
+    const id = getRecord(asked)?.id ?? getBridgeRedirect(asked);
     if (id) permanentRedirect(bridgePath(id));
   }
   notFound();

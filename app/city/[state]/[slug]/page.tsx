@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { getNational, getState, getStateName, formatNumber, formatPct } from '@/lib/data';
 import { cityBySlug, cityPath, cityFull, cityIndexed, citiesOf, movedCity, nearbyCities, type City } from '@/lib/cities';
 import { cityRow, majorBridges, type MajorBridge } from '@/lib/city-rows';
-import { recordName } from '@/lib/nbi-names';
+import { label } from '@/lib/labels';
 import { commonName } from '@/lib/names';
 import { hasBridgePage } from '@/lib/pages';
 import { SITE, bridgePath } from '@/lib/urls';
@@ -44,7 +44,8 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const title = [`Bridges in ${short(c)}: All ${n} Mapped and Rated`, `Bridges in ${short(c)}: All ${n} Rated`, `Bridges in ${short(c)}`].find((t) => t.length <= 62) ?? `Bridges in ${short(c)}`;
   const lead = `${c.name} has ${n} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, ${c.poor ? `${formatNumber(c.poor)} rated poor` : 'none rated poor'}.`;
   const tail = [
-    named.length > 1 ? ` ${list(named)} and the rest, with length, age, traffic and condition.` : ' Length, age, traffic and condition of each, on a map and in a table.',
+    ...[3, 2, 1].filter((k) => named.length >= k).map((k) => ` ${list(named.slice(0, k))} and the rest: length, age, traffic, condition.`),
+    ' Length, age, traffic and condition of each, on a map and in a table.',
     ' Length, age, traffic and condition of each.',
   ].find((t) => (lead + t).length <= 160);
   const description = lead + (tail ?? '');
@@ -136,7 +137,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
   const major = majorBridges(c);
   const shownMajor = major.length >= 2 || (major.length === 1 && major[0].named) ? major : [];
   const every = [...c.bridges, ...(c.also ?? [])];
-  const nameOf = (b: (typeof every)[number]) => commonName(b[0]) ?? recordName({ facilityCarried: b[1], featuresIntersected: b[2], state: b[0].slice(0, 2) });
+  const nameOf = (b: (typeof every)[number]) => commonName(b[0]) ?? label(b[0], b[1], b[2]);
   const refOf = (b: (typeof every)[number]) => (commonName(b[0]) ? `the ${the(commonName(b[0]) as string)}` : `${nameOf(b)}`);
   const longest = [...every].filter((b) => b[7]).sort((a, b) => (b[7] ?? 0) - (a[7] ?? 0))[0];
   const busiest = [...every].filter((b) => b[6]).sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0))[0];
@@ -182,11 +183,12 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
         }
         lede={
           <p className="m-0">
-            {c.total > 1 && (
+            {c.total > 1 && c.poor > 0 && (
               <>
                 That is {formatPct(c.poorPct)} rated poor{vsState && stateData ? `, ${vsState} ${stateName}'s ${formatPct(stateData.poorPct)}` : national && isDC ? `, against ${formatPct(national.poorPct)} nationwide` : ''}.{' '}
               </>
             )}
+            {c.total > 1 && !c.poor && stateData && stateData.poor > 0 && <>Across {stateName}, {formatPct(stateData.poorPct)} are. </>}
             The count takes in every bridge of the 2025 National Bridge Inventory that stands inside the {limits}: public road bridges longer than 20 feet, so
             footbridges and railroad bridges are left out.
           </p>
@@ -207,7 +209,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
           <figcaption className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-ink-2">
             <span>One dot per bridge at its recorded position, inside the 2024 {limits}.</span>
             {c.poor > 0 && <span className="text-pencil">Red: rated poor</span>}
-            {planMarks.length > 0 && <span>Numbers: the bridges in the table below</span>}
+            {planMarks.length > 0 && <span className="hidden md:inline">Numbers: the bridges in the table below</span>}
           </figcaption>
         </figure>
         <ConditionSplit good={c.good} fair={c.fair} poor={c.poor} poorHref="#all" />
@@ -265,7 +267,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
         title={c.total === 1 ? `The bridge in ${c.name}` : `All ${formatNumber(c.total)} bridges in ${c.name}, lowest-rated first`}
         lede={<p className="m-0">The rating is the lowest of each bridge&apos;s deck, superstructure and substructure scores: 7–9 good, 5–6 fair, 4 or lower poor. Select a column to sort.</p>}
       >
-        <CityBridgeTable rows={c.bridges.slice(0, 60).map((b) => cityRow(b, c.state))} total={c.total} state={c.state} slug={c.slug} />
+        <CityBridgeTable rows={c.bridges.slice(0, 60).map((b) => cityRow(b))} total={c.total} state={c.state} slug={c.slug} />
       </Band>
 
       <Band title={`Questions about ${c.name}'s bridges`}>
@@ -293,7 +295,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
               {stateData && !isDC ? `; across ${stateName} the average is ${stateData.avgYearBuilt}` : ''}.
             </>,
             ...(c.avgAdt ? [<>A bridge here carries <Fig>{formatNumber(c.avgAdt)}</Fig> vehicles a day on average; together they log {formatNumber(c.totalDailyCrossings)} crossings a day.</>] : []),
-            ...(c.pop && c.pop > 1000 && c.total >= 5 ? [<>With {formatNumber(c.pop)} residents (Census estimate, 2025), {c.name} has <Fig>{((c.total / c.pop) * 10000).toFixed(1)}</Fig> highway bridges per 10,000 people{national ? '; the national figure is 18.3' : ''}.</>] : []),
+            ...(c.pop && c.pop > 1000 && c.total >= 5 ? [<>With {formatNumber(c.pop)} residents (Census estimate, 2025), {c.name} has <Fig>{((c.total / c.pop) * 10000).toFixed(1)}</Fig> highway bridges per 10,000 people{national ? '; the national figure is 18.2' : ''}.</>] : []),
             ...(c.land >= 1 && c.total >= 5 ? [<>They stand on {formatNumber(Math.round(c.land))} square miles of land: <Fig>{(c.total / c.land).toFixed(1)}</Fig> per square mile.</>] : []),
           ]}
         />

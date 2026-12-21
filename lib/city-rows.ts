@@ -1,14 +1,15 @@
 import 'server-only';
 import { hasBridgePage } from './pages';
 import { commonName } from './names';
-import { roadName, crossingName } from './nbi-names';
+import { labels } from './labels';
 import type { City, CityBridge } from './cities';
 
 /** one bridge of a city as its table shows it: [id, name, road, crossing, place, built, rating, vehicles, length, has a page] */
 export type CityRow = [string, string | null, string, string, string, number | null, number | null, number | null, number | null, 0 | 1];
 
-export function cityRow(b: CityBridge, state: string): CityRow {
-  return [b[0], commonName(b[0]), roadName(b[1], state), crossingName(b[2], state), b[3], b[4], b[5], b[6], b[7] == null ? null : Math.round(b[7]), hasBridgePage(b[0]) ? 1 : 0];
+export function cityRow(b: CityBridge): CityRow {
+  const { road, over } = labels(b[0], b[1], b[2]);
+  return [b[0], commonName(b[0]), road, over, b[3], b[4], b[5], b[6], b[7] == null ? null : Math.round(b[7]), hasBridgePage(b[0]) ? 1 : 0];
 }
 
 export interface MajorBridge {
@@ -36,8 +37,9 @@ export function majorBridges(c: City): MajorBridge[] {
     if (!g.length) continue;
     const first = g.find((b) => hasBridgePage(b[0])) ?? g[0];
     const known = g.map((b) => commonName(b[0])).find(Boolean) ?? null;
-    const over = crossingName(first[2], first[0].slice(0, 2));
-    const road = roadName(first[1], first[0].slice(0, 2)).replace(g.length > 1 ? / (north|south|east|west)bound\b/ : /$^/, '');
+    const text = labels(first[0], first[1], first[2]);
+    const over = text.over;
+    const road = text.road.replace(g.length > 1 ? / (north|south|east|west)bound\b/ : /$^/, '');
     const filed = over ? `${road} over ${over}` : road;
     const years = [...new Set(g.map((b) => b[4]).filter((y): y is number => !!y))].sort();
     const ratings = g.map((b) => b[5]).filter((r): r is number => r != null);

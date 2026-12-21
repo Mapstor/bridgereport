@@ -8,8 +8,8 @@ export default function BridgeNotFound() {
       title={<>This site has no record page for that bridge.</>}
       lede={
         <p className="m-0">
-          Full records are published for bridges about 500 feet and longer and for bridges on our lists. Find others by place on their state&apos;s page or with
-          Bridges Near Me.
+          Record pages cover every bridge rated poor, every bridge of 500 feet or longer, covered bridges, and the ones on our lists or known by
+          name: about 73,700 of the 624,193 in the inventory. All of them are on the state maps and in Bridges Near Me.
         </p>
       }
     >

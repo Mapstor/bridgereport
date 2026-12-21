@@ -15,6 +15,9 @@ export interface NameInfo {
   wiki?: string;
 }
 
+// "David McCullough (16th Street) Bridge" and "David McCullough Bridge" are one name
+const plain = (n: string) => n.replace(/ \([^)]*\)/g, '').replace(/s$/, '');
+
 let cache: { byId: Map<string, NameInfo>; byName: Map<string, string[]> } | null = null;
 
 function load() {
@@ -28,8 +31,10 @@ function load() {
     }
   };
   const matched = (read('meta', 'bridge-names.json') ?? {}) as Record<string, { n: string; s: 'w' | 'g'; q?: string; w?: string }>;
+  const none = new Set<string>(); // records whose match was wrong: an empty name in known-bridges.json
   const curate = (id: string, name: string) => {
-    if (!byId.has(id)) byId.set(id, { name, source: 'c', q: matched[id]?.q, wiki: matched[id]?.w });
+    if (!name) none.add(id);
+    else if (!byId.has(id)) byId.set(id, { name, source: 'c', ...(matched[id] && plain(matched[id].n) === plain(name) ? { q: matched[id].q, wiki: matched[id].w } : {}) });
   };
   for (const f of ['longest-crossings.json', 'longest-spans.json']) {
     for (const c of read('curated', f)?.crossings ?? []) for (const id of [...(c.ids ?? []), ...(c.sectionIds ?? [])]) curate(id, c.name);
@@ -37,7 +42,7 @@ function load() {
   for (const f of ['historic-names.json', 'known-bridges.json']) {
     for (const [id, name] of Object.entries((read('curated', f)?.names ?? {}) as Record<string, string>)) curate(id, name);
   }
-  for (const [id, v] of Object.entries(matched)) if (!byId.has(id)) byId.set(id, { name: v.n, source: v.s, q: v.q, wiki: v.w });
+  for (const [id, v] of Object.entries(matched)) if (!byId.has(id) && !none.has(id)) byId.set(id, { name: v.n, source: v.s, q: v.q, wiki: v.w });
   const byName = new Map<string, string[]>();
   for (const [id, v] of byId) {
     const k = `${id.slice(0, 2)}|${v.name}`;

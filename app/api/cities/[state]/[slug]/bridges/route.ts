@@ -10,7 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ state: 
   const city = cityBySlug(state, slug);
   if (!city) return NextResponse.json({ error: 'City not found' }, { status: 404 });
   return NextResponse.json(
-    { rows: city.bridges.map((b) => cityRow(b, city.state)) },
+    { rows: city.bridges.map((b) => cityRow(b)) },
     { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' } }
   );
 }
