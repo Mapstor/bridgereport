@@ -1,21 +1,16 @@
 import { NextResponse } from 'next/server';
-import { getCityBySlug } from '@/lib/data';
-import { hasBridgePage } from '@/lib/pages';
+import { cityBySlug } from '@/lib/cities';
+import { cityRow } from '@/lib/city-rows';
 
-// Cache for 24h. City bridge lists change only when NBI data is regenerated.
+// City lists change only when the inventory data is rebuilt.
 export const revalidate = 86400;
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ state: string; slug: string }> },
-) {
+export async function GET(_req: Request, { params }: { params: Promise<{ state: string; slug: string }> }) {
   const { state, slug } = await params;
-  const city = getCityBySlug(state, slug);
-  if (!city) {
-    return NextResponse.json({ error: 'City not found' }, { status: 404 });
-  }
+  const city = cityBySlug(state, slug);
+  if (!city) return NextResponse.json({ error: 'City not found' }, { status: 404 });
   return NextResponse.json(
-    { bridges: city.bridges.map((b) => ({ ...b, hasPage: hasBridgePage(b.id) })), total: city.bridges.length },
-    { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' } },
+    { rows: city.bridges.map((b) => cityRow(b, city.state)) },
+    { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' } }
   );
 }

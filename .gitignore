@@ -42,6 +42,8 @@ next-env.d.ts
 # Raw data (too large for git)
 nbi_raw.csv
 data/bridges-old/
-data/cities/
 data/nbi-historical/
 data/counties/
+
+# Python bytecode
+__pycache__/

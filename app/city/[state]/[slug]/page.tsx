@@ -1,291 +1,257 @@
-import { notFound } from 'next/navigation';
-import Link from '@/components/Link';
-import dynamicImport from 'next/dynamic';
-import {
-  getCityBySlug,
-  getCityName,
-  getCityFipsBySlug,
-  getNational,
-  getState,
-  formatNumber,
-  formatPct,
-} from '@/lib/data';
-import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
-import DataSourceFooter from '@/components/DataSourceFooter';
+import fs from 'fs';
+import path from 'path';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getNational, getState, getStateName, formatNumber, formatPct } from '@/lib/data';
+import { cityBySlug, cityPath, cityFull, cityIndexed, citiesOf, movedCity, nearbyCities, type City } from '@/lib/cities';
+import { cityRow, majorBridges, type MajorBridge } from '@/lib/city-rows';
+import { recordName } from '@/lib/nbi-names';
+import { commonName } from '@/lib/names';
 import { hasBridgePage } from '@/lib/pages';
+import { SITE, bridgePath } from '@/lib/urls';
+import { CONTENT_LASTMOD } from '@/lib/lastmod';
+import Link from '@/components/Link';
+import CityBridgeTable from '@/components/CityBridgeTable';
+import DataSourceFooter from '@/components/DataSourceFooter';
+import CityPlan from '@/components/look/CityPlan';
 import Counter from '@/components/look/Counter';
-import Waffle from '@/components/look/Waffle';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb } from '@/components/look/Sheet';
 import { ConditionSplit, LineBars } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
-import type { CitySummary } from '@/types';
 
-const CountyBridgeTable = dynamicImport(() => import('@/components/CountyBridgeTable'), {
-  loading: () => <TableSkeleton />,
-});
-
-// ISR — city data refreshes with NBI release. 24h revalidate.
+// City data changes with the yearly inventory release. The biggest cities are built ahead, the
+// rest on first request.
 export const revalidate = 86400;
 
-// Pre-render the top 500 cities by bridge count at build time. The remaining ~7,900
-// long-tail cities stay ISR-on-demand (first hit triggers SSR + caches at the edge).
-// This keeps build time bounded while ensuring the highest-traffic cities load instantly.
 export async function generateStaticParams() {
-  const { getAllCitySlugs, getCity } = await import('@/lib/data');
-  const slugs = getAllCitySlugs();
-  const enriched = slugs.map((s) => ({
-    state: s.state,
-    slug: s.slug,
-    total: getCity(s.state.toUpperCase(), s.fips)?.total ?? 0,
-  }));
-  enriched.sort((a, b) => b.total - a.total);
-  return enriched.slice(0, 500).map(({ state, slug }) => ({ state, slug }));
+  const { getAllStateAbbrs } = await import('@/lib/data');
+  return getAllStateAbbrs()
+    .flatMap((st) => citiesOf(st).slice(0, 60))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 500)
+    .map((c) => ({ state: c.state.toLowerCase(), slug: c.slug }));
 }
 
-function TableSkeleton() {
-  return (
-    <div className="animate-pulse space-y-2">
-      <div className="h-10 bg-slate-100 rounded" />
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className="h-16 bg-slate-50 rounded" />
-      ))}
-    </div>
-  );
-}
+const short = (c: City) => (/^(New York City|Washington, D\.C\.)$/.test(c.name) ? c.name : `${c.name}, ${c.state}`);
+const the = (n: string) => n.replace(/^the /i, '');
+const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
-// Dynamic metadata
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ state: string; slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ state: string; slug: string }> }): Promise<Metadata> {
   const { state, slug } = await params;
-  const fips = getCityFipsBySlug(state, slug);
-
-  if (!fips) {
-    return {
-      title: 'City Not Found',
-    };
-  }
-
-  const cityName = getCityName(state, fips);
-  const city = getCityBySlug(state, slug);
-
-  if (!city || !cityName) {
-    return {
-      title: 'City Not Found',
-    };
-  }
-
-  const title = `Bridges in ${cityName}, ${city.stateName} — ${formatNumber(city.total)} Bridges`;
-  const description = `Explore ${formatNumber(city.total)} highway bridges in ${cityName}, ${city.stateName}. ${formatNumber(city.poor)} bridges (${formatPct(city.poorPct)}) are in poor condition. View all bridges and condition ratings.`;
-
+  const c = cityBySlug(state, slug);
+  if (!c) return { title: 'City not found' };
+  const n = formatNumber(c.total);
+  const named = majorBridges(c).filter((m) => m.named).slice(0, 3).map((m) => the(m.name));
+  const title = [`Bridges in ${short(c)}: All ${n} Mapped and Rated`, `Bridges in ${short(c)}: All ${n} Rated`, `Bridges in ${short(c)}`].find((t) => t.length <= 62) ?? `Bridges in ${short(c)}`;
+  const lead = `${c.name} has ${n} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, ${c.poor ? `${formatNumber(c.poor)} rated poor` : 'none rated poor'}.`;
+  const tail = [
+    named.length > 1 ? ` ${list(named)} and the rest, with length, age, traffic and condition.` : ' Length, age, traffic and condition of each, on a map and in a table.',
+    ' Length, age, traffic and condition of each.',
+  ].find((t) => (lead + t).length <= 160);
+  const description = lead + (tail ?? '');
+  const url = SITE + cityPath(c);
   return {
-    title,
+    title: { absolute: title },
     description,
-    alternates: {
-      canonical: `https://www.bridgereport.org/city/${state.toLowerCase()}/${slug}`,
-    },
-    // No openGraph.images / twitter.images — file convention opengraph-image.tsx
-    // generates a per-city dynamic image which would otherwise be overridden.
-    openGraph: {
-      title: `Bridges in ${cityName}, ${city.stateName}`,
-      description,
-      type: 'website',
-      url: `https://www.bridgereport.org/city/${state.toLowerCase()}/${slug}`,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `Bridges in ${cityName}, ${city.stateName}`,
-      description,
-    },
+    alternates: { canonical: url },
+    ...(cityIndexed(c) ? {} : { robots: { index: false, follow: true } }),
+    openGraph: { title, description, type: 'website', url },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 
-// JSON-LD structured data for city.
-// Includes geo (centroid of city's bridge locations only when tightly clustered)
-// and containedInPlace (parent state) for richer geographic queryability.
-// Receives slug from URL params (NOT rederived from cityName — getCityName strips
-// " city"/" CDP" suffixes for display, which would produce a wrong slug).
-function PlaceJsonLd({ city, cityName, slug }: { city: CitySummary; cityName: string; slug: string }) {
-  const bridgesWithCoords = city.bridges.filter((b) => b.lat != null && b.lon != null);
-  // Only emit geo when bridges are tightly spatially clustered (~30km box).
-  // The source data associates bridges with cities by a coarser geography than the
-  // city boundary (sometimes county-level), so for big cities like LA/Houston the
-  // computed centroid lands hundreds of km away. Skip rather than mislead Google.
-  let geo: { '@type': string; latitude: number; longitude: number } | undefined;
-  if (bridgesWithCoords.length >= 2) {
-    const lats = bridgesWithCoords.map((b) => b.lat as number);
-    const lons = bridgesWithCoords.map((b) => b.lon as number);
-    const latSpan = Math.max(...lats) - Math.min(...lats);
-    const lonSpan = Math.max(...lons) - Math.min(...lons);
-    if (latSpan < 0.3 && lonSpan < 0.3) {
-      geo = {
-        '@type': 'GeoCoordinates',
-        latitude: lats.reduce((s, v) => s + v, 0) / lats.length,
-        longitude: lons.reduce((s, v) => s + v, 0) / lons.length,
-      };
-    }
-  } else if (bridgesWithCoords.length === 1) {
-    geo = {
-      '@type': 'GeoCoordinates',
-      latitude: bridgesWithCoords[0].lat as number,
-      longitude: bridgesWithCoords[0].lon as number,
-    };
+interface CityNote {
+  text: string;
+  source: string;
+  url: string;
+}
+function notesFor(c: City): CityNote[] {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'curated', 'city-notes.json'), 'utf-8'))[`${c.state}-${c.fips}`] ?? [];
+  } catch {
+    return [];
   }
-
-  const cityUrl = `https://www.bridgereport.org/city/${city.state.toLowerCase()}/${slug}`;
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Place',
-    name: cityName,
-    url: cityUrl,
-    image: `${cityUrl}/opengraph-image`,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: cityName,
-      addressRegion: city.stateName,
-      addressCountry: 'US',
-    },
-    ...(geo ? { geo } : {}),
-    containedInPlace: {
-      '@type': 'State',
-      name: city.stateName,
-      url: `https://www.bridgereport.org/state/${city.state.toLowerCase()}`,
-    },
-    description: `${cityName}, ${city.stateName} has ${formatNumber(city.total)} highway bridges. ${formatNumber(city.poor)} bridges (${formatPct(city.poorPct)}) are in poor condition.`,
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
 }
 
-// Comparison table row
+function JsonLd({ c, full, crumbs, major, faq }: { c: City; full: string; crumbs: Crumb[]; major: MajorBridge[]; faq: [string, string][] }) {
+  const url = SITE + cityPath(c);
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Dataset',
+        '@id': `${url}#dataset`,
+        name: `Highway bridges in ${full}`,
+        description: `The ${formatNumber(c.total)} bridges of the 2025 National Bridge Inventory that stand inside ${full}, with condition rating, year built, length and daily traffic. ${formatNumber(c.poor)} are rated poor.`,
+        url,
+        dateModified: CONTENT_LASTMOD,
+        temporalCoverage: '2025',
+        isAccessibleForFree: true,
+        license: 'https://www.usa.gov/government-works',
+        creator: { '@id': `${SITE}/#organization` },
+        isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi.cfm',
+        variableMeasured: ['Condition rating', 'Year built', 'Structure length', 'Average daily traffic'],
+        spatialCoverage: {
+          '@type': 'City',
+          name: c.name,
+          containedInPlace: { '@type': 'State', name: getStateName(c.state) ?? c.state },
+          geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon },
+        },
+      },
+      ...(major.length > 1
+        ? [
+            {
+              '@type': 'ItemList',
+              name: `Best-known bridges in ${full}`,
+              numberOfItems: major.length,
+              itemListElement: major.map((m) => ({ '@type': 'ListItem', position: m.no, name: m.name, url: SITE + bridgePath(m.id) })),
+            },
+          ]
+        : []),
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'BreadcrumbList', itemListElement: crumbs.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.label, ...(x.href ? { item: SITE + x.href } : {}) })) },
+    ],
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;
+}
+
 export default async function CityPage({ params }: { params: Promise<{ state: string; slug: string }> }) {
   const { state, slug } = await params;
-  const fips = getCityFipsBySlug(state, slug);
-  if (!fips) {
+  const c = cityBySlug(state, slug);
+  if (!c) {
+    const to = movedCity(state, slug);
+    if (to) permanentRedirect(to);
     notFound();
   }
-  const city = getCityBySlug(state, slug);
-  const cityName = getCityName(state, fips);
-  if (!city || !cityName) {
-    notFound();
-  }
+  if (`/city/${state}/${slug}` !== cityPath(c)) permanentRedirect(cityPath(c));
+
+  const stateName = getStateName(c.state) ?? c.state;
+  const full = cityFull(c, stateName);
+  const st = c.state.toLowerCase();
   const national = getNational();
-  const stateData = getState(state);
-  const st = state.toLowerCase();
+  const stateData = getState(c.state);
+  const isDC = c.state === 'DC';
   const year = new Date().getFullYear();
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: city.stateName, href: `/state/${st}` },
-    { label: cityName },
+  const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, ...(isDC ? [] : [{ label: stateName, href: `/state/${st}` }]), { label: c.name }];
+
+  const major = majorBridges(c);
+  const shownMajor = major.length >= 2 || (major.length === 1 && major[0].named) ? major : [];
+  const every = [...c.bridges, ...(c.also ?? [])];
+  const nameOf = (b: (typeof every)[number]) => commonName(b[0]) ?? recordName({ facilityCarried: b[1], featuresIntersected: b[2], state: b[0].slice(0, 2) });
+  const refOf = (b: (typeof every)[number]) => (commonName(b[0]) ? `the ${the(commonName(b[0]) as string)}` : `${nameOf(b)}`);
+  const longest = [...every].filter((b) => b[7]).sort((a, b) => (b[7] ?? 0) - (a[7] ?? 0))[0];
+  const busiest = [...every].filter((b) => b[6]).sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0))[0];
+  const oldest = [...every].filter((b) => b[4] && b[4] >= c.oldestYear).sort((a, b) => (a[4] ?? 0) - (b[4] ?? 0))[0];
+  const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+
+  const faq: [string, string][] = [
+    [
+      `How many bridges are in ${c.name}?`,
+      `${full} has ${formatNumber(c.total)} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, by position in the 2025 National Bridge Inventory. That counts public road bridges longer than 20 feet; footbridges and railroad bridges are not in the inventory.`,
+    ],
+    ...(longest?.[7] ? [[`What is the longest bridge in ${c.name}?`, `${cap(refOf(longest))}, ${formatNumber(Math.round(longest[7]))} feet${longest[7] >= 2640 ? ` (${(longest[7] / 5280).toFixed(1)} miles)` : ''}${longest[4] ? `, built in ${longest[4]}` : ''}.`] as [string, string]] : []),
+    ...(busiest?.[6] ? [[`What is the busiest bridge in ${c.name}?`, `${cap(refOf(busiest))}, with about ${formatNumber(busiest[6])} vehicles a day on the count filed with the inventory.`] as [string, string]] : []),
+    ...(oldest?.[4] ? [[`What is the oldest bridge in ${c.name}?`, `${cap(refOf(oldest))}, filed as built in ${oldest[4]}.`] as [string, string]] : []),
+    [
+      `How many bridges in ${c.name} are in poor condition?`,
+      c.poor
+        ? `${formatNumber(c.poor)} of ${formatNumber(c.total)} (${formatPct(c.poorPct)}): a main element of each is rated 4 or lower on the 0–9 scale. A poor bridge is not by itself unsafe; one that cannot carry legal loads must be posted or closed.`
+        : `None. Every bridge in ${c.name} is rated fair or good in the 2025 inventory.`,
+    ],
   ];
-  const href = (id: string) => `/bridge/${st}/${encodeURIComponent(id)}`;
-  const bridges = city.bridges.map((b) => ({ ...b, hasPage: hasBridgePage(b.id) }));
-  const ranked = [...bridges].sort((a, b) => (a.lowestRating ?? 10) - (b.lowestRating ?? 10));
-  const worst = ranked.filter((b) => b.lowestRating != null).slice(0, 10);
-  const name = (b: { facilityCarried: string | null; featuresIntersected: string | null }) => `${b.facilityCarried || 'Unnamed road'} over ${b.featuresIntersected || '—'}`;
-  const sorted = (d: Record<string, number>) => Object.entries(d).sort(([, a], [, b]) => b - a);
-  const materials = sorted(city.materials).slice(0, 6);
-  const owners = sorted(city.owners).slice(0, 6);
-  const top = materials[0];
-  const vsState = stateData ? (city.poorPct < stateData.poorPct ? 'below' : city.poorPct > stateData.poorPct ? 'above' : 'the same as') : null;
+
+  const sorted = (d: Record<string, number>) => Object.entries(d).sort(([, a], [, b]) => b - a).slice(0, 6);
+  const materials = sorted(c.materials);
+  const owners = sorted(c.owners);
+  const vsState = stateData && !isDC ? (c.poorPct < stateData.poorPct ? 'below' : c.poorPct > stateData.poorPct ? 'above' : 'the same as') : null;
+  const near = isDC ? [] : nearbyCities(c, 12);
+  const notes = notesFor(c);
+  const planMarks = shownMajor.slice(0, 12);
+  const limits = /city|town|village|borough/.test(c.kind ?? 'city') ? `${(c.kind ?? 'city').replace(/ .*/, '')} limits` : 'boundary';
 
   return (
     <>
-      <BreadcrumbJsonLd items={breadcrumbItems} />
-      <PlaceJsonLd city={city} cityName={cityName} slug={slug} />
+      <JsonLd c={c} full={full} crumbs={crumbs} major={shownMajor} faq={faq} />
 
       <PageHead
-        crumbs={breadcrumbItems}
+        crumbs={crumbs}
         title={
-          city.poor > 0 ? (
-            <>
-              {cityName}, {city.stateName}, has {formatNumber(city.total)} highway {city.total === 1 ? 'bridge' : 'bridges'}. {formatNumber(city.poor)} {city.poor === 1 ? 'is' : 'are'} rated poor.
-            </>
-          ) : (
-            <>
-              {cityName}, {city.stateName}, has {formatNumber(city.total)} highway {city.total === 1 ? 'bridge' : 'bridges'}, and none {city.total === 1 ? 'is' : 'are'} rated poor.
-            </>
-          )
+          <>
+            There {c.total === 1 ? 'is' : 'are'} {formatNumber(c.total)} highway {c.total === 1 ? 'bridge' : 'bridges'} in {full}
+            {/\.$/.test(full) ? '' : '.'} {c.poor > 0 ? `${formatNumber(c.poor)} ${c.poor === 1 ? 'is' : 'are'} rated poor.` : c.total === 1 ? 'It is not rated poor.' : 'None are rated poor.'}
+          </>
         }
         lede={
           <p className="m-0">
-            That is {formatPct(city.poorPct)} rated poor{vsState && stateData ? `, ${vsState} ${city.stateName}'s ${formatPct(stateData.poorPct)}` : ''}. Below, every bridge in{' '}
-            {cityName} is one square, lowest-rated first: red is poor (4 or lower on the federal 0–9 scale), grey fair, ink good.
+            {c.total > 1 && (
+              <>
+                That is {formatPct(c.poorPct)} rated poor{vsState && stateData ? `, ${vsState} ${stateName}'s ${formatPct(stateData.poorPct)}` : national && isDC ? `, against ${formatPct(national.poorPct)} nationwide` : ''}.{' '}
+              </>
+            )}
+            The count takes in every bridge of the 2025 National Bridge Inventory that stands inside the {limits}: public road bridges longer than 20 feet, so
+            footbridges and railroad bridges are left out.
           </p>
         }
       >
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
-          {city.poor > 0 ? (
-            <>
-              <Counter value={city.poor} name="cityPoor" duration={2.4} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${formatNumber(city.poor)} bridges rated poor`} />
-              <span className="text-[24px] text-pencil md:text-[32px]">rated poor</span>
-              <span className="text-[20px] font-semibold text-ink-2 md:text-[24px]">of {formatNumber(city.total)}</span>
-            </>
-          ) : (
-            <>
-              <Counter value={city.total} name="cityTotal" duration={2.4} className="text-[56px] leading-none md:text-[88px]" label={`${formatNumber(city.total)} bridges`} />
-              <span className="text-[24px] md:text-[32px]">{city.total === 1 ? 'bridge' : 'bridges'}, none rated poor</span>
-            </>
-          )}
+          <Counter value={c.total} name="cityTotal" duration={2.4} className="text-[56px] leading-none md:text-[88px]" label={`${formatNumber(c.total)} bridges`} />
+          <span className="text-[24px] md:text-[32px]">{c.total === 1 ? 'bridge' : 'bridges'}</span>
+          {c.poor > 0 && <span className="text-[24px] text-pencil md:text-[32px]">{formatNumber(c.poor)} rated poor</span>}
         </div>
         <figure className="m-0 flex flex-col gap-3">
-          <Waffle
-            label={`${formatNumber(city.total)} squares, one per bridge in ${cityName}: ${formatNumber(city.poor)} poor, ${formatNumber(city.fair)} fair, ${formatNumber(city.good)} good`}
-            cells={ranked.map((b) => ({
-              id: b.id,
-              title: `${name(b)}: lowest rating ${b.lowestRating ?? '—'} of 9`,
-              cond: (b.conditionCategory as 'good' | 'fair' | 'poor' | null) ?? null,
-              href: b.hasPage ? href(b.id) : undefined,
-            }))}
+          <CityPlan
+            outline={c.outline}
+            points={c.bridges.map((b) => ({ lon: b[9], lat: b[8], poor: b[5] != null && b[5] <= 4 }))}
+            marks={planMarks.map((m) => ({ no: m.no, lon: m.lon, lat: m.lat, href: bridgePath(m.id), title: m.name }))}
+            label={`Outline of ${full} with one dot for each of its ${formatNumber(c.total)} highway bridges; the ${formatNumber(c.poor)} rated poor are red`}
           />
-          <figcaption className="text-[15px] text-ink-2">One square per bridge. Red squares with a record page open it.</figcaption>
+          <figcaption className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-ink-2">
+            <span>One dot per bridge at its recorded position, inside the 2024 {limits}.</span>
+            {c.poor > 0 && <span className="text-pencil">Red: rated poor</span>}
+            {planMarks.length > 0 && <span>Numbers: the bridges in the table below</span>}
+          </figcaption>
         </figure>
-        <ConditionSplit good={city.good} fair={city.fair} poor={city.poor} poorHref="#lowest-rated" />
+        <ConditionSplit good={c.good} fair={c.fair} poor={c.poor} poorHref="#all" />
       </PageHead>
 
-      {worst.length > 0 && (
-        <Band id="lowest-rated" title={`The lowest-rated bridges in ${cityName}`} lede={<p className="m-0">Ranked by the lowest of each bridge&apos;s deck, superstructure and substructure ratings.</p>}>
+      {shownMajor.length > 0 && (
+        <Band
+          id="known"
+          title={shownMajor.filter((m) => m.named).length >= 2 ? `The best-known bridges in ${c.name}` : `The biggest bridges in ${c.name}`}
+          lede={
+            <p className="m-0">
+              Bridges with a name of their own and the longest crossings of water. Parallel spans share a row, with the longer span&apos;s length and the busier
+              span&apos;s traffic.
+            </p>
+          }
+        >
           <div className="overflow-x-auto border-t-2 border-ink">
             <table className={tableClass} style={{ minWidth: 760 }}>
               <thead>
                 <tr>
-                  <th scope="col" style={{ width: '5%' }}>No.</th>
-                  <th scope="col" style={{ width: '47%' }}>Bridge</th>
-                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Rating</th>
-                  <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Built</th>
+                  <th scope="col" style={{ width: '6%' }}>No.</th>
+                  <th scope="col" style={{ width: '46%' }}>Bridge</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Built</th>
                   <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Length</th>
                   <th scope="col" style={{ width: '14%', textAlign: 'right' }}>Vehicles a day</th>
+                  <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Rating</th>
                 </tr>
               </thead>
               <tbody>
-                {worst.map((b, i) => (
-                  <tr key={b.id}>
-                    <td>{i + 1}</td>
+                {shownMajor.map((m) => (
+                  <tr key={m.id}>
+                    <td>{m.no}</td>
                     <th scope="row" style={{ fontWeight: 600 }}>
-                      {b.hasPage ? (
-                        <Link href={href(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                          {b.facilityCarried || 'Unnamed road'}
-                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
-                        </Link>
+                      {hasBridgePage(m.id) ? (
+                        <Link href={bridgePath(m.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">{m.name}</Link>
                       ) : (
-                        <>
-                          {b.facilityCarried || 'Unnamed road'}
-                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
-                        </>
+                        m.name
                       )}
-                      {b.location && <span className="block text-[14px] font-normal text-ink-3">{b.location}</span>}
+                      {m.filed && <span className="block text-[14px] font-normal text-ink-3">{m.filed}</span>}
                     </th>
-                    <td style={{ textAlign: 'right', fontWeight: 700, color: (b.lowestRating ?? 9) <= 4 ? '#c62828' : undefined }}>{b.lowestRating ?? '—'}</td>
-                    <td style={{ textAlign: 'right' }}>{b.yearBuilt ?? '—'}</td>
-                    <td style={{ textAlign: 'right' }}>{b.lengthFt ? `${formatNumber(Math.round(b.lengthFt))} ft` : '—'}</td>
-                    <td style={{ textAlign: 'right' }}>{b.adt ? formatNumber(b.adt) : '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{m.built}</td>
+                    <td style={{ textAlign: 'right' }}>{m.lengthFt ? `${formatNumber(Math.round(m.lengthFt))} ft` : '—'}</td>
+                    <td style={{ textAlign: 'right' }}>{m.adt ? formatNumber(m.adt) : '—'}</td>
+                    <td style={{ textAlign: 'right', color: m.rating != null && m.rating <= 4 ? '#c62828' : undefined, fontWeight: m.rating != null && m.rating <= 4 ? 700 : undefined }}>{m.rating ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -294,11 +260,46 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
         </Band>
       )}
 
-      <Band title={`All ${formatNumber(city.total)} bridges in ${cityName}`} lede={<p className="m-0">Select a column to sort. Bridges with their own record page are underlined.</p>}>
-        <CountyBridgeTable bridges={bridges.slice(0, 100)} state={state} slug={slug} totalCount={bridges.length} />
+      <Band
+        id="all"
+        title={c.total === 1 ? `The bridge in ${c.name}` : `All ${formatNumber(c.total)} bridges in ${c.name}, lowest-rated first`}
+        lede={<p className="m-0">The rating is the lowest of each bridge&apos;s deck, superstructure and substructure scores: 7–9 good, 5–6 fair, 4 or lower poor. Select a column to sort.</p>}
+      >
+        <CityBridgeTable rows={c.bridges.slice(0, 60).map((b) => cityRow(b, c.state))} total={c.total} state={c.state} slug={c.slug} />
       </Band>
 
-      {(materials.length > 0 || owners.length > 0) && (
+      <Band title={`Questions about ${c.name}'s bridges`}>
+        <dl className="m-0 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2">
+          {faq.map(([q, a]) => (
+            <div key={q}>
+              <dt className="font-cond text-[22px] font-bold leading-tight">{q}</dt>
+              <dd className="m-0 mt-1.5 text-lg leading-normal text-ink-2">{a}</dd>
+            </div>
+          ))}
+        </dl>
+      </Band>
+
+      <Band panel title="General notes">
+        <Notes
+          items={[
+            ...notes.map((n) => (
+              <span key={n.url}>
+                {n.text}{' '}
+                <a href={n.url} rel="noopener" target="_blank" className="underline decoration-1 underline-offset-2 hover:text-pencil">{n.source}</a>
+              </span>
+            )),
+            <>
+              The average bridge here was built in <Fig>{c.avgYearBuilt}</Fig>, about {year - c.avgYearBuilt} years ago
+              {stateData && !isDC ? `; across ${stateName} the average is ${stateData.avgYearBuilt}` : ''}.
+            </>,
+            ...(c.avgAdt ? [<>A bridge here carries <Fig>{formatNumber(c.avgAdt)}</Fig> vehicles a day on average; together they log {formatNumber(c.totalDailyCrossings)} crossings a day.</>] : []),
+            ...(c.pop && c.pop > 1000 && c.total >= 5 ? [<>With {formatNumber(c.pop)} residents (Census estimate, 2025), {c.name} has <Fig>{((c.total / c.pop) * 10000).toFixed(1)}</Fig> highway bridges per 10,000 people{national ? '; the national figure is 18.3' : ''}.</>] : []),
+            ...(c.land >= 1 && c.total >= 5 ? [<>They stand on {formatNumber(Math.round(c.land))} square miles of land: <Fig>{(c.total / c.land).toFixed(1)}</Fig> per square mile.</>] : []),
+          ]}
+        />
+      </Band>
+
+      {c.total >= 5 && (materials.length > 0 || owners.length > 0) && (
         <section className="border-t-2 border-ink">
           <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2">
             <div className="flex flex-col gap-4">
@@ -313,69 +314,61 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
         </section>
       )}
 
-      <Band panel title="General notes">
-        <Notes
-          items={[
-            <>
-              The average bridge here was built in <Fig>{city.avgYearBuilt}</Fig>, about {year - city.avgYearBuilt} years ago
-              {stateData ? `; across ${city.stateName} the average is ${stateData.avgYearBuilt}` : ''}.
-            </>,
-            <>
-              The oldest dates from <Fig>{city.oldestYear}</Fig>, the newest from {city.newestYear}.
-            </>,
-            <>
-              A bridge here carries <Fig>{formatNumber(city.avgAdt)}</Fig> vehicles a day on average; together they log{' '}
-              {formatNumber(city.totalDailyCrossings)} crossings a day.
-            </>,
-            top ? (
-              <>
-                <Fig>{formatPct((top[1] / city.total) * 100)}</Fig> are {top[0].toLowerCase()}, the most common material.
-              </>
-            ) : (
-              <>No material breakdown is recorded.</>
-            ),
-          ]}
-        />
-      </Band>
-
-      <Band title={`${cityName} against ${city.stateName} and the US`}>
-        <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 600 }}>
-            <thead>
-              <tr>
-                <th scope="col" style={{ width: '34%' }}>Measure</th>
-                <th scope="col" style={{ width: '22%', textAlign: 'right' }}>{cityName}</th>
-                <th scope="col" style={{ width: '22%', textAlign: 'right' }}>{city.stateName}</th>
-                <th scope="col" style={{ width: '22%', textAlign: 'right' }}>United States</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ['Rated poor', formatPct(city.poorPct), stateData ? formatPct(stateData.poorPct) : '—', national ? formatPct(national.poorPct) : '—'],
-                ['Rated good', formatPct(city.goodPct), stateData ? formatPct(stateData.goodPct) : '—', national ? formatPct(national.goodPct) : '—'],
-                ['Average year built', String(city.avgYearBuilt), stateData ? String(stateData.avgYearBuilt) : '—', national ? String(national.avgYearBuilt) : '—'],
-                ['Vehicles a day per bridge', formatNumber(city.avgAdt), stateData ? formatNumber(stateData.avgAdt) : '—', national ? formatNumber(national.avgAdt) : '—'],
-                ['Average length', `${formatNumber(Math.round(city.avgLengthFt))} ft`, stateData ? `${formatNumber(Math.round(stateData.avgLengthFt))} ft` : '—', national ? `${formatNumber(Math.round(national.avgLengthFt))} ft` : '—'],
-              ].map(([k, a, b, c]) => (
-                <tr key={k}>
-                  <th scope="row" style={{ fontWeight: 600 }}>{k}</th>
-                  <td style={{ textAlign: 'right', fontWeight: 600 }}>{a}</td>
-                  <td style={{ textAlign: 'right' }}>{b}</td>
-                  <td style={{ textAlign: 'right' }}>{c}</td>
+      {c.total >= 5 && (
+        <Band title={isDC ? 'Washington against the US' : `${c.name} against ${stateName} and the US`}>
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={tableClass} style={{ minWidth: 600 }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ width: '34%' }}>Measure</th>
+                  <th scope="col" style={{ width: '22%', textAlign: 'right' }}>{c.name}</th>
+                  {!isDC && <th scope="col" style={{ width: '22%', textAlign: 'right' }}>{stateName}</th>}
+                  <th scope="col" style={{ width: '22%', textAlign: 'right' }}>United States</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {[
+                  ['Rated poor', formatPct(c.poorPct), stateData ? formatPct(stateData.poorPct) : '—', national ? formatPct(national.poorPct) : '—'],
+                  ['Rated good', formatPct(c.goodPct), stateData ? formatPct(stateData.goodPct) : '—', national ? formatPct(national.goodPct) : '—'],
+                  ['Average year built', String(c.avgYearBuilt), stateData ? String(stateData.avgYearBuilt) : '—', national ? String(national.avgYearBuilt) : '—'],
+                  ['Vehicles a day per bridge', formatNumber(c.avgAdt), stateData ? formatNumber(stateData.avgAdt) : '—', national ? formatNumber(national.avgAdt) : '—'],
+                  ['Average length', `${formatNumber(Math.round(c.avgLengthFt))} ft`, stateData ? `${formatNumber(Math.round(stateData.avgLengthFt))} ft` : '—', national ? `${formatNumber(Math.round(national.avgLengthFt))} ft` : '—'],
+                ].map(([k, a, b, d]) => (
+                  <tr key={k}>
+                    <th scope="row" style={{ fontWeight: 600 }}>{k}</th>
+                    <td style={{ textAlign: 'right', fontWeight: 600 }}>{a}</td>
+                    {!isDC && <td style={{ textAlign: 'right' }}>{b}</td>}
+                    <td style={{ textAlign: 'right' }}>{d}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Band>
+      )}
+
+      <Band title={near.length ? `Bridges near ${c.name}` : 'More'}>
+        {near.length > 0 && (
+          <ul className="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-2 p-0 text-lg sm:grid-cols-2 lg:grid-cols-3">
+            {near.map(({ city: o, miles }) => (
+              <li key={o.fips}>
+                <TextLink href={cityPath(o)}>{o.name}</TextLink>
+                <span className="text-ink-2">
+                  : {formatNumber(o.total)} bridges, {Math.max(1, Math.round(miles))} mi
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          <TextLink href={`/state/${st}`}>All {city.stateName} bridges</TextLink>
-          <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {city.stateName}</TextLink>
+          <TextLink href={`/state/${st}`}>{isDC ? 'District of Columbia bridges' : `${stateName} bridges`}</TextLink>
+          <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {stateName}</TextLink>
           <TextLink href="/bridges-near-me">Bridges near me</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>
       </Band>
 
-      <TitleBlock drawing={`${cityName}, ${city.stateName}: highway bridges`} sheet={formatNumber(city.total)} scale="One square per bridge" />
+      <TitleBlock drawing={`${full}: highway bridges`} sheet={formatNumber(c.total)} scale="Plan to scale" />
       <DataSourceFooter />
     </>
   );
