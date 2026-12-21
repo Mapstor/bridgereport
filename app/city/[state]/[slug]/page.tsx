@@ -272,11 +272,14 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
                       {b.hasPage ? (
                         <Link href={href(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                           {b.facilityCarried || 'Unnamed road'}
+                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
                         </Link>
                       ) : (
-                        b.facilityCarried || 'Unnamed road'
+                        <>
+                          {b.facilityCarried || 'Unnamed road'}
+                          <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
+                        </>
                       )}
-                      <span className="font-normal text-ink-2"> over {b.featuresIntersected || '—'}</span>
                       {b.location && <span className="block text-[14px] font-normal text-ink-3">{b.location}</span>}
                     </th>
                     <td style={{ textAlign: 'right', fontWeight: 700, color: (b.lowestRating ?? 9) <= 4 ? '#c62828' : undefined }}>{b.lowestRating ?? '—'}</td>

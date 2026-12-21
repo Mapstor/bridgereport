@@ -288,8 +288,8 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
                     <th scope="row" style={{ fontWeight: 600 }}>
                       <Link href={bridgeHref(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                         {b.facilityCarried}
+                        <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                       </Link>
-                      <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                     </th>
                     <td>{getCountyName(state.state, b.countyFips) ?? '—'}</td>
                     <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>

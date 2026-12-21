@@ -182,8 +182,8 @@ export default function WorstConditionBridgesPage() {
                     <th scope="row" style={{ fontWeight: 600 }}>
                       <Link href={href(b)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                         {b.facilityCarried}
+                        <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                       </Link>
-                      <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                     </th>
                     <td>{b.stateName}</td>
                     <td>{b.status ? STATUS[b.status] ?? b.status : '—'}</td>

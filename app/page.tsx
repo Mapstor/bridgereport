@@ -248,8 +248,8 @@ export default function Home() {
                   <th scope="row" style={{ fontWeight: 600 }}>
                     <Link href={`/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                       {b.facilityCarried}
+                      <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                     </Link>
-                    <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
                   </th>
                   <td>{b.stateName}</td>
                   <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>
