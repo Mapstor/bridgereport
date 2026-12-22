@@ -70,6 +70,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // our own fonts: a changed file gets a new name
+        source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        // the every-bridge maps and the drawings change with a data release at most
+        source: '/:dir(maps|diagrams)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
+      {
         // JSON data files (spatial index, etc.)
         source: '/spatial-index.json',
         headers: [

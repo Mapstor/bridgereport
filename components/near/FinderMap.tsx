@@ -17,7 +17,8 @@ export default function FinderMap({ bridges, lat, lon, onPick }: { bridges: (Fou
 
   useEffect(() => {
     let gone = false;
-    import('leaflet').then((L) => {
+    // the library and its style sheet only come with a map
+    Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([L]) => {
       if (gone || !box.current) return;
       if (!map.current) {
         map.current = L.map(box.current, { scrollWheelZoom: false });

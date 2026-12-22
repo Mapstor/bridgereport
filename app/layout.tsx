@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Barlow, Barlow_Condensed } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -7,9 +6,10 @@ import Analytics from '@/components/Analytics';
 import Clarity from '@/components/Clarity';
 import { AdProvider, StickyFooterAd } from '@/components/ads';
 
-// Look D type (DESIGN.md): Barlow for text, Barlow Condensed for headings and numbers
-const barlow = Barlow({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-barlow', display: 'swap' });
-const barlowCond = Barlow_Condensed({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-barlow-cond', display: 'swap' });
+// Look D type (DESIGN.md): Barlow for text, Barlow Condensed for headings and numbers, declared in
+// globals.css. The four that the first screen is set in are asked for ahead, or lines break anew when
+// they arrive; the fifth (500, the menu) comes when needed.
+const FIRST_FONTS = ['/fonts/barlow-400.woff2', '/fonts/barlow-condensed-700.woff2', '/fonts/barlow-600.woff2', '/fonts/barlow-condensed-600.woff2'];
 
 // Canonical domain is www.bridgereport.org (not non-www)
 const CANONICAL_DOMAIN = 'https://www.bridgereport.org';
@@ -133,8 +133,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${barlowCond.variable}`}>
+    <html lang="en">
       <head>
+        {FIRST_FONTS.map((href) => (
+          <link key={href} rel="preload" as="font" type="font/woff2" href={href} crossOrigin="anonymous" />
+        ))}
         <Analytics />
         <SiteWideJsonLd />
       </head>

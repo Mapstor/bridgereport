@@ -21,6 +21,8 @@ python3 scripts/build_famous.py "$ZIP" "$GEO" ${EXTRA:+"$EXTRA"} | tail -1 | cut
 [ -n "$EXTRA" ] && python3 scripts/build_stats.py "$ZIP" "$EXTRA" | tail -1 | cut -c1-200
 # the pages about one bridge type, and their dot maps (needs: pip install cairocffi pillow)
 python3 scripts/build_types.py "$ZIP" "$GEO" | tail -1 | cut -c1-200
+# phone versions of the maps (render_ink_maps.py runs in refresh_nbi.sh, before this)
+python3 scripts/small_maps.py
 # river lines: ne_10m_rivers_* unzipped (branch ci/geo-sources) and us-atlas states-10m.json (npm) in one folder
 [ -n "$RIVERS" ] && python3 scripts/build_rivers.py "$ZIP" "$GEO" "$RIVERS" | tail -1 | cut -c1-200
 # covered bridge drives: counties-10m.json (npm us-atlas) and ne_10m_roads_north_america (github nvkelso/natural-earth-vector,

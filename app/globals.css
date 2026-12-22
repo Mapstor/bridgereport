@@ -1,11 +1,21 @@
-@import 'leaflet/dist/leaflet.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Look D type, served from this site: latin subset of Barlow and Barlow Condensed (OFL, public/fonts).
+   The fallbacks are Arial stretched to the same metrics, so nothing moves when the fonts arrive. */
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/barlow-400.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/barlow-500.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/barlow-600.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/barlow-condensed-600.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/barlow-condensed-700.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Fallback'; src: local('Arial'); ascent-override: 103.43%; descent-override: 20.69%; line-gap-override: 0%; size-adjust: 96.68%; }
+@font-face { font-family: 'Barlow Condensed Fallback'; src: local('Arial'); ascent-override: 130.73%; descent-override: 26.15%; line-gap-override: 0%; size-adjust: 76.49%; }
+
 /* Design system colors as CSS variables */
 :root {
+  --font-barlow: 'Barlow', 'Barlow Fallback';
+  --font-barlow-cond: 'Barlow Condensed', 'Barlow Condensed Fallback';
   --color-slate-900: #0f172a;
   --color-slate-700: #334155;
   --color-slate-400: #94a3b8;
