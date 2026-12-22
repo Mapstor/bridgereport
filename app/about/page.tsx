@@ -2,32 +2,21 @@ import type { Metadata } from 'next';
 import { getNational, formatNumber } from '@/lib/data';
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
 import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
+import { PIC } from '@/lib/pictures';
+import { AUTHOR, ORG, webPage } from '@/lib/schema';
+import { pageMeta } from '@/lib/page-meta';
 
 const URL = 'https://www.bridgereport.org/about';
 
-export const metadata: Metadata = {
-  title: { absolute: 'About BridgeReport.org: Who Runs It and How It Is Made' },
-  description:
-    'BridgeReport.org publishes the federal National Bridge Inventory as pages for every state, place and long bridge. Run by Marko Visic, Moving Data Systems d.o.o.',
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'About BridgeReport.org',
-    description: 'Who runs BridgeReport.org, where its data comes from and how to report an error.',
-    type: 'website',
-    url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'About BridgeReport.org' }],
-  },
-};
+const TITLE = 'About BridgeReport.org: Who Runs It and How It Is Made';
+const DESCRIPTION = 'BridgeReport.org publishes the federal National Bridge Inventory as pages for every state, place and long bridge. Run by Marko Visic, Moving Data Systems d.o.o.';
+
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL });
 
 function JsonLd() {
   const data = {
     '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    url: URL,
-    name: 'About BridgeReport.org',
-    mainEntity: { '@id': 'https://www.bridgereport.org/#organization' },
-    about: { '@id': 'https://www.bridgereport.org/#author' },
-    isPartOf: { '@id': 'https://www.bridgereport.org/#website' },
+    ...webPage({ url: URL, name: 'About BridgeReport.org', description: DESCRIPTION, picture: PIC.us, type: 'AboutPage', about: AUTHOR, extra: { mainEntity: ORG } }),
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }

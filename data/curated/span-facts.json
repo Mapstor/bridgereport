@@ -1,6 +1,16 @@
 {
  "note": "Main spans on /longest-span-bridges that differ from the inventory, with the source of each figure, a design the inventory files wrong, and long spans the 2025 inventory does not hold. Feet.",
  "fixes": {
+  "NY-000000002240047": {
+   "ft": 1182,
+   "by": "the American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/queensboro-bridge"
+  },
+  "NY-000000002240048": {
+   "ft": 1182,
+   "by": "the American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/queensboro-bridge"
+  },
   "NY-000000005521218": {
    "ft": 4260,
    "by": "MTA Bridges and Tunnels",
@@ -82,6 +92,7 @@
  "opened": {
   "CA-51 0037": 1964,
   "FL-150189": 1987,
+  "LA-625230123900732": 1969,
   "MD-300000AAZ050013": 1952,
   "MO-33066": 2014,
   "NY-000000005521217": 1964,

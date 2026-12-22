@@ -21,6 +21,7 @@ import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } fr
 import { LineBars } from '@/components/look/Ratings';
 import s from '@/components/look/look.module.css';
 import type { RankingBridge } from '@/types';
+import { PIC } from '@/lib/pictures';
 
 const URL = 'https://www.bridgereport.org/oldest-bridges';
 
@@ -30,6 +31,7 @@ export function generateMetadata(): Metadata {
     title: 'Oldest Bridges in America: The 500 Oldest in the US',
     description: `The oldest bridge in the US is Philadelphia's Frankford Avenue Bridge, built in 1697. See the ${b.length} oldest by year, and the oldest bridge in every state.`,
     url: URL,
+    picture: PIC.oldest,
   });
 }
 
@@ -106,6 +108,7 @@ export default function OldestBridgesPage() {
         headline="Oldest Bridges in America"
         description={`The ${N} oldest US highway bridges in the National Bridge Inventory, by year built.`}
         canonicalUrl={URL}
+        picture={PIC.oldest}
         items={sorted}
         listName="Oldest highway bridges in the United States"
         measured={['Year built', 'Material', 'Structure length', 'Condition rating', 'Location']}

@@ -13,8 +13,10 @@ import Questions from '@/components/look/Questions';
 import RiverMap from '@/components/look/RiverMap';
 import RoadStrip from '@/components/look/RoadStrip';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import { famousPicture } from '@/lib/pictures';
 
 const PATH = '/florida-keys-bridges';
+const PICTURE = famousPicture({ slug: 'seven-mile-bridge', ref: 'the Seven Mile Bridge' }, 'girder bridge over turquoise water');
 const CARD_SOUND = 'FL-904990';
 
 function facts() {
@@ -34,6 +36,7 @@ export function generateMetadata(): Metadata {
     title: `Florida Keys Bridges: All ${n} on the Overseas Highway, in Order`,
     description: `Every bridge on US 1 from the mainland to Key West by mile marker: ${n} over water, ${miles.toFixed(1)} miles in all. Seven Mile, Long Key, Bahia Honda and the rest.`,
     url: SITE + PATH,
+    picture: PICTURE,
   });
 }
 
@@ -84,6 +87,7 @@ export default function FloridaKeysPage() {
         headline={`The ${n} bridges of the Florida Keys, in order`}
         description={`The bridges of the Overseas Highway from the mainland to Key West, with mile marker, length, year, traffic and condition.`}
         url={url}
+        picture={PICTURE}
         crumbs={crumbs}
         faq={faq}
         extra={[

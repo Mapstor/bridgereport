@@ -10,6 +10,8 @@ import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
 import Questions from '@/components/look/Questions';
 import { Band, Notes, PageHead, TextLink, TitleBlock } from '@/components/look/Sheet';
+import { PIC } from '@/lib/pictures';
+import { AUTHOR, ORG, WEBSITE } from '@/lib/schema';
 
 const URL_ = `${SITE}/compare-bridges`;
 const SIDES = compareSides();
@@ -19,7 +21,7 @@ const of = (slug: string) => SIDES.find((s) => s.slug === slug)!;
 const TITLE = `Compare Bridges: Any Two of ${N} Famous Ones, to Scale`;
 const DESCRIPTION = 'Golden Gate or Mackinac? Pick two famous US bridges and see them drawn over each other at one scale, with length, height, span, age and traffic side by side.';
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_ });
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_, picture: PIC.compare });
 
 /** the pairs people type into a search box; the first word of the answer comes from the figures too */
 const PAIRS: { a: string; b: string; q: string; ask?: 'bigger' | 'longer'; lead?: string; say: Say[] }[] = [
@@ -70,12 +72,13 @@ export default function ComparePage() {
         headline={TITLE}
         description={DESCRIPTION}
         url={URL_}
+        picture={PIC.compare}
         crumbs={crumbs}
         faq={faq}
         extra={[{
           '@type': 'WebApplication', '@id': `${URL_}#tool`, name: 'Compare two bridges', url: URL_, description: `Draws any two of ${N} famous US bridges over each other at one scale and sets their figures side by side.`,
           applicationCategory: 'EducationalApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, dateModified: CONTENT_LASTMOD,
-          isPartOf: { '@id': `${SITE}/#website` }, author: { '@id': `${SITE}/#author` }, publisher: { '@id': `${SITE}/#organization` },
+          isPartOf: WEBSITE, author: AUTHOR, publisher: ORG,
         }]}
       />
       <PageHead

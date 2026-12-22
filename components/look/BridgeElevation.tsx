@@ -263,7 +263,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
         )}
       </div>
 
-      <svg className={s.desk} viewBox="0 0 1180 262" role="img" aria-label={`Side elevation of ${name}, a ${Math.round(L)}-foot ${typeWord}${showSpan ? ` with a ${Math.round(span!)}-foot main span` : ''}${closed ? '; barriers close it at both ends' : '; a car drives across while its length is measured'}`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
+      <svg className={s.desk} viewBox={`0 0 1180 ${showSpan && !spanMode ? 282 : 262}`} role="img" aria-label={`Side elevation of ${name}, a ${Math.round(L)}-foot ${typeWord}${showSpan ? ` with a ${Math.round(span!)}-foot main span` : ''}${closed ? '; barriers close it at both ends' : '; a car drives across while its length is measured'}`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
         {spanMode ? (
           <>
             <path className="spanDimD" d={`M${msD},20H${meD}`} stroke="#c62828" strokeWidth="2" fill="none" />
@@ -284,7 +284,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
         {showSpan && !spanMode && (
           <g>
             <path d={`M${msD},${gd.ground + 52}H${meD}M${msD},${gd.ground + 44}v16M${meD},${gd.ground + 44}v16`} stroke="#17212b" strokeWidth="1.4" />
-            <text className={s.svgText} x={(msD + meD) / 2} y={gd.ground + 40} textAnchor="middle" fontFamily="var(--font-barlow), Barlow, sans-serif" fontSize="15" fill="#3b4652">
+            <text className={s.svgText} x={(msD + meD) / 2} y={gd.ground + 40} textAnchor="middle" fontFamily="var(--font-barlow), Barlow, sans-serif" fontSize="15" fill="#3b4652" stroke={water ? '#e3ecf2' : '#eef2f6'} strokeWidth="6" strokeLinejoin="round" paintOrder="stroke">
               main span {Math.round(span!).toLocaleString('en-US')} ft
             </text>
           </g>

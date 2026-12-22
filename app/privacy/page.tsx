@@ -1,34 +1,13 @@
 import type { Metadata } from 'next';
 import { PageHead } from '@/components/look/Sheet';
 import Link from '@/components/Link';
+import { pageMeta } from '@/lib/page-meta';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Privacy Policy — How BridgeReport Handles Your Data' },
+export const metadata: Metadata = pageMeta({
+  title: 'Privacy Policy — How BridgeReport Handles Your Data',
   description: 'Privacy Policy for BridgeReport.org. Learn how we collect, use, and protect your personal information when you visit our website.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org/privacy',
-  },
-  openGraph: {
-    title: 'Privacy Policy - BridgeReport.org',
-    description: 'Privacy Policy for BridgeReport.org. Learn how we collect, use, and protect your personal information when you visit our website.',
-    url: 'https://www.bridgereport.org/privacy',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Privacy Policy - BridgeReport.org',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Privacy Policy - BridgeReport.org',
-    description: 'Privacy Policy for BridgeReport.org. Learn how we collect, use, and protect your personal information when you visit our website.',
-    images: ['/og-image.png'],
-  },
-};
+  url: 'https://www.bridgereport.org/privacy',
+});
 
 function PrivacyJsonLd() {
   const breadcrumbSchema = {

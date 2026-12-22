@@ -17,6 +17,7 @@ import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/l
 import { LineBars } from '@/components/look/Ratings';
 import s from '@/components/look/look.module.css';
 import type { RankingBridge } from '@/types';
+import { PIC } from '@/lib/pictures';
 
 const url = `${SITE}/historic-bridges`;
 
@@ -34,6 +35,7 @@ export function generateMetadata(): Metadata {
     title: 'Historic Bridges in the US: Count and Oldest in Every State',
     description: `${formatNumber(total)} US highway bridges are on the National Register of Historic Places, led by ${by[0].name} with ${by[0].reg.count}. Counts by state, a map and the 500 oldest.`,
     url,
+    picture: PIC.historic,
   });
 }
 
@@ -92,6 +94,7 @@ export default function HistoricBridgesPage() {
         headline="Historic bridges in the United States, by state"
         description={`${formatNumber(total)} US highway bridges are listed on the National Register of Historic Places: counts by state and the ${N} oldest.`}
         canonicalUrl={url}
+        picture={PIC.historic}
         items={sorted}
         listName="The oldest US highway bridges on the National Register of Historic Places"
         measured={['National Register listing', 'Year built', 'Condition rating', 'Location']}

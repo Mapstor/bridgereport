@@ -41,6 +41,8 @@ const PAGES: [string, string, string, string][] = [
   ['Tallest and highest bridges', '/tallest-bridges', 'By tower and by height of the road', 'tall tallest high highest height gorge canyon'],
   ['Scariest bridges in America', '/scariest-bridges', 'By height, length and lanes', 'scary scariest dangerous fear frightening gephyrophobia'],
   ['Compare two bridges', '/compare-bridges', 'Any two famous ones, drawn over each other to scale', 'compare comparison versus vs bigger biggest size difference between'],
+  ['Trestle bridges', '/types-of-bridges/trestle', 'What a trestle is, and the best-known railroad trestles', 'trestle trestles railroad train timber wooden wood bent'],
+  ['Viaducts', '/types-of-bridges/viaduct', 'What a viaduct is, and the longest in the US', 'viaduct viaducts elevated arches'],
   ['Famous bridges', '/famous-bridges', 'The best known, a page each', 'famous landmark iconic best known'],
   ['Busiest bridges', '/most-trafficked-bridges', 'The 500 with the most traffic', 'busy busiest traffic'],
   ['Worst bridges in America', '/worst-condition-bridges', 'Every bridge rated 0 to 3', 'worst poor condition unsafe dangerous deficient closed'],

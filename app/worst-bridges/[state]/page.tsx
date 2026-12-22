@@ -21,6 +21,7 @@ import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 import { RatingRuler } from '@/components/look/Ratings';
 import s from '@/components/look/look.module.css';
 import type { RankingBridge } from '@/types';
+import { PIC } from '@/lib/pictures';
 
 type Props = { params: Promise<{ state: string }> };
 
@@ -46,6 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Worst Bridges in ${name}: ${formatNumber(d.poor)} Rated Poor${d.countyCount > 1 && name.length < 16 ? ', by County' : ''}`,
     description: `${formatNumber(d.poor)} of ${own(name)} ${formatNumber(d.total)} bridges, ${formatPct(d.poorPct)}, are rated poor. The busiest${top?.adt ? ` carries ${formatNumber(top.adt)} vehicles a day` : ''}. The lowest-rated, on a map${d.countyCount > 1 ? ' and by county' : ''}.`,
     url: `${SITE}/worst-bridges/${d.state.toLowerCase()}`,
+    picture: PIC.worst,
   });
 }
 
@@ -125,6 +127,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
         headline={`Worst bridges in ${name}`}
         description={`${formatNumber(d.poor)} bridges in ${name} rated poor in the 2025 National Bridge Inventory, lowest-rated first.`}
         canonicalUrl={url}
+        picture={PIC.worst}
         items={poor.slice(0, 100)}
         listName={`Lowest-rated bridges in ${name}`}
         measured={['Lowest condition rating', 'Average daily traffic', 'Year built', 'Location']}

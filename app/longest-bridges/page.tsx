@@ -1,5 +1,6 @@
-import { famous } from '@/lib/famous';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { byHeight, famous, famousPath, feet, longText } from '@/lib/famous';
 import { getAllStateAbbrs, getStateName, formatNumber } from '@/lib/data';
 import { getUsMap, getRegionLand } from '@/lib/albers';
 import { getRecord } from '@/lib/records';
@@ -14,27 +15,61 @@ import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Closeup, { type CloseupDot } from '@/components/look/Closeup';
 import StateBars from '@/components/look/StateBars';
 import Questions from '@/components/look/Questions';
+import Diagrams from '@/components/look/Diagrams';
+import { LIST_DIAGRAMS } from '@/lib/diagrams';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb, hide } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
+import { pageMeta } from '@/lib/page-meta';
 
 const MI = 5280;
 const url = `${SITE}/longest-bridges`;
-const title = 'Longest Bridges in the US: The 100 Longest, Drawn to Scale';
+const title = 'Longest Bridge in the US: The 100 Longest Bridges, Mapped';
 const description =
   'The longest bridge in the US is the Lake Pontchartrain Causeway, 24.1 miles. The 100 longest by length, on a map, plus the longest bridge in every state.';
 
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: url },
-  openGraph: { title, description, type: 'website', url },
-  twitter: { card: 'summary_large_image', title, description },
-};
+export const metadata: Metadata = pageMeta({ title, description, url, picture: PIC.longest });
 
 const placeName = (st: string) => (st === 'DC' ? 'Washington, D.C.' : getStateName(st) ?? st);
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const miles = (b: Crossing) => b.lengthFt / MI;
 const statesOf = (b: Crossing) => [...new Set(b.ids.map((i) => i.slice(0, 2)))];
+const Out = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">{children}</a>
+);
+
+/** the ten longest in a few sentences each: what the inventory files, and what their owners and builders say */
+const ABOUT: Record<string, ReactNode> = {
+  'LA-625230123900732': (
+    <>
+      Two parallel spans join Metairie, next to New Orleans, with Mandeville on the north shore. The first opened on August 30, 1956, the second in 1969. Most of it runs only
+      about 10 feet above the lake, on more than 9,000 piles, <Out href="https://thecauseway.us/about-the-bridge/">says the commission that runs it</Out>, and a drawbridge near the north shore lets tall boats through.
+    </>
+  ),
+  'LA-624804520100002': <>Interstate 55 on low concrete trestles through the swamp between Lake Maurepas and Lake Pontchartrain, built from 1975 to 1979. No bridge in the country has more road surface.</>,
+  'LA-612404500700651': <>Interstate 10 between Baton Rouge and Lafayette, built in 1971 and 1972. It stands in the swamp of the Atchafalaya Basin and rises for two shipping channels, the Atchafalaya River and Whiskey Bay.</>,
+  'LA-024504501400002': <>Interstate 10 west of New Orleans, built in 1972. It crosses the Bonnet Carré Spillway, the flood channel that lets the Mississippi into Lake Pontchartrain at high water, and the swamp beside it.</>,
+  'LA-022900000020469': (
+    <>
+      A two-lane toll road on stilts from Leeville to Port Fourchon on the Gulf, finished in December 2011. The state is building it on north to Golden Meadow and{' '}
+      <Out href="https://dotd.la.gov/about/office-of-the-secretary/louisiana-transportation-authority/lta-projects/la-1-improvements">expects to finish in 2027</Out>.
+    </>
+  ),
+  'AL-011931': <>Interstate 10 across the top of Mobile Bay, between Mobile and the bay&apos;s eastern shore. Two parallel bridges, built in 1978.</>,
+  'CA-35 0054': (
+    <>
+      The longest bridge in California, opened in October 1967 across the south part of San Francisco Bay. It has 1.9 miles of high steel spans over the ship channel and 5.1 miles of low trestle,{' '}
+      <Out href="https://mtc.ca.gov/operations/programs-projects/bridges/san-mateo-hayward-bridge">by the count of the region&apos;s transportation commission</Out>, and carries 120,000 vehicles a day.
+    </>
+  ),
+  'FL-900101': (
+    <>
+      US 1 in the Florida Keys, west of Marathon. It opened in 1982 beside the old railroad bridge and stands on 264 spans, <Out href="https://www.figgbridge.com/seven-mile-bridge">says the firm that designed it</Out>.
+    </>
+  ),
+  'AL-012322': <>Interstate 65 over the river delta north of Mobile, built in 1980 as two bridges side by side. Each runs low through the swamp and climbs to a steel arch of 800 feet.</>,
+  'LA-025504240708361': <>US 90 on two parallel viaducts over drainage canals, Louisiana Highway 20 and a railroad, built in 1995.</>,
+};
 
 export default function LongestBridgesPage() {
   const all = nationalLongest();
@@ -86,8 +121,8 @@ export default function LongestBridgesPage() {
   const [vx, vy, vw, vh] = region.viewBox.split(' ').map(Number);
   const byKey = new Map(all.map((b) => [b.id, b]));
   const closeDots: CloseupDot[] = dots
-    .filter((d) => d.x >= vx - 2 && d.x <= vx + vw + 2 && d.y >= vy - 2 && d.y <= vy + vh + 2)
-    .map((d) => ({ key: d.key, x: d.x, y: d.y, r: 0.35 + Math.sqrt(miles(byKey.get(d.key)!)) * 0.22, highlight: d.highlight }));
+    .map((d) => ({ key: d.key, x: d.x, y: d.y, r: 0.35 + Math.sqrt(miles(byKey.get(d.key)!)) * 0.22, highlight: d.highlight }))
+    .filter((d) => d.x > vx + d.r && d.x < vx + vw - d.r && d.y > vy + d.r && d.y < vy + vh - d.r); // none cut by the frame
   const ends = top.ids
     .map((i) => getRecord(i))
     .filter((r) => r?.lat != null && r?.lon != null)
@@ -101,20 +136,65 @@ export default function LongestBridgesPage() {
   const both = (b: Crossing) => `${miles(b).toFixed(1)} miles (${formatNumber(Math.round(b.lengthFt))} feet)`;
 
   const deck = famous('manchac-swamp-bridge')!.ids.reduce((n, i) => n + (getRecord(i)?.deckArea ?? 0) * 10.7639, 0);
-  const span = (id: string) => formatNumber(Math.round(getRecord(id)?.maxSpanFt ?? 0));
+  const acres = Math.round(deck / 43560);
+  const at = (id: string) => all.find((b) => b.ids.includes(id))!;
+  const far = (b: Crossing) => `${miles(b).toFixed(1)} miles`;
+  const keys = at('FL-900101');
+  const dare = at('NC-000000000550054');
+  // how many of the longest, counted from the top, stand in the leading state
+  const lead = byState[0][0];
+  const run = all.findIndex((b) => !statesOf(b).includes(lead));
+  const count = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+  // "biggest" and "largest" are asked as often as "longest"; each measure has a winner of its own
+  const [tower] = byHeight('tall');
+  const [high] = byHeight('high');
+  const wide = famous('verrazzano-narrows-bridge')!;
+  const mac = famous('mackinac-bridge')!;
+  const biggest: { by: string; name: string; href: string; figure: string; more: string; list: [string, string] }[] = [
+    { by: 'Longest from end to end', name: top.title, href: bridgePath(top.id), figure: far(top), more: 'Louisiana', list: ['The 100 longest', '#list'] },
+    { by: 'Most road surface', name: 'Manchac Swamp Bridge', href: '/famous-bridges/manchac-swamp-bridge', figure: `${acres} acres`, more: 'Louisiana, both spans together', list: ['About the bridge', '/famous-bridges/manchac-swamp-bridge'] },
+    { by: 'Longest single span', name: wide.name, href: famousPath(wide), figure: feet(wide.span!.ft), more: 'New York, between the towers', list: ['The 100 longest spans', '/longest-span-bridges'] },
+    { by: 'Tallest towers', name: tower.name, href: `/famous-bridges/${tower.slug}`, figure: feet(tower.ft), more: 'California, above the water', list: ['The tallest bridges', '/tallest-bridges'] },
+    { by: 'Highest deck', name: high.name, href: `/famous-bridges/${high.slug}`, figure: feet(high.ft), more: 'Colorado, above the Arkansas River', list: ['The highest bridges', '/tallest-bridges'] },
+  ];
   const faq: [string, string][] = [
-    ['What is the longest bridge in the United States?', `${cap(refTo(top))} in Louisiana: ${both(top)} across Lake Pontchartrain, between Metairie and Mandeville. Its two parallel spans were built in ${top.built.replace(', ', ' and ')}.`],
+    ['What is the longest bridge in the United States?', `${cap(refTo(top))} in Louisiana: ${both(top)} across Lake Pontchartrain, between Metairie and Mandeville. Its two parallel spans opened in ${top.built.replace(', ', ' and ')}.`],
+    ['Where is the longest bridge in the US?', `In southeast Louisiana, just outside New Orleans. ${cap(refTo(top))} starts in Metairie, crosses Lake Pontchartrain from south to north and ends in Mandeville.`],
+    [
+      'What are the second and third longest bridges in the US?',
+      `${cap(refTo(all[1]))} comes second, ${far(all[1])} of Interstate 55 northwest of New Orleans, and ${refTo(all[2])} on Interstate 10 between Baton Rouge and Lafayette third, ${far(all[2])}. Both are in Louisiana.`,
+    ],
     ['What are the ten longest bridges in the US?', `${ten.map((b, i) => `${i + 1}. ${b.title} (${statesOf(b).join('/')}), ${miles(b).toFixed(1)} miles`).join('; ')}.`],
+    [
+      'What state has the longest bridge?',
+      `${names[lead]}. It has the ${count[run] ?? run} longest bridges in the country and ${byState[0][1]} of the ${N} longest. ${names[byState[1][0]]} has ${byState[1][1]} of them and ${names[byState[2][0]]} ${byState[2][1]}.`,
+    ],
+    [
+      'What is the longest bridge in North America?',
+      `The same one: ${refTo(top)}, ${far(top)}. Canada's Confederation Bridge between New Brunswick and Prince Edward Island is 12.9 kilometers long, 8 miles.`,
+    ],
+    [
+      'What is the longest bridge over water in the US?',
+      `${cap(refTo(top))}, which is over the open lake for nearly all of its ${far(top)}. Guinness World Records lists it as the longest continuous bridge over water in the world. The runner-up, ${refTo(all[1])}, stands mostly in swamp.`,
+    ],
+    [
+      'What is the longest bridge on the East Coast?',
+      `Counting the Florida Keys, ${refTo(keys)}, ${far(keys)}. North of Florida it is ${refTo(dare)} to Roanoke Island in North Carolina, ${far(dare)}.`,
+    ],
     ['Is the Chesapeake Bay Bridge–Tunnel longer?', 'From shore to shore it measures 17.6 miles, but two tunnels interrupt it, so it is not one bridge. Its longest unbroken trestle is 4.6 miles.'],
     [
       'What is the longest suspension bridge in the US?',
-      `By main span, the Verrazzano-Narrows Bridge in New York: ${span('NY-000000005521217')} feet in the inventory. The Mackinac Bridge in Michigan is longer overall, 3.6 miles, with a main span of ${span('MI-000000000002456')} feet.`,
+      `By main span, ${wide.ref} in New York, ${feet(wide.span!.ft)} between its towers. ${cap(mac.ref)} in Michigan is longer from end to end, ${longText(mac.length)} with its approaches, on a main span of ${feet(mac.span!.ft)}.`,
     ],
     [
       'What is the biggest bridge in the US?',
-      `It depends on what you measure. The longest is ${refTo(top)}, ${miles(top).toFixed(1)} miles. The most road surface is on Louisiana's Manchac Swamp Bridge, about ${Math.round(deck / 43560)} acres of deck on its two spans. The longest single span is the Verrazzano-Narrows Bridge's, 4,260 feet, and the tallest towers are the Golden Gate Bridge's, 746 feet.`,
+      `By length it is ${refTo(top)}, ${far(top)}. By road surface it is Louisiana's Manchac Swamp Bridge, with ${acres} acres on its two spans. The largest single span is the ${wide.name}'s, ${feet(wide.span!.ft)}, and the tallest towers are the ${tower.name}'s, ${feet(tower.ft)}.`,
     ],
-    ['Which state has the most long bridges?', `${names[byState[0][0]]}: ${byState[0][1]} of the ${N} longest. ${names[byState[1][0]]} has ${byState[1][1]} and ${names[byState[2][0]]} ${byState[2][1]}.`],
+    [
+      'What is the longest bridge in the world?',
+      `The Danyang–Kunshan Grand Bridge in China, which carries a railroad: 164 kilometers, or 102 miles, says Guinness World Records. That is more than four times the length of ${refTo(top)}.`,
+    ],
     ['How is the length of a bridge measured?', 'Here it is structure length in the National Bridge Inventory: the deck from abutment to abutment. Bridges filed as several records end to end are added up; parallel spans count once.'],
   ];
   const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, { label: 'Longest bridges' }];
@@ -125,6 +205,9 @@ export default function LongestBridgesPage() {
         headline="Longest Bridges in the United States"
         description={`The ${N} longest highway bridges in the United States by structure length, and the longest bridge in every state, from the 2025 National Bridge Inventory.`}
         canonicalUrl={url}
+        picture={PIC.longest}
+        diagrams={[LIST_DIAGRAMS.longest]}
+        csv="/data/longest-bridges.csv"
         items={all.map((b) => ({ id: b.id, title: b.title }))}
         listName="Longest bridges in the United States"
         listDescription={`The ${N} longest highway bridges in the United States, sections joined and parallel spans counted once, with length, longest span, year built, traffic and condition rating.`}
@@ -137,7 +220,7 @@ export default function LongestBridgesPage() {
         crumbs={crumbs}
         title={
           <>
-            The longest bridge in the United States is the {top.title}: {miles(top).toFixed(1)}&nbsp;miles end to end.
+            The longest bridge in the United States is the {top.title}: {miles(top).toFixed(1)}&nbsp;miles.
           </>
         }
         lede={
@@ -167,6 +250,61 @@ export default function LongestBridgesPage() {
         </p>
       </Band>
 
+      <Band title="The ten longest, one by one" lede={<p className="m-0">What each one crosses, when it was built and what makes it long.</p>}>
+        <ol className="m-0 grid list-none grid-cols-1 gap-x-12 gap-y-7 p-0 md:grid-cols-2">
+          {ten.map((b, i) => (
+            <li key={b.id} className="border-t-2 border-ink pt-3">
+              <h3 className="m-0 flex flex-col gap-x-4 font-cond text-[24px] font-bold leading-tight sm:flex-row sm:items-baseline sm:justify-between">
+                <span>
+                  {i + 1}. <TextLink href={bridgePath(b.id)}>{b.title}</TextLink>
+                </span>
+                <span className="whitespace-nowrap text-pencil">{far(b)}</span>
+              </h3>
+              <p className="m-0 mt-1.5 text-[17px] leading-normal text-ink-2">
+                {ABOUT[b.id]}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </Band>
+
+      <Band
+        panel
+        id="biggest"
+        title="The biggest bridge in the US, measured five ways"
+        lede={<p className="m-0">Biggest or largest can mean the length, the road surface, one span, the towers or the height. Each has a different winner.</p>}
+      >
+        <div className="overflow-x-auto border-t-2 border-ink">
+          <table className={`${s.table} ${s.schedule} ${hide(4, 5)}`}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: '22%' }}>Measure</th>
+                <th scope="col" style={{ width: '27%' }}>Bridge</th>
+                <th scope="col" className={s.r} style={{ width: '14%' }}>Figure</th>
+                <th scope="col" style={{ width: '21%' }}>Where</th>
+                <th scope="col" style={{ width: '16%' }}>More</th>
+              </tr>
+            </thead>
+            <tbody>
+              {biggest.map((x) => (
+                <tr key={x.by}>
+                  <th scope="row">{x.by}</th>
+                  <td>
+                    <a href={x.href}>{x.name}</a>
+                    <span className={`${s.under} ${s.narrow}`}>{x.more}</span>
+                  </td>
+                  <td className={s.r}>{x.figure}</td>
+                  <td>{x.more}</td>
+                  <td>
+                    <a href={x.list[1]}>{x.list[0]}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Band>
+
       <section className="border-t-2 border-ink">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 pb-2 pt-10">
           <h2 className="m-0 font-cond text-[30px] font-bold leading-tight md:text-[36px]">Where the long bridges stand</h2>
@@ -193,7 +331,7 @@ export default function LongestBridgesPage() {
             <h3 className="m-0 font-cond text-[28px] font-bold">Southeast Louisiana, up close</h3>
             <p className="m-0 text-[17px] leading-normal text-ink-2">
               The Causeway (red line) runs north across Lake Pontchartrain. Interstates 10 and 55 cross the swamps and spillways around it on
-              miles of elevated deck, which is why Louisiana holds the four longest bridges in the country.
+              miles of elevated deck, which is why Louisiana holds the {count[run] ?? run} longest bridges in the country.
             </p>
             {south && north && (
               <Closeup
@@ -285,6 +423,10 @@ export default function LongestBridgesPage() {
             <>Railroad bridges, footbridges and tunnels are not in the inventory, so none are ranked here.</>,
           ]}
         />
+      </Band>
+
+      <Band title="The ten longest, as a picture" lede={<p className="m-0">For a class, a report or another site.</p>}>
+        <Diagrams items={[LIST_DIAGRAMS.longest]} page="/longest-bridges" />
       </Band>
 
       <Questions title="Questions about the longest bridges" faq={faq}>

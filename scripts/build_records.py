@@ -82,10 +82,13 @@ print(total, "records with a page")
 # its lowest-rated and its busiest poor ones, and what people look up by name: serious ratings,
 # closures and busy poor bridges. Measured in Search Console 2026-12-21, share of pages with any
 # impression: rated 0-3 with 300+ vehicles a day 3.8 %, closed with 300+ 4.7 %, rated 4 with
-# 10,000+ 3.0 %, state's 40 longest 1.9 %; the state's 10 busiest had none and left the list
+# 10,000+ 3.0 %, state's 40 longest 1.9 %; the state's 10 busiest had none and left the list.
+# Widened 2026-12-22 on the share of pages with a click in three months, for pages then outside the
+# sitemap: closed 0.92 %, rated 0-3 with 100 to 300 vehicles 0.56 % (both in now); rated 4 with 1,000
+# to 10,000 vehicles 0.43 % (6,725 pages, left for the January numbers); the rest under 0.25 %
 def looked_up(b):
     r, adt = b["lowestRating"], b["adt"] or 0
-    return (r is not None and r <= 3 and adt >= 300) or (b["status"] == "K" and adt >= 300) or (r == 4 and adt >= 10000)
+    return (r is not None and r <= 3 and adt >= 100) or b["status"] == "K" or (r == 4 and adt >= 10000)
 
 
 picked = collections.defaultdict(set)
@@ -97,6 +100,8 @@ for b in json.load(open("data/rankings/covered_bridges.json"))["bridges"]:
 for i in names:
     if i in curated or wiki.get(i, {}).get("w"):
         picked[i[:2]].add(i)
+for i in json.load(open("data/curated/looked-up.json"))["ids"]:  # opened from a search result
+    picked[i[:2]].add(i)
 for st, bs in by_state.items():
     poor = sorted((b for b in bs if b["conditionCategory"] == "poor"), key=lambda b: b["lowestRating"])
     for part in (sorted((b for b in bs if b.get("rankLength", 999) <= 40), key=lambda b: b["rankLength"]), [b for b in bs if looked_up(b)], poor[:25],

@@ -7,14 +7,17 @@ import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
 import HeightRow, { type HeightItem, type Tower } from '@/components/look/HeightRow';
 import Questions from '@/components/look/Questions';
+import Diagrams from '@/components/look/Diagrams';
+import { LIST_DIAGRAMS } from '@/lib/diagrams';
 import { Band, Notes, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 const URL_ = `${SITE}/tallest-bridges`;
 const TITLE = 'Tallest Bridges in the US, and the Highest, Drawn to Scale';
 const DESCRIPTION = 'The Golden Gate Bridge is the tallest bridge in the US: 746 feet. The Royal Gorge Bridge is the highest: 956 feet up. Both rankings, with sources.';
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_ });
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_, picture: PIC.tallest });
 
 const LINES: Record<string, [string[], Tower?]> = {
   'Golden Gate Bridge': [['Golden Gate'], 'portal'],
@@ -116,6 +119,7 @@ export default function TallestBridges() {
         headline="The tallest and the highest bridges in the United States"
         description={DESCRIPTION}
         url={URL_}
+        picture={PIC.tallest}
         crumbs={crumbs}
         faq={faq}
         extra={[
@@ -163,6 +167,10 @@ export default function TallestBridges() {
             </li>
           ))}
         </ol>
+      </Band>
+
+      <Band title="Side by side, as pictures" lede={<p className="m-0">For a class, a report or another site.</p>}>
+        <Diagrams items={[LIST_DIAGRAMS.tallest, LIST_DIAGRAMS.highest]} page="/tallest-bridges" />
       </Band>
 
       <Questions title="Questions about tall bridges" faq={faq} />

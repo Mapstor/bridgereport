@@ -243,7 +243,7 @@
     "LA-022600060100001": "Huey P. Long Bridge",
     "LA-022602830900001": "Westbank Expressway viaduct",
     "LA-022602830900002": "Westbank Expressway viaduct",
-    "LA-022900000020415": "Leeville (Tomey J. Doucet) Bridge",
+    "LA-022900000020415": "Louisiana Highway 1 Bridge",
     "LA-023600069001041": "Danziger Bridge",
     "LA-023600180200001": "Maestri Bridge",
     "LA-023600463102341": "Claiborne Avenue Bridge",
@@ -721,6 +721,9 @@
     "WV-00000000035A126": "Vietnam Veterans Memorial Bridge",
     "WV-00000000035A133": "Military Order of the Purple Heart Bridge",
     "WV-00000000037A028": "Hi Carpenter Memorial Bridge",
-    "WV-00000000054A907": "Memorial Bridge (Parkersburg)"
+    "WV-00000000054A907": "Memorial Bridge (Parkersburg)",
+    "LA-022900000020469": "Louisiana Highway 1 Bridge",
+    "LA-022900000020417": "Louisiana Highway 1 Bridge",
+    "MA-D14003438MUNNBI": "Powder Point Bridge"
   }
 }

@@ -25,7 +25,7 @@ const PAGES = [
     await page.getByRole('link', { name: 'Bridges around Houston, TX' }).click();
     await page.waitForSelector('text=Well known near Houston', { timeout: 60000 });
   } },
-  { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1', 'The longest bridge in every state'] },
+  { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1', 'The longest bridge in every state', 'Louisiana Highway 1 Bridge', 'measured five ways', 'What is the longest bridge in North America?'], img: true },
   { path: '/longest-bridges/mi', expect: ['Mackinac Bridge', 'The 100 longest bridges in Michigan'] },
   { path: '/longest-span-bridges', expect: ['Verrazzano-Narrows Bridge', '4,260', 'Gordie Howe International Bridge'] },
   { path: '/most-trafficked-bridges', expect: ['busiest bridges in the United States', '1 of 500 match'], act: type('Road, water, bridge name or state', 'gilman') },
@@ -41,6 +41,8 @@ const PAGES = [
   { path: '/types-of-bridges', expect: ['plain beams and culverts', 'Cable-stayed bridge', 'What are the seven types of bridges?'] },
   { path: '/types-of-bridges/suspension', expect: ['The US has 77 of them', 'Parts of a suspension bridge', 'Ambassador Bridge'] },
   { path: '/types-of-bridges/truss', expect: ['A truss bridge carries its load on triangles', 'Warren truss', 'Rated poor'.toLowerCase(), 'Put this picture on your site', 'You may use it in class'], img: true },
+  { path: '/types-of-bridges/trestle', expect: ['A trestle is a bridge on a row of braced frames', 'Parts of a trestle', 'Tulip Trestle', 'Powder Point Bridge'], img: true },
+  { path: '/types-of-bridges/viaduct', expect: ['A viaduct is a long bridge of many short spans', 'Thomas Viaduct', 'What is the difference between a viaduct and a bridge?'], img: true },
   // one state opened: its bridges show up
   { path: '/types-of-bridges/drawbridge', expect: ['A drawbridge moves out of the way of ships', 'Vertical lift bridge', 'Pin Hook Bridge'], act: async (page) => { await page.locator('details#LA summary').click(); await page.waitForTimeout(400); } },
   { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },
@@ -77,7 +79,8 @@ const PAGES = [
   { path: '/bridge/wv/WV-00000000020A640', expect: ['On a toll segment of an Interstate', 'State toll authority', 'Flood scour', 'Interstate 77'] },
   { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
-  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?', 'Compared with the Golden Gate Bridge', 'The Mackinac Bridge is 2.9 times as long'] },
+  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to drive across the Mackinac Bridge?', 'Compared with the Golden Gate Bridge', 'The Mackinac Bridge is 2.9 times as long'] },
+  { path: '/famous-bridges/golden-gate-bridge', expect: ['8,981', 'International Orange', 'How many workers died building the Golden Gate Bridge?', 'The Golden Gate Bridge in pictures'], img: true },
   { path: '/famous-bridges/tacoma-narrows-bridge', expect: ['Yes on the newer bridge (2007), no on the older one, as filed'] },
   { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
   { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
@@ -89,7 +92,7 @@ const PAGES = [
   // picking what scares you reorders the list: by length the Causeway leads
   { path: '/scariest-bridges', expect: ['scariest bridge is the Astoria–Megler', 'How the points work', '1\nLake Pontchartrain Causeway'], act: async (page) => { await page.getByRole('button', { name: 'Time over water' }).click(); await page.waitForTimeout(500); } },
   { path: '/us-bridge-statistics', expect: ['If America had 100 bridges', 'The real number is 624,193', 'are posted: heavy trucks'], act: async (page) => { await page.getByText('with a posted weight limit').first().click(); await page.waitForTimeout(500); } },
-  { path: '/city/ny/new-york-city', expect: ['The best-known bridges in New York City', 'drawn to one scale', 'Grand Central Parkway', 'Which bridges connect Manhattan and Brooklyn?'] },
+  { path: '/city/ny/new-york-city', expect: ['The best-known bridges in New York City', 'drawn to one scale', 'Grand Central Parkway', 'Which bridges connect Manhattan and Brooklyn?', 'How many bridges are in Manhattan?'] },
   // two bridges to Canada that the inventory does not hold still lead the city's list
   { path: '/city/mi/detroit', expect: ['highway bridges in Detroit, Michigan', 'Ambassador Bridge', 'Gordie Howe International Bridge'] },
   { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania', 'The 446 often quoted', "Pittsburgh's river bridges in order", 'Which are the Three Sisters bridges in Pittsburgh?'] },
@@ -161,9 +164,9 @@ for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS)
       if (m.h1 !== 1) { row.ok = false; row.notes.push('h1 count ' + m.h1); }
       if (m.brokenImgs.length) { row.ok = false; row.notes.push('broken images ' + m.brokenImgs.join(' ')); }
       if (pg.img) {
-        // maps below the fold load when they come into view: go to each and give it ten seconds
+        // maps and drawings below the fold load when they come into view: go to each and give it ten seconds
         const ink = await page.evaluate(async () => {
-          const list = [...document.images].filter((i) => i.src.includes('/maps/'));
+          const list = [...document.images].filter((i) => /\/(maps|pictures|diagrams)\//.test(i.src));
           for (const i of list) {
             i.scrollIntoView({ block: 'center' });
             for (let t = 0; t < 40 && !i.naturalWidth; t++) await new Promise((r) => setTimeout(r, 250));
@@ -171,7 +174,7 @@ for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS)
           window.scrollTo(0, 0);
           return list.map((i) => i.naturalWidth);
         });
-        if (!ink.length || ink.some((w) => !w)) { row.ok = false; row.notes.push('ink map images ' + JSON.stringify(ink)); }
+        if (!ink.length || ink.some((w) => !w)) { row.ok = false; row.notes.push('maps and drawings ' + JSON.stringify(ink)); }
       }
       const real = errors.filter((e) => !/clarity|googletagmanager|gtag|favicon|tile\.openstreetmap|ERR_NAME|net::|Failed to load resource/i.test(e));
       if (real.length) { row.ok = false; row.notes.push(...real.slice(0, 3)); }

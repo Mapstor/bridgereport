@@ -8,6 +8,9 @@ import { bridgePath } from './urls';
 // The pages about one bridge type: data/types/<slug>.json from scripts/build_types.py.
 
 export const TYPE_SLUGS = ['suspension', 'cable-stayed', 'truss', 'arch', 'cantilever', 'beam', 'drawbridge', 'swing'] as const;
+/** rows of short spans: the inventory has no code for them (scripts/build_trestles.py) */
+export const ROW_SLUGS = ['trestle', 'viaduct'] as const;
+export type RowSlug = (typeof ROW_SLUGS)[number];
 export type TypeSlug = (typeof TYPE_SLUGS)[number];
 export const typeUrl = (slug: string) => `/types-of-bridges/${slug}`;
 
@@ -94,3 +97,25 @@ export const share = (a: number, b: number) => {
   const p = (100 * a) / b;
   return p >= 10 ? `${Math.round(p)}%` : `${p.toFixed(1)}%`;
 };
+
+export interface RowData extends TypeStats {
+  slug: RowSlug;
+  longest: TypeBridge[];
+  /** latitude, longitude and the record with a page, or the state */
+  dots: [number, number, string][];
+  /** timber bridges of every kind, and those that are beams or slabs */
+  wood?: number;
+  beams?: number;
+  /** closed, posted with a weight limit, or held up by temporary supports */
+  closedPosted?: number;
+}
+const rows = new Map<string, RowData>();
+/** trestles or viaducts, longest whole structure first */
+export function rowData(slug: RowSlug): RowData {
+  const hit = rows.get(slug);
+  if (hit) return hit;
+  const f = JSON.parse(readFileSync(join(process.cwd(), 'data', 'types', `${slug}.json`), 'utf-8')) as Omit<RowData, 'slug' | 'longest'> & { longest: Row[] };
+  const d: RowData = { ...f, slug, longest: f.longest.map(bridge) };
+  rows.set(slug, d);
+  return d;
+}

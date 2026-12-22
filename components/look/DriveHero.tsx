@@ -66,22 +66,23 @@ export default function DriveHero({ miles, feet, fromLabel, toLabel, ariaName }:
         <div
           role="img"
           aria-label={`${v.toFixed(1)} miles`}
-          className="whitespace-nowrap text-[64px] leading-none tabular-nums md:text-[96px]"
+          className="relative whitespace-nowrap text-[64px] leading-none tabular-nums md:text-[96px]"
         >
+          <span className="sr-only">{v.toFixed(1)}</span>
           {tens > 0 && (
             <span className={s.wheel} aria-hidden="true">
-              <span className={`${s.col} odoTens`}>{range(tens + 1).map((d) => <span key={d}>{d}</span>)}</span>
+              <span className={`${s.reel} odoTens`} />
             </span>
           )}
           <span className={s.wheel} aria-hidden="true">
-            <span className={`${s.col} odoOnes`}>{range(whole + 1).map((d) => <span key={d}>{d % 10}</span>)}</span>
+            <span className={`${s.reel} odoOnes`} />
           </span>
-          <span aria-hidden="true">.</span>
+          <span className={s.sign} data-c="." aria-hidden="true" />
           <span className={s.wheel} aria-hidden="true">
-            <span className={`${s.col} odoTenths`}>{range(11).map((d) => <span key={d}>{d % 10}</span>)}</span>
+            <span className={`${s.reel} odoTenths`} />
           </span>
         </div>
-        <div className="text-[26px] md:text-[34px]">mi</div>
+        <div className="text-[26px] md:text-[34px]">miles</div>
         <div className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{feet.toLocaleString('en-US')} ft</div>
       </div>
 

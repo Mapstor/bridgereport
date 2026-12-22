@@ -13,6 +13,7 @@ import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
 import StateBars from '@/components/look/StateBars';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
+import { PIC } from '@/lib/pictures';
 
 const URL = 'https://www.bridgereport.org/worst-condition-bridges';
 
@@ -35,6 +36,7 @@ export function generateMetadata(): Metadata {
     title: 'Worst Bridges in America: Every US Bridge Rated 0 to 3',
     description: `${total} US highway bridges score 3 or lower on the federal 0–9 scale. ${formatNumber(carryCrit)} rated 0 to 2 still carry traffic. The busiest, on a map and by state.`,
     url: URL,
+    picture: PIC.worst,
   });
 }
 
@@ -91,6 +93,7 @@ export default function WorstConditionBridgesPage() {
         headline="Worst Condition Bridges in America"
         description={`The ${formatNumber(total)} US highway bridges rated 0–3 on the federal condition scale.`}
         canonicalUrl={URL}
+        picture={PIC.worst}
         items={all}
         listName="Worst Condition Bridges in America"
         measured={['Lowest condition rating', 'Operating status', 'Average daily traffic', 'Year built', 'Location']}

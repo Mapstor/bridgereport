@@ -8,7 +8,11 @@
 
 /* odometer */
 .wheel { display: inline-block; height: 1em; overflow: hidden; vertical-align: top; line-height: 1; }
-.col { display: flex; flex-direction: column; }
+.reel { display: block; }
+/* the digits are drawn, not written: as text in the page every number read "0123456789…" to search
+   engines. Four turns of the wheel, enough for any figure on it; the number itself stands beside it */
+.reel::before { display: block; white-space: pre; content: '0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0'; }
+.sign::before { content: attr(data-c); }
 
 /* the drive */
 .car { animation: drive 6s linear 0.8s both; }

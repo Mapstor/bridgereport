@@ -3,7 +3,6 @@ import { join } from 'path';
 import type { Metadata } from 'next';
 import { getStateRanking, getNational, stateNameMap, formatNumber, formatPct } from '@/lib/data';
 import { getUsMap, statePaths } from '@/lib/albers';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { pageMeta } from '@/lib/page-meta';
 import { SITE } from '@/lib/urls';
 import Choropleth, { COUNT_BINS, type ChoroRegion } from '@/components/look/Choropleth';
@@ -11,6 +10,8 @@ import Questions from '@/components/look/Questions';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import StatesTable, { type StateLine } from '@/components/StatesTable';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import { PIC } from '@/lib/pictures';
+import { breadcrumbs, dataset, faqPage, webPage } from '@/lib/schema';
 
 const url = `${SITE}/rankings`;
 const TERRITORIES = new Set(['PR', 'GU', 'VI', 'AS', 'MP']);
@@ -29,6 +30,7 @@ export function generateMetadata(): Metadata {
     title: 'Number of Bridges by State: Which State Has the Most?',
     description: `${a.name} has the most bridges, ${formatNumber(a.total)}, then ${b.name} with ${formatNumber(b.total)}. Highway bridges in every state, per person, by condition and by age.`,
     url,
+    picture: PIC.us,
   });
 }
 
@@ -64,21 +66,12 @@ export default function RankingsPage() {
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebPage', '@id': `${url}#page`, name: 'Number of bridges by state', url, dateModified: CONTENT_LASTMOD, inLanguage: 'en-US', isPartOf: { '@id': `${SITE}/#website` }, author: { '@id': `${SITE}/#author` }, publisher: { '@id': `${SITE}/#organization` } },
-      {
-        '@type': 'Dataset',
-        name: 'Highway bridges by US state, 2025',
+      webPage({ url, name: 'Number of bridges by state', picture: PIC.us }),
+      dataset({
+        url, csv: '/data/bridges-by-state.csv', name: 'Highway bridges by US state, 2025',
         description: 'Number of highway bridges in every US state and territory with bridges per 10,000 residents, share rated poor and good, average year built and average daily traffic, from the 2025 National Bridge Inventory.',
-        url,
-        dateModified: CONTENT_LASTMOD,
-        temporalCoverage: '2025',
-        spatialCoverage: { '@type': 'Place', name: 'United States' },
-        variableMeasured: ['Number of bridges', 'Bridges per 10,000 residents', 'Share rated poor', 'Share rated good', 'Average year built', 'Average daily traffic'],
-        isAccessibleForFree: true,
-        license: 'https://www.usa.gov/government-works',
-        creator: { '@id': `${SITE}/#organization` },
-        isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi.cfm',
-      },
+        measured: ['Number of bridges', 'Bridges per 10,000 residents', 'Share rated poor', 'Share rated good', 'Average year built', 'Average daily traffic'], keywords: ['number of bridges by state'],
+      }),
       {
         '@type': 'ItemList',
         name: 'US states by number of bridges',
@@ -86,8 +79,8 @@ export default function RankingsPage() {
         itemListOrder: 'https://schema.org/ItemListOrderDescending',
         itemListElement: all.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${SITE}/state/${s.state.toLowerCase()}` })),
       },
-      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-      { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: SITE + c.href } : {}) })) },
+      faqPage(faq),
+      breadcrumbs(crumbs, url),
     ],
   };
 

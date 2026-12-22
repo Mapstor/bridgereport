@@ -19,6 +19,8 @@ import BridgeElevation from '@/components/look/BridgeElevation';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb } from '@/components/look/Sheet';
 import { RatingRows } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
+import { kindPicture } from '@/lib/pictures';
+import { breadcrumbs, faqPage, webPage } from '@/lib/schema';
 
 // 73,675 pages: rendered on request, not at build
 export const dynamic = 'force-dynamic';
@@ -64,10 +66,12 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
 function JsonLd({ b, t, crumbs, faq }: { b: BridgeRecord; t: BridgeText; crumbs: Crumb[]; faq: [string, string][] }) {
   const url = SITE + bridgePath(b.id);
   const info = nameInfo(b.id);
+  const picture = kindPicture(b.designTypeName, !!coveredRecord(b.id));
   const prop = (name: string, value: string | number | null | undefined, more: object = {}) => (value == null || value === '' ? [] : [{ '@type': 'PropertyValue', name, value, ...more }]);
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
+      webPage({ url: leadUrl(b), name: t.title, description: t.metaDescription, picture, about: { '@id': `${leadUrl(b)}#bridge` } }),
       {
         '@type': 'Bridge',
         '@id': `${leadUrl(b)}#bridge`,
@@ -89,11 +93,8 @@ function JsonLd({ b, t, crumbs, faq }: { b: BridgeRecord; t: BridgeText; crumbs:
           ...prop('Condition', b.conditionCategory),
         ],
       },
-      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: SITE + c.href } : {}) })),
-      },
+      faqPage(faq),
+      breadcrumbs(crumbs.filter((c, i) => c.href || i === crumbs.length - 1), url),
     ],
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;

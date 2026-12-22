@@ -12,6 +12,7 @@ import Questions from '@/components/look/Questions';
 import RiverMap from '@/components/look/RiverMap';
 import ToScaleRows from '@/components/look/ToScaleRows';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import { PIC } from '@/lib/pictures';
 
 const PATH = '/oregon-coast-bridges';
 /** the eleventh McCullough bridge stands on the old road beside US 101 */
@@ -38,6 +39,7 @@ export function generateMetadata(): Metadata {
     title: 'Oregon Coast Bridges: All the Big Ones on US 101, in Order',
     description: 'The bridges of US 101 from Astoria to Brookings by milepost: Astoria–Megler, Yaquina Bay, Siuslaw, McCullough, Rogue River. Length, type, year, rating.',
     url: SITE + PATH,
+    picture: PIC.oregon,
   });
 }
 
@@ -80,6 +82,7 @@ export default function OregonCoastPage() {
         headline="The big bridges of the Oregon Coast Highway, in order"
         description="The bridges of US 101 along the Oregon coast from Astoria to Brookings, with milepost, length, type, year and condition."
         url={url}
+        picture={PIC.oregon}
         crumbs={crumbs}
         faq={faq}
         extra={[

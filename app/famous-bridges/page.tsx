@@ -9,13 +9,15 @@ import GreatRows from '@/components/look/GreatRows';
 import Questions from '@/components/look/Questions';
 import { Band, Notes, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { famousPicture } from '@/lib/pictures';
 
 const URL_ = `${SITE}/famous-bridges`;
+const PICTURE = famousPicture({ slug: 'golden-gate-bridge', ref: 'the Golden Gate Bridge' }, 'suspension bridge');
 const N = allFamous().length;
 const TITLE = `Famous Bridges in the US: ${N} by Length, Height and Age`;
 const DESCRIPTION = `The Golden Gate, the Brooklyn and ${N - 2} more famous American bridges: how long, how tall, how old, and how they rated at the last inspection.`;
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_ });
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_, picture: PICTURE });
 
 const height = (f: Famous) => (f.tower ? `${formatNumber(f.tower.ft)} ft tall` : f.deck ? `${formatNumber(f.deck.ft)} ft up` : '—');
 
@@ -51,6 +53,7 @@ export default function FamousBridges() {
         headline="Famous bridges in the United States"
         description={DESCRIPTION}
         url={URL_}
+        picture={PICTURE}
         crumbs={crumbs}
         faq={faq}
         extra={[{ '@type': 'ItemList', name: 'Famous bridges in the United States', numberOfItems: N, itemListElement: all.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.name, url: SITE + famousPath(f) })) }]}

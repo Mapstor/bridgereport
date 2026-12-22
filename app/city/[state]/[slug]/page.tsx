@@ -12,8 +12,8 @@ import { label } from '@/lib/labels';
 import { riverOf, riverPath, type River } from '@/lib/rivers';
 import { ROAD_OF_STATE, road, roadOf, roadPath } from '@/lib/roads';
 import { commonName } from '@/lib/names';
+import { stateLists } from '@/lib/state-lists';
 import { SITE, bridgePath } from '@/lib/urls';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import Link from '@/components/Link';
 import CityBridgeTable from '@/components/CityBridgeTable';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -23,6 +23,8 @@ import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
 import { ConditionSplit, LineBars } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
+import { PIC } from '@/lib/pictures';
+import { breadcrumbs, dataset, faqPage, webPage } from '@/lib/schema';
 
 // City data changes with the yearly inventory release. The biggest cities are built ahead, the
 // rest on first request.
@@ -104,39 +106,18 @@ function JsonLd({ c, full, crumbs, major, faq }: { c: City; full: string; crumbs
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'WebPage',
-        '@id': url,
-        url,
-        name: `Highway bridges in ${full}`,
-        description: summary(c),
-        about: { '@type': 'City', name: c.name },
-        author: { '@id': `${SITE}/#author` },
-        publisher: { '@id': `${SITE}/#organization` },
-        isPartOf: { '@id': `${SITE}/#website` },
-        dateModified: CONTENT_LASTMOD,
-        primaryImageOfPage: `${url}/opengraph-image`,
-      },
-      {
-        '@type': 'Dataset',
-        '@id': `${url}#dataset`,
-        name: `Highway bridges in ${full}`,
+      webPage({ url, name: `Highway bridges in ${full}`, description: summary(c), picture: PIC.city, about: { '@type': 'City', name: c.name } }),
+      dataset({
+        url, name: `Highway bridges in ${full}`,
         description: `The ${formatNumber(c.total)} bridges of the 2025 National Bridge Inventory that stand inside ${full}, with condition rating, year built, length and daily traffic. ${formatNumber(c.poor)} are rated poor.`,
-        url,
-        dateModified: CONTENT_LASTMOD,
-        temporalCoverage: '2025',
-        isAccessibleForFree: true,
-        license: 'https://www.usa.gov/government-works',
-        creator: { '@id': `${SITE}/#organization` },
-        isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi.cfm',
-        variableMeasured: ['Condition rating', 'Year built', 'Structure length', 'Average daily traffic'],
-        spatialCoverage: {
+        measured: ['Condition rating', 'Year built', 'Structure length', 'Average daily traffic'],
+        place: {
           '@type': 'City',
           name: c.name,
           containedInPlace: { '@type': 'State', name: getStateName(c.state) ?? c.state },
           geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon },
         },
-      },
+      }),
       ...(major.length > 1
         ? [
             {
@@ -147,8 +128,8 @@ function JsonLd({ c, full, crumbs, major, faq }: { c: City; full: string; crumbs
             },
           ]
         : []),
-      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-      { '@type': 'BreadcrumbList', itemListElement: crumbs.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.label, ...(x.href ? { item: SITE + x.href } : {}) })) },
+      faqPage(faq),
+      breadcrumbs(crumbs, url),
     ],
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;
@@ -214,12 +195,22 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
   const ordered = (rows: (typeof inOrder)[number]['rows']) => list(rows.map((b) => (b.named ? the(b.title).replace(/, (.+)$/, ' ($1)') : `the ${b.road} bridge`)));
 
   const notes = notesFor(c);
+  // "how many bridges are in Manhattan": the county's count, and the ones that lead off the island
+  const island = c.state === 'NY' && ways ? ways.rows.filter((r) => r.way.startsWith('Manhattan – ')) : [];
+  const off = new Set(island.flatMap((r) => r.bridges.map((b) => b.name)));
+  const manhattan: [string, string] | null = island.length
+    ? [
+        'How many bridges are in Manhattan?',
+        `${formatNumber(stateLists('NY')?.counties.find((x) => x.fips === '061')?.total ?? 0)} highway bridges stand in Manhattan, counting overpasses and ramps. ${off.size} road bridges lead off the island: ${list(island.map((r) => `${NUMBER[r.bridges.length].toLowerCase()} to ${r.way.replace('Manhattan – ', '')}`))}. The Robert F. Kennedy Bridge counts for both Queens and the Bronx.`,
+      ]
+    : null;
   const faq: [string, string][] = [
     [
       `How many bridges are in ${c.name}?`,
       `${full} has ${formatNumber(c.total)} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, by position in the 2025 National Bridge Inventory. That counts public road bridges longer than 20 feet; footbridges and railroad bridges are not in the inventory.${notes[0] ? ` ${notes[0].text}` : ''}`,
     ],
     ...(namedOnes.length >= 4 ? [[`What are the best-known bridges in ${c.name}?`, `${cap(withThe(namedOnes[0]))}${list(['', ...namedOnes.slice(1, 10)])}${namedOnes.length > 10 ? `, among ${shownMajor.length} listed on this page` : ''}.`] as [string, string]] : []),
+    ...(manhattan ? [manhattan] : []),
     ...(ways ? wayQuestions(ways).slice(0, 4) : []),
     ...inOrder
       .filter((x) => x.rows.length >= 5 && x.rows.filter((b) => b.named).length >= x.rows.length * 0.7)

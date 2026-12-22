@@ -11,6 +11,7 @@ import { waves } from '@/components/look/dots';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 const URL = `${SITE}/rivers`;
 const dated = (b: RiverCrossing) => !!b.year && (b.named || ![1800, 1850, 1900].includes(b.year));
@@ -28,6 +29,7 @@ export function generateMetadata(): Metadata {
     title: 'Bridges by River: Mississippi, Ohio, Delaware, Hudson and More',
     description: `${total} road bridges over ${rivers.length} big US rivers, each river's in order from source to mouth, with length, year built, traffic and condition.`,
     url: URL,
+    picture: PIC.river,
   });
 }
 
@@ -49,7 +51,7 @@ export default function RiversPage() {
 
   return (
     <>
-      <PageJsonLd headline="Road bridges over the big rivers of the United States" description={`${total} road crossings of ${rivers.length} rivers, in order from source to mouth.`} url={URL} crumbs={crumbs} faq={faq} />
+      <PageJsonLd headline="Road bridges over the big rivers of the United States" description={`${total} road crossings of ${rivers.length} rivers, in order from source to mouth.`} url={URL} picture={PIC.river} crumbs={crumbs} faq={faq} />
       <PageHead
         crumbs={crumbs}
         title={

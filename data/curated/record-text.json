@@ -1,6 +1,12 @@
 {
 "_about": "Road and crossing of prominent records whose filed text is cut down past what lib/nbi-names.ts can spell out. Each is a reading of the record's own text and position; the filed text stays on the bridge's page.",
 "records": {
+"IL-051600800000000": {"road": "St. Francisville municipal road", "over": "Wabash River"},
+"WA-0005713A0000000": {"road": "Vashon ferry dock (SR 160)", "over": "Puget Sound"},
+"WA-0005714A0000000": {"road": "Fauntleroy ferry dock (SR 160)", "over": "Puget Sound"},
+"AK-1453": {"road": "Birch Street viaduct", "over": ""},
+"AK-1472": {"road": "Hopkins Alley trestle", "over": ""},
+"MD-300000Q-NR01010": {"road": "Wye Island Road (MD 838)", "over": "Wye Narrows"},
 "PA-000000000023217": {"road": "Tilghman Street (SR 1002)", "over": "Lehigh River"},
 "PA-000000000038921": {"over": "Schuylkill River"},
 "PA-000000000039075": {"over": "Lincoln Drive and Monoshone Creek"},
@@ -715,6 +721,7 @@
 "over": "Veterans Memorial Highway"
 },
 "LA-022900000020469": {
+"road": "LA 1",
 "over": "wetlands south of Leeville"
 },
 "LA-023600000020467": {

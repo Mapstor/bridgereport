@@ -11,8 +11,10 @@ import ArchRows from '@/components/look/ArchRows';
 import Questions from '@/components/look/Questions';
 import RiverMap from '@/components/look/RiverMap';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import { famousPicture } from '@/lib/pictures';
 
 const PATH = '/big-sur-bridges';
+const PICTURE = famousPicture({ slug: 'bixby-creek-bridge', ref: 'the Bixby Creek Bridge' }, 'concrete arch bridge on the coast');
 const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const listOf = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
@@ -33,6 +35,7 @@ export function generateMetadata(): Metadata {
     title: `Big Sur Bridges: Bixby, Rocky Creek and All ${n} on Highway 1`,
     description: `Every bridge on Highway 1 from Carmel to the end of Monterey County, in order: Bixby Creek, Rocky Creek, Garrapata, Pfeiffer Canyon. Length, year, rating.`,
     url: SITE + PATH,
+    picture: PICTURE,
   });
 }
 
@@ -78,6 +81,7 @@ export default function BigSurPage() {
         headline={`The ${n} bridges of Highway 1 along Big Sur, in order`}
         description="The bridges of Highway 1 in Monterey County from the Carmel River south, with postmile, length, year, traffic and condition."
         url={url}
+        picture={PICTURE}
         crumbs={crumbs}
         faq={faq}
         extra={[
