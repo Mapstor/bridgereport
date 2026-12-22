@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-049_
+_last update: 2026-12-22 · BRG-050_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
 - Last confirmed: BRG-047 — wave 10: the best-known bridge first on city pages, covered bridges near the big cities (PR #21) — live 2026-12-22
-- In flight: BRG-048 SEOWAVE11 (/compare-bridges) and BRG-049 ROUTEFIX (route numbers ending in 0), both in PR #22: preview run, merge and live check are in the next entry
+- In flight: BRG-048 SEOWAVE11 (/compare-bridges) and BRG-049 ROUTEFIX (PR #22), BRG-050 SEOWAVE12 (one page per border bridge, wrong counties) on claude/seo-wave12: preview runs, merges and live checks are in the next entry
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -82,6 +82,8 @@ _last update: 2026-12-22 · BRG-049_
 - D-52 · 2026-12-22 · "Which bridge goes where" tables on the pages of 35 cities (data/curated/city-ways.json, 22 tables): the bridges between two places or down a river in order, as people ask for them; ids checked against the inventory, the order against the positions. An entry may carry its own label ("id|label") and a year where the record has no page
 - D-53 · 2026-12-22 · A city's bridges stand in the order people would name them: the famous list, then how widely known (articles, Register, design, length, traffic); four cities have their lead set by hand (city-ways.json "lead")
 - D-54 · 2026-12-22 · /compare-bridges is one address for every pair: the pair sits behind the # (and in ?a=&b= of the card), so no thin page per pair arises. Drawn only from figures on file; what is schematic is said under the drawing (dashed towers = no height on file). No price, no ranking of our own on it
+- D-55 · 2026-12-22 · A bridge on a state line is filed by both states and has two pages (249 bridges). One stands for it in search: the record inside a town, else the longer one; the other keeps its address for the state's lists, points to it with its canonical link and is not in the sitemap. Both show the two files side by side (lib/records.ts acrossOf)
+- D-56 · 2026-12-22 · Counties and positions that cannot be right are put right or dropped, never shown (scripts/build_filed_wrong.py → data/meta/filed-wrong.json): 128 counties, 291 positions of 624,193. No map is better than a wrong one
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -298,6 +300,12 @@ _last update: 2026-12-22 · BRG-049_
 - Files: process_nbi.py, data/records/*.json, scripts/audit_records.py, lib/nbi-names.ts, tests/lookd-check.mjs
 - Verified: the patch changes the route column and nothing else (cell by cell for NE, MO, PA; the other states by the script's own assertion); names compared before and after over 68,919 records; tsc and eslint 0 errors.
 - Note: PR #21 (wave 10) merged 014c1fc6a, Vercel dpl_2CuNiq8TuhXuyEqvymjWbeygs5ze READY; preview run 51027055770 280/280, seo-check 0 failures; crawl of 20,663 pages all 200, none without a link; production run 51026785580 on wave 9: 280/280. Live: Sacramento, covered Pennsylvania and the finder read through the Vercel connector, no runtime errors.
+
+### 2026-12-22 · BRG-050 SEOWAVE12 · chat (shell) + Actions · done (branch)
+- What: 249 bridges that two states file have one page for search (D-55), with a table of both files (Nebraska scores the Burt County bridge 4, Iowa 6) · Georgia and Pennsylvania file border bridges under the county across the river (Betsy Ross and Walt Whitman as "Beaver County", Callicoon as "Potter County"): 128 counties and 291 positions with a mistyped digit put right or dropped (D-56) · a number that Virginia uses twice showed an I-81 culvert on the page of the North Landing swing bridge · doubled road prefixes
+- Files: scripts/{build_filed_wrong.py,nbi_common.py,build_records.py,build_site_data.sh}, data/**, lib/{records,names,nbi-names}.ts, components/BridgeParts.tsx, app/{bridge,sitemap/bridges}/**, tests/*
+- Verified: the rebuild changed 110 of 73,754 records, 108 of them on the list and two in Puerto Rico through their neighbours; the pairs agree both ways (498 records, 249 bridges); tsc and eslint 0 errors; two pages photographed at 390, 1280 and 1700 px.
+- Unverified: Firefox and Safari until the preview run.
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

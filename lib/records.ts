@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { Bridge, ConditionCategory } from '@/types';
 import { getMeta, getSitemapBridgeIds } from './data';
-import { sameName } from './names';
+import { nameInfo, sameName, sameNameAcross } from './names';
 
 // Full inventory records of every bridge with a page: data/records/{ST}.json, built by
 // scripts/build_records.py as one array per bridge (field order in the file).
@@ -245,6 +245,40 @@ export function kinOf(b: BridgeRecord): BridgeRecord[] {
   return sameName(b.id)
     .map((k) => getRecord(k))
     .filter((k): k is BridgeRecord => !!k && k.lat != null && b.lat != null && Math.hypot((k.lat - b.lat) * 69, ((k.lon ?? 0) - (b.lon ?? 0)) * 54) < 12);
+}
+
+/** the same bridge in the books of the state across the water */
+export interface Across {
+  other: BridgeRecord;
+  /** this record stands for the bridge in search results, the other points to it */
+  lead: boolean;
+}
+const BOUND = /\b(?:([NSEW])B[LD]?|(NORTH|SOUTH|EAST|WEST)\s?BOUND)\b/i;
+const boundOf = (b: BridgeRecord) => {
+  const m = b.facilityCarried?.match(BOUND);
+  return m ? (m[1] ?? m[2][0]).toUpperCase() : null;
+};
+const byLength = (x: BridgeRecord, y: BridgeRecord) => (y.lengthFt ?? 0) - (x.lengthFt ?? 0) || x.id.localeCompare(y.id);
+
+/** Two states that share a bridge file it once each: one page of the two stands for it. Of twin
+ *  spans the eastbound one goes with the eastbound one, else the longest with the longest. */
+export function acrossOf(b: BridgeRecord): Across | null {
+  const own = nameInfo(b.id);
+  if (!own || b.lat == null || b.lon == null) return null;
+  const near = sameNameAcross(b.id)
+    .filter((id) => !own.q || !nameInfo(id)?.q || nameInfo(id)!.q === own.q)
+    .map((id) => getRecord(id))
+    .filter((k): k is BridgeRecord => !!k && k.lat != null && k.lon != null && Math.hypot((k.lat - b.lat!) * 69, (k.lon - b.lon!) * 69 * Math.cos((b.lat! * Math.PI) / 180)) < 3)
+    .sort(byLength);
+  const theirs = near.filter((k) => k.state === near[0].state);
+  if (!theirs.length) return null;
+  const ours = [b, ...kinOf(b)].sort(byLength);
+  const told = [...ours, ...theirs].every(boundOf);
+  const other = told ? theirs.find((k) => boundOf(k) === boundOf(b)) : theirs[ours.findIndex((x) => x.id === b.id)];
+  if (!other) return null;
+  // the one inside a town, where people look for it; else the longer one
+  const first = Number(!!b.city) - Number(!!other.city) || -byLength(b, other);
+  return { other, lead: first > 0 };
 }
 
 export interface NearbyRecord {

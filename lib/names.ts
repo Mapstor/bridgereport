@@ -18,7 +18,7 @@ export interface NameInfo {
 // "David McCullough (16th Street) Bridge" and "David McCullough Bridge" are one name
 const plain = (n: string) => n.replace(/ \([^)]*\)/g, '').replace(/s$/, '');
 
-let cache: { byId: Map<string, NameInfo>; byName: Map<string, string[]> } | null = null;
+let cache: { byId: Map<string, NameInfo>; byName: Map<string, string[]>; anywhere: Map<string, string[]> } | null = null;
 
 function load() {
   if (cache) return cache;
@@ -44,12 +44,13 @@ function load() {
   }
   // Wikidata's label can end in a small letter: "4th Street bridge"
   for (const [id, v] of Object.entries(matched)) if (!byId.has(id) && !none.has(id)) byId.set(id, { name: v.n.replace(/ bridge$/, ' Bridge'), source: v.s, q: v.q, wiki: v.w });
-  const byName = new Map<string, string[]>();
+  const [byName, anywhere] = [new Map<string, string[]>(), new Map<string, string[]>()];
   for (const [id, v] of byId) {
     const k = `${id.slice(0, 2)}|${v.name}`;
     byName.set(k, [...(byName.get(k) ?? []), id]);
+    anywhere.set(plain(v.name), [...(anywhere.get(plain(v.name)) ?? []), id]);
   }
-  cache = { byId, byName };
+  cache = { byId, byName, anywhere };
   return cache;
 }
 
@@ -81,6 +82,12 @@ export function commonName(id: string): string | null {
 export function sameName(id: string): string[] {
   const n = nameInfo(id);
   return n ? (load().byName.get(`${id.slice(0, 2)}|${n.name}`) ?? []).filter((x) => x !== id) : [];
+}
+
+/** records of other states with the same name: the same bridge where it crosses the line, namesakes elsewhere */
+export function sameNameAcross(id: string): string[] {
+  const n = nameInfo(id);
+  return n ? (load().anywhere.get(plain(n.name)) ?? []).filter((x) => x.slice(0, 2) !== id.slice(0, 2)) : [];
 }
 
 // Coding Guide design names (item 43B) as they read in a sentence

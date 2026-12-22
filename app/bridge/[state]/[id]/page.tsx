@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
-import { aroundHere, getRecord, kinOf, nearbyRecords, type BridgeRecord } from '@/lib/records';
+import { acrossOf, aroundHere, getRecord, kinOf, nearbyRecords, type BridgeRecord } from '@/lib/records';
 import { commonName, nameInfo } from '@/lib/names';
 import { label } from '@/lib/labels';
 import { bridgeHeadline, bridgeMeta, bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
@@ -11,7 +11,7 @@ import { driveFor, drivePath } from '@/lib/drives';
 import { famousOf, famousPath } from '@/lib/famous';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
 import { onRoad, roadOf, roadPath } from '@/lib/roads';
-import { NearbyTable, Rows, StateSpot, both, scour, tons } from '@/components/BridgeParts';
+import { NearbyTable, Rows, StateSpot, TwoStates, both, scour, tons } from '@/components/BridgeParts';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
 import BridgeElevation from '@/components/look/BridgeElevation';
@@ -38,17 +38,24 @@ function askedId(state: string, id: string): string {
   return raw.toUpperCase().startsWith(`${ST}-`) ? `${ST}-${raw.slice(3)}` : `${ST}-${raw}`;
 }
 
+/** a bridge on a state line is filed by both states: one of the two pages stands for it */
+function leadUrl(b: BridgeRecord): string {
+  const across = acrossOf(b);
+  return SITE + bridgePath(across && !across.lead ? across.other.id : b.id);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ state: string; id: string }> }): Promise<Metadata> {
   const { state, id } = await params;
   const b = getRecord(askedId(state, id));
   if (!b) return { title: 'Bridge not found' };
   const { title, description } = bridgeMeta(b, bridgeText(b));
+  const url = leadUrl(b);
   // no images here: opengraph-image.tsx in this folder draws the share card
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: SITE + bridgePath(b.id) },
-    openGraph: { title, description, type: 'article', url: SITE + bridgePath(b.id) },
+    alternates: { canonical: url },
+    openGraph: { title, description, type: 'article', url },
     twitter: { card: 'summary_large_image', title, description },
   };
 }
@@ -62,7 +69,7 @@ function JsonLd({ b, t, crumbs, faq }: { b: BridgeRecord; t: BridgeText; crumbs:
     '@graph': [
       {
         '@type': 'Bridge',
-        '@id': `${url}#bridge`,
+        '@id': `${leadUrl(b)}#bridge`,
         name: t.title,
         ...(t.known ? { alternateName: t.filed } : {}),
         description: t.metaDescription,
@@ -135,6 +142,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
 
   const near = nearbyRecords(b, 8);
   const kin = kinOf(b);
+  const across = acrossOf(b)?.other ?? null;
   // the ones people look up around here, so that each of them is linked from several pages
   const mates = aroundHere(b, new Set([...near.map((x) => x.bridge.id), ...kin.map((x) => x.id)]));
 
@@ -293,6 +301,8 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
           </div>
         </Band>
       )}
+
+      {across && <TwoStates a={b} b={across} />}
 
       {kin.length > 0 && t.known && (
         <Band title={`Other records of the ${t.known.replace(/^the /i, '')}`} lede={<p className="m-0">Parallel spans, approaches and the same bridge&apos;s sections are filed separately.</p>}>

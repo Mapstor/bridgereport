@@ -23,6 +23,14 @@ POSITION_FIX = {"MA-CEPNEDMA2510001": (41.7477, -70.5895),  # Bourne Bridge, fil
                 "DC-0054": (38.8769, -76.9779)}  # John Philip Sousa Bridge, latitude filed as 38 58 for 38 52
 
 
+# more of both, found by scripts/build_filed_wrong.py: border bridges filed under the county across the
+# river, positions with a mistyped digit (None: no position is better than a wrong one)
+if os.path.exists("data/meta/filed-wrong.json"):
+    _wrong = json.load(open("data/meta/filed-wrong.json"))
+    COUNTY_FIX = {**_wrong["county"], **COUNTY_FIX}
+    POSITION_FIX = {**{k: tuple(v) if v else (None, None) for k, v in _wrong["position"].items()}, **POSITION_FIX}
+
+
 def sourced_years():
     """record id -> year built from a better source than the inventory (data/meta/years.json, written by build_covered.py)"""
     return json.load(open("data/meta/years.json")) if os.path.exists("data/meta/years.json") else {}

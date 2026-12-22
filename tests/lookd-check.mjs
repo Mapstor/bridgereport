@@ -72,6 +72,7 @@ const PAGES = [
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   // route numbers that end in 0 ("Interstate 8" until 2026-12-22)
   { path: '/bridge/ne/NE-S080%2042729L', expect: ['I-80 Bridge over Platte River', 'Interstate 80'] },
+  { path: '/bridge/ne/NE-S051%2003644', expect: ['One bridge, two states', 'Nebraska and Iowa each have it in their books'] },
   { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
   { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?', 'Compared with the Golden Gate Bridge', 'The Mackinac Bridge is 2.9 times as long'] },
