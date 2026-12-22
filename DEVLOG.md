@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-045_
+_last update: 2026-12-22 · BRG-047_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-044 — wave 8: own slim fonts, phone-sized maps (PR #19) — live 2026-12-22
-- In flight: BRG-045 SEOWAVE9 (state, city, bridge and road pages, cards for other sites) — done on claude/seo-wave9; preview run, merge and live check are in the next entry
+- Last confirmed: BRG-046 — wave 9: city tables, road pages, own headline for every bridge, cards for other sites (PR #20) — live 2026-12-22
+- In flight: BRG-047 SEOWAVE10 (the best-known bridge first on city pages, covered bridges near the big cities) — on claude/seo-wave10; preview run, merge and live check are in the next entry
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -271,6 +271,19 @@ _last update: 2026-12-22 · BRG-045_
 - Unverified: Firefox and Safari until the preview run; a look in the owner's Chrome (not connected).
 - Policy: three road pages, below the size that needs the six questions; each is a list of that road's own bridges with map, order and lengths. Searches not looked up again: Chrome not connected.
 - Blocked: a push of branch ci/bridge-facts-job (would read the official pages of ~270 well-known bridges and the FAA obstacle file for heights) was refused by the session's safety check; not run, the owner decides.
+
+### 2026-12-22 · BRG-046 MERGE20 · chat (shell) + Actions · live
+- What: PR #20 merged (e129fcc39) on the owner's OK of 2026-12-21; Vercel dpl_G8Q6mno5WLMCgQfksMfYJF5dHDLV READY.
+- Verified: preview run 51020009730 on 67fab2a78: 280/280 in Chrome, Firefox and Safari's engine, desktop and phone; seo-check 0 failures, 23 warnings. A crawl of the same commit on a local production build: 20,663 pages, all 200, none without a link to it. Live, read through the Vercel connector: Pittsburgh, Michigan, the Florida Keys, the Michigan card with its map, a North Carolina bridge, the Columbia River; no runtime errors. A second request for a bridge page came from the edge cache (preview build, x-vercel-cache HIT).
+- Production cross-browser run 51026785580: result in the next entry.
+- Unverified: a look in the owner's Chrome (not connected).
+- Commit: e129fcc39 (pushed: yes)
+
+### 2026-12-22 · BRG-047 SEOWAVE10 · chat (shell) + Actions · done (branch)
+- What: a city's bridges stand in the order people would name them (fameOf in lib/near.ts: articles, Register, design, length, traffic), so Sacramento leads with the Tower Bridge and Milwaukee with the Hoan Bridge; four cities have their lead set by hand (data/curated/city-ways.json "lead": Miami, Miami Beach, New Orleans, St. Paul); 17 titles changed · covered-bridge state pages answer which covered bridges are closest to the state's big cities, from the positions
+- Files: lib/{near,city-rows,city-ways,covered}.ts, app/{city,covered-bridges}/…, next.config.ts, data/curated/city-ways.json
+- Verified: all 1,322 indexed city titles and the city lists of 25 states read before and after; tsc and eslint 0 errors; four pages photographed at 390, 1280 and 1700 px, no sideways scroll, no page errors.
+- Unverified: Firefox and Safari until the preview run.
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
