@@ -8,6 +8,7 @@ import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RAT
 import { SITE, bridgePath } from '@/lib/urls';
 import { typePath } from '@/lib/bridge-types';
 import { coveredIn, coveredPage, coveredRecord } from '@/lib/covered';
+import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
 import { getInkMap } from '@/lib/inkmap';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
@@ -194,6 +195,17 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
   const design = typePath(b.designTypeName);
   const covered = coveredRecord(b.id);
   const facts: React.ReactNode[] = [];
+  const onRiver = riverOf(b.id);
+  if (onRiver) {
+    const { river: rv, b: own } = onRiver;
+    const step = (x: RiverCrossing | undefined, way: string) => (x ? <> {way}: {x.page ? <TextLink href={bridgePath(x.id)}>{x.call}</TextLink> : x.call}.</> : null);
+    facts.push(
+      <>
+        It is <Fig>No. {own.no}</Fig> of the {rv.rows.length} road bridges over the {rv.name}, counted from the source.{step(rv.rows[own.no - 2], 'Next upstream')}
+        {step(rv.rows[own.no], 'Next downstream')} <TextLink href={riverPath(rv)}>All {rv.name} bridges in order</TextLink>
+      </>
+    );
+  }
   if (covered && coveredPage(b.state))
     facts.push(<>It is one of <Fig>{coveredIn(b.state).length}</Fig> covered bridges still standing in {b.stateName}. <TextLink href={`/covered-bridges/${st}`}>See them all, mapped</TextLink></>);
   if (stateData) {

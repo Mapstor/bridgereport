@@ -5,6 +5,7 @@ import { getState, getNational, getCountyName, formatNumber, formatPct } from '@
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
+import { allRivers, riverPath } from '@/lib/rivers';
 import { stateLists, lengthPhrase, longestIn, refTo, whatItDoes, type Crossing } from '@/lib/state-lists';
 import { label } from '@/lib/labels';
 import { commonName } from '@/lib/names';
@@ -502,6 +503,13 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
           {state.poor > 0 && <TextLink href={`/worst-bridges/${ab}`}>Worst bridges in {name}</TextLink>}
           {isDC && cities[0] && <TextLink href={cityPath(cities[0])}>Bridges in Washington, mapped</TextLink>}
           {coveredPage(state.state) && <TextLink href={`/covered-bridges/${ab}`}>Covered bridges in {name}</TextLink>}
+          {allRivers()
+            .filter((r) => r.rows.some((b) => b.states.includes(state.state)))
+            .map((r) => (
+              <TextLink key={r.key} href={riverPath(r)}>
+                {r.name} bridges
+              </TextLink>
+            ))}
           <TextLink href="/rankings">All states ranked</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>

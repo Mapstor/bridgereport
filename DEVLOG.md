@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-034_
+_last update: 2026-12-22 · BRG-036_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-033 — wave 2 (PR #14) — live 2026-12-22
-- In flight: BRG-034 SEOWAVE3 (branch claude/seo-wave3): preview run, then merge and live check
-- Next action: wave 4 (branch claude/seo-wave4): bridges by river (12 rivers), tallest and highest bridges, a search in the header · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · resubmit in Search Console and Bing plus IndexNow only when the last wave is live (D-06)
+- Last confirmed: BRG-035 — wave 3 (PR #15) — live 2026-12-22
+- In flight: BRG-036 SEOWAVE4 (branch claude/seo-wave4, bridges by river): preview run, then merge and live check
+- Next action: wave 5: tallest and highest bridges, longest suspension bridges, a search in the header · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · resubmit in Search Console and Bing plus IndexNow only when the last wave is live (D-06)
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
@@ -60,13 +60,15 @@ _last update: 2026-12-22 · BRG-034_
 - D-30 · 2026-12-22 · A state gets a covered-bridge page from 3 bridges up; the others stand in the national list and their address 308s there
 - D-31 · 2026-12-22 · Finder: "well known" ranks by Wikipedia editions, Register listing, design, length and distance; positions are rounded to 0.01° before they leave the browser, only a typed place goes into the address
 - D-32 · 2026-12-22 · A year from a better source replaces the filed one everywhere (data/meta/years.json, from build_covered.py); the record page shows both
+- D-33 · 2026-12-22 · River pages: only the twelve rivers people search for whose main channel has a line in Natural Earth; a crossing = one public road bridge over the main channel, twin spans and both banks' records merged, listed source to mouth. Hand corrections live in data/curated/rivers.json, each checked against record text, position and the state lines. East River has no line data, left out
+- D-34 · 2026-12-22 · A record on one of the twelve rivers names that river on every page (lib/labels.ts reads data/meta/river-of.json), whatever the filed crossing says ("MISS R; RR; STRS")
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
 - 2026-12-14 · Looks A, B, C as whole looks — owner took B's sheet with A's drive and C's map
 
 ## §4 Gotchas & hard rules
-- Data pipeline: scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → render_ink_maps.py), then scripts/build_site_data.sh <raw zip> <ci/geo-sources checkout> <ci/nbi-2025-extra zip> (names → covered → rankings → cities → records → state lists → near → topics, ~9 min); the second alone after any change in data/curated. Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
+- Data pipeline: scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → render_ink_maps.py), then scripts/build_site_data.sh <raw zip> <ci/geo-sources checkout> <ci/nbi-2025-extra zip> <river lines: ci/geo-sources rivers folder> (names → covered → rankings → cities → records → state lists → near → topics → rivers, ~10 min); the second alone after any change in data/curated. Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
 - process_nbi.py (fixed 2026-12-16): SSss seconds, metres not tenths, years ≤1800 kept, ADT 999999 out of averages, oldestYear by the material rule, newestYear ≤ NBI_YEAR; full pages = length ≥ 500 ft or covered (wood truss/arch)
 - next build fetches Google Fonts; where they are blocked, set NEXT_FONT_GOOGLE_MOCKED_RESPONSES to a file that serves npm Barlow files
 - data/bridges is gone: a page reads data/records/<ST>.json; next.config.ts outputFileTracingIncludes must name every data file a route reads, or the page 500s on Vercel only
@@ -264,6 +266,16 @@ _last update: 2026-12-22 · BRG-034_
 - Files: app/{bridges-near-me,covered-bridges,types-of-bridges,cities-with-the-most-bridges,national-bridge-inventory,data,api/near,api/places}, components/near/*, components/{CoveredTable,CoveredJsonLd,PageJsonLd,BridgeLookup}.tsx, lib/{covered,near,near-types,bridge-types,ratings}.ts, scripts/{build_covered,build_near,build_topics,build_full_rankings,nbi_common}.py, data/{covered,types,top-cities,inventory}.json, data/near/**, data/meta/years.json, tests/*
 - Verified: tsc 0 errors; production build; seo-check 0 failures (56 sitemaps, 10,961 addresses, 301 pages); widths 390/1280/1700 on 12 page types, no sideways scroll or page errors; new flows in local Chrome (desktop, Pixel 7); unverified until the preview run: Firefox, Safari engine
 - Policy pre-flight (25 covered state pages): 1 data slice = that state's bridges, each with position, year, length, Register listing and whether cars may cross, joined from four sources; 2 insight = which can be driven, which are for walkers, which "covered" records are not covered at all; 3 answers "covered bridges in <state>" in full (list by county, map, CSV); 4 every row from Wikidata, the National Register, state lists or the inventory, conflicts settled in data/curated/covered.json; 5 one page per state with 3+ bridges, the rest stand in the national list; 6 map, finder, county table
+
+### 2026-12-22 · BRG-035 MERGE15 · chat (shell + owner's Chrome) · live
+- What: wave 3 live: PR #15 merged 6cd32416f after run 50935369950 (155/155, seo-check 0 failures), under the owner's standing OK (D-22)
+- Verified: Vercel dpl_7FooCg8ASji9UdtRLgxNCUMddDo1 READY on www; Chrome on www: covered bridges (US, PA), near me with ?place=Harrisburg (list, plan, map tiles), types, cities, NBI lookup; /covered-bridges/nj and /state/TX end on the right address; CSVs 200; no console or runtime errors. Production run 50939564485 started, result in the next entry
+
+### 2026-12-22 · BRG-036 SEOWAVE4 · chat (shell) + Actions · done (branch)
+- What: /rivers and 12 river pages (Mississippi 136 crossings, Susquehanna 83, Missouri 77, Colorado 77, Ohio 66, Connecticut 61, Tennessee 42, Delaware 38, Hudson 33, Willamette 29, Columbia 23, Potomac 18): the river drawn from its line with a dot per bridge, every road crossing in order with length, year, traffic, condition and state, longest/oldest/busiest answered; bridge pages say "No. 115 of 136" with the next bridge up- and downstream; links from footer, home, longest list and state pages; road names spelled out for MN, OR, PA, MO, KY, CO, AZ (~30,000 labels); 103 records now name the river they cross; Port Jervis bridge county corrected (COUNTY_FIX)
+- Files: scripts/{build_rivers,nbi_common}.py, scripts/build_site_data.sh, data/rivers/*, data/curated/rivers.json, data/meta/river-of.json, app/rivers/**, lib/{rivers,labels,nbi-names,state-lists}.ts, components/{RiverTable,look/RiverMap}.tsx, tests/*
+- Verified: tsc 0 errors; production build; seo-check 0 failures; widths 390/1280/1700 on river, bridge and state pages, no sideways scroll or page errors; every crossing tested against the state lines (us-atlas 10m); unverified until the preview run: Firefox, Safari engine
+- Policy pre-flight (12 river pages): 1 data slice = that river's road bridges in channel order, joined from both banks' records, no other page has it; 2 insight = the order, the gaps, which bank each belongs to, which are closed, poor, oldest, busiest; 3 answers "how many bridges cross the <river>" and "bridges over the <river>" in full; 4 every figure from the 2025 inventory, names from Wikidata/GNIS or hand-checked; 5 one page per river, twelve in all, no page per question; 6 a drawn river map and a ribbon table
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

@@ -17,7 +17,7 @@ const BOUND: Record<string, string> = {
   NORTHBOUND: 'northbound', SOUTHBOUND: 'southbound', EASTBOUND: 'eastbound', WESTBOUND: 'westbound',
 };
 const ROAD_END: Record<string, string> = {
-  RD: 'Road', ROA: 'Road', ST: 'Street', STR: 'Street', AVE: 'Avenue', AV: 'Avenue', AVEN: 'Avenue', BLVD: 'Boulevard', BLV: 'Boulevard', DR: 'Drive', LN: 'Lane', LA: 'Lane', HWY: 'Highway', PKWY: 'Parkway',
+  RD: 'Road', ROA: 'Road', HY: 'Highway', ST: 'Street', STR: 'Street', AVE: 'Avenue', AV: 'Avenue', AVEN: 'Avenue', BLVD: 'Boulevard', BLV: 'Boulevard', DR: 'Drive', LN: 'Lane', LA: 'Lane', HWY: 'Highway', PKWY: 'Parkway',
   PKY: 'Parkway', PWY: 'Parkway', CT: 'Court', PL: 'Place', TPK: 'Turnpike', TPKE: 'Turnpike', EXPWY: 'Expressway', EXPY: 'Expressway', EXWAY: 'Expressway', EXPWAY: 'Expressway', FRWY: 'Freeway',
   FWY: 'Freeway', CIR: 'Circle', CSWY: 'Causeway', VIAD: 'Viaduct', BR: 'Bridge', BRG: 'Bridge', BRDG: 'Bridge', BRDGE: 'Bridge', BRIDG: 'Bridge', CONN: 'Connector', TRL: 'Trail', TER: 'Terrace', XING: 'Crossing', PIKE: 'Pike',
 };
@@ -112,8 +112,9 @@ function tidy(raw: string): string {
     .replace(/(\d)(NB|SB|EB|WB)L?\b/g, '$1 $2') // "NC16SBL"
     .replace(/\b(\d+)\s+(ST|ND|RD|TH)\b(?=\s+[A-Z]{2})/g, '$1$2') // "145 TH AVE"
     .replace(/\s*\([^)]*$/, '') // bracket cut off by the field length
-    .replace(/\b(US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|CC|NJ|NY|PA|OH|WV)-?(\d{1,4})(BYP|BUS|ALT)?\b/g, (_, a, n, x) => `${a} ${n}${x ? ` ${{ BYP: 'Bypass', BUS: 'Business', ALT: 'Alt' }[x as 'BYP' | 'BUS' | 'ALT']}` : ''}`) // "US264BYP"
-    .replace(/(\b(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d{1,4}(?: Bypass| Business| Alt)?) (?=(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV) \d)/g, '$1/') // "US 64 US 264"
+    .replace(/\b(US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|CC|NJ|NY|PA|OH|WV|NH|VT)-?(\d{1,4})(BYP|BUS|ALT)?\b/g, (_, a, n, x) => `${a} ${n}${x ? ` ${{ BYP: 'Bypass', BUS: 'Business', ALT: 'Alt' }[x as 'BYP' | 'BUS' | 'ALT']}` : ''}`) // "US264BYP"
+    .replace(/(\b(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV|NH|VT) \d{1,4}(?: Bypass| Business| Alt)?) (?=(?:US|NC|SC|SR|SH|FM|LA|MD|VA|GA|FL|TX|NJ|NY|PA|OH|WV|NH|VT) \d)/g, '$1/') // "US 64 US 264"
+    .replace(/\s+(?:NB|EB)\s?&\s?(?:SB|WB)\b/g, '') // both directions
     .replace(/\s+UNDER$/i, '')
     .replace(/\s*\(?\bCLOSED\b\)?/gi, '')
     .replace(/\s+KM\.?\s*\d+(?:\.\d+)?\b/gi, '') // "PR 145 KM 1.0"
@@ -135,11 +136,62 @@ function local(s: string, state: string): string {
       .replace(/\bSS[ -]?(?=\d)/gi, 'SPUR ')
       .replace(/\s+(?:ML|GP LANES?|MAIN ?LANES?)\b/gi, '')
       .replace(/\bFR\b$/i, 'FRONTAGE ROAD');
-  if (state === 'CO') return s.replace(/\s+ML\b/g, '');
+  if (state === 'CO') return s.replace(/\s+ML\b/g, '').replace(/\b([NSEW]B)ND\b/g, '$1').replace(/^IRR\d+\s+/, '');
+  if (state === 'PA') return pennsylvania(s);
+  if (state === 'MO')
+    return s
+      .replace(/^(IS\s+\d+)\s+([NSEW])$/i, '$1 $2B')
+      .replace(/^((?:US|MO|RT|RTE)\s+[A-Z0-9]{1,4})\s+[NSEW]$/i, '$1')
+      .replace(/^OR\s+(\d+)\s+[NSEW]$/i, 'OUTER ROAD $1');
+  if (state === 'KY') return s.replace(/\s+(?:NON[- ]?CARDINAL|CARDINAL|NC)$/i, '');
+  if (state === 'AZ')
+    return s
+      .replace(/^SR\s*(101|202|303)\s*L\b/i, 'LOOP $1')
+      .replace(/^US A\s?(\d+)/i, 'US $1A')
+      .replace(/^(?:S (\d{2,3})|(\d{2,3}) S)$/i, (_, a, b) => `SR ${a ?? b}`);
   if (state === 'KS') return s.replace(/\b((?:US|I|K)[ -]?\d+[A-Z]?) (?:HWY|HIGHWAY)\b/gi, '$1');
   if (state === 'NE') return s.replace(/[\s,]+\d{2,3}-\d{3}-[A-Z]\s*$/, '');
+  // Minnesota's route systems: county state-aid highway, township road, municipal state-aid street
+  if (state === 'MN')
+    return s
+      .replace(/^(?:CSAH|CR)\s+(?=[A-Z]?\d|[A-Z]\b)/i, 'COUNTY ROAD ')
+      .replace(/^(?:T|UT)\s+(?=\d)/i, 'TOWNSHIP ROAD ')
+      .replace(/^((?:MSAS|M)\s+\d+)/i, 'CITY STREET ($1)');
+  if (state === 'OR')
+    return s
+      .replace(/^1-(?=(?:105|205|405)\b)/, 'I-')
+      .replace(/^(?:HWY|HIGHWAY)\.?\s*0*\d+\s*\((I-\d+)((?:\s*[NSEW]B)?)\)/i, '$1$2')
+      .replace(/^(?:HWY|HIGHWAY)\.?\s*0*\d+\s*\(((?:OR|US)\s?\d+\w?)\)/i, '$1')
+      .replace(/^(?:HWY|HIGHWAY)\.?\s*0*(\d+)\b/i, (m, n: string) => OREGON[n] ?? m)
+      .replace(/^((?:OR|US|I)[- ]?\d+\w?)\s*\((?:HWY|HIGHWAY)\s*\w+\)/i, '$1 ')
+      .replace(/\s+CON?$/, ' CONNECTION');
   return s;
 }
+
+// Pennsylvania's four-digit state routes: 0001 to 0999 carry the signed number, 1000 and up do not
+const PA_US = new Set([1, 6, 11, 13, 15, 19, 20, 22, 30, 40, 62, 119, 202, 209, 219, 220, 222, 224, 322, 422, 522]);
+const PA_I = new Set([70, 76, 78, 79, 80, 81, 83, 84, 86, 90, 95, 99, 176, 180, 276, 279, 283, 295, 376, 380, 476, 579, 676]);
+const paSign = (n: number) => (PA_I.has(n) ? `I-${n}` : PA_US.has(n) ? `US ${n}` : `PA ${n}`);
+
+function pennsylvania(raw: string): string {
+  const s = raw
+    .replace(/\s*\(\s*LR[^)]*\)/gi, '') // old legislative route: "SR 0061 (LR 160)"
+    .replace(/^ON TSR\s*/i, 'SR ')
+    .replace(/\b(?:S\.?\s?R\.?|SR|TRAFFIC ROUTE)\s*0*(\d{1,3})(?![\d])/gi, (_, n) => paSign(Number(n)))
+    .replace(/\b((?:I-|US |PA )(\d+))\s+TR\.?\s*0*\2\b/gi, '$1')
+    .replace(/\bI[- ]?0*(\d{2,3})(?=\D|$)/g, 'I-$1')
+    .replace(/\b((?:I-|US |PA )\d+)\b(?:[\s;,/-]+\1\b)+/gi, '$1')
+    .replace(/^((?:I-|US |PA )\d+)(\s+[NSEW]BL?)\s*;\s*\1$/i, '$1$2') // "I-81 NB; SR 0081"
+    .replace(/^((?:I-|US |PA )\d+)\s+SH$/, '$1')
+    .replace(/^PA TPK\b/i, 'PENNSYLVANIA TURNPIKE')
+    .replace(/^T-0*(?=\d)/i, 'TOWNSHIP ROAD ')
+    .replace(/^\(([^()]*)\)$/, '$1');
+  // "SR 1011 PIERCE ST" is Pierce Street
+  return s.replace(/^SR\s*(\d{4})[\s,-]+((?:[NSEW]\.? )?[A-Z][A-Z.' ]*?) (ST|STREET|AVE|AVENUE|AV|RD|ROAD|BLVD|DR|DRIVE|LN|LANE|PIKE|WAY)\.?$/i, (_, n, name, end: string) => `${name} ${ROAD_END[end.toUpperCase()] ?? end} (SR ${n})`);
+}
+
+/** the state's own highway numbers that carry one signed route all along */
+const OREGON: Record<string, string> = { 1: 'I-5', 6: 'I-84', 9: 'US 101', 61: 'I-405', 64: 'I-205', 70: 'I-82' };
 
 function parts(raw: string): string[] {
   // commas were lost in the federal file: two or more spaces separate features
@@ -153,10 +205,11 @@ function parts(raw: string): string[] {
 
 /** "RYERSON ROAD" → "Ryerson Road", "I0010" → "I-10", "US 17 SB" → "US 17 southbound" */
 export function roadName(raw: string | null | undefined, state: string): string {
-  let s = tidy(local(raw ?? '', state));
+  // IRR marks a road on the Indian Reservation Roads list; the route follows it
+  let s = tidy(local((raw ?? '').replace(/^IRR(?:A\b|FB\b)?\s*[-/]?\s*(?=[A-Z])/i, '').replace(/\bBIA\s+(RTE|ROUTE)\s+/i, 'BIA $1 '), state));
   if (!s) return 'Unnamed road';
   if (state === 'MA') s = s.replace(/^HWY\s{2,}/i, '');
-  const p = parts(s).map((x) => tokens(route(x, state), state, false));
+  const p = [...new Set(parts(s).map((x) => tokens(route(x, state), state, false)))];
   return p.join(', ').replace(/, (north|south|east|west)bound/g, ' $1bound') || 'Unnamed road';
 }
 
