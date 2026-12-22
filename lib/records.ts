@@ -3,7 +3,8 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { Bridge, ConditionCategory } from '@/types';
 import { getMeta, getSitemapBridgeIds } from './data';
-import { sameName } from './names';
+import { labels } from './labels';
+import { nameInfo, sameName, sameNameAcross } from './names';
 
 // Full inventory records of every bridge with a page: data/records/{ST}.json, built by
 // scripts/build_records.py as one array per bridge (field order in the file).
@@ -245,6 +246,54 @@ export function kinOf(b: BridgeRecord): BridgeRecord[] {
   return sameName(b.id)
     .map((k) => getRecord(k))
     .filter((k): k is BridgeRecord => !!k && k.lat != null && b.lat != null && Math.hypot((k.lat - b.lat) * 69, ((k.lon ?? 0) - (b.lon ?? 0)) * 54) < 12);
+}
+
+/** the same bridge in the books of the state across the water */
+export interface Across {
+  other: BridgeRecord;
+  /** this record stands for the bridge in search results, the other points to it */
+  lead: boolean;
+}
+const wayOf = (b: BridgeRecord) => labels(b.id, b.facilityCarried, b.featuresIntersected).road.match(/\b(north|south|east|west)bound\b/i)?.[1][0].toUpperCase() ?? '';
+const AGAINST = new Set(['NS', 'SN', 'EW', 'WE']);
+/** how unlike two records are: years between them, length, the other side of the road */
+function apart(x: BridgeRecord, y: BridgeRecord): { years: number; length: number; sum: number } | null {
+  const way = wayOf(x) + wayOf(y);
+  if (AGAINST.has(way)) return null;
+  const years = x.yearBuilt && y.yearBuilt ? Math.abs(x.yearBuilt - y.yearBuilt) : 0;
+  const length = x.lengthFt && y.lengthFt ? Math.abs(x.lengthFt - y.lengthFt) / Math.max(x.lengthFt, y.lengthFt) : 0;
+  return { years, length, sum: years + length * 100 + (/^(?:NW|WN|SE|ES)$/.test(way) ? 0.5 : 0) };
+}
+
+/** Two states that share a bridge file it once each: one page of the two stands for it. Where there
+ *  are two spans, or an old bridge beside the new one, the records most alike go together. */
+export function acrossOf(b: BridgeRecord): Across | null {
+  const own = nameInfo(b.id);
+  if (!own || b.lat == null || b.lon == null) return null;
+  const close = (k: BridgeRecord) => k.lat != null && k.lon != null && Math.hypot((k.lat - b.lat!) * 69, (k.lon - b.lon!) * 69 * Math.cos((b.lat! * Math.PI) / 180)) < 3;
+  const near = sameNameAcross(b.id)
+    .filter((id) => !own.q || !nameInfo(id)?.q || nameInfo(id)!.q === own.q)
+    .map((id) => getRecord(id))
+    .filter((k): k is BridgeRecord => !!k && close(k));
+  if (!near.length) return null;
+  const state = near.map((k) => k.state).sort()[0];
+  const theirs = near.filter((k) => k.state === state);
+  const ours = [b, ...kinOf(b).filter(close)];
+  const alone = ours.length === 1 && theirs.length === 1;
+  const pairs = ours
+    .flatMap((x) => theirs.map((y) => ({ x, y, d: apart(x, y) })))
+    .filter((p): p is typeof p & { d: NonNullable<typeof p.d> } => !!p.d && (alone || (p.d.years <= 8 && p.d.length <= 0.2)))
+    .sort((p, q) => p.d.sum - q.d.sum || [p.x.id, p.y.id].sort().join().localeCompare([q.x.id, q.y.id].sort().join()));
+  const taken = new Set<string>();
+  for (const { x, y } of pairs) {
+    if (taken.has(x.id) || taken.has(y.id)) continue;
+    taken.add(x.id).add(y.id);
+    if (x.id !== b.id) continue;
+    // the one inside a town, where people look for it; else the longer one
+    const first = Number(!!b.city) - Number(!!y.city) || (b.lengthFt ?? 0) - (y.lengthFt ?? 0) || y.id.localeCompare(b.id);
+    return { other: y, lead: first > 0 };
+  }
+  return null;
 }
 
 export interface NearbyRecord {

@@ -77,6 +77,13 @@ for (const [from, to] of REDIRECTS) {
   if (twin !== undefined) warns.push(`${from}: two Location headers`); // next start does this for prebuilt routes
   if (r.status !== 308 || loc !== to) fail(from, `${r.status} ${loc}, expected 308 ${to}`);
 }
+// a bridge on a state line is filed twice: the second page points to the first, which is the one in the sitemap
+for (const [from, to] of [['/bridge/la/LA-053304510900001', '/bridge/ms/MS-110002007500010'], ['/bridge/pa/PA-000000000035628', '/bridge/ny/NY-000000001091670']]) {
+  const h = await (await get(from)).text();
+  const canon = decode(h.match(/<link rel="canonical" href="([^"]+)"/)?.[1] ?? '');
+  if (canon !== SITE + to) fail(from, `canonical ${canon}, expected ${to}`);
+  if (seen.has(from) || !seen.has(to)) fail(from, 'the wrong one of the two is in the sitemap');
+}
 // links between pages go straight to the address, never through a redirect or to a dead end
 const linked = new Map();
 for (const p of ['/', '/longest-bridges', '/longest-bridges/oh', '/longest-span-bridges', '/oldest-bridges', '/historic-bridges', '/most-trafficked-bridges', '/worst-condition-bridges', '/worst-bridges/pa', '/covered-bridges', '/covered-bridges/oh', '/covered-bridges/vt/windsor-county', '/bridges-near-me', '/rivers', '/rivers/ohio-river', '/types-of-bridges', '/types-of-bridges/suspension', '/types-of-bridges/cantilever', '/types-of-bridges/swing', '/cities-with-the-most-bridges', '/national-bridge-inventory', '/rankings', '/state/ny', '/state/pr', '/city/pa/pittsburgh', '/bridge/mn/MN-62017', '/famous-bridges', '/compare-bridges', '/famous-bridges/golden-gate-bridge', '/famous-bridges/chesapeake-bay-bridge-tunnel', '/tallest-bridges', '/scariest-bridges', '/us-bridge-statistics', '/city/tn/memphis']) {

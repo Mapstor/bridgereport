@@ -5,6 +5,8 @@
 set -euo pipefail
 ZIP="$1"; GEO="$2"; EXTRA="${3:-}"; RIVERS="${4:-}"
 TMP=$(mktemp -d); unzip -o -q "$GEO"/cb_*_us_place_500k.zip -d "$TMP"
+# counties and positions that cannot be right: us-atlas counties-10m.json in the folder of the map lines; pip install shapely
+[ -n "$RIVERS" ] && [ -f "$RIVERS/counties-10m.json" ] && python3 scripts/build_filed_wrong.py "$ZIP" "$RIVERS/counties-10m.json"
 python3 scripts/build_names.py "$GEO" "$ZIP" | tail -1
 python3 scripts/build_covered.py "$ZIP" "$GEO" | tail -4 | cut -c1-200
 python3 scripts/build_full_rankings.py "$ZIP" | tail -1  # again: the lists take names and corrected years

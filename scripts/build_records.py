@@ -61,7 +61,7 @@ total = 0
 for st, bs in by_state.items():
     rows = {}
     for b in bs:
-        if b["id"] not in ids:
+        if b["id"] not in ids or b["id"] in rows:  # a number filed twice: the first counts
             continue
         b["city"] = city_of.get(b["id"])
         b["toll"] = 1 if b["toll"] else 0

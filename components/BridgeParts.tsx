@@ -6,7 +6,8 @@ import { label, labels, underName } from '@/lib/labels';
 import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import InkMap from '@/components/look/InkMap';
-import { tableClass, hide } from '@/components/look/Sheet';
+import { monthYear } from '@/lib/bridge-text';
+import { Band, tableClass, hide, TextLink } from '@/components/look/Sheet';
 
 // Parts that a record page (/bridge) and the page of a famous bridge share.
 
@@ -41,6 +42,51 @@ export function Rows({ title, rows }: { title: string; rows: [string, React.Reac
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** a bridge on a state line, as each of the two states files it */
+export function TwoStates({ a, b }: { a: BridgeRecord; b: BridgeRecord }) {
+  const [x, y] = [a.lowestRating, b.lowestRating];
+  const ft = (r: BridgeRecord) => (r.lengthFt ? `${formatNumber(Math.round(r.lengthFt))} ft` : 'not filed');
+  const rows: [string, (r: BridgeRecord) => string][] = [
+    ['Length', ft],
+    ['Built', (r) => (r.yearBuilt ? `${r.yearBuilt}${r.yearReconstructed ? `, rebuilt ${r.yearReconstructed}` : ''}` : 'not filed')],
+    ['Vehicles a day', (r) => (r.adt ? `${formatNumber(r.adt)}${r.adtYear ? ` (${r.adtYear})` : ''}` : 'not filed')],
+    ['Lowest score', (r) => (r.lowestRating != null ? `${r.lowestRating} of 9, ${r.conditionCategory}` : 'not rated')],
+    ['Last inspection', (r) => monthYear(r.inspect) ?? 'not filed'],
+  ];
+  return (
+    <Band
+      title="One bridge, two states"
+      lede={
+        <p className="m-0">
+          {a.stateName} and {b.stateName} each have it in their books.{' '}
+          {x != null && y != null ? (x === y ? `Both give its lowest part ${x} of 9.` : `They score it differently: ${a.stateName} has its lowest part at ${x} of 9, ${b.stateName} at ${y}.`) : ''}
+        </p>
+      }
+    >
+      <div className="overflow-x-auto border-t-2 border-ink">
+        <table className={tableClass}>
+          <thead>
+            <tr>
+              <th scope="col" style={{ width: '34%' }}>As filed by</th>
+              <th scope="col" style={{ width: '33%' }}>{a.stateName}, this record</th>
+              <th scope="col"><TextLink href={bridgePath(b.id)}>{b.stateName}</TextLink></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, say]) => (
+              <tr key={k}>
+                <th scope="row" style={{ fontWeight: 400, color: '#3b4652' }}>{k}</th>
+                <td style={{ fontWeight: 600 }}>{say(a)}</td>
+                <td style={{ fontWeight: 600 }}>{say(b)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Band>
   );
 }
 

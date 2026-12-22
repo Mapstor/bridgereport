@@ -252,6 +252,8 @@ function local(s: string, state: string): string {
   if (state === 'NJ') s = s.replace(/\bHUD\.?\s?CO\.?\s?EXT\b\.?/gi, 'HUDSON COUNTY EXTENSION');
   if (state === 'OH' || state === 'WV') s = s.replace(/\b(?:WLG|WHLNG)\.?\s?CR\b\.?/gi, 'WHEELING CREEK');
   if (state === 'KY' || state === 'TN') s = s.replace(/\bKY LAKE\b/gi, 'KENTUCKY LAKE');
+  s = s.replace(/\b(?:STATE )?ROUTE (?=(?:US|NJ|NY|PA|VA|MD)[ -]\d)/gi, '');
+  if (state === 'VA') s = s.replace(/^STATE (?:ROUTE|RTE?\.?)\s+(?=\d)/i, 'VA ').replace(/\bINTERSTATE RT\.?\s?(?=\d)/gi, 'I-');
   // two letters for the county: "La Cnty Rd 224-1" in Laramie County
   if (state === 'WY') s = s.replace(/^[A-Z][A-Z]\s+(?=(?:CNTY|CTY|COUNTY)\.?\s+R(?:OA)?D\b)/i, '');
   if (state === 'TX')
