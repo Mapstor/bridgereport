@@ -52,7 +52,7 @@ def owner(b):
         return "Counties"
     if n in ("City/Municipal", "Town/Township", "Other Local"):
         return "Cities and towns"
-    if any(w in n for w in ("U.S.", "National", "Bureau", "Federal", "Army", "Navy", "Air Force", "Corps", "Military", "NASA", "Tennessee", "Marine")):
+    if b["owner"] == "60" or "62" <= b["owner"] <= "76":  # by code: names such as "TVA" say nothing of the government
         return "Federal agencies"
     return "Others and unknown"
 
@@ -85,7 +85,7 @@ out = {
     "top1": round(100 * sum(top[: len(top) // 100]) / T), "medianAdt": round(statistics.median(top)),
     "age": round(YEAR - statistics.mean(Y)), "medianYear": round(statistics.median(Y)), "over50": sum(y <= YEAR - 50 for y in Y), "over100": sum(y <= YEAR - 100 for y in Y), "since2015": sum(y >= 2015 for y in Y), "perYear": round(sum(YEAR - 11 <= y <= YEAR - 2 for y in Y) / 10), "rebuilt": sum(1 for b in R if b["yearReconstructed"]),
     "poorOpen": sum(1 for b in R if b["conditionCategory"] == "poor" and b["status"] not in ("K", "E", "G")), "status": status,
-    "posted": status["P"], "closed": status["K"], "toll": sum(1 for b in R if b["toll"]), "oneLane": sum(b["lanesOn"] == 1 for b in R),
+    "posted": status["P"], "closed": status["K"], "toll": sum(b["toll"] == 1 for b in R), "tollRoad": sum(b["toll"] in (2, 4) for b in R), "oneLane": sum(b["lanesOn"] == 1 for b in R),
     "walk": sum(b["x"][0] == "5" for b in R), "under": collections.Counter(under(b) for b in R), "register": sum(b["historical"] == "1" for b in R),
     "scour": sum(b["scourCritical"] in ("0", "1", "2", "3") for b in R), "freq": {k: freq[k] for k in ("12", "24", "48")}, "poor12": round(100 * sum(b["x"][2] == "12" and b["conditionCategory"] == "poor" for b in R) / freq["12"]),
     "interstate60s": sum(b["routePrefixName"] == "Interstate" and b["yearBuilt"] is not None and 1960 <= b["yearBuilt"] < 1970 for b in R),

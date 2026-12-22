@@ -11,19 +11,9 @@ import { Band, tableClass, hide, TextLink } from '@/components/look/Sheet';
 
 // Parts that a record page (/bridge) and the page of a famous bridge share.
 
-export function scour(code: string | null | undefined) {
-  if (!code) return null;
-  if (code === 'N') return 'Not over a waterway';
-  if (code === 'U') return 'Unknown foundation';
-  if (code === 'T') return 'Tidal, not evaluated';
-  if (code === '6') return 'Scour not yet evaluated';
-  const n = Number(code);
-  if (Number.isFinite(n)) return n <= 3 ? `Scour critical (code ${code})` : `Not scour critical (code ${code})`;
-  return code;
-}
-
 export const both = (f: number | null, m: number | null) => (f ? `${formatNumber(Math.round(f))} ft (${m?.toFixed(1)} m)` : null);
-export const tons = (t: number | null | undefined) => (t != null ? `${t.toFixed(1)} metric tons (${(t * 1.10231).toFixed(1)} US tons)` : null);
+// 99.9 is as far as the field goes
+export const tons = (t: number | null | undefined) => (t != null ? `${t.toFixed(1)} metric tons (${(t * 1.10231).toFixed(1)} US tons)${t >= 99.9 ? ' or more' : ''}` : null);
 
 export function Rows({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) {
   const shown = rows.filter(([, v]) => v !== null && v !== undefined && v !== '');

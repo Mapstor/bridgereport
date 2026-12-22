@@ -566,10 +566,29 @@ function parts(raw: string): string[] {
 
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1); // "Ramp from Benning Road"
 
+// The inventory cuts a road at 18 characters and a crossing at 24: "LITTLE CANEY BRANC". The word
+// is finished where the piece left of it can only be this one; the number is the shortest such piece.
+const FULL: [string, number][] = [
+  ['AMTRAK', 3], ['AVENUE', 4], ['BEAVER', 5], ['BOULEVARD', 4], ['BRANCH', 4], ['BRIDGE', 3], ['BROADWAY', 6], ['BROOK', 4], ['CANAL', 4], ['CANYON', 4], ['CENTRAL', 6],
+  ['CHANNEL', 5], ['CREEK', 4], ['CROSSING', 6], ['DELAWARE', 5], ['DITCH', 3], ['DRIVE', 3], ['EXPRESSWAY', 8], ['FREEWAY', 5], ['HIGHWAY', 5], ['HOLLOW', 4], ['INTERCHANGE', 7],
+  ['ISLAND', 4], ['NORFOLK', 5], ['OVERFLOW', 5], ['OVERPASS', 5], ['PARKWAY', 5], ['RAILROAD', 5], ['RAILWAY', 5], ['RELIEF', 4], ['RIVER', 4], ['ROAD', 3], ['SLOUGH', 4],
+  ['SPRING', 5], ['STREET', 4], ['TRAIL', 4], ['TRIBUTARY', 5], ['TURNPIKE', 5], ['VALLEY', 4], ['VIADUCT', 5], ['WATERWAY', 6],
+];
+const FULL_ROAD: [string, number][] = [...FULL, ['CONNECTOR', 5], ['RAMP', 3], ['STREET', 3]];
+export function uncut(raw: string, limit: number, state: string): string {
+  const w = raw.length === limit && state !== 'PR' ? raw.match(/[A-Za-z]+$/)?.[0] : undefined;
+  if (!w) return raw;
+  const up = w.toUpperCase();
+  const word = /NORFOLK SOUT?H?E?R?$/i.test(raw) ? 'SOUTHERN' : /TOMBIGBEE WATE$/i.test(raw) ? 'WATERWAY' : (limit === 18 ? FULL_ROAD : FULL).find(([f, n]) => up.length >= n && up.length < f.length && f.startsWith(up))?.[0];
+  if (!word) return raw;
+  const end = word.slice(up.length);
+  return raw + (/[a-z]/.test(w) ? end.toLowerCase() : end);
+}
+
 /** "RYERSON ROAD" → "Ryerson Road", "I0010" → "I-10", "US 17 SB" → "US 17 southbound" */
 export function roadName(raw: string | null | undefined, state: string): string {
   // IRR marks a road on the Indian Reservation Roads list; the route follows it
-  let s = tidy(local(rails((raw ?? '').replace(/^IRR(?:A\b|FB\b)?\s*[-/]?\s*(?=[A-Z])/i, '').replace(/\bBIA\s+(RTE|ROUTE)\s+/i, 'BIA $1 ')), state));
+  let s = tidy(local(rails(uncut(raw ?? '', 18, state).replace(/^IRR(?:A\b|FB\b)?\s*[-/]?\s*(?=[A-Z])/i, '').replace(/\bBIA\s+(RTE|ROUTE)\s+/i, 'BIA $1 ')), state));
   if (!s) return 'Unnamed road';
   if (state === 'MA') s = s.replace(/^HWY\s{2,}/i, '');
   if (state === 'CA') s = s.replace(/^NAT(?:IONAL|'?L)? TRAILS HWY?\b/i, 'NATIONAL TRAILS HIGHWAY');
@@ -587,7 +606,7 @@ export function roadName(raw: string | null | undefined, state: string): string 
 
 /** "BR OF PERKIOMEN CRK" → "Branch of Perkiomen Creek" */
 export function crossingName(raw: string | null | undefined, state: string): string {
-  let s = tidy(afterRiver(local(rails(raw ?? ''), state)));
+  let s = tidy(afterRiver(local(rails(uncut(raw ?? '', 24, state).replace(/\s{4,}[A-Z]$/, '')), state))); // Colorado ends some with a lone letter
   if (!s) return '';
   if (state === 'MA') s = s.replace(/^(WATER|HWY|RR|COMB|OTHER|TR)\s+/i, '');
   s = s.replace(/^OVER\s+/i, '');

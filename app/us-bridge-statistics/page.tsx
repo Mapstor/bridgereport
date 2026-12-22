@@ -168,7 +168,7 @@ export default function UsBridgeStatisticsPage() {
           <li><Fig>{n(d.closed)}</Fig> are closed to traffic.</li>
           <li><Fig>{n(d.oneLane)}</Fig> have a single lane.</li>
           <li><Fig>{n(d.walk)}</Fig> carry a walkway beside the road.</li>
-          <li><Fig>{n(d.toll)}</Fig> are toll bridges or stand on a toll road.</li>
+          <li><Fig>{n(d.toll)}</Fig> are toll bridges, and <Fig>{n(d.tollRoad)}</Fig> more stand on a toll road.</li>
           <li><Fig>{n(d.scour)}</Fig> are rated scour-critical: a flood could wash out the ground under their foundations.</li>
           <li><Fig>{n(d.span1000)}</Fig> records have a main span of 1,000 feet or more.</li>
           <li><Fig>{n(d.register)}</Fig> are on the National Register of Historic Places.</li>

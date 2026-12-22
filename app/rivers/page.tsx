@@ -7,6 +7,7 @@ import { lengthPhrase } from '@/lib/state-lists';
 import { SITE, bridgePath } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
+import { waves } from '@/components/look/dots';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
@@ -70,12 +71,14 @@ export default function RiversPage() {
                   <title>{`${r.name}: ${n} road bridges`}</title>
                   <path d={d} fill="none" stroke="transparent" strokeWidth="16" strokeLinejoin="round" />
                   <path d={d} fill="none" stroke="#6b94ad" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className={s.riverLine} style={{ '--len': len } as React.CSSProperties} />
-                  {r.rows
-                    .filter((b) => b.lat != null)
-                    .map((b) => {
-                      const [x, y] = us.project(b.lon as number, b.lat as number);
-                      return <circle key={b.id} className={s.popIn} cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.3" fill={b.cond === 'poor' ? '#c62828' : '#17212b'} style={{ animationDelay: `${(0.6 + b.at * 6).toFixed(2)}s` }} />;
-                    })}
+                  {waves(r.rows.filter((b) => b.lat != null), (b) => b.at, 12).map((w) => (
+                    <g key={w.at} className={s.landIn} strokeLinecap="round" strokeWidth="4.6" style={{ animationDelay: `${(0.6 + w.at * 6).toFixed(2)}s` }}>
+                      {(['#17212b', '#c62828'] as const).map((ink) => {
+                        const d = w.dots.filter((b) => (b.cond === 'poor') === (ink === '#c62828')).map((b) => us.project(b.lon as number, b.lat as number).map((v) => v.toFixed(1)).join(','));
+                        return d.length > 0 && <path key={ink} d={d.map((p) => `M${p}h0`).join('')} stroke={ink} />;
+                      })}
+                    </g>
+                  ))}
                 </a>
               );
             })}

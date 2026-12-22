@@ -217,8 +217,20 @@ export function recordOf(f: Famous): BridgeRecord {
   const st = f.states[0];
   return {
     id: '', structureNumber: '', state: st, stateName: stateNameMap()[st] ?? st, lat: f.lat, lon: f.lon, city: null, facilityCarried: f.name, featuresIntersected: f.over, status: '', inspect: null,
-    lowestRating: null, conditionCategory: null, deckCondition: null, superstructureCondition: null, substructureCondition: null, rankLength: null, rankAdt: null, toll: false,
+    lowestRating: null, conditionCategory: null, deckCondition: null, superstructureCondition: null, substructureCondition: null, rankLength: null, rankAdt: null, toll: null,
   } as unknown as BridgeRecord;
+}
+
+/** whether it costs a toll, as its records file it; of two bridges side by side only one may */
+export function tollAsFiled(f: Famous): string | null {
+  const all = f.ids.map((id) => getRecord(id)).filter((b): b is BridgeRecord => b?.toll != null);
+  const [free, paid] = [all.filter((b) => b.toll === 3), all.filter((b) => b.toll !== 3)];
+  const built = (l: BridgeRecord[]) => Math.max(...l.map((b) => b.yearBuilt ?? 0));
+  if (!all.length) return null;
+  if (!free.length) return 'Yes, as filed';
+  if (!paid.length) return 'No, as filed';
+  const [is, other] = built(paid) > built(free) ? ['newer', 'older'] : ['older', 'newer'];
+  return `Yes on the ${is} bridge (${built(paid)}), no on the ${other} one, as filed`;
 }
 
 let of: Map<string, Famous> | null = null;

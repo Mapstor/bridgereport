@@ -187,7 +187,8 @@ export interface Bridge {
   structurallyDeficient: boolean;
   operatingRating: number | null;
   inventoryRating: number | null;
-  toll: boolean;
+  /** item 20: 1 toll bridge, 2 on a toll road, 3 free, 4 on an Interstate toll segment, 5 toll bridge under a federal agreement */
+  toll: number | null;
   historical: string | null;
   historicalName: string | null;
   scourCritical: string;

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatNumber, formatPct, getState, stateNameMap } from '@/lib/data';
 import { pageMeta } from '@/lib/page-meta';
-import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, longText, NBI, recordOf, type Famous, type Figure, type Source } from '@/lib/famous';
+import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, longText, NBI, recordOf, tollAsFiled, type Famous, type Figure, type Source } from '@/lib/famous';
 import { besideIt, crossing, famousDescription, famousHeadline, famousQuestions, famousTitle } from '@/lib/famous-text';
 import { monthYear, STATUS } from '@/lib/bridge-text';
 import { typePath } from '@/lib/bridge-types';
@@ -93,7 +93,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
     ...(f.opened ? [row('Opened', <>{dateText(f.opened.when)}{f.opened.note ? ` (${f.opened.note})` : ''}</>, f.opened.src)] : f.year ? [row('Built, as filed', f.years.join(' and '), NBI)] : []),
     ...(f.adt ? [row('Vehicles a day', <>{f.adt.total ? 'About ' : ''}{formatNumber(f.adt.n)}{f.adt.total ? ` (${f.adt.total})` : f.adt.year ? ` (${f.adt.year})` : ''}</>, f.adt.src)] : []),
     row('Type', f.design && typePath(f.design) ? <TextLink href={typePath(f.design)!}>{cap(kindWord(f))}</TextLink> : cap(kindWord(f)), f.type ? f.opened?.src ?? own : own),
-    ...(f.toll ? [row('Toll', f.toll.text, f.toll.src)] : f.why || f.gone ? [] : [row('Toll', b.toll ? 'Yes, as filed' : 'No, as filed', NBI)]),
+    ...(f.toll ? [row('Toll', f.toll.text, f.toll.src)] : f.why || f.gone || !tollAsFiled(f) ? [] : [row('Toll', tollAsFiled(f), NBI)]),
     ...(f.foot ? [row('On foot', f.foot.text, f.foot.src)] : []),
     ...(f.now || (f.why && f.deck) ? [] : [row('Time to cross', `${cap(t.car)} by car at ${t.mph} mph${f.foot?.yes && !f.foot.part ? `, ${t.foot} on foot` : ''}`, { name: 'Our arithmetic', url: '/methodology' })]),
   ];

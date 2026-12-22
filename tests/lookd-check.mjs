@@ -73,9 +73,12 @@ const PAGES = [
   // route numbers that end in 0 ("Interstate 8" until 2026-12-22)
   { path: '/bridge/ne/NE-S080%2042729L', expect: ['I-80 Bridge over Platte River', 'Interstate 80'] },
   { path: '/bridge/ne/NE-S051%2003644', expect: ['One bridge, two states', 'Nebraska and Iowa each have it in their books'] },
+  // tolls, owners and flood scour in words, not codes
+  { path: '/bridge/wv/WV-00000000020A640', expect: ['On a toll segment of an Interstate', 'State toll authority', 'Flood scour', 'Interstate 77'] },
   { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
   { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?', 'Compared with the Golden Gate Bridge', 'The Mackinac Bridge is 2.9 times as long'] },
+  { path: '/famous-bridges/tacoma-narrows-bridge', expect: ['Yes on the newer bridge (2007), no on the older one, as filed'] },
   { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
   { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
   { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },

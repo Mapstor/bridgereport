@@ -33,7 +33,9 @@ export interface Stats extends Three {
   poorOpen: number;
   posted: number;
   closed: number;
+  /** filed as toll bridges; on toll roads */
   toll: number;
+  tollRoad: number;
   oneLane: number;
   walk: number;
   under: Record<'water' | 'road' | 'rail' | 'other', number>;

@@ -9,6 +9,7 @@ import Questions from '@/components/look/Questions';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import { pageMeta } from '@/lib/page-meta';
 import { recordRows, recordTitle } from '@/lib/record-rows';
+import { builtOf, designText } from '@/lib/codes';
 import { commonName } from '@/lib/names';
 import { labels, underName } from '@/lib/labels';
 import { everyState } from '@/lib/state-lists';
@@ -62,7 +63,7 @@ export default function OldestBridgesPage() {
   const dots: TimelineDot[] = sorted.map((x) => ({ key: x.id, year: x.yearBuilt as number, href: href(x), title: `${nameOf(x)}, ${x.stateName}, built ${x.yearBuilt}`, red: (x.yearBuilt ?? 0) < 1800 }));
   const count = (key: (x: RankingBridge) => string) =>
     Object.entries(bridges.reduce<Record<string, number>>((acc, x) => ((acc[key(x)] = (acc[key(x)] ?? 0) + 1), acc), {})).sort((p, q) => q[1] - p[1]);
-  const materials = count((x) => x.materialName || 'Not recorded');
+  const materials = count((x) => (x.materialName ? builtOf(x.materialName).replace(' or aluminum', '') : 'Not recorded'));
   const stateCounts = count((x) => x.state);
   const stateName: Record<string, string> = {};
   for (const x of bridges) stateName[x.state] = x.stateName;
@@ -159,7 +160,7 @@ export default function OldestBridgesPage() {
                   </th>
                   <td>{x.stateName}</td>
                   <td style={{ textAlign: 'right' }}>{x.lengthFt ? `${formatNumber(Math.round(x.lengthFt))} ft` : '—'}</td>
-                  <td>{x.designTypeName}</td>
+                  <td>{designText(x.designTypeName) ?? '—'}</td>
                   <td style={x.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>{cond(x.conditionCategory)}</td>
                 </tr>
               ))}

@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-051_
+_last update: 2026-12-22 · BRG-055_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-049 — /compare-bridges and the route numbers (PR #22) — live 2026-12-22
-- In flight: BRG-050 SEOWAVE12 (one page per border bridge, wrong counties; PR #23): merged when its preview run passes, see `git log main` and Vercel; the live check goes into the next entry
+- Last confirmed: BRG-050 — one page per border bridge, wrong counties and positions (PR #23) — live 2026-12-22
+- In flight: BRG-053 CODES, BRG-054 FASTDOTS and BRG-055 CUTNAMES on claude/codes-wave13 (PR #24): merged when the preview run passes, see `git log main` and Vercel; the live check goes into the next entry
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -120,6 +120,9 @@ _last update: 2026-12-22 · BRG-051_
 - Item 51 (roadway width) and item 28A (lanes) are sums over both decks and both directions where one record covers them: use feet per lane, not the total (lib/scary.ts)
 - lookd-check judges map pictures after scrolling to them (they load lazily) and must only look for text that a phone shows too (tables hide columns below 640 px)
 - scripts/nbi_common.py POSITION_FIX holds hand-made positions: the Bourne Bridge was filed at the Sagamore's
+- What a code means is said in lib/codes.ts only; scripts/audit_records.py prints codes no table explains. Item 20: every code but 3 is a toll (4 = New York Thruway, Sunshine Skyway); code 5 and creek bridges with code 1 are misfilings, ferry docks carry code 1. Owners 71–76 are military, NASA and the Washington airports
+- Item 5D (route number) is filed differently by state: West Virginia partly times 100 (7700 = I-77), Colorado with a stretch letter, Hawaii's "US 19" is a state road. Show it only through routeText in lib/codes.ts
+- Hundreds of SVG dots with an animation each keep a phone busy for over a second: draw them with components/look/dots.ts (plain markup, two dozen waves)
 - Item 39 (clearance over water) is full of codes for "not measured" (999.9, 0.3, 30.5 on some big bridges); only 30–235 ft with navigation code 1 is used, and a wrong one is switched off with "nonav"
 
 - Clarity project zsvcwas3lp: owner added mossmart doo as admin 2026-12-21, so the review works from the Chrome login
@@ -137,7 +140,7 @@ _last update: 2026-12-22 · BRG-051_
 - [P3] More inventory columns would help: deck type (item 107, open grating) for the scariest list, railings (36A); needs an Actions fetch and the owner's OK
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
 - [P2] Famous bridges without an owner's height or opening date yet (Seven Mile, Newport, Dames Point, Zakim, Astoria–Megler …): add when an owner's page is found; mdta.maryland.gov, ritba.org, maine.gov/dot, azdot.gov answer with a bot check
-- [P2] Toll prices on the famous pages ("golden gate bridge toll" and the like are searched a lot): needs each owner's toll page with its date; the inventory's own toll code does not say the price
+- [P1] Tolls: prices on the famous pages and a list of US toll bridges ("golden gate bridge toll" and the like are searched a lot): many change on January 1, so read each owner's toll page in the first week of January, with its date. The inventory names 626 toll bridge records but some are stale or misfiled (creek bridges in Kansas and Pennsylvania, ferry docks), so a list needs the owners' pages too
 - [P3] A source for bridge heights beyond the famous ones: the FAA obstacle file; the Actions job for it was not run (needs the owner's OK)
 
 ## §6 Log (append-only, newest at bottom)
@@ -312,6 +315,29 @@ _last update: 2026-12-22 · BRG-051_
 - Verified: preview run 51036736592 on 8e45d6f4a: 300/300 in Chrome, Firefox and Safari's engine, desktop and phone; seo-check 0 failures, 23 warnings. Live, read through the Vercel connector: /compare-bridges, its card, the Mackinac page, an I-80 bridge (now "Interstate 80"), the sitemap; no runtime errors.
 - Unverified: a look in the owner's Chrome (not connected).
 - Commit: 97cefd626 (pushed: yes)
+
+### 2026-12-22 · BRG-052 MERGE23 · chat (shell) + Actions · live
+- What: PR #23 (BRG-050) merged a05ad178e on the owner's OK of 2026-12-21; Vercel dpl_2CDQvrFArQfJnyHjcPSj2mkYNKbJ READY.
+- Verified: preview run 51045496019 on 121d17175: 305/305 in Chrome, Firefox and Safari's engine, desktop and phone, seo-check 0 failures. Production run 51044695184 on wave 11: 300/300, 0 failures. Live through the Vercel connector: the Louisiana record of the Vicksburg Bridge points to Mississippi's, both show "One bridge, two states", Callicoon stands in Wayne County, sitemap LA leaves the second record out, no runtime errors.
+- Unverified: a look in the owner's Chrome (not connected).
+- Commit: a05ad178e (pushed: yes)
+
+### 2026-12-22 · BRG-053 CODES · chat (shell) · done
+- What: a check of every code table against the FHWA guide. Tolls coded 4 and 5 stood as "No" on 155 pages, the Sunshine Skyway among them; Tacoma Narrows said no toll though the newer bridge has one; owners 72–76 (Army, Navy, Air Force, NASA, Washington airports; 1,662 records) were "Unknown" and missing from the federal agencies (now 11,152, was 9,148); since this morning's route fix 267 West Virginia pages said "Interstate 7700". Owner, material, design, scour, register and route now in plain words from lib/codes.ts.
+- Files: lib/codes.ts, lib/records.ts (roadsNamedIn), lib/famous.ts (tollAsFiled), process_nbi.py, scripts/{build_records,build_stats,audit_records}.py, data/{records,states,counties,cities,national,stats}, data/meta/all_codes.json, bridge/state/city/list pages.
+- Verified: audit_records.py: toll and owner agree on all 73,755 records; city files differ from before in owners only; tsc and eslint clean; route line listed by state and read.
+- Unverified: whether a filed toll is still charged (some ended after the inspection).
+
+### 2026-12-22 · BRG-054 FASTDOTS · chat (shell) · done
+- What: dot maps, the timeline and the river overview draw their dots as plain markup in at most 24 waves instead of hundreds of animated elements; links in hidden drawings of the height rows leave the tab order.
+- Files: components/look/{dots.ts,DotMap,Timeline,InkMap,HeightRow}.tsx, look.module.css, app/rivers/page.tsx.
+- Verified: Lighthouse phone, local production build, before → after: oldest 68 → 84, historic 72 → 87, covered 73 → 93, rivers 74 → 96, worst condition 65 → 78, most trafficked 84 → 89; HTML of /oldest-bridges 1,001 → 653 KB; 3,199 links of 13 list pages all answer 200; drawings looked at in Chrome.
+- Unverified: the preview run in three browsers (next entry).
+
+### 2026-12-22 · BRG-055 CUTNAMES · chat (shell) · done
+- What: the inventory cuts roads at 18 characters and crossings at 24; 187 names on the pages ended in half a word ("Little Caney Branc", "Outfall Cana") and are finished where only one word fits (lib/nbi-names.ts uncut). Louisiana's owners and roads say parish.
+- Verified: all changed names read in a before/after list; local production build, seo-check 0 failures.
+- Unverified: the preview run in three browsers (next entry).
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

@@ -1,5 +1,6 @@
 import { formatNumber } from './format';
 import { nameInfo, designPhrase, sharedName } from './names';
+import { materialWord } from './codes';
 import { labels } from './labels';
 import { wholeBridge } from './sections';
 import { getCountyName } from './data';
@@ -268,10 +269,10 @@ function ownerWord(b: BridgeRecord): string {
 
 /** "a 30-foot steel girder bridge", "an 8,997-foot suspension bridge" */
 export function describe(b: BridgeRecord, isCulvert: boolean): string {
-  const mat = b.materialName && !/^(other|unknown)/i.test(b.materialName) ? `${b.materialName.toLowerCase().replace(/ continuous$/, '').replace('wood or timber', 'timber')} ` : '';
+  const mat = materialWord(b);
   const design = isCulvert ? '' : designPhrase(b.designTypeName);
   const n = b.lengthFt ? formatNumber(Math.round(b.lengthFt)) : '';
-  const text = `${n ? `${n}-foot ` : ''}${mat}${design ? `${design} ` : ''}${isCulvert ? 'culvert' : 'bridge'}`;
+  const text = `${n ? `${n}-foot ` : ''}${mat ? `${mat} ` : ''}${design ? `${design} ` : ''}${isCulvert ? 'culvert' : 'bridge'}`;
   return `${/^(8|11,|11-|18,|18-|[aeiou])/i.test(text) ? 'an' : 'a'} ${text}`;
 }
 

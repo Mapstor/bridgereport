@@ -24,15 +24,16 @@
 @keyframes show { to { opacity: 1; } }
 @keyframes drift { to { transform: translateX(-52px); } }
 @keyframes pop { from { opacity: 0; transform: translateY(-12px) scale(0.3); } to { opacity: 1; transform: none; } }
+/* a wave of dots: one animation for all of them */
+@keyframes land { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-.dot { transform-box: fill-box; transform-origin: center; }
 .deck { transform-origin: left center; }
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .map { view-timeline-name: --dotmap; view-timeline-axis: block; }
-    .dot { animation: pop linear both; animation-timeline: --dotmap; }
+    .land { animation: land linear both; animation-timeline: --dotmap; }
     .deck { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
     .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
   }
@@ -119,7 +120,9 @@
 
 /* hero dot maps: dots drop in on load */
 .popIn { transform-box: fill-box; transform-origin: center; animation: pop 0.4s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .popIn { animation: none; } }
+/* the same for a whole wave of dots */
+.landIn { animation: land 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .popIn, .landIn { animation: none; } }
 
 /* waffle rows fill in from the top */
 .rowIn { animation: rowIn 0.45s ease-out both; }

@@ -7,6 +7,7 @@ import { cityRow, cityTitle, majorBridges, type MajorBridge } from '@/lib/city-r
 import { famousOf, famousPath, longText, type Famous } from '@/lib/famous';
 import { waysOf, wayQuestions } from '@/lib/city-ways';
 import { knownNear, milesBetween } from '@/lib/near';
+import { materialRows, ownerRows } from '@/lib/codes';
 import { label } from '@/lib/labels';
 import { riverOf, riverPath, type River } from '@/lib/rivers';
 import { ROAD_OF_STATE, road, roadOf, roadPath } from '@/lib/roads';
@@ -244,7 +245,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
 
   const sorted = (d: Record<string, number>) => Object.entries(d).sort(([, a], [, b]) => b - a).slice(0, 6);
   const materials = sorted(c.materials);
-  const owners = sorted(c.owners);
+  const owners = ownerRows(c.owners, c.state);
   const vsState = stateData && !isDC ? (c.poorPct < stateData.poorPct ? 'below' : c.poorPct > stateData.poorPct ? 'above' : 'the same as') : null;
   const near = isDC ? [] : nearbyCities(c, 12);
   // the well-known ones just outside: people look for "bridges in San Francisco" and mean the bay
@@ -462,11 +463,11 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
           <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2">
             <div className="flex flex-col gap-4">
               <h2 className="m-0 font-cond text-[30px] font-bold">What they are built of</h2>
-              <LineBars rows={materials.map(([k, v]) => ({ label: k, value: v }))} />
+              <LineBars rows={materialRows(c.materials)} />
             </div>
             <div className="flex flex-col gap-4">
               <h2 className="m-0 font-cond text-[30px] font-bold">Who owns them</h2>
-              <LineBars rows={owners.map(([k, v]) => ({ label: k, value: v }))} />
+              <LineBars rows={owners} />
             </div>
           </div>
         </section>

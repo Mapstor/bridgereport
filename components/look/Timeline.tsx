@@ -1,3 +1,4 @@
+import { dotMarkup, RED, waves } from "./dots";
 import s from "./look.module.css";
 
 export interface TimelineDot {
@@ -105,22 +106,25 @@ export default function Timeline({
             ),
           )}
         </g>
-        {placed.map((d) => (
-          <a key={d.key} href={d.href} aria-label={d.title}>
-            <title>{d.title}</title>
-            <circle
-              className={s.popIn}
-              cx={d.cx.toFixed(1)}
-              cy={(base - 6 - (d.k - 1) * step).toFixed(1)}
-              r="3.1"
-              fill={d.red ? "#c62828" : "#17212b"}
-              fillOpacity={d.red ? 0.95 : 0.6}
-              style={{
-                animationDelay: `${(0.6 + ((d.year - from) / (to - from)) * 2.6).toFixed(2)}s`,
+        <g fill="#17212b" fillOpacity="0.6">
+          {waves(placed, (d) => (d.year - from) / (to - from)).map((w) => (
+            <g
+              key={w.at}
+              className={s.landIn}
+              style={{ animationDelay: `${(0.6 + w.at * 2.6).toFixed(2)}s` }}
+              dangerouslySetInnerHTML={{
+                __html: dotMarkup(
+                  w.dots.map((d) => ({
+                    ...d,
+                    cy: base - 6 - (d.k - 1) * step,
+                    r: 3.1,
+                    ...(d.red ? RED : {}),
+                  })),
+                ),
               }}
             />
-          </a>
-        ))}
+          ))}
+        </g>
         {label && (
           <g
             fontFamily="var(--font-barlow-cond), 'Barlow Condensed', sans-serif"
