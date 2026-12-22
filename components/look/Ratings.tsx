@@ -95,7 +95,7 @@ export function LineBars({ rows, unit = '' }: { rows: { label: string; value: nu
     <div className="flex flex-col gap-3.5 text-[17px]">
       {rows.map((r) => (
         <div key={r.label} className="grid grid-cols-[minmax(0,180px)_minmax(0,1fr)_auto] items-center gap-3">
-          <span className="truncate font-medium">
+          <span className="font-medium leading-tight">
             {r.href ? (
               <a href={r.href} className="underline decoration-1 underline-offset-2 hover:text-pencil">
                 {r.label}
