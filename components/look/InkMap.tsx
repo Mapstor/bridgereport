@@ -29,21 +29,28 @@ export default function InkMap({ map, alt, marks = [], showPoor = true, label, p
   const left = label ? label.x > w * 0.62 : false;
   return (
     <div className="relative mx-auto w-full" style={{ maxWidth: w, aspectRatio: `${w} / ${h}` }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/maps/${key}.webp`}
-        width={w}
-        height={h}
-        alt={alt}
-        className="absolute inset-0 h-full w-full"
-        loading={priority ? 'eager' : 'lazy'}
-        fetchPriority={priority ? 'high' : 'auto'}
-        decoding="async"
-      />
+      {/* a phone gets the 900 px picture (scripts/small_maps.py), a quarter of the weight */}
+      <picture>
+        <source media="(max-width: 700px)" srcSet={`/maps/${key}-s.webp`} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/maps/${key}.webp`}
+          width={w}
+          height={h}
+          alt={alt}
+          className="absolute inset-0 h-full w-full"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
+        />
+      </picture>
       {showPoor && (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/maps/${key}-poor.webp`} width={w} height={h} alt="" aria-hidden="true" className={`absolute inset-0 h-full w-full ${s.sweep}`} loading={priority ? 'eager' : 'lazy'} decoding="async" />
+          <picture>
+            <source media="(max-width: 700px)" srcSet={`/maps/${key}-poor-s.webp`} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/maps/${key}-poor.webp`} width={w} height={h} alt="" aria-hidden="true" className={`absolute inset-0 h-full w-full ${s.sweep}`} loading={priority ? 'eager' : 'lazy'} decoding="async" />
+          </picture>
           <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${s.scan}`} />
         </>
       )}

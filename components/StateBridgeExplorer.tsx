@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@/components/Link';
 import { bridgePath } from '@/lib/urls';
 import s from '@/components/look/look.module.css';
-import 'leaflet/dist/leaflet.css';
 
 /** [id, lat, lon, name, road, crossing, class, has a page] from /api/bridges/state/{st} */
 type Row = [string, number, number, string, string, string, number, 0 | 1];
@@ -80,7 +79,7 @@ export default function StateBridgeExplorer({ stateAbbr, stateName, total }: { s
   useEffect(() => {
     if (!rows || !mapBox.current || map.current) return;
     let on = true;
-    import('leaflet').then((L) => {
+    Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([L]) => {
       if (!on || !mapBox.current) return;
       leaflet.current = L;
       // frame the state without its few outlying positions (the Aleutians cross the date line)
