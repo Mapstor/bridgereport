@@ -1,0 +1,17 @@
+{
+ "note": "Corrections for scripts/build_types.py. miscoded: records left out because the filed design cannot be right. not-cantilever: records tied to a Wikidata cantilever by position that are another bridge or a successor. no-span: the filed main span is not the bridge's (Queensboro; LA 317 at Bayou Sale, a two-girder bridge filed with 750 feet, more than any US plate girder, probably its three-span unit).",
+ "miscoded": {
+  "IL-060017000000000": "Fairmont Lane over I-55/70, a continuous concrete overpass of 1960 with 78-foot spans, filed as a stayed girder"
+ },
+ "not-cantilever": {
+  "WV-00000000027A146": "Shadle Bridge, tied to the railroad bridge at Point Pleasant",
+  "PA-000000000001742": "Smithfield Street Bridge, tied to the demolished Point Bridge",
+  "MO-3729": "Discovery Bridge, tied to the Wabash railroad bridge",
+  "MO-3303": "Daniel Boone Bridge of 1991, successor of the cantilever"
+ },
+ "no-span": [
+  "NY-000000002240047",
+  "NY-000000002240048",
+  "LA-035102430200001"
+ ]
+}

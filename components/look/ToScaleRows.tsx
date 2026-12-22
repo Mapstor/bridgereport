@@ -12,20 +12,25 @@ export interface ScaleRow {
 }
 
 // Crossings drawn to one scale: a deck bar with pier ticks, width = value / max.
-export default function ToScaleRows({ rows, feetOnly = false, unit }: { rows: ScaleRow[]; feetOnly?: boolean; unit?: string }) {
+// mark: the row in red by its address; without it the first one is. A rank of 0 prints none.
+export default function ToScaleRows({ rows, feetOnly = false, unit, mark }: { rows: ScaleRow[]; feetOnly?: boolean; unit?: string; mark?: string }) {
   const max = Math.max(...rows.map((r) => r.miles));
   return (
     <div>
       {rows.map((r, i) => {
-        const color = i === 0 ? '#c62828' : '#17212b';
+        const color = (mark ? r.href === mark : i === 0) ? '#c62828' : '#17212b';
         return (
           <div key={r.href} className="flex flex-col gap-1.5 border-b border-rule py-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <div className="font-cond text-[22px] font-semibold">
-                {r.rank}.{' '}
-                <Link href={r.href} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                  {r.name}
-                </Link>{' '}
+                {r.rank ? `${r.rank}. ` : ''}
+                {r.href === mark ? (
+                  <span className="text-pencil">{r.name}</span>
+                ) : (
+                  <Link href={r.href} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                    {r.name}
+                  </Link>
+                )}{' '}
                 <span className="font-sans text-base font-normal text-ink-3">
                   {r.state}
                   {r.note ? ` · ${r.note}` : ''}

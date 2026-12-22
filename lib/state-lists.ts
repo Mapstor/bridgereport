@@ -69,6 +69,8 @@ export interface StateLists {
 interface SpanFacts {
   fixes: Record<string, { ft: number; by: string; url: string }>;
   designs: Record<string, string>;
+  /** the year it opened, where the inventory files another one (data/curated/famous.json has the source) */
+  opened: Record<string, number>;
   unfiled: { name: string; states: string[]; where: string; ft: number; year: number; design: string; lat: number; lon: number; why: string; url: string }[];
 }
 let facts: SpanFacts | null = null;
@@ -98,6 +100,9 @@ export function crossing(r: Raw): Crossing {
   const county = getCountyName(ST, r[4]);
   const f = spanFacts();
   const fixed = r[0].map((i) => f.fixes[i]).find(Boolean);
+  const open = r[0].map((i) => f.opened[i]).find(Boolean);
+  const near = open ? r[6].reduce((a, y) => (Math.abs(y - open) < Math.abs(a - open) ? y : a), r[6][0]) : 0;
+  const years = open ? r[6].map((y) => (y === near ? open : y)) : r[6];
   return {
     id: r[0][0],
     ids: r[0],
@@ -108,8 +113,8 @@ export function crossing(r: Raw): Crossing {
     under: r[1] ? underName(r[1], road, over) : '',
     where: cityByFips(ST, r[5])?.name ?? county,
     county,
-    built: r[6].length > 1 ? `${r[6][0]}, ${r[6][r[6].length - 1]}` : String(r[6][0] ?? '—'),
-    year: r[6][0] ?? null,
+    built: years.length > 1 ? `${years[0]}, ${years[years.length - 1]}` : String(years[0] ?? '—'),
+    year: years[0] ?? null,
     lengthFt: r[7],
     maxSpanFt: fixed?.ft ?? r[8],
     adt: r[9],

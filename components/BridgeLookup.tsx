@@ -10,6 +10,8 @@ export default function BridgeLookup({ states }: { states: [string, string][] })
   return (
     <form
       role="search"
+      action="/find"
+      method="get"
       onSubmit={(e) => {
         e.preventDefault();
         if (!st) return setNote('Choose the state the bridge is in.');
@@ -19,7 +21,7 @@ export default function BridgeLookup({ states }: { states: [string, string][] })
     >
       <label className="flex flex-col gap-1 text-[15px] text-ink-2 md:w-[230px]">
         State
-        <select value={st} onChange={(e) => (setSt(e.target.value), setNote(''))} className="min-h-[52px] border-2 border-ink bg-white px-3 text-[18px] text-ink">
+        <select name="state" value={st} onChange={(e) => (setSt(e.target.value), setNote(''))} className="min-h-[52px] border-2 border-ink bg-white px-3 text-[18px] text-ink">
           <option value="">Choose a state</option>
           {states.map(([ab, name]) => (
             <option key={ab} value={ab}>
@@ -30,7 +32,7 @@ export default function BridgeLookup({ states }: { states: [string, string][] })
       </label>
       <label className="flex flex-1 flex-col gap-1 text-[15px] text-ink-2">
         Road, water, bridge name or structure number
-        <input type="text" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" enterKeyHint="search" className="min-h-[52px] border-2 border-ink bg-white px-3 text-[18px] text-ink" />
+        <input type="text" name="find" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" enterKeyHint="search" className="min-h-[52px] border-2 border-ink bg-white px-3 text-[18px] text-ink" />
       </label>
       <button type="submit" className="min-h-[52px] border-2 border-ink bg-ink px-6 font-cond text-xl font-bold text-white hover:border-pencil hover:bg-pencil">
         Look up

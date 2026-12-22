@@ -4,7 +4,7 @@ import s from './look.module.css';
 export interface StateRow {
   name: string;
   href: string;
-  /** the bridge: its record id, or an outside address for one the inventory does not hold */
+  /** the bridge: its record id, or an address for one the inventory does not hold */
   id: string;
   title: string;
   under?: string;
@@ -32,7 +32,7 @@ export default function EveryState({ rows, bridge, value, extra }: { rows: State
                 <a href={x.href}>{x.name}</a>
               </th>
               <td>
-                {x.id ? <a href={x.id.startsWith('http') ? x.id : bridgePath(x.id)}>{x.title}</a> : x.title}
+                {x.id ? <a href={/^(http|\/)/.test(x.id) ? x.id : bridgePath(x.id)}>{x.title}</a> : x.title}
                 {x.under && <span className={s.under}>{x.under}</span>}
               </td>
               <td className={s.r}>{x.value}</td>

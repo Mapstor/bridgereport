@@ -15,7 +15,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const { state } = await params;
   const ids = getSitemapBridgeIds(state);
   if (ids.length === 0) return new NextResponse('State not found', { status: 404 });
-  return urlset(ids.map(bridgePath));
+  // the best-known bridges are in sitemap-rankings, at their own addresses
+  return urlset(ids.map(bridgePath).filter((p) => p.startsWith('/bridge/')));
 }
 
 export const dynamicParams = false;

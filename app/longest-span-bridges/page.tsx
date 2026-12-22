@@ -3,6 +3,8 @@ import { getNational, stateNameMap, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
 import { pageMeta } from '@/lib/page-meta';
 import { nationalSpans, spanFacts, everyState, type Crossing } from '@/lib/state-lists';
+import { allFamous, famousPath } from '@/lib/famous';
+import { typeData, typeUrl } from '@/lib/type-data';
 import { SITE, bridgePath } from '@/lib/urls';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -51,6 +53,12 @@ interface Span {
   why?: string;
 }
 
+/** the page of a famous bridge the inventory does not hold */
+const ownPage = (name: string) => {
+  const f = allFamous().find((x) => x.name === name);
+  return f ? famousPath(f) : null;
+};
+
 export default function LongestSpanBridgesPage() {
   const names = stateNameMap();
   const facts = spanFacts();
@@ -72,7 +80,7 @@ export default function LongestSpanBridgesPage() {
     key: u.name,
     title: u.name,
     under: u.where,
-    href: u.url,
+    href: ownPage(u.name) ?? u.url,
     states: u.states,
     span: u.ft,
     kind: kind(u.design),
@@ -86,11 +94,11 @@ export default function LongestSpanBridgesPage() {
   const inState = (x: Span) => x.states.map((st) => names[st]).join('–');
   const [top, second, third] = all;
   const of = (k: string) => all.filter((x) => x.kind === k);
-  const kinds: [string, string, number][] = [
-    ['Suspension', 'Longest suspension bridges', 10],
-    ['Cable-stayed', 'Longest cable-stayed bridges', 10],
-    ['Arch', 'Longest arch bridges', 8],
-    ['Truss', 'Longest truss bridges', 8],
+  const kinds: [string, string, number, string, string][] = [
+    ['Suspension', 'Longest suspension bridges', 10, typeUrl('suspension'), `All ${typeData('suspension').m} suspension bridges, and how they work`],
+    ['Cable-stayed', 'Longest cable-stayed bridges', 10, typeUrl('cable-stayed'), `All ${typeData('cable-stayed').m} cable-stayed bridges, and how they work`],
+    ['Arch', 'Longest arch bridges', 8, typeUrl('arch'), 'How an arch bridge works'],
+    ['Truss', 'Longest truss bridges', 8, typeUrl('truss'), 'Types of truss, and how they work'],
   ];
   const [stayed, stayedUs] = [of('Cable-stayed')[0], of('Cable-stayed').filter((x) => x.states[0] !== 'MI')[0]];
   const over1000 = all.filter((x) => x.span >= 1000).length;
@@ -176,7 +184,7 @@ export default function LongestSpanBridgesPage() {
 
       <Band title="The longest of each kind">
         <div className="grid grid-cols-1 gap-x-12 gap-y-9 md:grid-cols-2">
-          {kinds.map(([k, h, n]) => (
+          {kinds.map(([k, h, n, page, more]) => (
             <div key={k} className="flex flex-col gap-2.5">
               <h3 className="m-0 font-cond text-[26px] font-bold">{h}</h3>
               <ol className="m-0 list-none border-t border-ink p-0">
@@ -195,6 +203,7 @@ export default function LongestSpanBridgesPage() {
                     </li>
                   ))}
               </ol>
+              <TextLink href={page}>{more}</TextLink>
             </div>
           ))}
         </div>
@@ -273,7 +282,7 @@ export default function LongestSpanBridgesPage() {
             const own = x.lists.spans[0];
             const u = facts.unfiled.filter((v) => v.states.includes(x.st) && v.ft > (own.maxSpanFt ?? 0)).sort((a, b) => b.ft - a.ft)[0];
             return u
-              ? { name: x.name, href: `/state/${x.st.toLowerCase()}`, id: u.url, title: u.name, under: u.where, value: ft(u.ft), extra: kind(u.design) }
+              ? { name: x.name, href: `/state/${x.st.toLowerCase()}`, id: ownPage(u.name) ?? u.url, title: u.name, under: u.where, value: ft(u.ft), extra: kind(u.design) }
               : { name: x.name, href: `/state/${x.st.toLowerCase()}`, id: own.id, title: own.title, value: ft(own.maxSpanFt ?? 0), extra: kind(own.design) };
           })}
         />
@@ -303,7 +312,7 @@ export default function LongestSpanBridgesPage() {
               {facts.unfiled.map((u, i) => (
                 <span key={u.name}>
                   {i ? '; ' : ''}
-                  the <TextLink href={u.url}>{u.name}</TextLink>, {u.why}
+                  the {ownPage(u.name) ? <TextLink href={ownPage(u.name)!}>{u.name}</TextLink> : u.name}, {u.why} (<TextLink href={u.url}>source</TextLink>)
                 </span>
               ))}
               .
@@ -319,6 +328,8 @@ export default function LongestSpanBridgesPage() {
       <Questions title="Questions about long-span bridges" faq={faq}>
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           <TextLink href="/longest-bridges">Longest bridges, end to end</TextLink>
+          <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
+          <TextLink href="/famous-bridges">Famous bridges</TextLink>
           <TextLink href="/most-trafficked-bridges">Busiest bridges</TextLink>
           <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
           <TextLink href="/types-of-bridges">Types of bridges, drawn</TextLink>

@@ -1,6 +1,6 @@
 name: Look D cross-browser check
 
-# Runs the redesigned pages on a dev server inside the runner (previews are SSO-protected)
+# Runs the pages on a production build inside the runner (previews are SSO-protected)
 # and checks them in Chromium, Firefox and WebKit, desktop and phone.
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       base:
-        description: 'Test this URL instead of a dev server (e.g. https://www.bridgereport.org)'
+        description: 'Test this URL instead of a build in the runner (e.g. https://www.bridgereport.org)'
         required: false
         default: ''
 
@@ -27,12 +27,14 @@ jobs:
           cache: npm
       - run: npm ci
         if: inputs.base == ''
-      - name: Start dev server
+      # the production build, as Vercel serves it: a dev server on this runner dropped a request now and then
+      - name: Build and start
         if: inputs.base == ''
         run: |
-          NODE_OPTIONS=--max-old-space-size=6144 nohup npx next dev -p 3000 > dev.log 2>&1 &
-          for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000/ && break; sleep 3; done
-          for p in / /longest-bridges /longest-span-bridges /most-trafficked-bridges /historic-bridges /covered-bridges /methodology /bridges-near-me /longest-bridges/mi /state/tx /state/la /worst-bridges/ia /bridge/la/LA-022600000020407 /bridge/ny/NY-000000005521217 /city/tx/houston /city/pa/pittsburgh /rankings /oldest-bridges /worst-condition-bridges /covered-bridges/pa /rivers /rivers/mississippi-river /bridge/mo/MO-12992 /types-of-bridges /cities-with-the-most-bridges /national-bridge-inventory "/api/places?q=houston" "/api/near?lat=29.8&lon=-95.4" /about /contact /privacy /terms; do
+          npm run build > build.log 2>&1 || { tail -80 build.log; exit 1; }
+          nohup npx next start -p 3000 > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000/ && break; sleep 2; done
+          for p in / /longest-bridges /longest-span-bridges /most-trafficked-bridges /historic-bridges /covered-bridges /methodology /bridges-near-me /longest-bridges/mi /state/tx /state/la /worst-bridges/ia /bridge/la/LA-022600000020407 /bridge/mn/MN-62017 /city/tx/houston /city/pa/pittsburgh /rankings /oldest-bridges /worst-condition-bridges /covered-bridges/pa /covered-bridges/pa/lancaster-county /rivers /rivers/mississippi-river /famous-bridges /famous-bridges/mackinac-bridge /tallest-bridges /types-of-bridges /types-of-bridges/suspension /types-of-bridges/truss /types-of-bridges/drawbridge /cities-with-the-most-bridges /national-bridge-inventory "/api/places?q=houston" "/api/near?lat=29.8&lon=-95.4" /about /contact /privacy /terms; do
             curl -s -o /dev/null -w "%{http_code} $p\n" --max-time 300 "http://localhost:3000$p"
           done
       - name: Search plumbing (sitemaps, canonicals, redirects)

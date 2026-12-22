@@ -1,20 +1,20 @@
 import { notFound, permanentRedirect } from 'next/navigation';
-import Link from '@/components/Link';
 import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
 import { getRecord, nearbyRecords, type BridgeRecord } from '@/lib/records';
-import { nameInfo, sameName, commonName } from '@/lib/names';
-import { label, labels, underName } from '@/lib/labels';
+import { nameInfo, sameName } from '@/lib/names';
+import { label } from '@/lib/labels';
 import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
 import { typePath } from '@/lib/bridge-types';
 import { coveredIn, coveredPage, coveredRecord } from '@/lib/covered';
+import { driveFor, drivePath } from '@/lib/drives';
+import { famousOf, famousPath } from '@/lib/famous';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
-import { getInkMap } from '@/lib/inkmap';
+import { NearbyTable, Rows, StateSpot, both, scour, tons } from '@/components/BridgeParts';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
 import BridgeElevation from '@/components/look/BridgeElevation';
-import InkMap from '@/components/look/InkMap';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb } from '@/components/look/Sheet';
 import { RatingRows } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 
@@ -90,63 +90,8 @@ function JsonLd({ b, t, crumbs, faq }: { b: BridgeRecord; t: BridgeText; crumbs:
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;
 }
 
-function scour(code: string | null | undefined) {
-  if (!code) return null;
-  if (code === 'N') return 'Not over a waterway';
-  if (code === 'U') return 'Unknown foundation';
-  if (code === 'T') return 'Tidal, not evaluated';
-  if (code === '6') return 'Scour not yet evaluated';
-  const n = Number(code);
-  if (Number.isFinite(n)) return n <= 3 ? `Scour critical (code ${code})` : `Not scour critical (code ${code})`;
-  return code;
-}
-
 const capital = (t: string) => t[0].toUpperCase() + t.slice(1);
 const ft = (v: number | null | undefined) => (v ? `${formatNumber(Math.round(v))} ft` : null);
-const both = (f: number | null, m: number | null) => (f ? `${formatNumber(Math.round(f))} ft (${m?.toFixed(1)} m)` : null);
-const tons = (t: number | null | undefined) => (t != null ? `${t.toFixed(1)} metric tons (${(t * 1.10231).toFixed(1)} US tons)` : null);
-
-function Rows({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) {
-  const shown = rows.filter(([, v]) => v !== null && v !== undefined && v !== '');
-  if (!shown.length) return null;
-  return (
-    <div>
-      <h3 className="m-0 mb-2 font-cond text-[24px] font-bold">{title}</h3>
-      <table className={tableClass}>
-        <tbody>
-          {shown.map(([k, v]) => (
-            <tr key={k}>
-              <th scope="row" style={{ fontWeight: 400, color: '#3b4652', width: '48%' }}>{k}</th>
-              <td style={{ fontWeight: 600 }}>{v}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function StateSpot({ b, name }: { b: BridgeRecord; name: string }) {
-  const map = getInkMap(b.state);
-  if (!map || b.lat == null || b.lon == null) return null;
-  const [x, y] = map.project(b.lon, b.lat);
-  if (x < 0 || y < 0 || x > map.w || y > map.h) return null;
-  return (
-    <InkMap
-      map={map}
-      showPoor={false}
-      markDelay={0.4}
-      marks={[{ key: 'this', x, y, href: bridgePath(b.id), title: `${name}, ${b.stateName}`, r: 7 }]}
-      alt={`Map of ${b.stateName} with its ${formatNumber(map.mapped)} mapped bridges as dots and this bridge marked in red`}
-    />
-  );
-}
-
-const underOf = (o: { id: string; facilityCarried: string | null; featuresIntersected: string | null }, name: string) => {
-  const { road, over } = labels(o.id, o.facilityCarried, o.featuresIntersected);
-  return underName(name, road, over);
-};
-
 export default async function BridgePage({ params }: { params: Promise<{ state: string; id: string }> }) {
   const { state, id } = await params;
   const asked = askedId(state, id);
@@ -195,6 +140,8 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
   const design = typePath(b.designTypeName);
   const covered = coveredRecord(b.id);
   const facts: React.ReactNode[] = [];
+  const whole = famousOf(b.id);
+  if (whole) facts.push(<>It is part of {whole.ref}. <TextLink href={famousPath(whole)}>The whole crossing in numbers</TextLink></>);
   const onRiver = riverOf(b.id);
   if (onRiver) {
     const { river: rv, b: own } = onRiver;
@@ -206,6 +153,10 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       </>
     );
   }
+  const drive = covered && driveFor(covered.states[0], covered.county);
+  const stop = drive ? drive.stops.findIndex((x) => x.key === covered.key) + 1 : 0;
+  if (drive && stop)
+    facts.push(<>It is stop <Fig>{stop}</Fig> on <TextLink href={drivePath(drive)}>the drive past the {drive.stops.length} covered bridges of {drive.name}</TextLink>.</>);
   if (covered && coveredPage(b.state))
     facts.push(<>It is one of <Fig>{coveredIn(b.state).length}</Fig> covered bridges still standing in {b.stateName}. <TextLink href={`/covered-bridges/${st}`}>See them all, mapped</TextLink></>);
   if (stateData) {
@@ -359,40 +310,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
 
       {near.length > 0 && (
         <Band title="Bridges nearby" lede={<p className="m-0">The closest bridges with a record here, by straight-line distance. <TextLink href="/bridges-near-me">Find the ones closest to you</TextLink></p>}>
-          <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={`${tableClass} ${hide(3, 4)}`} style={{ minWidth: 700 }}>
-              <thead>
-                <tr>
-                  <th scope="col" style={{ width: '50%' }}>Bridge</th>
-                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Distance</th>
-                  <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Built</th>
-                  <th scope="col" style={{ width: '16%', textAlign: 'right' }}>Vehicles a day</th>
-                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Rating</th>
-                </tr>
-              </thead>
-              <tbody>
-                {near.map(({ bridge: o, miles }) => {
-                  const nm = commonName(o.id);
-                  return (
-                    <tr key={o.id}>
-                      <th scope="row" style={{ fontWeight: 600 }}>
-                        <Link href={bridgePath(o.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                          {nm ?? label(o.id, o.facilityCarried, o.featuresIntersected)}
-                        </Link>
-                        {nm && underOf(o, nm) && <span className="block text-[14px] font-normal text-ink-3">{underOf(o, nm)}</span>}
-                      </th>
-                      <td style={{ textAlign: 'right' }}>{miles < 0.1 ? '<0.1' : miles.toFixed(1)} mi</td>
-                      <td style={{ textAlign: 'right' }}>{o.yearBuilt ?? '—'}</td>
-                      <td style={{ textAlign: 'right' }}>{o.adt ? formatNumber(o.adt) : '—'}</td>
-                      <td style={{ textAlign: 'right', color: o.conditionCategory === 'poor' ? '#c62828' : undefined, fontWeight: o.conditionCategory === 'poor' ? 700 : undefined }}>
-                        {o.lowestRating != null ? `${o.lowestRating}, ${o.conditionCategory}` : '—'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <NearbyTable near={near} />
         </Band>
       )}
 

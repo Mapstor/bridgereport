@@ -1,0 +1,2224 @@
+{
+ "_about": "The best-known US bridges, one page each at /famous-bridges/<slug>: figures as their owners publish them, read 2026-12-22 on the linked pages. Whatever is missing here comes from the 2025 inventory (scripts/build_famous.py). 'keep': the inventory files the bridge in parts that keep their own record pages. 'out': not in the inventory. 'now': closed or gone, said at the top of the page. 'nospan', 'nonav', 'design': the inventory's figure is wrong or misleading. 'tall' and 'high' are the lists of /tallest-bridges; an entry with a slug takes its figure from the bridge.",
+ "read": "2026-12-22",
+ "sources": {
+  "ggb": {
+   "name": "Golden Gate Bridge, Highway and Transportation District",
+   "url": "https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/"
+  },
+  "brooklyn": {
+   "name": "New York City Department of Transportation",
+   "url": "https://www.nyc.gov/html/dot/html/infrastructure/brooklyn-bridge.shtml"
+  },
+  "loc": {
+   "name": "Library of Congress",
+   "url": "https://www.loc.gov/item/today-in-history/june-12"
+  },
+  "manhattan": {
+   "name": "New York City Department of Transportation",
+   "url": "https://www.nyc.gov/html/dot/html/infrastructure/manhattan-bridge.shtml"
+  },
+  "williamsburg": {
+   "name": "New York City Department of Transportation",
+   "url": "https://www.nyc.gov/html/dot/html/infrastructure/williamsburg-bridge.shtml"
+  },
+  "queensboro": {
+   "name": "New York City Department of Transportation",
+   "url": "https://www.nyc.gov/html/dot/html/infrastructure/queensboro-bridge.shtml"
+  },
+  "mackinac": {
+   "name": "Mackinac Bridge Authority",
+   "url": "https://www.mackinacbridge.org/facts-figures/"
+  },
+  "maryland": {
+   "name": "Maryland State Archives",
+   "url": "https://msa.maryland.gov/msa/mdmanual/01glance/html/bridges.html"
+  },
+  "gwb": {
+   "name": "Port Authority of New York and New Jersey",
+   "url": "https://www.panynj.gov/bridges-tunnels/en/george-washington-bridge/facts-info.html"
+  },
+  "goethals": {
+   "name": "Port Authority of New York and New Jersey",
+   "url": "https://www.panynj.gov/bridges-tunnels/en/goethals-bridge/facts-info.html"
+  },
+  "bayonne": {
+   "name": "Port Authority of New York and New Jersey",
+   "url": "https://www.panynj.gov/bridges-tunnels/en/bayonne-bridge/facts-info.html"
+  },
+  "skyway": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2026/09/engineers-monitor-florida-bridge-with-digital-twin"
+  },
+  "figg": {
+   "name": "FIGG Bridge Group, its designer",
+   "url": "https://www.figgbridge.com/i-275-bob-graham-sunshine-skyway-br"
+  },
+  "cbbt": {
+   "name": "Chesapeake Bay Bridge and Tunnel District",
+   "url": "https://www.cbbt.com/explore-old/"
+  },
+  "bixby": {
+   "name": "Monterey County Historical Society",
+   "url": "https://mchsmuseum.com/local-history/historic-places/bixby-creek-bridge/"
+  },
+  "baybridge": {
+   "name": "Metropolitan Transportation Commission",
+   "url": "https://mtc.ca.gov/operations/programs-projects/bridges/san-francisco-oakland-bay-bridge"
+  },
+  "bayfacts": {
+   "name": "Metropolitan Transportation Commission",
+   "url": "https://mtc.ca.gov/node/4029857"
+  },
+  "sanmateo": {
+   "name": "Metropolitan Transportation Commission",
+   "url": "https://mtc.ca.gov/operations/programs-projects/bridges/san-mateo-hayward-bridge"
+  },
+  "richmond": {
+   "name": "Metropolitan Transportation Commission",
+   "url": "https://mtc.ca.gov/operations/programs-projects/bridges/richmond-san-rafael-bridge"
+  },
+  "causeway": {
+   "name": "Greater New Orleans Expressway Commission",
+   "url": "https://thecauseway.us/"
+  },
+  "newriver": {
+   "name": "West Virginia Department of Transportation",
+   "url": "https://transportation.wv.gov/new-river"
+  },
+  "newrivernps": {
+   "name": "National Park Service",
+   "url": "https://www.nps.gov/places/new-river-gorge-bridge.htm"
+  },
+  "riogrande": {
+   "name": "New Mexico Department of Transportation",
+   "url": "https://www.dot.nm.gov/raise-the-rails/"
+  },
+  "cuomo": {
+   "name": "New York State Thruway Authority",
+   "url": "https://thruway.ny.gov/the-bridge/explore-bridge"
+  },
+  "cuomopath": {
+   "name": "New York State Thruway Authority",
+   "url": "https://thruway.ny.gov/the-bridge"
+  },
+  "verrazzano": {
+   "name": "Metropolitan Transportation Authority",
+   "url": "https://www.mta.info/agency/bridges-and-tunnels/verrazzano-narrows-bridge"
+  },
+  "whitestone": {
+   "name": "Metropolitan Transportation Authority",
+   "url": "https://www.mta.info/agency/bridges-and-tunnels/bronx-whitestone-bridge"
+  },
+  "throgs": {
+   "name": "Metropolitan Transportation Authority",
+   "url": "https://www.mta.info/agency/bridges-and-tunnels/throgs-neck-bridge"
+  },
+  "tacoma": {
+   "name": "Washington State Department of Transportation",
+   "url": "https://wsdot.wa.gov/TNBhistory/bridges-since-1950.htm"
+  },
+  "franklin": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/issues/magazine-issue/article/2026/06/philadelphias-benjamin-franklin-bridge-rose-above-the-drama"
+  },
+  "hood": {
+   "name": "Washington State Archives",
+   "url": "https://digitalarchives.wa.gov/News/View/199"
+  },
+  "ravenel": {
+   "name": "Town of Mount Pleasant, South Carolina",
+   "url": "https://experiencemountpleasant.com/cooper-river-bridge/"
+  },
+  "odot": {
+   "name": "Oregon Department of Transportation",
+   "url": "https://www.oregon.gov/odot/Projects/OOH/CIP-2026/Pages/2026-00039.aspx"
+  },
+  "delaware": {
+   "name": "Delaware River and Bay Authority",
+   "url": "https://www.delawarememorialbridge.com/travel/bridges/dmb-about"
+  },
+  "deception": {
+   "name": "University of Washington, Pacific Coast Architecture Database",
+   "url": "https://pcad.lib.washington.edu/building/17882/"
+  },
+  "foresthill": {
+   "name": "Consor, engineer of its retrofit",
+   "url": "https://www.consoreng.com/project/foresthill-bridge-seismic-retrofit/"
+  },
+  "hoover": {
+   "name": "Nevada Department of Transportation",
+   "url": "https://www.dot.nv.gov/Home/Components/News/News/8374/395"
+  },
+  "perrine": {
+   "name": "Idaho Transportation Department",
+   "url": "https://apps.itd.idaho.gov/apps/MediaManagerMVC/transporter/2016/072916_Trans/072916_D4PerrineAnniversary.html"
+  },
+  "navajo": {
+   "name": "National Park Service",
+   "url": "https://www.nps.gov/glca/learn/historyculture/navajobridge.htm"
+  },
+  "coldspring": {
+   "name": "California Department of Transportation Library",
+   "url": "https://dot-ca.contentdm.oclc.org/digital/collection/p16436coll2/id/939/"
+  },
+  "glencanyon": {
+   "name": "U.S. Department of the Interior",
+   "url": "https://www.gutenberg.org/cache/epub/59979/pg59979-images.html"
+  },
+  "isabella": {
+   "name": "Texas Department of Transportation",
+   "url": "https://texashistory.unt.edu/ark:/67531/metapth637371/m2/1/high_res_d/facts_10.pdf"
+  },
+  "sr520": {
+   "name": "HistoryLink",
+   "url": "https://www.historylink.org/file/11227"
+  },
+  "sr520trail": {
+   "name": "Washington State Department of Transportation",
+   "url": "https://wsdot.wa.gov/construction-planning/major-projects/sr-520-bridge-replacement-and-hov-program"
+  },
+  "longbeach": {
+   "name": "Port of Long Beach",
+   "url": "https://polb.com/port-info/news-and-press/completion-of-iconic-new-bridge-celebrated-in-long-beach-10-02-2020/"
+  },
+  "penobscot": {
+   "name": "Maine Department of Transportation",
+   "url": "https://www.maine.gov/dot/programs-services/bridges/penobscot-narrows-bridge-observatory/about"
+  },
+  "pell": {
+   "name": "Rhode Island Turnpike and Bridge Authority",
+   "url": "https://www.ritba.org/history/"
+  },
+  "gladecreek": {
+   "name": "West Virginia Humanities Council",
+   "url": "https://www.wvencyclopedia.org/exhibits/44/sections/1010"
+  },
+  "royalgorge": {
+   "name": "Royal Gorge Bridge and Park",
+   "url": "https://rgbridge.com/things-to-do/bridge/"
+  },
+  "harbor": {
+   "name": "Texas Department of Transportation",
+   "url": "https://www.txdot.gov/about/newsroom/stories/2025/txdot-celebrates-new-harbor-bridge.html"
+  },
+  "howe": {
+   "name": "Windsor-Detroit Bridge Authority, quoted by CBC News",
+   "url": "https://www.cbc.ca/lite/story/1.6951805"
+  },
+  "tacomafacts": {
+   "name": "Washington State Department of Transportation",
+   "url": "https://wsdot.wa.gov/TNBhistory/weird-facts.htm"
+  },
+  "gods": {
+   "name": "Oregon Encyclopedia, Oregon Historical Society",
+   "url": "https://www.oregonencyclopedia.org/articles/bridge_of_the_gods/"
+  },
+  "dumbarton": {
+   "name": "Metropolitan Transportation Commission",
+   "url": "https://mtc.ca.gov/operations/programs-projects/bridges/dumbarton-bridge"
+  },
+  "liberty": {
+   "name": "National Park Service",
+   "url": "https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm"
+  },
+  "ggbfaq": {
+   "name": "Golden Gate Bridge, Highway and Transportation District",
+   "url": "https://www.goldengate.org/bridge/history-research/statistics-data/faqs/"
+  },
+  "ggbtraffic": {
+   "name": "Golden Gate Bridge, Highway and Transportation District",
+   "url": "https://www.goldengate.org/bridge/history-research/statistics-data/annual-vehicle-crossings-toll-revenues/"
+  },
+  "rfk": {
+   "name": "Metropolitan Transportation Authority",
+   "url": "https://www.mta.info/press-release/mta-bridges-and-tunnels-celebrates-90th-anniversary-of-opening-of-robert-f-kennedy"
+  },
+  "causewayabout": {
+   "name": "Greater New Orleans Expressway Commission",
+   "url": "https://thecauseway.us/about-the-bridge/"
+  },
+  "causewayasce": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/lake-pontchartrain-causeway-bridge/"
+  },
+  "eads": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/notable-civil-engineers/james-buchanan-eads/"
+  },
+  "eadsbridge": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/eads-bridge/"
+  },
+  "pettus": {
+   "name": "National Park Service",
+   "url": "https://www.nps.gov/semo/learn/historyculture/edmund-pettus-bridge.htm"
+  },
+  "drpabf": {
+   "name": "Delaware River Port Authority",
+   "url": "https://www.drpa.org/bridges/ben-franklin-bridge.asp"
+  },
+  "drpawalk": {
+   "name": "Delaware River Port Authority",
+   "url": "https://www.drpa.org/bridges/ben-franklin-walkway.asp"
+  },
+  "drpaww": {
+   "name": "Delaware River Port Authority",
+   "url": "https://www.drpa.org/bridges/walt-whitman-bridge.asp"
+  },
+  "drpacb": {
+   "name": "Delaware River Port Authority",
+   "url": "https://www.drpa.org/bridges/commodore-barry-bridge.asp"
+  },
+  "capecod": {
+   "name": "Commonwealth of Massachusetts",
+   "url": "https://www.mass.gov/info-details/history-of-the-cape-cod-canal-and-bridges"
+  },
+  "capecodnew": {
+   "name": "Commonwealth of Massachusetts",
+   "url": "https://www.mass.gov/cape-cod-bridges"
+  },
+  "kyhist": {
+   "name": "Kentucky Historical Society",
+   "url": "https://history.ky.gov/markers/roebling-suspension-bridge"
+  },
+  "stjohns": {
+   "name": "Light the Bridges, Portland",
+   "url": "https://lightthebridges.org/bridges/st-johns/"
+  },
+  "hdr": {
+   "name": "HDR, engineer for the owner",
+   "url": "https://www.hdrinc.com/portfolio/arthur-ravenel-jr-bridge-cooper-river-bridge"
+  },
+  "tnb": {
+   "name": "Washington State Department of Transportation",
+   "url": "https://wsdot.wa.gov/TNBhistory/"
+  },
+  "wheeling": {
+   "name": "West Virginia Department of Transportation",
+   "url": "https://transportation.wv.gov/article/wvdoh-preserve-wheeling-suspension-bridge"
+  },
+  "vtb": {
+   "name": "Port of Los Angeles",
+   "url": "https://portoflosangeles.org/community/vtb-deck-replacement"
+  },
+  "coronado": {
+   "name": "City of San Diego",
+   "url": "https://www.sandiego.gov/digitalarchives/new-discoveries/bridging-the-Gap"
+  },
+  "sevenmile": {
+   "name": "FIGG Bridge Group, its designer",
+   "url": "https://www.figgbridge.com/seven-mile-bridge"
+  },
+  "havasu": {
+   "name": "Intermountain Histories",
+   "url": "https://www.intermountainhistories.org/items/show/939"
+  },
+  "howefacts": {
+   "name": "Windsor-Detroit Bridge Authority",
+   "url": "https://gordiehoweinternationalbridge.com/wp-content/uploads/2024/11/FINAL-Fact-sheet-package-ENGLISH-PKG-2.pdf"
+  },
+  "howemlive": {
+   "name": "MLive",
+   "url": "https://www.mlive.com/business/2026/07/everything-to-know-about-crossing-the-gordie-howe-bridge-including-speed-limit-tolls.html"
+  },
+  "howefreep": {
+   "name": "Detroit Free Press",
+   "url": "https://www.freep.com/story/news/local/michigan/wayne/2026/07/24/gordie-howe-bridge-set-to-open-july-27-what-to-know-by-the-numbers/91020610007/"
+  },
+  "ambassador": {
+   "name": "Ambassador Bridge",
+   "url": "https://www.ambassadorbridge.com/bridge-facts/"
+  },
+  "ntsb": {
+   "name": "National Transportation Safety Board",
+   "url": "https://www.ntsb.gov/investigations/Pages/DCA24MM031.aspx"
+  },
+  "keyrebuild": {
+   "name": "Maryland Transportation Authority",
+   "url": "https://keybridgerebuild.com/faq/"
+  },
+  "nbi": {
+   "name": "National Bridge Inventory 2025",
+   "url": "/national-bridge-inventory"
+  }
+ },
+ "bridges": [
+  {
+   "slug": "golden-gate-bridge",
+   "name": "Golden Gate Bridge",
+   "main": "CA-27 0052",
+   "over": "the Golden Gate, the mouth of San Francisco Bay",
+   "length": {
+    "ft": 8981,
+    "src": "ggb",
+    "note": "from abutment to abutment, approaches included"
+   },
+   "tower": {
+    "ft": 746,
+    "src": "ggb"
+   },
+   "under": {
+    "ft": 220,
+    "src": "ggb"
+   },
+   "span": {
+    "ft": 4200,
+    "src": "ggb"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. It has 10-foot sidewalks.",
+    "src": "ggb"
+   },
+   "facts": [
+    [
+     "The suspended part, side spans included, is 6,450 feet long, and the towers rise 500 feet above the road.",
+     "ggb"
+    ]
+   ],
+   "opened": {
+    "when": "1937-05-28",
+    "note": "to vehicles; people on foot had the day before to themselves",
+    "src": "ggbfaq"
+   },
+   "begun": "1933-01-05",
+   "adt": {
+    "n": 94000,
+    "year": 2026,
+    "src": "ggbtraffic",
+    "total": "34.3 million in the twelve months to June 2026"
+   }
+  },
+  {
+   "slug": "brooklyn-bridge",
+   "name": "Brooklyn Bridge",
+   "main": "NY-000000002240019",
+   "over": "the East River",
+   "length": {
+    "ft": 6016,
+    "src": "brooklyn",
+    "note": "with its approaches"
+   },
+   "tower": {
+    "ft": 277,
+    "src": "loc"
+   },
+   "under": {
+    "ft": 135,
+    "src": "brooklyn"
+   },
+   "span": {
+    "ft": 1595.5,
+    "src": "brooklyn"
+   },
+   "opened": {
+    "when": "1883",
+    "src": "brooklyn"
+   },
+   "adt": {
+    "n": 103051,
+    "year": 2024,
+    "src": "brooklyn"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. Walkers have the promenade above the road and cyclists a lane of their own.",
+    "src": "brooklyn"
+   },
+   "facts": [
+    [
+     "Besides the cars, 28,845 people walked and 5,504 cycled across on an average day in 2024.",
+     "brooklyn"
+    ],
+    [
+     "Construction took 14 years, from 1869 to 1883. It was then the longest suspension bridge in the world.",
+     "brooklyn"
+    ]
+   ],
+   "begun": "1869"
+  },
+  {
+   "slug": "mackinac-bridge",
+   "name": "Mackinac Bridge",
+   "main": "MI-000000000002456",
+   "over": "the Straits of Mackinac",
+   "aka": [
+    "Mighty Mac"
+   ],
+   "length": {
+    "ft": 26372,
+    "src": "mackinac",
+    "note": "with the 7,129-foot north approach"
+   },
+   "tower": {
+    "ft": 552,
+    "src": "mackinac"
+   },
+   "under": {
+    "ft": 155,
+    "src": "mackinac"
+   },
+   "span": {
+    "ft": 3800,
+    "src": "mackinac"
+   },
+   "opened": {
+    "when": "1957-11-01",
+    "src": "mackinac"
+   },
+   "facts": [
+    [
+     "The steel structure alone is 19,243 feet long, and the suspension bridge with its anchorages 8,614 feet.",
+     "mackinac"
+    ],
+    [
+     "The road is 199 feet above the water at midspan.",
+     "mackinac"
+    ]
+   ]
+  },
+  {
+   "slug": "chesapeake-bay-bridge",
+   "name": "Chesapeake Bay Bridge",
+   "main": "MD-300000AAZ050013",
+   "over": "Chesapeake Bay",
+   "aka": [
+    "William Preston Lane Jr. Memorial Bridge",
+    "Bay Bridge"
+   ],
+   "length": {
+    "mi": 4.3,
+    "src": "maryland",
+    "note": "from shore to shore"
+   },
+   "opened": {
+    "when": "1952",
+    "src": "maryland"
+   },
+   "facts": [
+    [
+     "It opened in 1952 with two lanes. A three-lane bridge beside it opened in 1973.",
+     "maryland"
+    ]
+   ]
+  },
+  {
+   "slug": "george-washington-bridge",
+   "name": "George Washington Bridge",
+   "main": "NY-000000005522508",
+   "over": "the Hudson River",
+   "aka": [
+    "GWB"
+   ],
+   "length": {
+    "ft": 4760,
+    "src": "gwb",
+    "note": "between the anchorages"
+   },
+   "tower": {
+    "ft": 604,
+    "src": "gwb"
+   },
+   "under": {
+    "ft": 212,
+    "src": "gwb"
+   },
+   "span": {
+    "ft": 3500,
+    "src": "gwb"
+   },
+   "opened": {
+    "when": "1931-10-25",
+    "src": "gwb"
+   },
+   "facts": [
+    [
+     "The lower level opened on August 29, 1962.",
+     "gwb"
+    ]
+   ]
+  },
+  {
+   "slug": "manhattan-bridge",
+   "name": "Manhattan Bridge",
+   "main": "NY-000000002240028",
+   "over": "the East River",
+   "length": {
+    "ft": 6090,
+    "src": "manhattan",
+    "note": "from portal to portal on the upper roadway"
+   },
+   "span": {
+    "ft": 1470,
+    "src": "manhattan"
+   },
+   "opened": {
+    "when": "1909",
+    "src": "manhattan"
+   },
+   "adt": {
+    "n": 70293,
+    "year": 2024,
+    "src": "manhattan"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. It has a walkway and a separate bikeway.",
+    "src": "manhattan"
+   },
+   "facts": [
+    [
+     "It carries seven lanes of traffic and four subway tracks.",
+     "manhattan"
+    ]
+   ]
+  },
+  {
+   "slug": "williamsburg-bridge",
+   "name": "Williamsburg Bridge",
+   "main": "NY-000000002240039",
+   "over": "the East River",
+   "length": {
+    "ft": 7308,
+    "src": "williamsburg",
+    "note": "in total"
+   },
+   "tower": {
+    "ft": 310,
+    "src": "williamsburg"
+   },
+   "under": {
+    "ft": 135,
+    "src": "williamsburg"
+   },
+   "span": {
+    "ft": 1600,
+    "src": "williamsburg"
+   },
+   "opened": {
+    "when": "1903",
+    "src": "williamsburg"
+   },
+   "adt": {
+    "n": 87987,
+    "year": 2024,
+    "src": "williamsburg"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. On an average day in 2024, 8,645 cyclists and 4,440 walkers crossed it.",
+    "src": "williamsburg"
+   },
+   "facts": [
+    [
+     "It was the longest suspension bridge in the world when it opened.",
+     "williamsburg"
+    ]
+   ]
+  },
+  {
+   "slug": "queensboro-bridge",
+   "name": "Queensboro Bridge",
+   "main": "NY-000000002240047",
+   "over": "the East River and Roosevelt Island",
+   "aka": [
+    "59th Street Bridge",
+    "Ed Koch Queensboro Bridge"
+   ],
+   "length": {
+    "ft": 7449,
+    "src": "queensboro",
+    "note": "with its approaches"
+   },
+   "opened": {
+    "when": "1909-06-18",
+    "src": "queensboro"
+   },
+   "adt": {
+    "n": 129874,
+    "src": "queensboro"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. The south outer roadway is a walkway and the north one a bike path.",
+    "src": "queensboro"
+   },
+   "facts": [
+    [
+     "It was the longest cantilever bridge in the United States when it opened, and it is the only one of the four big East River bridges that is not a suspension bridge.",
+     "queensboro"
+    ],
+    [
+     "Without the approaches it is 3,725 feet long.",
+     "queensboro"
+    ]
+   ],
+   "begun": "1901",
+   "nospan": true,
+   "type": "cantilever truss bridge"
+  },
+  {
+   "slug": "sunshine-skyway-bridge",
+   "name": "Sunshine Skyway Bridge",
+   "main": "FL-150189",
+   "over": "Tampa Bay",
+   "aka": [
+    "Bob Graham Sunshine Skyway Bridge"
+   ],
+   "tower": {
+    "ft": 431,
+    "src": "skyway"
+   },
+   "opened": {
+    "when": "1987",
+    "src": "figg"
+   },
+   "span": {
+    "ft": 1200,
+    "src": "figg"
+   }
+  },
+  {
+   "slug": "chesapeake-bay-bridge-tunnel",
+   "name": "Chesapeake Bay Bridge–Tunnel",
+   "main": "VA-000000000026628",
+   "over": "the mouth of Chesapeake Bay",
+   "whole": "named",
+   "keep": true,
+   "aka": [
+    "CBBT"
+   ],
+   "length": {
+    "mi": 17.6,
+    "src": "cbbt",
+    "note": "from shore to shore"
+   },
+   "opened": {
+    "when": "1964-04-15",
+    "src": "cbbt"
+   },
+   "facts": [
+    [
+     "The road dives through two tunnels, each about a mile long, so that ships can pass over it.",
+     "cbbt"
+    ],
+    [
+     "The second set of trestles and bridges opened on April 19, 1999.",
+     "cbbt"
+    ],
+    [
+     "With its approach roads the crossing is 20 miles long.",
+     "cbbt"
+    ]
+   ],
+   "type": "chain of trestles and bridges with two tunnels"
+  },
+  {
+   "slug": "bixby-creek-bridge",
+   "name": "Bixby Creek Bridge",
+   "main": "CA-44 0019",
+   "over": "Bixby Creek, on Highway 1 in Big Sur",
+   "aka": [
+    "Bixby Bridge"
+   ],
+   "deck": {
+    "ft": 260,
+    "src": "bixby",
+    "note": "over",
+    "above": "the creek"
+   },
+   "opened": {
+    "when": "1932-10-15",
+    "src": "bixby"
+   }
+  },
+  {
+   "slug": "san-francisco-oakland-bay-bridge",
+   "name": "San Francisco–Oakland Bay Bridge",
+   "main": "CA-34 0003",
+   "over": "San Francisco Bay",
+   "whole": "named",
+   "keep": true,
+   "aka": [
+    "Bay Bridge"
+   ],
+   "length": {
+    "mi": 8.4,
+    "src": "baybridge",
+    "note": "with its approaches and toll plaza"
+   },
+   "tower": {
+    "ft": 525,
+    "src": "bayfacts",
+    "note": "the east span's single tower"
+   },
+   "under": {
+    "ft": 220,
+    "src": "baybridge"
+   },
+   "opened": {
+    "when": "1936-11",
+    "src": "baybridge"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Half of it. A path runs over the East Span from Oakland to Yerba Buena Island.",
+    "src": "baybridge",
+    "part": true
+   },
+   "facts": [
+    [
+     "The new East Span opened on September 2, 2013. It replaced the one that was damaged in the 1989 Loma Prieta earthquake.",
+     "baybridge"
+    ]
+   ],
+   "item": "Q771404",
+   "langs": 36,
+   "wiki": "San_Francisco%E2%80%93Oakland_Bay_Bridge"
+  },
+  {
+   "slug": "lake-pontchartrain-causeway",
+   "name": "Lake Pontchartrain Causeway",
+   "main": "LA-625230123900732",
+   "over": "Lake Pontchartrain",
+   "aka": [
+    "The Causeway"
+   ],
+   "facts": [
+    [
+     "The two spans stand on more than 9,000 piles. The southbound one has 2,246 sections, the northbound one 1,506 longer ones.",
+     "causewayabout"
+    ],
+    [
+     "The drawbridge stays shut on weekdays from 5:30 to 9:30 in the morning and from 3 to 7 in the afternoon.",
+     "causewayabout"
+    ],
+    [
+     "The commission that runs it puts it at 24 miles.",
+     "causeway"
+    ]
+   ],
+   "opened": {
+    "when": "1956-08-30",
+    "note": "the second span followed in 1969",
+    "src": "causewayasce"
+   },
+   "design": "Stringer/Multi-beam or Girder",
+   "material": "Prestressed Concrete",
+   "under": {
+    "ft": 50,
+    "note": "under the fixed high rise",
+    "src": "causewayabout"
+   },
+   "aboveText": "Most of it runs only about 10 feet above the lake. A fixed high rise 8 miles from the south shore leaves boats 50 feet, and there is a drawbridge 8 miles from the north shore."
+  },
+  {
+   "slug": "new-river-gorge-bridge",
+   "name": "New River Gorge Bridge",
+   "main": "WV-00000000010A214",
+   "over": "the New River",
+   "length": {
+    "ft": 3030,
+    "src": "newriver",
+    "note": "with its approaches"
+   },
+   "deck": {
+    "ft": 876,
+    "src": "newriver",
+    "above": "the New River"
+   },
+   "span": {
+    "ft": 1700,
+    "src": "newriver"
+   },
+   "opened": {
+    "when": "1977-10-22",
+    "src": "newriver"
+   },
+   "facts": [
+    [
+     "Its arch was the longest steel arch in the world until 2003 and is still the longest in the United States.",
+     "newrivernps"
+    ],
+    [
+     "It is the highest bridge east of the Mississippi.",
+     "newriver"
+    ],
+    [
+     "Once a year, on Bridge Day in October, the road closes and people may walk across.",
+     "newrivernps"
+    ]
+   ]
+  },
+  {
+   "slug": "rio-grande-gorge-bridge",
+   "name": "Rio Grande Gorge Bridge",
+   "main": "NM-000000000006462",
+   "over": "the Rio Grande near Taos",
+   "length": {
+    "ft": 1272,
+    "src": "riogrande"
+   },
+   "deck": {
+    "ft": 650,
+    "src": "riogrande",
+    "note": "about",
+    "above": "the Rio Grande"
+   },
+   "opened": {
+    "when": "1965",
+    "src": "riogrande"
+   }
+  },
+  {
+   "slug": "seven-mile-bridge",
+   "name": "Seven Mile Bridge",
+   "main": "FL-900101",
+   "over": "Moser Channel in the Florida Keys",
+   "opened": {
+    "when": "1982",
+    "src": "sevenmile"
+   },
+   "length": {
+    "ft": 35867,
+    "src": "sevenmile"
+   },
+   "facts": [
+    [
+     "It has 264 spans and was the longest continuous concrete segmental bridge in the world when it was finished.",
+     "sevenmile"
+    ]
+   ]
+  },
+  {
+   "slug": "mario-cuomo-bridge",
+   "name": "Governor Mario M. Cuomo Bridge",
+   "main": "NY-000000005516342",
+   "over": "the Hudson River",
+   "aka": [
+    "Tappan Zee Bridge"
+   ],
+   "call": "Mario M. Cuomo (Tappan Zee) Bridge",
+   "tower": {
+    "ft": 419,
+    "src": "cuomo"
+   },
+   "opened": {
+    "when": "2018",
+    "src": "cuomopath",
+    "note": "fully open"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. A 3.6-mile path for walkers and cyclists is open from 6 a.m. to 10 p.m.",
+    "src": "cuomopath"
+   },
+   "facts": [
+    [
+     "Eight towers hold its two decks. They lean five degrees.",
+     "cuomo"
+    ]
+   ],
+   "item": "Q7684759"
+  },
+  {
+   "slug": "london-bridge",
+   "name": "London Bridge",
+   "main": "AZ-08630",
+   "over": "Bridgewater Channel at Lake Havasu City",
+   "call": "London Bridge, Lake Havasu City",
+   "opened": {
+    "when": "1971",
+    "note": "in Arizona",
+    "src": "havasu"
+   },
+   "facts": [
+    [
+     "John Rennie's bridge was finished in London in 1831. In 1968 its stone facing was sold to Robert McCulloch for 2.46 million dollars and rebuilt here around a concrete frame.",
+     "havasu"
+    ]
+   ],
+   "type": "concrete bridge faced with the stone of the old London Bridge"
+  },
+  {
+   "slug": "verrazzano-narrows-bridge",
+   "name": "Verrazzano-Narrows Bridge",
+   "main": "NY-000000005521218",
+   "over": "the Narrows of New York Harbor",
+   "tower": {
+    "ft": 693,
+    "src": "verrazzano"
+   },
+   "span": {
+    "ft": 4260,
+    "src": "verrazzano"
+   },
+   "opened": {
+    "when": "1964",
+    "src": "verrazzano"
+   },
+   "facts": [
+    [
+     "The towers stand 1 5/8 inches farther apart at the top than at the base, because of the curve of the earth.",
+     "verrazzano"
+    ],
+    [
+     "Its main span was the longest in the world in 1964 and is still the longest in the United States.",
+     "verrazzano"
+    ]
+   ]
+  },
+  {
+   "slug": "tacoma-narrows-bridge",
+   "name": "Tacoma Narrows Bridge",
+   "main": "WA-0003418A0000000",
+   "over": "the Tacoma Narrows of Puget Sound",
+   "length": {
+    "ft": 5979,
+    "src": "tacoma",
+    "note": "the westbound bridge of 1950"
+   },
+   "tower": {
+    "ft": 507,
+    "src": "tacoma"
+   },
+   "under": {
+    "ft": 187.5,
+    "src": "tacoma"
+   },
+   "facts": [
+    [
+     "The first bridge here, Galloping Gertie, opened on July 1, 1940 and fell in a windstorm on November 7 of the same year.",
+     "tnb"
+    ],
+    [
+     "The first bridge here, Galloping Gertie, opened on July 1, 1940, and broke up in the wind on November 7 of the same year.",
+     "tacomafacts"
+    ]
+   ],
+   "opened": {
+    "when": "1950-10-14",
+    "note": "the second bridge beside it on July 16, 2007",
+    "src": "tnb"
+   }
+  },
+  {
+   "slug": "benjamin-franklin-bridge",
+   "name": "Benjamin Franklin Bridge",
+   "main": "NJ-4500010",
+   "over": "the Delaware River",
+   "aka": [
+    "Ben Franklin Bridge"
+   ],
+   "tower": {
+    "ft": 382,
+    "src": "drpabf"
+   },
+   "span": {
+    "ft": 1750,
+    "src": "drpabf"
+   },
+   "opened": {
+    "when": "1926-07-01",
+    "src": "drpabf"
+   },
+   "facts": [
+    [
+     "Its main span was the longest of any suspension bridge when it opened.",
+     "franklin"
+    ]
+   ],
+   "begun": "1922-01-06",
+   "length": {
+    "ft": 7456,
+    "note": "from abutment to abutment",
+    "src": "drpabf"
+   },
+   "under": {
+    "ft": 135,
+    "src": "drpabf"
+   },
+   "adt": {
+    "n": 93000,
+    "year": 2024,
+    "src": "drpabf",
+    "total": "34.1 million in 2024"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. The walkway is open every day, weather permitting, from 6 a.m. to 8 p.m. from October to April and to 9 p.m. from May to September.",
+    "src": "drpawalk"
+   }
+  },
+  {
+   "slug": "bronx-whitestone-bridge",
+   "name": "Bronx–Whitestone Bridge",
+   "main": "NY-000000005521229",
+   "over": "the East River",
+   "aka": [
+    "Whitestone Bridge"
+   ],
+   "opened": {
+    "when": "1939-04-29",
+    "src": "whitestone"
+   }
+  },
+  {
+   "slug": "san-diego-coronado-bridge",
+   "name": "San Diego–Coronado Bridge",
+   "main": "CA-57 0857",
+   "over": "San Diego Bay",
+   "aka": [
+    "Coronado Bridge"
+   ],
+   "opened": {
+    "when": "1969-08-03",
+    "src": "coronado"
+   },
+   "begun": "1967-02",
+   "length": {
+    "ft": 11194,
+    "note": "approaches included",
+    "src": "coronado"
+   }
+  },
+  {
+   "slug": "hood-canal-bridge",
+   "name": "Hood Canal Bridge",
+   "main": "WA-0016525A0000000",
+   "over": "Hood Canal",
+   "also": [
+    "WA-0011964A0000000"
+   ],
+   "length": {
+    "ft": 7869,
+    "src": "hood"
+   },
+   "facts": [
+    [
+     "It is the longest floating bridge built in salt water.",
+     "hood"
+    ]
+   ],
+   "nospan": true,
+   "design": "Floating",
+   "say": {
+    "title": "Hood Canal Bridge: 1.5 Miles Long, Floating, Rated Poor",
+    "headline": "The Hood Canal Bridge is 1.5 miles long, the longest floating bridge on salt water."
+   }
+  },
+  {
+   "slug": "san-mateo-hayward-bridge",
+   "name": "San Mateo–Hayward Bridge",
+   "main": "CA-35 0054",
+   "over": "San Francisco Bay",
+   "aka": [
+    "San Mateo Bridge"
+   ],
+   "length": {
+    "mi": 7.0,
+    "src": "sanmateo",
+    "note": "1.9 miles of high steel spans and 5.1 miles of low trestle"
+   },
+   "under": {
+    "ft": 135,
+    "src": "sanmateo"
+   },
+   "opened": {
+    "when": "1967-10",
+    "src": "sanmateo"
+   }
+  },
+  {
+   "slug": "arthur-ravenel-jr-bridge",
+   "name": "Arthur Ravenel Jr. Bridge",
+   "main": "SC-000000000009824",
+   "over": "the Cooper River at Charleston",
+   "aka": [
+    "Cooper River Bridge",
+    "Ravenel Bridge"
+   ],
+   "length": {
+    "mi": 2.5,
+    "src": "ravenel",
+    "note": "from end to end"
+   },
+   "tower": {
+    "ft": 575,
+    "src": "ravenel"
+   },
+   "opened": {
+    "when": "2005-07-16",
+    "src": "hdr"
+   },
+   "span": {
+    "ft": 1546,
+    "src": "hdr"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. Wonders' Way, a path for walkers with a lane for bikes, runs from one end to the other.",
+    "src": "ravenel"
+   },
+   "facts": [
+    [
+     "It was the longest cable-stayed bridge in North America when it opened.",
+     "hdr"
+    ]
+   ]
+  },
+  {
+   "slug": "astoria-megler-bridge",
+   "name": "Astoria–Megler Bridge",
+   "main": "OR-07949B009 00028",
+   "over": "the mouth of the Columbia River",
+   "facts": [
+    [
+     "Oregon's transportation department calls it the longest continuous truss bridge in North America.",
+     "odot"
+    ]
+   ],
+   "adt": {
+    "n": 9117,
+    "year": 2022,
+    "src": "nbi"
+   }
+  },
+  {
+   "slug": "delaware-memorial-bridge",
+   "name": "Delaware Memorial Bridge",
+   "main": "DE-1737A056",
+   "over": "the Delaware River",
+   "length": {
+    "ft": 10800,
+    "src": "delaware"
+   },
+   "tower": {
+    "ft": 440,
+    "src": "delaware"
+   },
+   "opened": {
+    "when": "1951-08-16",
+    "src": "delaware"
+   },
+   "facts": [
+    [
+     "The twin beside it opened in 1968.",
+     "delaware"
+    ]
+   ],
+   "nonav": true
+  },
+  {
+   "slug": "commodore-barry-bridge",
+   "name": "Commodore Barry Bridge",
+   "main": "NJ-4500001",
+   "over": "the Delaware River",
+   "opened": {
+    "when": "1974-02-01",
+    "src": "drpacb"
+   },
+   "begun": "1969-04-14",
+   "length": {
+    "ft": 13912,
+    "note": "from abutment to abutment",
+    "src": "drpacb"
+   },
+   "adt": {
+    "n": 41000,
+    "year": 2024,
+    "src": "drpacb",
+    "total": "15.1 million in 2024"
+   },
+   "foot": {
+    "yes": false,
+    "text": "No. It has lanes for vehicles only.",
+    "src": "drpacb"
+   },
+   "facts": [
+    [
+     "A 220-million-dollar rehabilitation is under way until early 2028.",
+     "drpacb"
+    ]
+   ]
+  },
+  {
+   "slug": "throgs-neck-bridge",
+   "name": "Throgs Neck Bridge",
+   "main": "NY-000000005521269",
+   "over": "the East River",
+   "opened": {
+    "when": "1961",
+    "src": "throgs"
+   }
+  },
+  {
+   "slug": "goethals-bridge",
+   "name": "Goethals Bridge",
+   "main": "NY-000000005523052",
+   "over": "the Arthur Kill",
+   "length": {
+    "ft": 7300,
+    "src": "goethals",
+    "note": "with its approaches, each bridge a little more than that"
+   },
+   "under": {
+    "ft": 138.5,
+    "src": "goethals"
+   },
+   "opened": {
+    "when": "2017-06-10",
+    "src": "goethals"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. The westbound bridge has a 10-foot path for walkers and cyclists.",
+    "src": "goethals"
+   },
+   "facts": [
+    [
+     "The westbound bridge followed on May 20, 2018. They replaced a bridge of 1928.",
+     "goethals"
+    ]
+   ]
+  },
+  {
+   "slug": "bridge-of-the-gods",
+   "name": "Bridge of the Gods",
+   "main": "OR-02592 283 00039",
+   "over": "the Columbia River at Cascade Locks",
+   "length": {
+    "ft": 1858,
+    "src": "gods"
+   },
+   "opened": {
+    "when": "1926",
+    "src": "gods"
+   }
+  },
+  {
+   "slug": "dumbarton-bridge",
+   "name": "Dumbarton Bridge",
+   "main": "CA-35 0038",
+   "over": "the south end of San Francisco Bay",
+   "length": {
+    "mi": 1.6,
+    "src": "dumbarton",
+    "note": "in total"
+   },
+   "under": {
+    "ft": 85,
+    "src": "dumbarton"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. A path for walkers and cyclists runs beside the road.",
+    "src": "dumbarton"
+   }
+  },
+  {
+   "slug": "st-johns-bridge",
+   "name": "St. Johns Bridge",
+   "main": "OR-06497 123 00091",
+   "over": "the Willamette River in Portland",
+   "opened": {
+    "when": "1931-06-13",
+    "src": "stjohns"
+   },
+   "span": {
+    "ft": 1207,
+    "src": "stjohns"
+   },
+   "facts": [
+    [
+     "Its engineer, David Steinman, designed some 400 bridges and said he loved this one best.",
+     "stjohns"
+    ]
+   ]
+  },
+  {
+   "slug": "walt-whitman-bridge",
+   "name": "Walt Whitman Bridge",
+   "main": "NJ-4500003",
+   "over": "the Delaware River",
+   "opened": {
+    "when": "1957-05-16",
+    "src": "drpaww"
+   },
+   "begun": "1953-08",
+   "length": {
+    "ft": 11981,
+    "note": "from abutment to abutment",
+    "src": "drpaww"
+   },
+   "adt": {
+    "n": 107000,
+    "year": 2024,
+    "src": "drpaww",
+    "total": "39.3 million in 2024"
+   },
+   "foot": {
+    "yes": false,
+    "text": "No. It has lanes for vehicles only.",
+    "src": "drpaww"
+   }
+  },
+  {
+   "slug": "edmund-pettus-bridge",
+   "name": "Edmund Pettus Bridge",
+   "main": "AL-002273",
+   "over": "the Alabama River at Selma",
+   "facts": [
+    [
+     "On March 7, 1965, Bloody Sunday, law enforcement officers attacked voting rights marchers here.",
+     "pettus"
+    ],
+    [
+     "Two weeks later 3,200 marchers crossed it on their way to Montgomery. The Voting Rights Act became law that summer.",
+     "pettus"
+    ]
+   ]
+  },
+  {
+   "slug": "sagamore-bridge",
+   "name": "Sagamore Bridge",
+   "main": "MA-CEPNEDMA2510002",
+   "over": "the Cape Cod Canal",
+   "opened": {
+    "when": "1935-06-22",
+    "src": "capecod"
+   },
+   "span": {
+    "ft": 616,
+    "src": "capecod"
+   },
+   "under": {
+    "ft": 135,
+    "src": "capecod"
+   },
+   "facts": [
+    [
+     "The Bourne and the Sagamore were built side by side in time and dedicated on the same day. The state now plans to replace both.",
+     "capecodnew"
+    ]
+   ]
+  },
+  {
+   "slug": "bourne-bridge",
+   "name": "Bourne Bridge",
+   "main": "MA-CEPNEDMA2510001",
+   "over": "the Cape Cod Canal",
+   "item": "Q4950219",
+   "opened": {
+    "when": "1935-06-22",
+    "src": "capecod"
+   },
+   "span": {
+    "ft": 616,
+    "src": "capecod"
+   },
+   "under": {
+    "ft": 135,
+    "src": "capecod"
+   },
+   "facts": [
+    [
+     "The Bourne and the Sagamore were built side by side in time and dedicated on the same day. The state now plans to replace both.",
+     "capecodnew"
+    ]
+   ]
+  },
+  {
+   "slug": "vincent-thomas-bridge",
+   "name": "Vincent Thomas Bridge",
+   "main": "CA-53 1471",
+   "over": "Los Angeles Harbor",
+   "now": {
+    "q": "Is the Vincent Thomas Bridge open?",
+    "text": "No. It has been closed to all traffic since November 7, 2026 while Caltrans replaces the deck, and is expected to reopen on March 1, 2028.",
+    "src": "vtb",
+    "lead": "Closed to all traffic since November 7, 2026.",
+    "rest": "Caltrans is replacing the deck and expects to reopen the bridge on March 1, 2028."
+   },
+   "noadt": true,
+   "say": {
+    "title": "Vincent Thomas Bridge: Closed Until March 2028, 1.1 Miles Long",
+    "headline": "The Vincent Thomas Bridge is closed until March 2028. It is 1.1 miles long.",
+    "description": "The Vincent Thomas Bridge has been closed since November 7, 2026 for a new deck and is due to reopen on March 1, 2028. Length, span, age and last inspection."
+   }
+  },
+  {
+   "slug": "richmond-san-rafael-bridge",
+   "name": "Richmond–San Rafael Bridge",
+   "main": "CA-28 0100",
+   "over": "San Francisco Bay",
+   "length": {
+    "mi": 5.5,
+    "src": "richmond",
+    "note": "with its approaches"
+   },
+   "tower": {
+    "ft": 325,
+    "src": "richmond"
+   },
+   "under": {
+    "ft": 185,
+    "src": "richmond"
+   },
+   "opened": {
+    "when": "1956-09",
+    "src": "richmond"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. A path for walkers and cyclists is part of the San Francisco Bay Trail.",
+    "src": "richmond"
+   }
+  },
+  {
+   "slug": "deception-pass-bridge",
+   "name": "Deception Pass Bridge",
+   "main": "WA-0001929A0000000",
+   "over": "Deception Pass, Puget Sound",
+   "length": {
+    "ft": 1487,
+    "src": "deception",
+    "note": "two bridges with Pass Island between them"
+   },
+   "opened": {
+    "when": "1935-07-31",
+    "src": "deception"
+   },
+   "also": [
+    "WA-0001929B0000000"
+   ],
+   "whole": "sum"
+  },
+  {
+   "slug": "foresthill-bridge",
+   "name": "Foresthill Bridge",
+   "main": "CA-19C0060",
+   "over": "the North Fork of the American River",
+   "aka": [
+    "Auburn–Foresthill Bridge"
+   ],
+   "deck": {
+    "ft": 730,
+    "src": "foresthill",
+    "above": "the river"
+   }
+  },
+  {
+   "slug": "bayonne-bridge",
+   "name": "Bayonne Bridge",
+   "main": "NY-000000005523040",
+   "over": "the Kill Van Kull",
+   "length": {
+    "ft": 7160,
+    "src": "bayonne",
+    "note": "with its viaducts"
+   },
+   "under": {
+    "ft": 215,
+    "src": "bayonne"
+   },
+   "span": {
+    "ft": 1675,
+    "src": "bayonne"
+   },
+   "opened": {
+    "when": "1931-11-15",
+    "src": "bayonne"
+   },
+   "facts": [
+    [
+     "The top of its arch is 325 feet above the water.",
+     "bayonne"
+    ]
+   ]
+  },
+  {
+   "slug": "pennybacker-bridge",
+   "name": "Pennybacker Bridge",
+   "main": "TX-142270011313093",
+   "over": "Lake Austin",
+   "aka": [
+    "360 Bridge"
+   ]
+  },
+  {
+   "slug": "atchafalaya-basin-bridge",
+   "name": "Atchafalaya Basin Bridge",
+   "main": "LA-612404500700651",
+   "over": "the Atchafalaya Basin"
+  },
+  {
+   "slug": "manchac-swamp-bridge",
+   "name": "Manchac Swamp Bridge",
+   "main": "LA-624804520100002",
+   "over": "the Manchac Swamp"
+  },
+  {
+   "slug": "dames-point-bridge",
+   "name": "Dames Point Bridge",
+   "main": "FL-720518",
+   "over": "the St. Johns River at Jacksonville",
+   "aka": [
+    "Napoleon Bonaparte Broward Bridge"
+   ]
+  },
+  {
+   "slug": "eads-bridge",
+   "name": "Eads Bridge",
+   "main": "MO-12992",
+   "over": "the Mississippi River at St. Louis",
+   "opened": {
+    "when": "1874-07-04",
+    "src": "eads"
+   },
+   "nospan": true,
+   "facts": [
+    [
+     "It took seven years and 7 million dollars to build.",
+     "eadsbridge"
+    ]
+   ]
+  },
+  {
+   "slug": "pulaski-skyway",
+   "name": "Pulaski Skyway",
+   "main": "NJ-0901150",
+   "over": "the Passaic and Hackensack rivers"
+  },
+  {
+   "slug": "fremont-bridge",
+   "name": "Fremont Bridge",
+   "main": "OR-02529 061 00332",
+   "over": "the Willamette River in Portland"
+  },
+  {
+   "slug": "fred-hartman-bridge",
+   "name": "Fred Hartman Bridge",
+   "main": "TX-121020038912090",
+   "over": "the Houston Ship Channel",
+   "design": "Cable-Stayed"
+  },
+  {
+   "slug": "talmadge-memorial-bridge",
+   "name": "Talmadge Memorial Bridge",
+   "main": "GA-000000005101690",
+   "over": "the Savannah River",
+   "aka": [
+    "Savannah Bridge"
+   ]
+  },
+  {
+   "slug": "brent-spence-bridge",
+   "name": "Brent Spence Bridge",
+   "main": "OH-3107787",
+   "over": "the Ohio River at Cincinnati"
+  },
+  {
+   "slug": "hoover-dam-bridge",
+   "name": "Mike O'Callaghan–Pat Tillman Memorial Bridge",
+   "main": "NV-B2704",
+   "over": "the Colorado River below Hoover Dam",
+   "aka": [
+    "Hoover Dam Bridge",
+    "Hoover Dam Bypass Bridge"
+   ],
+   "call": "Hoover Dam (O'Callaghan–Tillman) Bridge",
+   "length": {
+    "ft": 1900,
+    "src": "hoover"
+   },
+   "deck": {
+    "ft": 890,
+    "src": "hoover",
+    "above": "the Colorado River"
+   },
+   "opened": {
+    "when": "2010-10",
+    "src": "hoover"
+   }
+  },
+  {
+   "slug": "zakim-bridge",
+   "name": "Leonard P. Zakim Bunker Hill Memorial Bridge",
+   "main": "MA-B166009PMDOTNBI",
+   "over": "the Charles River in Boston",
+   "aka": [
+    "Zakim Bridge"
+   ],
+   "call": "Zakim Bunker Hill Bridge"
+  },
+  {
+   "slug": "penobscot-narrows-bridge",
+   "name": "Penobscot Narrows Bridge",
+   "main": "ME-6421",
+   "over": "the Penobscot River",
+   "length": {
+    "ft": 2120,
+    "src": "penobscot",
+    "note": "from shore to shore"
+   },
+   "under": {
+    "ft": 135,
+    "src": "penobscot"
+   }
+  },
+  {
+   "slug": "newport-bridge",
+   "name": "Claiborne Pell Newport Bridge",
+   "main": "RI-000000000009000",
+   "over": "Narragansett Bay",
+   "aka": [
+    "Newport Bridge",
+    "Pell Bridge"
+   ],
+   "opened": {
+    "when": "1969-06-28",
+    "src": "pell"
+   },
+   "nonav": true
+  },
+  {
+   "slug": "perrine-bridge",
+   "name": "Perrine Bridge",
+   "main": "ID-000000000017580",
+   "over": "the Snake River at Twin Falls",
+   "length": {
+    "ft": 1500,
+    "src": "perrine"
+   },
+   "deck": {
+    "ft": 486,
+    "src": "perrine",
+    "above": "the Snake River"
+   },
+   "opened": {
+    "when": "1976-07-31",
+    "src": "perrine"
+   },
+   "facts": [
+    [
+     "The bridge it replaced opened in 1927, 476 feet above the river, and was then called the highest in the world.",
+     "perrine"
+    ]
+   ]
+  },
+  {
+   "slug": "navajo-bridge",
+   "name": "Navajo Bridge",
+   "main": "AZ-02340",
+   "over": "the Colorado River in Marble Canyon",
+   "length": {
+    "ft": 909,
+    "src": "navajo"
+   },
+   "deck": {
+    "ft": 470,
+    "src": "navajo",
+    "above": "the Colorado River"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes, on the old bridge beside it, which has been for walkers only since the new one opened.",
+    "src": "navajo"
+   },
+   "facts": [
+    [
+     "The first bridge opened on January 12, 1929. It is 834 feet long and stands 467 feet above the river.",
+     "navajo"
+    ]
+   ],
+   "item": "Q94608609",
+   "langs": 7,
+   "wiki": "Navajo_Bridge"
+  },
+  {
+   "slug": "roebling-suspension-bridge",
+   "name": "John A. Roebling Suspension Bridge",
+   "main": "KY-059B00048N",
+   "over": "the Ohio River at Cincinnati",
+   "aka": [
+    "Roebling Bridge"
+   ],
+   "opened": {
+    "when": "1867-01-01",
+    "src": "kyhist"
+   },
+   "facts": [
+    [
+     "John A. Roebling designed it before the Brooklyn Bridge, and it served as the model.",
+     "kyhist"
+    ]
+   ]
+  },
+  {
+   "slug": "wheeling-suspension-bridge",
+   "name": "Wheeling Suspension Bridge",
+   "main": "WV-00000000035A090",
+   "over": "the Ohio River at Wheeling",
+   "opened": {
+    "when": "1849-11",
+    "src": "wheeling"
+   },
+   "begun": "1847",
+   "noadt": true,
+   "now": {
+    "q": "Is the Wheeling Suspension Bridge open?",
+    "text": "Not to vehicles. It was closed to them for good in 2019, after a tour bus over the weight limit damaged it. The state is preserving it for people on foot.",
+    "src": "wheeling",
+    "lead": "Closed to vehicles for good.",
+    "rest": "A tour bus over the weight limit damaged it in 2019. The state is preserving it for people on foot."
+   },
+   "say": {
+    "title": "Wheeling Suspension Bridge: Closed to Cars, Opened 1849",
+    "description": "The Wheeling Suspension Bridge of 1849 has been closed to vehicles since 2019 and will be kept for people on foot. Length, span, age and last inspection.",
+    "headline": "The Wheeling Suspension Bridge of 1849 is closed to cars for good. It is 1,307 feet long."
+   },
+   "facts": [
+    [
+     "It is the oldest major long-span suspension bridge in the world and has been a National Historic Landmark since 1975.",
+     "wheeling"
+    ]
+   ]
+  },
+  {
+   "slug": "cold-spring-canyon-arch-bridge",
+   "name": "Cold Spring Canyon Arch Bridge",
+   "main": "CA-51 0037",
+   "over": "Cold Spring Canyon",
+   "aka": [
+    "Cold Spring Bridge"
+   ],
+   "deck": {
+    "ft": 400,
+    "src": "coldspring",
+    "note": "more than",
+    "above": "the canyon floor"
+   },
+   "span": {
+    "ft": 700,
+    "src": "coldspring"
+   },
+   "opened": {
+    "when": "1964",
+    "src": "coldspring",
+    "note": "built from 1962"
+   },
+   "facts": [
+    [
+     "It is the largest steel arch bridge in California.",
+     "coldspring"
+    ]
+   ]
+  },
+  {
+   "slug": "glen-canyon-dam-bridge",
+   "name": "Glen Canyon Dam Bridge",
+   "main": "AZ-00537",
+   "over": "the Colorado River at Page",
+   "deck": {
+    "ft": 700,
+    "src": "glencanyon",
+    "above": "the Colorado River"
+   },
+   "span": {
+    "ft": 1028,
+    "src": "glencanyon"
+   }
+  },
+  {
+   "slug": "queen-isabella-causeway",
+   "name": "Queen Isabella Causeway",
+   "main": "TX-210310033104005",
+   "over": "Laguna Madre",
+   "aka": [
+    "South Padre Island bridge"
+   ],
+   "length": {
+    "ft": 12510,
+    "src": "isabella"
+   }
+  },
+  {
+   "slug": "hernando-de-soto-bridge",
+   "name": "Hernando de Soto Bridge",
+   "main": "TN-79I00400001",
+   "over": "the Mississippi River at Memphis",
+   "aka": [
+    "New Bridge",
+    "M Bridge"
+   ]
+  },
+  {
+   "slug": "evergreen-point-floating-bridge",
+   "name": "Evergreen Point Floating Bridge",
+   "main": "WA-0018066A0000000",
+   "over": "Lake Washington",
+   "aka": [
+    "SR 520 Bridge",
+    "520 Bridge"
+   ],
+   "opened": {
+    "when": "2016-04",
+    "src": "sr520"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. A 14-foot trail for walkers and cyclists runs along it.",
+    "src": "sr520trail"
+   },
+   "nospan": true,
+   "design": "Floating"
+  },
+  {
+   "slug": "mid-bay-bridge",
+   "name": "Mid-Bay Bridge",
+   "main": "FL-570091",
+   "over": "Choctawhatchee Bay"
+  },
+  {
+   "slug": "robert-f-kennedy-bridge",
+   "name": "Robert F. Kennedy (Triborough) Bridge",
+   "main": "NY-000000005521889",
+   "over": "the East River, the Harlem River and Bronx Kill",
+   "aka": [
+    "Triborough Bridge",
+    "RFK Bridge"
+   ],
+   "opened": {
+    "when": "1936-07-11",
+    "src": "rfk"
+   },
+   "begun": "1929-10-25",
+   "adt": {
+    "n": 191000,
+    "year": 2025,
+    "src": "rfk",
+    "total": "69.7 million in 2025"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. The MTA opened paths for walkers and cyclists on it in 2025.",
+    "src": "rfk"
+   },
+   "facts": [
+    [
+     "A suspension span, a truss span and a lift span meet on Randalls Island. With the viaduct, ramps and approaches they add up to 14 miles.",
+     "rfk"
+    ]
+   ]
+  },
+  {
+   "slug": "long-beach-international-gateway",
+   "name": "Long Beach International Gateway",
+   "main": "CA-53 3000",
+   "over": "the Back Channel of the Port of Long Beach",
+   "aka": [
+    "New Gerald Desmond Bridge"
+   ],
+   "tower": {
+    "ft": 515,
+    "src": "longbeach"
+   },
+   "under": {
+    "ft": 205,
+    "src": "longbeach"
+   },
+   "opened": {
+    "when": "2020-10-05",
+    "src": "longbeach"
+   },
+   "facts": [
+    [
+     "It has the highest deck of any cable-stayed bridge in the United States.",
+     "longbeach"
+    ]
+   ]
+  },
+  {
+   "slug": "buckman-bridge",
+   "name": "Buckman Bridge",
+   "main": "FL-720249",
+   "over": "the St. Johns River at Jacksonville"
+  },
+  {
+   "slug": "gordie-howe-international-bridge",
+   "name": "Gordie Howe International Bridge",
+   "call": "Gordie Howe Bridge",
+   "main": null,
+   "out": {
+    "state": "MI",
+    "county": "163",
+    "city": "22000",
+    "lat": 42.2875,
+    "lon": -83.09778,
+    "design": "Cable-Stayed",
+    "material": "Steel",
+    "why": "It opened after the 2025 inventory was filed"
+   },
+   "item": "Q5266001",
+   "over": "the Detroit River between Detroit and Windsor, Ontario",
+   "length": {
+    "mi": 1.5,
+    "src": "howefacts"
+   },
+   "span": {
+    "ft": 2798,
+    "src": "howemlive"
+   },
+   "tower": {
+    "ft": 722,
+    "src": "howe"
+   },
+   "under": {
+    "ft": 150,
+    "src": "howefreep"
+   },
+   "opened": {
+    "when": "2026-07-27",
+    "src": "howemlive"
+   },
+   "begun": "2018",
+   "toll": {
+    "text": "$5.75 for a car each way, as of July 2026",
+    "src": "howemlive"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. A path for walkers and cyclists opened on August 5, 2026.",
+    "src": "howemlive"
+   },
+   "facts": [
+    [
+     "Its main span is the longest of any cable-stayed bridge in North America.",
+     "howemlive"
+    ],
+    [
+     "It cost 4.7 billion US dollars.",
+     "howefreep"
+    ]
+   ]
+  },
+  {
+   "slug": "ambassador-bridge",
+   "name": "Ambassador Bridge",
+   "main": null,
+   "out": {
+    "state": "MI",
+    "county": "163",
+    "city": "22000",
+    "lat": 42.31195,
+    "lon": -83.07412,
+    "design": "Suspension",
+    "material": "Steel",
+    "why": "It is privately owned and not in the federal inventory"
+   },
+   "item": "Q12575",
+   "over": "the Detroit River between Detroit and Windsor, Ontario",
+   "length": {
+    "ft": 7490,
+    "src": "ambassador"
+   },
+   "span": {
+    "ft": 1850,
+    "src": "ambassador"
+   },
+   "tower": {
+    "ft": 386,
+    "note": "above the ground",
+    "src": "ambassador"
+   },
+   "under": {
+    "ft": 152,
+    "src": "ambassador"
+   },
+   "opened": {
+    "when": "1929-11-15",
+    "src": "ambassador"
+   },
+   "begun": "1927-05",
+   "facts": [
+    [
+     "It had the longest span in the world when it opened.",
+     "ambassador"
+    ],
+    [
+     "It was built with private money and has been a private business since.",
+     "ambassador"
+    ]
+   ]
+  },
+  {
+   "slug": "royal-gorge-bridge",
+   "name": "Royal Gorge Bridge",
+   "main": null,
+   "out": {
+    "state": "CO",
+    "county": "043",
+    "city": "11810",
+    "lat": 38.46167,
+    "lon": -105.325,
+    "design": "Suspension",
+    "material": "Steel",
+    "why": "It stands in a private park, so it is not in the federal inventory"
+   },
+   "item": "Q1846516",
+   "over": "the Arkansas River near Cañon City, Colorado",
+   "length": {
+    "ft": 1260,
+    "src": "royalgorge"
+   },
+   "deck": {
+    "ft": 956,
+    "above": "the Arkansas River",
+    "src": "royalgorge"
+   },
+   "opened": {
+    "when": "1929",
+    "src": "royalgorge"
+   },
+   "facts": [
+    [
+     "It was the highest bridge in the world until 2001.",
+     "royalgorge"
+    ],
+    [
+     "It stands in Royal Gorge Bridge and Park, which charges admission.",
+     "royalgorge"
+    ]
+   ]
+  },
+  {
+   "slug": "francis-scott-key-bridge",
+   "name": "Francis Scott Key Bridge",
+   "main": "MD-300000BCZ472010",
+   "aka": [
+    "Key Bridge"
+   ],
+   "item": "Q5482413",
+   "over": "the Patapsco River in Baltimore",
+   "gone": true,
+   "noadt": true,
+   "now": {
+    "q": "What happened to the Francis Scott Key Bridge?",
+    "text": "It collapsed on March 26, 2024, when the container ship Dali lost power and hit a pier of the main span. Six road workers died. Maryland is building a new bridge in its place.",
+    "src": "ntsb",
+    "lead": "Collapsed on March 26, 2024.",
+    "rest": "The container ship Dali lost power and hit a pier of the main span. Six road workers died. Maryland is building a new bridge in its place."
+   },
+   "say": {
+    "title": "Francis Scott Key Bridge: Length, Collapse and the New Bridge",
+    "headline": "The Francis Scott Key Bridge was 1.7 miles long. A ship brought it down on March 26, 2024.",
+    "description": "Baltimore's Key Bridge was 9,091 feet long and collapsed on March 26, 2024. The state aims to open its replacement by 2030. Length, span and last inspection.",
+    "lede": "It was a truss bridge over the Patapsco River in Baltimore, built in 1976. Its last inspection on file, in May 2023, rated it fair: the lowest part scored 6 of 9."
+   },
+   "ask": [
+    [
+     "When will the new Key Bridge open?",
+     "The Maryland Transportation Authority aims to open it by 2030.",
+     "keyrebuild"
+    ],
+    [
+     "What will the new Key Bridge look like?",
+     "It will be a cable-stayed bridge, the first on a Maryland highway, with two lanes in each direction and at least 230 feet of room for ships.",
+     "keyrebuild"
+    ],
+    [
+     "How long was the Francis Scott Key Bridge?",
+     "9,091 feet, or 1.7 miles, as filed in the federal inventory. Its main span was 1,200 feet.",
+     ""
+    ],
+    [
+     "How much room did ships have under the Key Bridge?",
+     "185 feet, as filed in the federal inventory. The new bridge will leave at least 230 feet.",
+     ""
+    ],
+    [
+     "When was the Francis Scott Key Bridge built?",
+     "The federal inventory files it as built in 1976, which made it 48 years old when it fell.",
+     ""
+    ]
+   ],
+   "facts": [
+    [
+     "The new bridge will be cable-stayed, with two lanes in each direction and at least 230 feet of room for ships.",
+     "keyrebuild"
+    ],
+    [
+     "Maryland aims to open it by 2030.",
+     "keyrebuild"
+    ]
+   ]
+  }
+ ],
+ "tall": [
+  {
+   "name": "Golden Gate Bridge",
+   "slug": "golden-gate-bridge"
+  },
+  {
+   "name": "Gordie Howe International Bridge",
+   "slug": "gordie-howe-international-bridge"
+  },
+  {
+   "name": "Verrazzano-Narrows Bridge",
+   "slug": "verrazzano-narrows-bridge"
+  },
+  {
+   "name": "George Washington Bridge",
+   "slug": "george-washington-bridge"
+  },
+  {
+   "name": "Arthur Ravenel Jr. Bridge",
+   "slug": "arthur-ravenel-jr-bridge"
+  },
+  {
+   "name": "Mackinac Bridge",
+   "slug": "mackinac-bridge"
+  },
+  {
+   "name": "Harbor Bridge",
+   "ft": 538,
+   "src": "harbor",
+   "where": "Corpus Christi, TX",
+   "year": 2025,
+   "design": "Cable-stayed",
+   "span": 1661
+  },
+  {
+   "name": "San Francisco–Oakland Bay Bridge",
+   "slug": "san-francisco-oakland-bay-bridge",
+   "year": 2013,
+   "span": null
+  },
+  {
+   "name": "Long Beach International Gateway",
+   "slug": "long-beach-international-gateway"
+  },
+  {
+   "name": "Tacoma Narrows Bridge",
+   "slug": "tacoma-narrows-bridge"
+  }
+ ],
+ "high": [
+  {
+   "name": "Royal Gorge Bridge",
+   "slug": "royal-gorge-bridge"
+  },
+  {
+   "name": "Glade Creek (Phil G. McDonald) Bridge",
+   "ft": 700,
+   "src": "gladecreek",
+   "above": "Glade Creek",
+   "where": "Beckley, WV",
+   "year": 1988,
+   "about": true,
+   "length": 2179
+  }
+ ]
+}

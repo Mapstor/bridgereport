@@ -161,3 +161,65 @@
 /* rivers on the national map */
 .riverPick { cursor: pointer; }
 .riverPick:hover .riverLine, .riverPick:focus-visible .riverLine { stroke: #c62828; stroke-width: 4.5; }
+
+/* a great bridge going up (GreatBridge.tsx) */
+.gbTower { transform-box: fill-box; transform-origin: bottom; animation: rise 1.5s cubic-bezier(.2, .7, .2, 1) 0.2s both; }
+.gbCable { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.9s ease-in-out 1.5s forwards; }
+.gbDeck { transform-box: fill-box; transform-origin: center; animation: grow 1.5s ease-out 2.2s both; }
+.gbHang { animation: show 1s ease-out 3.2s both; opacity: 0; }
+.gbDim { animation: show 0.7s ease-out 3.6s both; opacity: 0; }
+.ship { animation: lane 48s linear 2s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gbTower, .gbDeck { animation: none; }
+  .gbCable { animation: none; stroke-dashoffset: 0; }
+  .gbHang, .gbDim { animation: none; opacity: 1; }
+  .ship { display: none; }
+}
+
+/* type pages: the load on its way to the ground, a span that turns, a ship that passes */
+.flow { stroke-dasharray: 9 13; animation: flow 1.5s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.turn { animation: turn 16s ease-in-out infinite; }
+@keyframes turn { 0%, 12% { transform: rotate(0deg); } 28%, 72% { transform: rotate(90deg); } 88%, 100% { transform: rotate(0deg); } }
+.sail { animation: sail 16s linear infinite; }
+@keyframes sail { 0%, 26% { transform: translateY(0); } 74%, 100% { transform: translateY(var(--sail)); } }
+@media (prefers-reduced-motion: reduce) {
+  .flow, .sail { animation: none; }
+  .turn { animation: none; transform: rotate(90deg); }
+}
+.pass { animation: pass 11s linear infinite; }
+@keyframes pass { 0%, 24% { transform: translateX(-20px); opacity: 0; } 30% { transform: translateX(40px); opacity: 1; } 66% { transform: translateX(330px); opacity: 1; } 72%, 100% { transform: translateX(390px); opacity: 0; } }
+.leafL, .leafR, .hoist, .weigh, .spin { animation: 11s ease-in-out infinite; }
+.leafL { animation-name: leafL; }
+.leafR { animation-name: leafR; }
+@keyframes leafL { 0%, 12% { transform: rotate(0deg); } 27%, 73% { transform: rotate(-68deg); } 90%, 100% { transform: rotate(0deg); } }
+@keyframes leafR { 0%, 12% { transform: rotate(0deg); } 27%, 73% { transform: rotate(68deg); } 90%, 100% { transform: rotate(0deg); } }
+.hoist { animation-name: hoist; }
+@keyframes hoist { 0%, 12% { transform: translateY(0); } 27%, 73% { transform: translateY(-54px); } 90%, 100% { transform: translateY(0); } }
+.weigh { animation-name: weigh; }
+@keyframes weigh { 0%, 12% { transform: translateY(0); } 27%, 73% { transform: translateY(54px); } 90%, 100% { transform: translateY(0); } }
+/* a swing span seen from the bank gets shorter as it turns away */
+.spin { animation-name: spin; }
+@keyframes spin { 0%, 12% { transform: scaleX(1); } 27%, 73% { transform: scaleX(0.1); } 90%, 100% { transform: scaleX(1); } }
+.growUp { display: block; margin: 2px auto 0; width: 62%; transform-origin: bottom; }
+@supports (animation-timeline: view()) { .growUp { animation: growUp linear both; animation-timeline: view(); animation-range: entry 10% entry 90%; } }
+@keyframes growUp { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .pass, .leafL, .leafR, .hoist, .weigh, .spin, .growUp { animation: none; }
+  .leafL { transform: rotate(-68deg); }
+  .leafR { transform: rotate(68deg); }
+  .hoist { transform: translateY(-54px); }
+  .weigh { transform: translateY(54px); }
+}
+
+/* a drive past the covered bridges of a county: the line runs, the stops appear as it reaches them */
+.route { stroke-dasharray: 1; stroke-dashoffset: 0; animation: route linear 0.5s both; }
+@keyframes route { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.stop { transform-box: fill-box; transform-origin: center; animation: pop 0.35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .route, .stop { animation: none; }
+}
+
+/* figures from the third column on */
+.tail3 th:nth-child(n + 3), .tail3 td:nth-child(n + 3) { text-align: right; }
+.tail3 td { font-variant-numeric: tabular-nums; }

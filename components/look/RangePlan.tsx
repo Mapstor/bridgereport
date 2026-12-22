@@ -1,3 +1,4 @@
+import { bridgePath } from "@/lib/urls";
 import s from "./look.module.css";
 
 export interface PlanBridge {
@@ -109,7 +110,7 @@ export default function RangePlan({
         ) : (
           <a
             key={b.id}
-            href={`/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`}
+            href={bridgePath(b.id)}
             aria-label={`${b.name}, ${b.distanceMiles.toFixed(1)} miles`}
           >
             {dot}

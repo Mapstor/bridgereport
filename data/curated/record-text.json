@@ -2,6 +2,9 @@
 "_about": "Road and crossing of prominent records whose filed text is cut down past what lib/nbi-names.ts can spell out. Each is a reading of the record's own text and position; the filed text stays on the bridge's page.",
 "records": {
 "AL-000001331700710": {"road": "Reservation Road (Wilson Dam)"},
+"CA-19C0060": {"road": "Auburn–Foresthill Road", "over": "North Fork American River"},
+"AR-000000000002899": {"road": "US 49", "over": "Mississippi River"},
+"MS-210004901433710": {"road": "US 49", "over": "Mississippi River"},
 "CO-GLNWD-DEVEREUX": {"road": "Devereux Road"},
 "PA-000000000046475": {"road": "Eighth Street (SR 1021)"},
 "WV-00000000019A059": {"road": "WV 9", "over": "Shenandoah River"},

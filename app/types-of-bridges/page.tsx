@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { formatNumber } from '@/lib/data';
+import { HUB_DIAGRAM } from '@/lib/diagrams';
 import { bridgeTypes, family, FAMILIES, type Family } from '@/lib/bridge-types';
 import { pageMeta } from '@/lib/page-meta';
 import { spanFacts, type Crossing } from '@/lib/state-lists';
+import { typeData, typeUrl, type TypeSlug } from '@/lib/type-data';
 import { SITE, bridgePath } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
 import { TypeDrawing, type Kind } from '@/components/look/BridgeElevation';
+import Diagrams from '@/components/look/Diagrams';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
@@ -54,16 +57,17 @@ const DESIGN: Record<string, string> = {
   'Cable-Stayed': 'Cable-stayed',
 };
 
-function Type({ id, kind, name, count, children }: { id: string; kind: Kind | 'cantilever' | 'frame'; name: string; count?: string; children: ReactNode }) {
+function Type({ id, kind, name, count, page, more, children }: { id: string; kind: Kind | 'cantilever' | 'frame'; name: string; count?: string; page?: TypeSlug; more?: string; children: ReactNode }) {
   return (
     <div id={id} className="grid scroll-mt-20 grid-cols-1 items-center gap-x-12 gap-y-3 border-t border-rule py-7 first:border-t-0 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <TypeDrawing kind={kind} label={`Side view of a ${name.toLowerCase()}`} />
       <div className="flex flex-col gap-2 text-lg leading-normal text-ink-2">
         <h3 className="m-0 flex flex-wrap items-baseline gap-x-4 font-cond text-[28px] font-bold leading-tight text-ink">
-          {name}
+          {page ? <TextLink href={typeUrl(page)}>{name}</TextLink> : name}
           {count && <span className="text-[24px] text-pencil">{count}</span>}
         </h3>
         {children}
+        {page && more && <p className="m-0"><TextLink href={typeUrl(page)}>{more}</TextLink></p>}
       </div>
     </div>
   );
@@ -101,7 +105,7 @@ export default function TypesOfBridgesPage() {
 
   return (
     <>
-      <PageJsonLd headline="Types of bridges, with drawings and counts" description="How each type of bridge works, drawn and counted across all US highway bridges." url={URL} crumbs={crumbs} faq={faq} />
+      <PageJsonLd headline="Types of bridges, with drawings and counts" description="How each type of bridge works, drawn and counted across all US highway bridges." url={URL} crumbs={crumbs} faq={faq} images={[HUB_DIAGRAM.src]} />
       <PageHead
         crumbs={crumbs}
         title={
@@ -156,7 +160,7 @@ export default function TypesOfBridgesPage() {
       </PageHead>
 
       <Band title="Each type, and how it carries its load">
-        <Type id="beam" kind="girder" name="Beam bridge" count={formatNumber(f.beam.n)}>
+        <Type id="beam" kind="girder" name="Beam bridge" count={formatNumber(f.beam.n)} page="beam" more="The 9 types of beam and girder bridges, cut through">
           <p className="m-0">
             A stiff deck resting on a support at each end. The load bends it: the top is squeezed, the bottom is stretched. A longer reach needs a deeper beam or another pier, so most stay short; the typical girder span is {girder.span} feet.
           </p>
@@ -164,7 +168,7 @@ export default function TypesOfBridgesPage() {
             The longest, <Bridge b={beam1} />, spans {ft(beam1)}.
           </p>
         </Type>
-        <Type id="truss" kind="trussThru" name="Truss bridge" count={formatNumber(f.truss.n)}>
+        <Type id="truss" kind="trussThru" name="Truss bridge" count={formatNumber(f.truss.n)} page="truss" more="12 types of truss, from Pratt to Warren, with their forces">
           <p className="m-0">
             Straight members joined in triangles. Each one is only pulled or pushed along its length, so a truss reaches far on little material. In a through truss you drive between the two sides; a deck truss runs under the road. A <TextLink href="/covered-bridges">covered bridge</TextLink> is a timber truss with a roof.
           </p>
@@ -172,20 +176,20 @@ export default function TypesOfBridgesPage() {
             {pct(thru.poor, thru.n)} of the through trusses are rated poor, more than of any other common type.
           </p>
         </Type>
-        <Type id="cantilever" kind="cantilever" name="Cantilever bridge">
+        <Type id="cantilever" kind="cantilever" name="Cantilever bridge" page="cantilever" more={`How a cantilever balances, and ${typeData('cantilever').m} of them in the US`}>
           <p className="m-0">
             Arms reach out from piers on both sides and hold the middle between them, so nothing has to stand in the channel while it is built. The inventory files them with the trusses.
           </p>
           <p className="m-0">
-            <Bridge b={truss1} /> ({ft(truss1)}) and <Bridge b={truss2} /> ({ft(truss2)}) have the longest truss spans in the country, and both are cantilevers.
+            The <Bridge b={truss1} /> ({ft(truss1)}) and the <Bridge b={truss2} /> ({ft(truss2)}) have the longest truss spans in the country, and both are cantilevers.
           </p>
         </Type>
-        <Type id="arch" kind="archDeck" name="Arch bridge" count={formatNumber(f.arch.n)}>
+        <Type id="arch" kind="archDeck" name="Arch bridge" count={formatNumber(f.arch.n)} page="arch" more="Parts of an arch bridge, and where they stand">
           <p className="m-0">
             A curve that turns the load into a push against the ground at each end. Stone, which cannot be stretched, works well in an arch, and the <TextLink href="/oldest-bridges">oldest bridges in the country</TextLink> are stone arches.
           </p>
           <p className="m-0">
-            The longest is <Bridge b={arch1} />, {ft(arch1)}.
+            The longest is the <Bridge b={arch1} />, {ft(arch1)}.
           </p>
         </Type>
         <Type id="tied-arch" kind="archThru" name="Tied-arch bridge">
@@ -193,25 +197,25 @@ export default function TypesOfBridgesPage() {
             An arch whose two feet are held together by a tie along the deck, like a bow by its string. It needs no rock to push against, so it suits soft river banks. The road hangs from the arch. The inventory counts it among the {formatNumber(design('Arch - Thru').n)} through arches.
           </p>
         </Type>
-        <Type id="suspension" kind="suspension" name="Suspension bridge" count={String(f.suspension.n)}>
+        <Type id="suspension" kind="suspension" name="Suspension bridge" count={String(f.suspension.n)} page="suspension" more={`Parts of a suspension bridge, and all ${typeData('suspension').m} on a map, twin spans counted once`}>
           <p className="m-0">
             Cables draped over two towers and anchored in the ground at both ends; the deck hangs from them. It reaches farther than any other type.
           </p>
           <p className="m-0">
-            The longest are <Bridge b={susp1} />, <Bridge b={susp2} /> and <Bridge b={susp3} />. See the <TextLink href="/longest-span-bridges">100 longest spans</TextLink>.
+            The longest are the <Bridge b={susp1} />, the <Bridge b={susp2} /> and the <Bridge b={susp3} />. See the <TextLink href="/longest-span-bridges">100 longest spans</TextLink>.
           </p>
         </Type>
-        <Type id="stayed" kind="stayed" name="Cable-stayed bridge" count={String(f.stayed.n)}>
+        <Type id="stayed" kind="stayed" name="Cable-stayed bridge" count={String(f.stayed.n)} page="cable-stayed" more={`Fan and harp cables, and all ${typeData('cable-stayed').m} on a map, twin spans counted once`}>
           <p className="m-0">
             Straight cables run from the towers to the deck. The pull on one side of a tower balances the other, so no anchorage is needed on shore. It is the youngest type here: the average one was built in {design('Cable-Stayed').year}, the average deck truss in {design('Truss - Deck').year}.
           </p>
           <p className="m-0">
-            The longest in the 2025 inventory is <Bridge b={stay1} />, {ft(stay1)}.{howe ? ` The ${howe.name} (${formatNumber(howe.ft)} feet) opened after it was filed.` : ''}
+            The longest in the 2025 inventory is the <Bridge b={stay1} />, {ft(stay1)}.{howe ? ` The ${howe.name} (${formatNumber(howe.ft)} feet) opened after it was filed.` : ''}
           </p>
         </Type>
-        <Type id="movable" kind="movable" name="Movable bridge" count={formatNumber(f.movable.n)}>
+        <Type id="movable" kind="movable" name="Movable bridge" count={formatNumber(f.movable.n)} page="drawbridge" more={`Drawbridges in motion, and all ${typeData('drawbridge').m} by state, twin spans counted once`}>
           <p className="m-0">
-            The span gets out of the way of ships. A bascule tips up ({bascule.n} in the inventory), a lift span rises between two towers ({lift.n}), and a swing span turns on a pier ({swing.n}).
+            The span gets out of the way of ships. A bascule tips up ({bascule.n} in the inventory), a lift span rises between two towers ({lift.n}), and a <TextLink href="/types-of-bridges/swing">swing bridge</TextLink> turns on a pier ({swing.n}).
           </p>
           <p className="m-0">
             {pct(f.movable.poor, f.movable.n)} of them are rated poor, three times the national share.
@@ -257,6 +261,10 @@ export default function TypesOfBridgesPage() {
         </div>
       </Band>
 
+      <Band title="Types of bridges on one chart">
+        <Diagrams items={[HUB_DIAGRAM]} />
+      </Band>
+
       <Band title="Every design in the inventory" lede={<p className="m-0">Item 43 of the federal coding guide, as filed for the main span. Typical means the median. A few hundred bridges are filed as mixed or other.</p>}>
         <div className="overflow-x-auto border-t-2 border-ink">
           <table className={`${s.table} ${s.schedule}`}>
@@ -294,6 +302,8 @@ export default function TypesOfBridgesPage() {
           <TextLink href="/longest-span-bridges">Longest suspension bridges and spans</TextLink>
           <TextLink href="/covered-bridges">Covered bridges</TextLink>
           <TextLink href="/longest-bridges">Longest bridges</TextLink>
+          <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
+          <TextLink href="/famous-bridges">Famous bridges</TextLink>
           <TextLink href="/bridges-near-me">Bridges near you</TextLink>
         </p>
       </Questions>

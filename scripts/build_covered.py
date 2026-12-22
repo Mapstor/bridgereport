@@ -119,8 +119,9 @@ for k, (label, la, lo) in items.items():
         county = next((county_no[home["state"], a.lower()] for a in sorted(admin[k]) if (home["state"], a.lower()) in county_no), county)
     county = fix["county"].get(k, county)
     lat, lon = (r[0]["lat"], r[0]["lon"]) if r and r[0]["lat"] is not None else (la, lo)
+    lat, lon = (None, None) if k in fix["unplaced"] else (round(lat, 5), round(lon, 5))
     built = [x["yearBuilt"] for x in r if x["yearBuilt"] and not C.stand_in_year(x["id"], x["yearBuilt"], x["historical"] == "1", names)]
-    out.append([k, record[k], fix["names"].get(k, tidy(label)), sorted({x["state"] for x in r} or {home["state"]}), county, round(lat, 5), round(lon, 5),
+    out.append([k, record[k], fix["names"].get(k, tidy(label)), sorted({x["state"] for x in r} or {home["state"]}), county, lat, lon,
                 fix["years"][k] if k in fix["years"] else min(built) if built else min(years[k]) if years[k] else None, main["lengthFt"] if main else None,
                 0 if not r else 2 if all(x["status"] in CLOSED for x in r) else 1, int(k in register or any(x["historical"] == "1" for x in r)),
                 article.get(k, "").rsplit("/wiki/", 1)[-1] or None, crosses[k] if k in crosses and not re.match(r"Q\d+$", crosses[k]) else None,

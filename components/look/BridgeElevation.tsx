@@ -134,7 +134,21 @@ function piers(g: Geo, ms: number, me: number, spacing: number) {
   return xs.map((x) => `M${x.toFixed(1)},${deck + 4}V${ground + 6}`).join('');
 }
 
-function Drawing({ kind, g, ms, me, water, spacing, idPrefix }: { kind: Kind; g: Geo; ms: number; me: number; water: boolean; spacing: number; idPrefix: string }) {
+/** many short spans, or a deck afloat on pontoons, where no main span stands out */
+function bays(g: Geo, n: number, afloat: boolean) {
+  const { x0, x1, deck, ground, k } = g;
+  const xs = Array.from({ length: n - (afloat ? 0 : 1) }, (_, i) => x0 + ((x1 - x0) * (i + (afloat ? 0.5 : 1))) / n);
+  if (!afloat) return <path d={xs.map((x) => `M${x.toFixed(1)},${deck + 4}V${ground + 6}`).join('')} stroke="#17212b" strokeWidth={1.4 * Math.max(k, 0.8)} />;
+  const w = ((x1 - x0) / n) * 0.72;
+  return (
+    <>
+      <path d={xs.map((x) => `M${(x - w * 0.32).toFixed(1)},${deck + 4}V${ground}M${(x + w * 0.32).toFixed(1)},${deck + 4}V${ground}`).join('')} stroke="#17212b" strokeWidth={1.6 * Math.max(k, 0.8)} />
+      <path d={xs.map((x) => `M${(x - w / 2).toFixed(1)},${(ground - 9 * k).toFixed(1)}h${w.toFixed(1)}v${(20 * k).toFixed(1)}h${(-w).toFixed(1)}z`).join('')} fill="#fff" stroke="#17212b" strokeWidth={1.6} />
+    </>
+  );
+}
+
+function Drawing({ kind, g, ms, me, water, spacing, idPrefix, n = 0, afloat = false }: { kind: Kind; g: Geo; ms: number; me: number; water: boolean; spacing: number; idPrefix: string; n?: number; afloat?: boolean }) {
   const { x0, x1, deck, ground, k } = g;
   const W = x1 + x0;
   if (kind === 'culvert') {
@@ -162,7 +176,7 @@ function Drawing({ kind, g, ms, me, water, spacing, idPrefix }: { kind: Kind; g:
       ) : (
         <path d={`M0,${ground}H${W}`} stroke="#9aa6b2" strokeWidth="1.2" strokeDasharray="10 6" />
       )}
-      <path d={piers(g, ms, me, spacing)} stroke="#17212b" strokeWidth={1.4 * Math.max(k, 0.8)} />
+      {n > 1 ? bays(g, n, afloat) : <path d={piers(g, ms, me, spacing)} stroke="#17212b" strokeWidth={1.4 * Math.max(k, 0.8)} />}
       <path d={`M${x0 - 32 * k},${ground}H${x0}V${deck}M${x1 + 32 * k},${ground}H${x1}V${deck}`} stroke="#17212b" strokeWidth="2" fill="none" />
       <g id={`${idPrefix}-type`}>{structure(kind, g, ms, me)}</g>
     </>
@@ -177,9 +191,12 @@ interface Props {
   name: string;
   measure?: 'length' | 'span'; // what the odometer and red dimension measure
   water?: boolean; // override the guess from the feature name
+  miles?: number; // a length its owner gives in miles is shown in miles
+  bays?: number; // equal bays to draw where there is no main span
+  afloat?: boolean; // a floating bridge
 }
 
-export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, name, measure = 'length', water: waterProp }: Props) {
+export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, name, measure = 'length', water: waterProp, miles, bays: n = 0, afloat = false }: Props) {
   const kind = kindOf(design);
   const water = waterProp ?? overWater(feature);
   const L = Math.max(lengthFt, 1);
@@ -227,9 +244,9 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
           </>
         ) : (
           <>
-            <Counter value={Math.round(L)} name="bridgeLen" duration={6} linear className="text-[56px] leading-none md:text-[88px]" label={`${Math.round(L).toLocaleString('en-US')} feet long`} />
-            <span className="text-[26px] md:text-[34px]">ft long</span>
-            <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{m} m</span>
+            <Counter value={miles ?? Math.round(L)} decimals={miles ? 1 : 0} name="bridgeLen" duration={6} linear className="text-[56px] leading-none md:text-[88px]" label={miles ? `${miles} miles long` : `${Math.round(L).toLocaleString('en-US')} feet long`} />
+            <span className="text-[26px] md:text-[34px]">{miles ? 'miles long' : 'ft long'}</span>
+            <span className={`${s.end} text-[20px] font-semibold text-ink-2 md:text-[24px]`}>{miles ? `${(miles * 1.609344).toFixed(1)} km` : `${m} m`}</span>
           </>
         )}
       </div>
@@ -250,7 +267,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
             <path className={s.end} d="M1140,20l-12,-6v12z" fill="#c62828" />
           </>
         )}
-        <Drawing kind={kind} g={gd} ms={msD} me={meD} water={water} spacing={spacingD} idPrefix="d" />
+        <Drawing kind={kind} g={gd} ms={msD} me={meD} water={water} spacing={spacingD} idPrefix="d" n={whole ? n : 0} afloat={afloat} />
         <path d="M40,136H1140" stroke="#17212b" strokeWidth="7" fill="none" />
         {showSpan && !spanMode && (
           <g>
@@ -281,7 +298,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
             <path className={s.end} d="M380,22l-10,-5v10z" fill="#c62828" />
           </>
         )}
-        <Drawing kind={kind} g={gp} ms={msP} me={meP} water={water} spacing={spacingP} idPrefix="p" />
+        <Drawing kind={kind} g={gp} ms={msP} me={meP} water={water} spacing={spacingP} idPrefix="p" n={whole ? Math.min(n, afloat ? 9 : 28) : 0} afloat={afloat} />
         <path d="M20,95H380" stroke="#17212b" strokeWidth="6" fill="none" />
         {showSpan && !spanMode && <path d={`M${msP},${gp.ground + 32}H${meP}M${msP},${gp.ground + 26}v12M${meP},${gp.ground + 26}v12`} stroke="#17212b" strokeWidth="1.3" />}
         <g className={s.carPhone}>

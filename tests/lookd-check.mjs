@@ -17,7 +17,7 @@ const find = (place, answer) => async (page) => {
 };
 const type = (label, text) => async (page) => { await page.getByLabel(label).first().fill(text); await page.waitForTimeout(700); };
 const PAGES = [
-  { path: '/', expect: ['America has 624,193 highway bridges', 'Well-known bridges', 'Cities with the most bridges'], img: true },
+  { path: '/', expect: ['America has 624,193 highway bridges', 'Famous bridges', 'Cities with the most bridges'], img: true },
   // the box on the home page is a plain form that lands on the finder with the place filled in
   { path: '/#place', expect: ['Well known near Houston, TX'], act: async (page) => {
     await page.getByLabel('Bridges near a city or ZIP code').fill('houston');
@@ -35,6 +35,10 @@ const PAGES = [
   { path: '/rivers/mississippi-river', expect: ['Roads cross the Mississippi River on', 'Eads Bridge', 'Minnesota and Wisconsin', 'How many bridges cross the Mississippi River?'] },
   { path: '/rivers/hudson-river', expect: ['George Washington Bridge', 'Bear Mountain Bridge'] },
   { path: '/types-of-bridges', expect: ['plain beams and culverts', 'Cable-stayed bridge', 'What are the seven types of bridges?'] },
+  { path: '/types-of-bridges/suspension', expect: ['The US has 77 of them', 'Parts of a suspension bridge', 'Ambassador Bridge'] },
+  { path: '/types-of-bridges/truss', expect: ['A truss bridge carries its load on triangles', 'Warren truss', 'Rated poor'.toLowerCase()], img: true },
+  // one state opened: its bridges show up
+  { path: '/types-of-bridges/drawbridge', expect: ['A drawbridge moves out of the way of ships', 'Vertical lift bridge', 'Pin Hook Bridge'], act: async (page) => { await page.locator('details#LA summary').click(); await page.waitForTimeout(400); } },
   { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },
   // the lookup opens the state page with the search filled in
   { path: '/national-bridge-inventory', expect: ['Pennsylvania has', 'Walnut Lane Bridge'], act: async (page) => {
@@ -56,9 +60,13 @@ const PAGES = [
   } },
   { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor', 'Poor bridges by county'], img: true },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
-  { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
-  { path: '/bridge/mi/MI-000000000002456', expect: ['Mackinac Bridge', '3.6'] },
-  { path: '/bridge/mo/MO-12992', expect: ['Eads Bridge', 'road bridges over the Mississippi River', 'Next downstream'] },
+  { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
+  { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
+  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?'] },
+  { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
+  { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
+  { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },
+  { path: '/tallest-bridges', expect: ['tallest bridge at 746 feet', 'The most room for ships'] },
   { path: '/city/tx/houston', expect: ['highway bridges in Houston, Texas'] },
   { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania'] },
   // a column heading sorts: Iowa has the largest share rated poor
@@ -66,6 +74,8 @@ const PAGES = [
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
   { path: '/worst-condition-bridges', expect: ['are rated 3 or lower', 'Worst bridges by state'] },
   { path: '/covered-bridges/pa', expect: ['Pennsylvania has 200 covered bridges'] },
+  { path: '/covered-bridges/pa/lancaster-county', expect: ['has 29 covered bridges', 'The drive, stop by stop', 'Google Maps: stops 1 to 8'] },
+  { path: '/covered-bridges/ia/madison-county', expect: ['Madison County, Iowa, has 6 covered bridges', 'Roseman Covered Bridge', 'Open the drive in Google Maps'] },
   { path: '/about', expect: ['Marko Visic'] },
   { path: '/contact', expect: ['info@bridgereport.org'] },
   { path: '/privacy', expect: ['Privacy Policy'] },
@@ -86,9 +96,10 @@ const { LOCAL_CHROME, ONLY } = process.env;
 
 const results = [];
 let failures = 0;
+let seconds = 0;
 for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS) {
   const browser = await run.type.launch(LOCAL_CHROME ? { executablePath: LOCAL_CHROME, args: ['--no-sandbox'] } : {});
-  for (const pg of PAGES.filter((x) => !ONLY || new RegExp(ONLY).test(x.path))) {
+  const check = async (pg) => {
     const ctx = await browser.newContext({ ...run.ctx, geolocation: { latitude: 41.5868, longitude: -93.625 }, permissions: ['geolocation'] });
     // keep test runs out of GA4 and Clarity when checking production
     await ctx.route(/googletagmanager\.com|google-analytics\.com|clarity\.ms/, (r) => r.abort());
@@ -119,7 +130,16 @@ for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS)
       if (m.h1 !== 1) { row.ok = false; row.notes.push('h1 count ' + m.h1); }
       if (m.brokenImgs.length) { row.ok = false; row.notes.push('broken images ' + m.brokenImgs.join(' ')); }
       if (pg.img) {
-        const ink = await page.evaluate(() => [...document.images].filter((i) => i.src.includes('/maps/')).map((i) => i.naturalWidth));
+        // maps below the fold load when they come into view: go to each and give it ten seconds
+        const ink = await page.evaluate(async () => {
+          const list = [...document.images].filter((i) => i.src.includes('/maps/'));
+          for (const i of list) {
+            i.scrollIntoView({ block: 'center' });
+            for (let t = 0; t < 40 && !i.naturalWidth; t++) await new Promise((r) => setTimeout(r, 250));
+          }
+          window.scrollTo(0, 0);
+          return list.map((i) => i.naturalWidth);
+        });
         if (!ink.length || ink.some((w) => !w)) { row.ok = false; row.notes.push('ink map images ' + JSON.stringify(ink)); }
       }
       const real = errors.filter((e) => !/clarity|googletagmanager|gtag|favicon|tile\.openstreetmap|ERR_NAME|net::|Failed to load resource/i.test(e));
@@ -138,13 +158,24 @@ for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS)
     } catch (e) {
       row.ok = false; row.notes.push('error: ' + e.message.slice(0, 200));
     }
+    await ctx.close();
+    return row;
+  };
+  for (const pg of PAGES.filter((x) => !ONLY || new RegExp(ONLY).test(x.path))) {
+    let row = await check(pg);
+    // a busy runner sometimes drops one request; only a time-out gets a second try, and it is counted
+    if (!row.ok && row.notes.every((n) => /Timeout \d+ms exceeded/.test(n))) {
+      const first = row.notes.join(' | ').split('\n')[0];
+      seconds++;
+      row = await check(pg);
+      row.notes.push('second try after: ' + first);
+    }
     if (!row.ok) failures++;
     results.push(row);
     console.log(`${row.ok ? 'PASS' : 'FAIL'} ${run.name} ${pg.path} ${row.status ?? ''} ${row.notes.join(' | ')}`);
-    await ctx.close();
   }
   await browser.close();
 }
 fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));
-console.log(`\n${results.length - failures}/${results.length} passed`);
+console.log(`\n${results.length - failures}/${results.length} passed${seconds ? `, ${seconds} on a second try` : ''}`);
 process.exit(failures ? 1 : 0);
