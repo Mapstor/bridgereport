@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-047_
+_last update: 2026-12-22 · BRG-048_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
 - Last confirmed: BRG-046 — wave 9: city tables, road pages, own headline for every bridge, cards for other sites (PR #20) — live 2026-12-22
-- In flight: BRG-047 SEOWAVE10 (the best-known bridge first on city pages, covered bridges near the big cities) — on claude/seo-wave10; preview run, merge and live check are in the next entry
+- In flight: BRG-047 SEOWAVE10 (PR #21) and BRG-048 SEOWAVE11 (/compare-bridges, claude/seo-wave11 on top of it): preview runs, merges and live checks are in the next entries
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -80,6 +80,8 @@ _last update: 2026-12-22 · BRG-047_
 - D-50 · 2026-12-22 · Cards for other sites (/embed: state map, the hundred bridges, a search field); the code stands on the state pages, the statistics and the finder. The credit is a plain link with the site's name, no keywords, and the cards load no analytics
 - D-51 · 2026-12-22 · Road and crossing texts are spelled out by rule (lib/nbi-names.ts): the states' own shorthand becomes what the sign says ("C3064" in Vermont = Town Highway 64, "ROUTE 340" in Virginia = US 340, "N405-N710 CONN" in California = I-405 North to I-710 North Connector), railroads get their names, a number no sign shows stays in brackets or goes. Every change was compared over all 68,919 distinct texts of the pages, by state; a text the rules cannot read gets a line in data/curated/record-text.json, never a guess
 - D-52 · 2026-12-22 · "Which bridge goes where" tables on the pages of 35 cities (data/curated/city-ways.json, 22 tables): the bridges between two places or down a river in order, as people ask for them; ids checked against the inventory, the order against the positions. An entry may carry its own label ("id|label") and a year where the record has no page
+- D-53 · 2026-12-22 · A city's bridges stand in the order people would name them: the famous list, then how widely known (articles, Register, design, length, traffic); four cities have their lead set by hand (city-ways.json "lead")
+- D-54 · 2026-12-22 · /compare-bridges is one address for every pair: the pair sits behind the # (and in ?a=&b= of the card), so no thin page per pair arises. Drawn only from figures on file; what is schematic is said under the drawing (dashed towers = no height on file). No price, no ranking of our own on it
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -123,7 +125,6 @@ _last update: 2026-12-22 · BRG-047_
 ## §5 Backlog (priority order)
 - [Raptive] Owner human review, top pages (log date + URLs here): /, /longest-bridges, /bridges-near-me, /longest-span-bridges, /most-trafficked-bridges, /oldest-bridges, /historic-bridges, /worst-condition-bridges, /covered-bridges, /rankings, /methodology, /about, /state/tx, /state/ca, /state/pa, /state/ny, /state/la, /state/ia, /worst-bridges/ia, /worst-bridges/pa, /city/tx/houston-city, /city/ny/new-york-city, /covered-bridges/pa, /bridge/la/LA-625230123900732, /bridge/ny/NY-000000005521217, /bridge/ca/CA-27%200052, /bridge/pa/PA-000000000038406, /bridge/la/LA-022600000020407, /contact, /privacy
 - [Raptive risk] ~45,000 minimal bridge pages (record table only) are indexable, not in sitemaps; if review or GSC shows thin-content trouble, noindex them (keep follow)
-- [P2] Bridge pages: show the inspection date (item 90 is fetched, not yet published)
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
 - [P2] City tables and waffle: most listed bridges have no page (Fort Scott: 1 of 9); rows without one no longer highlight on hover; a real fix needs coordinates in data/cities to link each row to a map point
 - [P1] New bot crawl in Clarity Dec 18–21: 7,194 sessions in 3 days, 1 s, 99% Chrome, US 2,331 + BR 500 + VN 427 + CO 342 + EC 313 — check GA4 (owner OK needed) and include in the firewall decision
@@ -283,6 +284,12 @@ _last update: 2026-12-22 · BRG-047_
 - What: a city's bridges stand in the order people would name them (fameOf in lib/near.ts: articles, Register, design, length, traffic), so Sacramento leads with the Tower Bridge and Milwaukee with the Hoan Bridge; four cities have their lead set by hand (data/curated/city-ways.json "lead": Miami, Miami Beach, New Orleans, St. Paul); 17 titles changed · covered-bridge state pages answer which covered bridges are closest to the state's big cities, from the positions · the finder page answers "what bridge am I on" and "which historic bridges are near me"
 - Files: lib/{near,city-rows,city-ways,covered}.ts, app/{city,covered-bridges,bridges-near-me}/…, next.config.ts, data/curated/city-ways.json
 - Verified: all 1,322 indexed city titles and the city lists of 25 states read before and after; tsc and eslint 0 errors; four pages photographed at 390, 1280 and 1700 px, no sideways scroll, no page errors.
+- Unverified: Firefox and Safari until the preview run.
+
+### 2026-12-22 · BRG-048 SEOWAVE11 · chat (shell) + Actions · done (branch)
+- What: /compare-bridges: any two of the 73 standing famous bridges drawn over each other at one scale (first in ink, second in red pencil, the outline stretches from the old bridge to the new), the whole lengths with a car on each, a table with the differences, twelve pairs people ask about answered in sentences from the figures · its card for other sites (/embed/compare?a=…&b=…) with the code under the drawing, a share card with both bridges · linked from the footer, home, search, each famous bridge and five lists
+- Files: app/{compare-bridges,embed/compare}/*, components/CompareBridges.tsx, lib/{compare,compare-sides,share-card,search}.ts(x), app/{page,famous-bridges,tallest-bridges,…}, components/Footer.tsx, tests/*, DESIGN.md
+- Verified: tsc and eslint 0 errors; nine pairs of every bridge type photographed at 390 and 1280 px, the drawing on its way from one pair to the next, the card in a 640 and a 340 px frame; picking, swapping, the ready pairs, a pair in the address and the copied link tried in Chrome, no page errors, no sideways scroll.
 - Unverified: Firefox and Safari until the preview run.
 
 ## §7 History & archive

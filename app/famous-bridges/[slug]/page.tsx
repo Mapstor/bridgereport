@@ -266,7 +266,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
         <Notes items={ranks} />
       </Band>
 
-      <Band title="Next to other famous bridges" lede={<p className="m-0">Total length, all to one scale. <TextLink href="/famous-bridges">All {allFamous().length} famous bridges</TextLink></p>}>
+      <Band title="Next to other famous bridges" lede={<p className="m-0">Total length, all to one scale. {!f.gone && <><TextLink href={`/compare-bridges#${f.slug}`}>Draw another bridge over {f.ref}</TextLink>. </>}<TextLink href="/famous-bridges">All {allFamous().length} famous bridges</TextLink></p>}>
         <ToScaleRows
           mark={famousPath(f)}
           rows={beside.map((x) => ({ rank: 0, name: x.call, state: x.states.join('–'), miles: x.length.ft / 5280, feet: x.length.ft, href: famousPath(x), note: x.tower ? `${formatNumber(x.tower.ft)} ft tall` : x.deck ? `${formatNumber(x.deck.ft)} ft up` : undefined }))}

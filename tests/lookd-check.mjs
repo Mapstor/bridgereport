@@ -58,6 +58,7 @@ const PAGES = [
   // the code of the card for other sites opens under the questions
   { path: '/state/mi', expect: ['The best-known bridges in Michigan', 'Ambassador Bridge', 'Blue Water Bridge', 'Copy the code'], act: async (page) => { await page.getByText('on your site').click(); await page.waitForTimeout(500); } },
   { path: '/embed/state/mi?map=1', expect: ['Michigan: 11,397 highway bridges', 'Rated poor', 'BridgeReport.org'] },
+  { path: '/embed/compare?a=mackinac-bridge&b=golden-gate-bridge', expect: ['The Mackinac Bridge is 2.9 times as long as the Golden Gate Bridge', 'BridgeReport.org'] },
   { path: '/embed/hundred', expect: ['If America had 100 bridges', 'over water', 'BridgeReport.org'] },
   // the search map loads on approach: scroll to it, search, expect the one bridge people mean
   { path: '/state/la', expect: ['Lake Pontchartrain Causeway', 'of 12,684'], act: async (page) => {
@@ -75,6 +76,9 @@ const PAGES = [
   { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
   { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
   { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },
+  // a pair picked in the list is drawn and told; a pair in the address opens the page with it
+  { path: '/compare-bridges', expect: ['The Mackinac Bridge is 2.9 times as long as the Golden Gate Bridge', 'From end to end', 'Pairs people ask about', '400 feet longer'], act: async (page) => { await page.locator('select').nth(1).selectOption('mackinac-bridge'); await page.waitForTimeout(1800); } },
+  { path: '/compare-bridges#new-river-gorge-bridge+royal-gorge-bridge', expect: ['The road runs higher on the Royal Gorge Bridge', '956 ft above the Arkansas River'] },
   { path: '/tallest-bridges', expect: ['tallest bridge at 746 feet', 'The most room for ships'] },
   // picking what scares you reorders the list: by length the Causeway leads
   { path: '/scariest-bridges', expect: ['scariest bridge is the Astoria–Megler', 'How the points work', '1\nLake Pontchartrain Causeway'], act: async (page) => { await page.getByRole('button', { name: 'Time over water' }).click(); await page.waitForTimeout(500); } },

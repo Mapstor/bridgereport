@@ -49,6 +49,7 @@ Text contrast stays at 4.5:1 or better (ink-2 on white passes; red pencil on whi
 - **Dot map**: Albers USA (contiguous), states #eef2f6 with white lines, dots sized 1.4 + 1.55·√miles; dots drop in by rank (shortest first) as the map scrolls into view; one labelled leader to the record holder. AK, HI and PR noted in the caption when not drawn.
 - **Close-up**: Natural Earth 10 m land on water, the record crossing drawn as a red line between its NBI end coordinates, shore-town labels.
 - **Bridge profiles** (/scariest-bridges): one row per bridge at one scale, length across, heights ten times enlarged, a dashed red line for the height; the red dots of the first ten rows cross at one speed.
+- **Two bridges on one sheet** (/compare-bridges): the first in ink, the second in red pencil over it, one scale both ways; picking another bridge stretches the outline from the old one to the new (one second of script, off with reduced motion). Roads without a tower height are measured from the water up; dashed towers have no height on file.
 - **A hundred bridges** (/us-bridge-statistics): 100 small bridges, the share a fact covers turns red; radio buttons and CSS, no script.
 - **Closed bridge**: striped barriers at both ends of the elevation and no car.
 - **Numbered map** (state pages): the list beside it and the map share numbers; ink circles with white numerals on the every-bridge map, the map stays in view on wide screens while the list scrolls.

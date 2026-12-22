@@ -119,6 +119,7 @@ export default function ScariestBridgesPage() {
           <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
           <TextLink href="/longest-bridges">Longest bridges</TextLink>
           <TextLink href="/famous-bridges">Famous bridges</TextLink>
+          <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           <TextLink href="/worst-condition-bridges">Worst bridges</TextLink>
           <TextLink href="/bridges-near-me">Bridges near me</TextLink>
         </p>

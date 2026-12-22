@@ -180,6 +180,7 @@ export default function TallestBridges() {
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           <TextLink href="/scariest-bridges">Scariest bridges</TextLink>
           <TextLink href="/famous-bridges">Famous bridges</TextLink>
+          <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           <TextLink href="/longest-span-bridges">Longest spans</TextLink>
           <TextLink href="/longest-bridges">Longest bridges</TextLink>
           <TextLink href="/types-of-bridges">Types of bridges</TextLink>

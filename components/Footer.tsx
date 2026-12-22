@@ -5,6 +5,7 @@ const LISTS = [
   ['/us-bridge-statistics', 'US bridge statistics'],
   ['/rankings', 'Number of bridges by state'],
   ['/famous-bridges', 'Famous bridges'],
+  ['/compare-bridges', 'Compare two bridges'],
   ['/longest-bridges', 'Longest bridges'],
   ['/tallest-bridges', 'Tallest bridges'],
   ['/longest-span-bridges', 'Longest suspension bridges'],
