@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-048_
+_last update: 2026-12-22 · BRG-049_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-046 — wave 9: city tables, road pages, own headline for every bridge, cards for other sites (PR #20) — live 2026-12-22
-- In flight: BRG-047 SEOWAVE10 (PR #21) and BRG-048 SEOWAVE11 (/compare-bridges, claude/seo-wave11 on top of it): preview runs, merges and live checks are in the next entries
+- Last confirmed: BRG-047 — wave 10: the best-known bridge first on city pages, covered bridges near the big cities (PR #21) — live 2026-12-22
+- In flight: BRG-048 SEOWAVE11 (/compare-bridges) and BRG-049 ROUTEFIX (route numbers ending in 0), both in PR #22: preview run, merge and live check are in the next entry
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -90,6 +90,7 @@ _last update: 2026-12-22 · BRG-048_
 
 ## §4 Gotchas & hard rules
 - Data pipeline: scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → render_ink_maps.py), then scripts/build_site_data.sh <raw zip> <ci/geo-sources checkout> <ci/nbi-2025-extra zip> <river lines: ci/geo-sources rivers folder> (names → covered → rankings → cities → records → state lists → near → topics → rivers, ~10 min); the second alone after any change in data/curated. Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
+- Route numbers in the federal file are padded with leading zeros only ("00080"): strip those and nothing else. After every data refresh run `python3 scripts/audit_records.py <NTAD text file>`: it holds every published field of every bridge page against the file with a reading of its own (the known differences are named at its top)
 - process_nbi.py (fixed 2026-12-16): SSss seconds, metres not tenths, years ≤1800 kept, ADT 999999 out of averages, oldestYear by the material rule, newestYear ≤ NBI_YEAR; full pages = length ≥ 500 ft or covered (wood truss/arch)
 - Fonts are our own since 2026-12-22: public/fonts/*.woff2 (Barlow 400/500/600, Barlow Condensed 600/700, cut to the characters the site uses with fonttools, OFL), declared in app/globals.css, cached for a year. A changed file needs a new name. A character outside the cut (see the unicodes list in BRG-043) falls back to Arial
 - data/bridges is gone: a page reads data/records/<ST>.json; next.config.ts outputFileTracingIncludes must name every data file a route reads, or the page 500s on Vercel only
@@ -291,6 +292,12 @@ _last update: 2026-12-22 · BRG-048_
 - Files: app/{compare-bridges,embed/compare}/*, components/{CompareBridges,look/PairSheet}.tsx, lib/{compare,compare-sides,share-card,search}.ts(x), app/{page,famous-bridges,tallest-bridges,…}, components/Footer.tsx, tests/*, DESIGN.md
 - Verified: tsc and eslint 0 errors; nine pairs of every bridge type photographed at 390 and 1280 px, the drawing on its way from one pair to the next, the card in a 640 and a 340 px frame; picking, swapping, the ready pairs, a pair in the address and the copied link tried in Chrome, no page errors, no sideways scroll. The sentences of all 73 pairs read; ages left out where a bridge was built in stages or stood elsewhere (Hood Canal, Manchac, Atchafalaya, Navajo, London Bridge). Lighthouse phone run on the local production build: 91, accessibility 100, layout shift 0.
 - Unverified: Firefox and Safari until the preview run.
+
+### 2026-12-22 · BRG-049 ROUTEFIX · chat (shell) + Actions · done (branch)
+- What: P0, wrong since the start: the "Route" line of 10,089 bridge pages had lost its last zeros (I-80 as "Interstate 8", US 60 as "US Highway 6"); found by reading random pages. Fixed in process_nbi.py and in the one column of data/records · scripts/audit_records.py: all 73,754 records, 31 fields, positions and ratings held against the federal file; every other field agrees, the differences are the known ones (years and positions set by hand, impossible traffic counts left out) · about 450 names read better (county roads, interchanges, Arkansas and Missouri River, abandoned railroads, Wyoming county roads)
+- Files: process_nbi.py, data/records/*.json, scripts/audit_records.py, lib/nbi-names.ts, tests/lookd-check.mjs
+- Verified: the patch changes the route column and nothing else (cell by cell for NE, MO, PA; the other states by the script's own assertion); names compared before and after over 68,919 records; tsc and eslint 0 errors.
+- Note: PR #21 (wave 10) merged 014c1fc6a, Vercel dpl_2CuNiq8TuhXuyEqvymjWbeygs5ze READY; preview run 51027055770 280/280, seo-check 0 failures; crawl of 20,663 pages all 200, none without a link; production run 51026785580 on wave 9: 280/280. Live: Sacramento, covered Pennsylvania and the finder read through the Vercel connector, no runtime errors.
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
