@@ -8,7 +8,7 @@ import { cityByFips } from './cities';
 // Per-state lists from scripts/build_state_lists.py: one row per crossing, parallel spans and the
 // two banks' records of one bridge together.
 
-type Raw = [string[], string | null, string, string, string, string | null, number[], number, number | null, number | null, number | null, number | null, number | null, string, number];
+export type Raw = [string[], string | null, string, string, string, string | null, number[], number, number | null, number | null, number | null, number | null, number | null, string, number];
 
 export interface Crossing {
   id: string;
@@ -88,7 +88,7 @@ function isWater(r: Raw): boolean {
   return r[0].some((i) => known!.wet.has(i)) || WATER.test(r[3].toUpperCase().replace(/[.,;/&@-]/g, ' '));
 }
 
-function crossing(r: Raw): Crossing {
+export function crossing(r: Raw): Crossing {
   const ST = r[0][0].slice(0, 2);
   const text = labels(r[0][0], r[2], r[3]);
   const road = text.road.replace(r[0].length > 1 ? / (north|south|east|west)bound\b/ : /$^/, '');

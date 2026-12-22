@@ -28,7 +28,7 @@ export default function DotMap({ width, height, statesPath, dots, label, ariaLab
     <svg viewBox={`0 0 ${width} ${height + 20}`} role="img" aria-label={ariaLabel} className="block h-auto w-full">
       <path d={statesPath} fill="#eef2f6" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
       {dots.map((d) => (
-        <a key={d.key} href={d.href} aria-label={d.title}>
+        <a key={d.key} href={d.href}>
           <title>{d.title}</title>
           <circle
             className={intro ? s.popIn : s.dot}

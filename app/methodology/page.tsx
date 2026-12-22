@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/page-meta';
+import { RATING_SCALE } from '@/lib/ratings';
 import { getNational, formatNumber, formatPct } from '@/lib/data';
 import { PageHead, tableClass } from '@/components/look/Sheet';
 import { RatingRuler } from '@/components/look/Ratings';
@@ -26,19 +27,6 @@ const TOC: [string, string][] = [
 ];
 
 // Item 58-62 scale, worded after the FHWA Recording and Coding Guide
-const SCALE: [number, string, string][] = [
-  [9, 'Excellent', 'Excellent condition'],
-  [8, 'Very good', 'No problems noted'],
-  [7, 'Good', 'Some minor problems'],
-  [6, 'Satisfactory', 'Structural elements show some minor deterioration'],
-  [5, 'Fair', 'All primary structural elements are sound but may have minor section loss, cracking, spalling or scour'],
-  [4, 'Poor', 'Advanced section loss, deterioration, spalling or scour'],
-  [3, 'Serious', 'Section loss, deterioration, spalling or scour have seriously affected primary structural components; local failures are possible'],
-  [2, 'Critical', 'Advanced deterioration of primary structural elements; unless closely monitored, the bridge may have to close until it is repaired'],
-  [1, '"Imminent" failure', 'Major deterioration or section loss in critical components, or movement affecting stability; the bridge is closed, and repairs may return it to light service'],
-  [0, 'Failed', 'Out of service, beyond corrective action'],
-];
-
 const REFS: [string, string, string][] = [
   ['https://www.fhwa.dot.gov/bridge/nbi.cfm', 'FHWA National Bridge Inventory', "the data, its yearly releases and FHWA's tables"],
   ['https://www.fhwa.dot.gov/bridge/mtguide.cfm', 'Recording and Coding Guide', 'what each field and code means'],
@@ -49,7 +37,7 @@ const REFS: [string, string, string][] = [
 ];
 
 export const metadata: Metadata = pageMeta({
-  title: 'National Bridge Inventory Data and Condition Ratings Explained',
+  title: 'Bridge Condition Ratings Explained: 0 to 9, Good, Fair, Poor',
   description: 'What the 0–9 bridge condition ratings mean, how good, fair, poor and structurally deficient are set, and how this site reads the National Bridge Inventory.',
   url: 'https://www.bridgereport.org/methodology',
   siteCard: true,
@@ -275,7 +263,7 @@ export default function MethodologyPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {SCALE.map(([r, word, text]) => (
+                  {RATING_SCALE.map(([r, word, text]) => (
                     <tr key={r}>
                       <td className={`font-bold ${r <= 4 ? 'text-pencil' : r <= 6 ? 'text-ink-2' : ''}`}>{r}</td>
                       <td>{word}</td>

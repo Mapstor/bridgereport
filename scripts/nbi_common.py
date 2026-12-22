@@ -16,10 +16,17 @@ import process_nbi as P  # noqa: E402
 csv.field_size_limit(10**9)
 
 
-def load_records(zip_path):
+def sourced_years():
+    """record id -> year built from a better source than the inventory (data/meta/years.json, written by build_covered.py)"""
+    return json.load(open("data/meta/years.json")) if os.path.exists("data/meta/years.json") else {}
+
+
+def load_records(zip_path, as_filed=False):
     """every record of the release as parse_bridge dicts, coordinates from public/spatial-index.json
-    (positions that failed the cleaning are None), plus inspect = (year, month) of item 90"""
+    (positions that failed the cleaning are None), plus inspect = (year, month) of item 90.
+    A year known better from another source replaces the filed one, which moves to yearFiled."""
     pos = {e[0]: (e[2], e[3]) for e in json.load(open("public/spatial-index.json"))}
+    better = {} if as_filed else sourced_years()
     z = zipfile.ZipFile(zip_path)
     out = []
     with z.open(z.infolist()[0]) as f:
@@ -31,6 +38,8 @@ def load_records(zip_path):
             if not b:
                 continue
             b["lat"], b["lon"] = pos.get(b["id"], (None, None))
+            if b["id"] in better:
+                b["yearFiled"], b["yearBuilt"] = b["yearBuilt"], better[b["id"]]
             m = re.fullmatch(r"(\d{1,2})(\d\d)", row[ii].strip())  # MMYY, leading zero dropped
             b["inspect"] = None
             if m and 1 <= int(m.group(1)) <= 12:
@@ -218,3 +227,26 @@ def covered_itself(rid, material, historical, year, item_years, fix):
     if year and any(abs(y - year) <= 3 for y in item_years):
         return True
     return bool(year) and year < 1945 and material in ("0", "3", "4", "8", "9")
+
+
+def main_span(g):
+    """the record whose design and main span people know the bridge by"""
+    ok = [b for b in g if plausible_span(b)]
+    return max(ok or g, key=lambda b: b["maxSpanFt"] or 0)
+
+
+def rower(names, pages, city_of):
+    """what the list files hold of a crossing (lib/state-lists.ts reads it)"""
+    def row(g):
+        """[ids, name, road, crossing, county, place FIPS, years, length ft, longest span ft, vehicles a day, lowest rating, lat, lon, design, records end to end]"""
+        first = next((b for b in g if b["id"] in pages), g[0])
+        years = sorted({b["yearBuilt"] for b in g if b["yearBuilt"]})
+        adts = [b["adt"] for b in g if b["adt"] and P.plausible_adt(b)]
+        rates = [b["lowestRating"] for b in g if b["lowestRating"] is not None]
+        pos = next(((b["lat"], b["lon"]) for b in [first, *g] if b["lat"] is not None), (None, None))
+        span = main_span(g)
+        parts = [len(line) for _, lines in load_sections() for line in lines if first["id"] in line]
+        return [[first["id"], *[b["id"] for b in g if b is not first]], next((names[b["id"]] for b in g if b["id"] in names), None), first["facilityCarried"], first["featuresIntersected"],
+                first["countyFips"], city_of.get(first["id"]), years, whole_length(g), span["maxSpanFt"] or None, max(adts) if adts else None,
+                min(rates) if rates else None, *[round(p, 4) if p is not None else None for p in pos], span["designTypeName"], parts[0] if parts else 0]
+    return row

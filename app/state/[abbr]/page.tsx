@@ -1,6 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from '@/components/Link';
-import { getState, getNational, getCountyName, getCoveredBridgeCountForState, formatNumber, formatPct } from '@/lib/data';
+import { coveredPage } from '@/lib/covered';
+import { getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
@@ -165,6 +166,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
   const topMaterial = materials[0];
   const versus = state.poorPct < national.poorPct ? 'below' : state.poorPct > national.poorPct ? 'above' : 'equal to';
   const hasLong = longest.length >= 5;
+  const oldestYear = oldest[0]?.year ?? state.oldestYear;
 
   const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, { label: 'States', href: '/rankings' }, { label: isDC ? 'Washington, D.C.' : state.stateName }];
 
@@ -187,7 +189,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
       `${formatPct(state.poorPct)}: ${formatNumber(state.poor)} of ${formatNumber(state.total)} have a main element rated 4 or lower. The national figure is ${formatPct(national.poorPct)}.`,
     ],
     ...(!isDC && counties.length > 2 && mostCounty ? [[`Which ${name} ${unit} has the most bridges?`, `${mostCounty.name}, with ${formatNumber(mostCounty.total)}. ${linked[0] ? `Among cities it is ${linked[0].name}, with ${formatNumber(linked[0].total)} inside its limits.` : ''}`.trim()] as [string, string]] : []),
-    [`How old are the bridges in ${name}?`, `The average one was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest still in use is filed as built in ${state.oldestYear}.`],
+    [`How old are the bridges in ${name}?`, `The average one was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest still in use ${oldest[0] ? `is ${refTo(oldest[0])}, built in ${oldestYear}` : `is filed as built in ${oldestYear}`}.`],
   ];
   const summary = `${formatNumber(state.total)} highway bridges in ${name}, ${formatNumber(state.poor)} rated poor: the longest, busiest, oldest and lowest-rated, every ${unit} and city.`;
 
@@ -429,7 +431,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
               is {nationalAvgAge} years.
             </>,
             <>
-              The oldest bridge on record dates from <Fig>{state.oldestYear}</Fig>; the newest was finished in {state.newestYear}.
+              The oldest bridge on record dates from <Fig>{oldestYear}</Fig>; the newest was finished in {state.newestYear}.
             </>,
             <>
               A bridge here carries <Fig>{formatNumber(state.avgAdt)}</Fig> vehicles a day on average, against {formatNumber(national.avgAdt)}{' '}
@@ -499,7 +501,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
           {hasLong && <TextLink href={`/longest-bridges/${ab}`}>Longest bridges in {name}</TextLink>}
           {state.poor > 0 && <TextLink href={`/worst-bridges/${ab}`}>Worst bridges in {name}</TextLink>}
           {isDC && cities[0] && <TextLink href={cityPath(cities[0])}>Bridges in Washington, mapped</TextLink>}
-          {getCoveredBridgeCountForState(state.state) > 0 && <TextLink href={`/covered-bridges/${ab}`}>Covered bridges in {name}</TextLink>}
+          {coveredPage(state.state) && <TextLink href={`/covered-bridges/${ab}`}>Covered bridges in {name}</TextLink>}
           <TextLink href="/rankings">All states ranked</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>

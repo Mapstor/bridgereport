@@ -9,7 +9,9 @@ import { wholeBridge } from '@/lib/sections';
 import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import { statePaths } from '@/lib/albers';
+import { allCovered } from '@/lib/covered';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import PlaceBox from '@/components/near/PlaceBox';
 import InkMap from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
@@ -146,12 +148,13 @@ export default function Home() {
       </PageHead>
 
       <Band title="Look up a bridge">
+        <PlaceBox />
         <Index
           items={[
-            { href: '/bridges-near-me', title: 'Bridges near me', text: 'The bridges closest to where you are, on a map, with their latest ratings.' },
+            { href: '/bridges-near-me', title: 'Bridges near me', text: 'The famous, covered and historic bridges around you, and the 50 closest of any kind.' },
+            { href: '/national-bridge-inventory', title: 'National Bridge Inventory lookup', text: 'Find the federal record of any bridge by state, road or water, and read what its fields mean.' },
             { href: '/rankings', title: 'Number of bridges by state', text: 'Which state has the most bridges, and the most for its population.' },
-            { href: '/worst-condition-bridges', title: 'Worst bridges in America', text: 'Every bridge rated 0 to 3, and the ones still open to traffic.' },
-            { href: '/methodology', title: 'How the ratings work', text: 'What inspectors score, and what good, fair and poor mean.' },
+            { href: '/methodology', title: 'Bridge condition ratings', text: 'What inspectors score from 0 to 9, and what good, fair and poor mean.' },
           ]}
         />
       </Band>
@@ -198,15 +201,17 @@ export default function Home() {
         <p className="m-0 text-[15px] text-ink-2">Red: above the national share of {formatPct(national.poorPct)}.</p>
       </Band>
 
-      <Band title="Record bridges">
+      <Band title="National lists">
         <Index
           items={[
             { href: '/longest-bridges', title: 'Longest bridges in the US', text: 'The 100 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
             { href: '/longest-span-bridges', title: 'Longest suspension bridges', text: 'The 100 longest spans: suspension, cable-stayed, arch and truss.' },
             { href: '/most-trafficked-bridges', title: 'Busiest bridges', text: 'The 500 that carry the most vehicles a day.' },
+            { href: '/worst-condition-bridges', title: 'Worst bridges in America', text: 'Every bridge rated 0 to 3, and the ones still open to traffic.' },
             { href: '/oldest-bridges', title: 'Oldest bridges in America', text: `The 500 oldest, back to ${oldestYear}, and the oldest in every state.` },
             { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places, by state.' },
-            { href: '/covered-bridges', title: 'Covered bridges by state', text: 'Covered bridges on public roads, mapped, with names and ages.' },
+            { href: '/covered-bridges', title: 'Covered bridges by state', text: `All ${allCovered().length} still standing, mapped, with names, ages and a search for the ones near you.` },
+            { href: '/types-of-bridges', title: 'Types of bridges', text: 'Beam, truss, arch, suspension and the rest: drawn, counted, and the longest of each.' },
           ]}
         />
       </Band>
@@ -227,7 +232,7 @@ export default function Home() {
         </ul>
       </Band>
 
-      <Band title="Cities with the most bridges" lede={<p className="m-0">Highway bridges and large culverts inside the city limits. Select a city for its map, its longest and its lowest-rated bridges.</p>}>
+      <Band title="Cities with the most bridges" lede={<p className="m-0">Highway bridges and large culverts inside the city limits. Select a city for its map, its longest and its lowest-rated bridges. <TextLink href="/cities-with-the-most-bridges">The top 100, and where Pittsburgh stands</TextLink></p>}>
         <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2 lg:columns-3">
           {cities.map((c) => (
             <li key={`${c.state}${c.slug}`} className="flex break-inside-avoid items-baseline justify-between gap-3 border-b border-rule py-1.5 text-[17px]">

@@ -9,7 +9,7 @@ export default function Card() {
   return shareCard({
     where: 'National Bridge Inventory 2025',
     title: 'Bridges near me',
-    sub: 'The closest bridges and how they rate',
+    sub: 'Famous, covered, historic, and the 50 closest',
     stats: [
       { label: 'US highway bridges', value: formatNumber(getNational()?.total ?? 0) },
       { label: 'Shown around you', value: '50', red: true },

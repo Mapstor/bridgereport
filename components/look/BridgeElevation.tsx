@@ -295,3 +295,27 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
     </div>
   );
 }
+
+/** How a type stands, for the page about bridge types: one main span, nothing to scale. A cantilever
+ *  is a truss whose arms reach from two piers and carry the middle between them. */
+export function TypeDrawing({ kind, label }: { kind: Kind | 'cantilever' | 'frame'; label: string }) {
+  const g: Geo = { x0: 24, x1: 536, deck: 112, ground: 172, k: 0.9 };
+  const wide = kind === 'girder' ? 120 : kind === 'trussThru' || kind === 'archThru' ? 250 : kind === 'movable' ? 170 : 290;
+  const [ms, me] = [280 - wide / 2, 280 + wide / 2];
+  const arms = `M${ms - 95},${g.deck - 4}L${ms},${g.deck - 66}L${ms + 95},${g.deck - 24}H${me - 95}L${me},${g.deck - 66}L${me + 95},${g.deck - 4}M${ms},${g.deck - 66}V${g.deck}M${me},${g.deck - 66}V${g.deck}`;
+  const web = [ms, me].flatMap((c) => [-1, 1].flatMap((d) => [32, 64].map((x) => `M${c + d * x},${g.deck - 4}V${g.deck - 66 + x * (d === (c === ms ? 1 : -1) ? 0.44 : 0.65)}M${c + d * (x - 32)},${g.deck - 66 + (x - 32) * (d === (c === ms ? 1 : -1) ? 0.44 : 0.65)}L${c + d * x},${g.deck - 4}`))).join('');
+  return (
+    <svg viewBox="0 0 560 212" role="img" aria-label={label} className="block h-auto w-full">
+      <Drawing kind={kind === 'cantilever' || kind === 'frame' ? 'girder' : kind} g={g} ms={kind === 'frame' ? g.x0 : ms} me={kind === 'frame' ? g.x1 : me} water={kind !== 'girder' && kind !== 'culvert' && kind !== 'frame'} spacing={kind === 'girder' ? 105 : 140} idPrefix={`t-${kind}`} />
+      {kind === 'cantilever' && <path d={arms + web} stroke="#17212b" strokeWidth="1.4" fill="none" />}
+      {kind === 'frame' && (
+        // one piece: legs that thicken into the deck
+        <path d={`M150,${g.ground + 6}L158,${g.deck + 34}Q166,${g.deck + 3} 214,${g.deck + 3}H346Q394,${g.deck + 3} 402,${g.deck + 34}L410,${g.ground + 6}H396L384,${g.deck + 42}Q374,${g.deck + 13} 334,${g.deck + 12}H226Q186,${g.deck + 13} 176,${g.deck + 42}L164,${g.ground + 6}Z`} fill="#17212b" />
+      )}
+      {kind === 'movable' && (
+        <path d={`M${ms},${g.deck}L${ms + 62},${g.deck - 58}M${me},${g.deck}L${me - 62},${g.deck - 58}`} stroke="#17212b" strokeWidth="6" fill="none" />
+      )}
+      <path d={kind === 'movable' ? `M${g.x0},${g.deck}H${ms}M${me},${g.deck}H${g.x1}` : `M${g.x0},${g.deck}H${g.x1}`} stroke="#17212b" strokeWidth="6" fill="none" />
+    </svg>
+  );
+}

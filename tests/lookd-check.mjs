@@ -8,17 +8,41 @@ const BASE = process.argv[2] || 'http://localhost:3000';
 const OUT = 'lookd-shots';
 fs.mkdirSync(OUT, { recursive: true });
 
+// the finder: type a place, press Enter (the keyboard's search key), wait for the sentence with the answer
+const find = (place, answer) => async (page) => {
+  await page.getByLabel('City or ZIP code').fill(place);
+  await page.waitForTimeout(900);
+  await page.getByLabel('City or ZIP code').press('Enter');
+  await page.waitForSelector(`text=${answer}`, { timeout: 60000 });
+};
 const type = (label, text) => async (page) => { await page.getByLabel(label).first().fill(text); await page.waitForTimeout(700); };
 const PAGES = [
   { path: '/', expect: ['America has 624,193 highway bridges', 'Well-known bridges', 'Cities with the most bridges'], img: true },
+  // the box on the home page is a plain form that lands on the finder with the place filled in
+  { path: '/#place', expect: ['Well known near Houston, TX'], act: async (page) => {
+    await page.getByLabel('Bridges near a city or ZIP code').fill('houston');
+    await page.getByRole('button', { name: 'Find bridges' }).click();
+    await page.waitForSelector('text=Well known near Houston', { timeout: 60000 });
+  } },
   { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1', 'The longest bridge in every state'] },
   { path: '/longest-bridges/mi', expect: ['Mackinac Bridge', 'The 100 longest bridges in Michigan'] },
   { path: '/longest-span-bridges', expect: ['Verrazzano-Narrows Bridge', '4,260', 'Gordie Howe International Bridge'] },
   { path: '/most-trafficked-bridges', expect: ['busiest bridges in the United States', '1 of 500 match'], act: type('Road, water, bridge name or state', 'gilman') },
-  { path: '/historic-bridges', expect: ['National Register of Historic Places', 'Frankford Avenue Bridge', 'Historic bridges by state'] },
-  { path: '/covered-bridges', expect: ['covered bridges'] },
+  { path: '/historic-bridges', expect: ['National Register of Historic Places', 'Frankford Avenue Bridge', 'Historic bridges by state', 'The nearest listed historic bridge to Savannah, GA'], act: find('savannah, ga', 'The nearest listed historic bridge to Savannah') },
+  { path: '/covered-bridges', expect: ['819 covered bridges still stand', 'The nearest covered bridge to Lancaster, PA'], act: find('lancaster, pa', 'The nearest covered bridge to Lancaster') },
   { path: '/methodology', expect: ['National Bridge Inventory', 'Corrections'] },
-  { path: '/bridges-near-me', expect: ['The nearest is'], near: true },
+  { path: '/types-of-bridges', expect: ['plain beams and culverts', 'Cable-stayed bridge', 'What are the seven types of bridges?'] },
+  { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },
+  // the lookup opens the state page with the search filled in
+  { path: '/national-bridge-inventory', expect: ['Pennsylvania has', 'Walnut Lane Bridge'], act: async (page) => {
+    await page.locator('select').first().selectOption('PA');
+    await page.getByLabel('Road, water, bridge name or structure number').fill('walnut lane');
+    await page.getByRole('button', { name: 'Look up' }).click();
+    await page.waitForURL(/\/state\/pa/, { timeout: 60000 });
+    await page.waitForSelector('text=Walnut Lane Bridge', { timeout: 60000 });
+  } },
+  { path: '/bridges-near-me', expect: ['Well known near you', 'highway bridges stand within ten miles'], near: true },
+  { path: '/bridges-near-me?place=Pittsburgh%2C%20PA', expect: ['Well known near Pittsburgh, PA', 'Fort Pitt Bridge'] },
   { path: '/state/tx', expect: ['Texas has 56,951 highway bridges'] },
   // the search map loads on approach: scroll to it, search, expect the one bridge people mean
   { path: '/state/la', expect: ['Lake Pontchartrain Causeway', 'of 12,684'], act: async (page) => {
@@ -37,7 +61,7 @@ const PAGES = [
   { path: '/rankings', expect: ['Texas has more bridges than any other state', '2\tIowa'], act: async (page) => { await page.getByRole('button', { name: 'Rated poor' }).click(); await page.waitForTimeout(500); } },
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
   { path: '/worst-condition-bridges', expect: ['are rated 3 or lower', 'Worst bridges by state'] },
-  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 139 covered bridges'] },
+  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 200 covered bridges'] },
   { path: '/about', expect: ['Marko Visic'] },
   { path: '/contact', expect: ['info@bridgereport.org'] },
   { path: '/privacy', expect: ['Privacy Policy'] },
@@ -53,11 +77,14 @@ const RUNS = [
   { name: 'chromium-android', type: chromium, ctx: { ...devices['Pixel 7'] } },
 ];
 
+// quick look on a machine with only Chrome: LOCAL_CHROME=/usr/bin/google-chrome ONLY=covered node tests/lookd-check.mjs <base>
+const { LOCAL_CHROME, ONLY } = process.env;
+
 const results = [];
 let failures = 0;
-for (const run of RUNS) {
-  const browser = await run.type.launch();
-  for (const pg of PAGES) {
+for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS) {
+  const browser = await run.type.launch(LOCAL_CHROME ? { executablePath: LOCAL_CHROME, args: ['--no-sandbox'] } : {});
+  for (const pg of PAGES.filter((x) => !ONLY || new RegExp(ONLY).test(x.path))) {
     const ctx = await browser.newContext({ ...run.ctx, geolocation: { latitude: 41.5868, longitude: -93.625 }, permissions: ['geolocation'] });
     // keep test runs out of GA4 and Clarity when checking production
     await ctx.route(/googletagmanager\.com|google-analytics\.com|clarity\.ms/, (r) => r.abort());
@@ -72,7 +99,7 @@ for (const run of RUNS) {
       if (row.status !== (pg.status ?? 200)) { row.ok = false; row.notes.push('status ' + row.status); }
       if (pg.near) {
         await page.getByRole('button', { name: 'Use my location' }).click();
-        await page.waitForSelector('text=The nearest is', { timeout: 60000 });
+        await page.waitForSelector('text=Well known near you', { timeout: 60000 });
       }
       await page.waitForTimeout(pg.act ? 3000 : 5000);
       if (pg.act) await pg.act(page);

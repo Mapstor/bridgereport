@@ -154,7 +154,10 @@ def candidates(recs):
 
 def build(c):
     recs = c["bridges"]
+    better = C.sourced_years()
     for b in recs:  # a few states file HTML entities (&amp;) in text fields
+        if b["id"] in better:
+            b["yearBuilt"] = better[b["id"]]
         for k in ("facilityCarried", "featuresIntersected", "location"):
             b[k] = html.unescape(b[k] or "")
     this_year = date.today().year

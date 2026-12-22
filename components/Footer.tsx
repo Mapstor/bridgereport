@@ -10,12 +10,15 @@ const LISTS = [
   ['/oldest-bridges', 'Oldest bridges'],
   ['/historic-bridges', 'Historic bridges'],
   ['/covered-bridges', 'Covered bridges'],
+  ['/types-of-bridges', 'Types of bridges'],
+  ['/cities-with-the-most-bridges', 'Cities with the most bridges'],
   ['/bridges-near-me', 'Bridges near me'],
 ];
 
 const SITE_PAGES = [
   ['/about', 'About'],
-  ['/methodology', 'How the ratings work'],
+  ['/national-bridge-inventory', 'National Bridge Inventory'],
+  ['/methodology', 'Bridge condition ratings'],
   ['/contact', 'Contact'],
   ['/privacy', 'Privacy policy'],
   ['/terms', 'Terms of use'],

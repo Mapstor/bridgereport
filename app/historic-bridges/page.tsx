@@ -10,6 +10,7 @@ import RecordList from '@/components/RecordList';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import Timeline, { type TimelineDot } from '@/components/look/Timeline';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
+import Finder from '@/components/near/Finder';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import { LineBars } from '@/components/look/Ratings';
@@ -116,6 +117,14 @@ export default function HistoricBridgesPage() {
         <Timeline bin={10} dots={dots} from={from} to={to} label={{ year: oldest.yearBuilt as number, text: `${nameOf(oldest)}, ${oldest.yearBuilt}` }} />
         <p className="m-0 text-[15px] text-ink-2">One dot per bridge, stacked by decade built. Red: built before 1850. Select a dot to open its record.</p>
       </PageHead>
+
+      <Band
+        id="near"
+        title="Historic bridges near you"
+        lede={<p className="m-0">Type a city or ZIP code for the listed bridges closest to it, with the covered and the best-known ones around.</p>}
+      >
+        <Finder lead="historic" stateNames={names} />
+      </Band>
 
       <Band
         id="by-state"
