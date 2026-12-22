@@ -245,7 +245,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
 
   const sorted = (d: Record<string, number>) => Object.entries(d).sort(([, a], [, b]) => b - a).slice(0, 6);
   const materials = sorted(c.materials);
-  const owners = ownerRows(c.owners);
+  const owners = ownerRows(c.owners, c.state);
   const vsState = stateData && !isDC ? (c.poorPct < stateData.poorPct ? 'below' : c.poorPct > stateData.poorPct ? 'above' : 'the same as') : null;
   const near = isDC ? [] : nearbyCities(c, 12);
   // the well-known ones just outside: people look for "bridges in San Francisco" and mean the bay

@@ -25,8 +25,10 @@ const OWNER: Record<string, string> = {
   Army: 'U.S. Army',
   'Metropolitan Washington Airports': 'Metropolitan Washington airports',
 };
+/** Louisiana has parishes */
+const inState = (text: string, st: string) => (st === 'LA' ? text.replace('County', 'Parish') : text);
 /** null where the file does not say */
-export const ownerLabel = (name: string): string | null => (name === 'Unknown' ? null : (OWNER[name] ?? name));
+export const ownerLabel = (name: string, st: string): string | null => (name === 'Unknown' ? null : inState(OWNER[name] ?? name, st));
 
 const BUILT_OF: Record<string, string> = {
   'Prestressed Concrete': 'Prestressed concrete',
@@ -76,7 +78,7 @@ const DESIGN: Record<string, string> = {
 export const designText = (name: string | null | undefined): string | null => (!name || /^(other|unknown)$/i.test(name) ? null : (DESIGN[name] ?? name));
 
 /** the longest rows of a state's or city's counts, labelled for a list */
-export const ownerRows = (d: Record<string, number>) => rowsOf(d, ownerLabel);
+export const ownerRows = (d: Record<string, number>, st: string) => rowsOf(d, (k) => ownerLabel(k, st));
 export const materialRows = (d: Record<string, number>) => rowsOf(d, builtOf);
 const rowsOf = (d: Record<string, number>, name: (k: string) => string | null) =>
   Object.entries(d)
@@ -129,7 +131,7 @@ export function routeText(b: BridgeRecord): string | null {
     const m = filed.match(/^(\d{1,3})([ABENSTW])$/);
     return m && isUs(Number(m[1])) && holds(Number(m[1])) ? `US Highway ${m[1]}${m[2] === 'B' ? ' Business' : m[2] === 'T' ? ' Truck' : m[2]}` : null;
   }
-  const own = { 3: 'State highway', 4: 'County road', 5: 'City street', 6: 'Federal lands road', 7: 'State lands road' }[kind];
+  const own = { 3: 'State highway', 4: inState('County road', b.state), 5: 'City street', 6: 'Federal lands road', 7: 'State lands road' }[kind];
   if (!own) return null;
   const named = (b.facilityCarried.match(/\d+/g) ?? []).map(Number);
   return (kind === '3' || kind === '4') && /^\d+$/.test(filed) && Number(filed) > 0 && named.includes(Number(filed)) ? `${own} ${filed}` : own;

@@ -492,7 +492,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="m-0 font-cond text-[30px] font-bold">Who owns them</h2>
-            <LineBars rows={ownerRows(state.owners)} />
+            <LineBars rows={ownerRows(state.owners, state.state)} />
           </div>
         </div>
       </section>

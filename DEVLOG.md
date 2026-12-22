@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-054_
+_last update: 2026-12-22 · BRG-055_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
 - Last confirmed: BRG-050 — one page per border bridge, wrong counties and positions (PR #23) — live 2026-12-22
-- In flight: BRG-053 CODES and BRG-054 FASTDOTS on claude/codes-wave13 (PR #24): merged when the preview run passes, see `git log main` and Vercel; the live check goes into the next entry
+- In flight: BRG-053 CODES, BRG-054 FASTDOTS and BRG-055 CUTNAMES on claude/codes-wave13 (PR #24): merged when the preview run passes, see `git log main` and Vercel; the live check goes into the next entry
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -332,6 +332,11 @@ _last update: 2026-12-22 · BRG-054_
 - What: dot maps, the timeline and the river overview draw their dots as plain markup in at most 24 waves instead of hundreds of animated elements; links in hidden drawings of the height rows leave the tab order.
 - Files: components/look/{dots.ts,DotMap,Timeline,InkMap,HeightRow}.tsx, look.module.css, app/rivers/page.tsx.
 - Verified: Lighthouse phone, local production build, before → after: oldest 68 → 84, historic 72 → 87, covered 73 → 93, rivers 74 → 96, worst condition 65 → 78, most trafficked 84 → 89; HTML of /oldest-bridges 1,001 → 653 KB; 3,199 links of 13 list pages all answer 200; drawings looked at in Chrome.
+- Unverified: the preview run in three browsers (next entry).
+
+### 2026-12-22 · BRG-055 CUTNAMES · chat (shell) · done
+- What: the inventory cuts roads at 18 characters and crossings at 24; 187 names on the pages ended in half a word ("Little Caney Branc", "Outfall Cana") and are finished where only one word fits (lib/nbi-names.ts uncut). Louisiana's owners and roads say parish.
+- Verified: all changed names read in a before/after list; local production build, seo-check 0 failures.
 - Unverified: the preview run in three browsers (next entry).
 
 ## §7 History & archive

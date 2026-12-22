@@ -239,7 +239,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
               ['Year reconstructed', b.yearReconstructed],
               ['Material', materialText(b)],
               ['Design', design ? <TextLink key="design" href={design}>{designText(b.designTypeName)}</TextLink> : designText(b.designTypeName)],
-              ['Owner', ownerLabel(b.ownerName)],
+              ['Owner', ownerLabel(b.ownerName, b.state)],
               ['County', t.county],
             ]}
           />
