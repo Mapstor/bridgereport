@@ -83,3 +83,35 @@ export const theBridge = (b: Covered): string => (/^the /i.test(b.name) || /^(A\
 
 /** where the row leads: its record, else its line in the state's or the national list */
 export const access = (b: Covered): string => (b.status === 1 ? 'Open' : b.status === 2 ? 'Closed' : '—');
+
+export interface NearCity {
+  city: string;
+  lat: number;
+  lon: number;
+  rows: { b: Covered; miles: number }[];
+}
+
+let places: [string, string, number, number, number, string | null][] | null = null;
+/** the biggest cities of a state that have covered bridges around them, with the three closest to each */
+export function coveredNearCities(st: string): NearCity[] {
+  places ??= JSON.parse(readFileSync(join(process.cwd(), 'data', 'near', 'places.json'), 'utf-8'));
+  const far = (a: number, b: number, c: number, d: number) => Math.hypot((a - c) * 69.05, (b - d) * 69.17 * Math.cos((a * Math.PI) / 180));
+  const at = allCovered().filter((b) => b.lat != null && b.lon != null);
+  const out: NearCity[] = [];
+  // cities of 50,000 and more; in a state without one near a covered bridge, the smaller ones
+  for (const least of [50000, 15000]) {
+    for (const [city, s, lat, lon, pop, slug] of places!) {
+      if (s !== st.toUpperCase() || pop < least || out.length === 3) continue;
+      if (slug && !slug.startsWith(city.toLowerCase().replace(/[^a-z]+/g, '-').slice(0, 4))) continue; // Brooklyn stands under New York City
+      if (out.some((c) => far(c.lat, c.lon, lat, lon) < 25)) continue;
+      const rows = at
+        .map((b) => ({ b, miles: far(lat, lon, b.lat!, b.lon!) }))
+        .filter((x) => x.miles <= 50)
+        .sort((x, y) => x.miles - y.miles)
+        .slice(0, 3);
+      if (rows.length > (pop > 250000 ? 0 : 1)) out.push({ city, lat, lon, rows });
+    }
+    if (out.length > 1) break;
+  }
+  return out;
+}
