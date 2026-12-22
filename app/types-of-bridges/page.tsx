@@ -304,6 +304,7 @@ export default function TypesOfBridgesPage() {
           <TextLink href="/longest-bridges">Longest bridges</TextLink>
           <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
           <TextLink href="/famous-bridges">Famous bridges</TextLink>
+          <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           <TextLink href="/bridges-near-me">Bridges near you</TextLink>
         </p>
       </Questions>

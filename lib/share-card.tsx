@@ -62,9 +62,11 @@ export interface Card {
   sub?: string;
   stats: { label: string; value: string; red?: boolean }[];
   design?: string | null;
+  /** a drawing of its own at the foot, 1200 wide, shapes only */
+  foot?: { svg: string; height: number };
 }
 
-export function shareCard({ where, title, sub, stats, design }: Card): ImageResponse {
+export function shareCard({ where, title, sub, stats, design, foot }: Card): ImageResponse {
   const size = title.length > 46 ? 64 : title.length > 28 ? 80 : 98;
   const cut = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
   return new ImageResponse(
@@ -89,7 +91,7 @@ export function shareCard({ where, title, sub, stats, design }: Card): ImageResp
           </div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={uri(elevation(kindOf(design)))} width={W} height={150} alt="" />
+        <img src={uri(foot?.svg ?? elevation(kindOf(design)))} width={W} height={foot?.height ?? 150} alt="" />
       </div>
     ),
     {

@@ -192,6 +192,16 @@ function tidy(raw: string): string {
     .replace(/\)(?=[A-Z])/gi, ') ') // "I-95 (SR-9)NB"
     .replace(/\b(?:ICWW|IWW|ICW|I\.\s?C\.\s?W\.(?:\s?W\.)?|I\.?\s?C\.?\s+W(?:ATERWA?Y|TRWY|W))(?![A-Z])/g, 'INTRACOASTAL WATERWAY')
     .replace(/\bST\.(?=[A-Z]{3})/gi, 'ST. ')
+    .replace(/(?<!\b(?:COAL|PAPER|LUMBER|TIMBER|POWER|RAILROAD|RY) )\b(?:CO\.\s?RD|CO RD|CORD(?=\s+\d))\b\.?(?=(\d)?)/gi, (_, d) => `COUNTY ROAD${d ? ' ' : ''}`) // "CO.RD. 9", "MADISON CORD 19-B"
+    .replace(/\bRVR\.(?=[A-Z])/g, 'RIVER  ')
+    .replace(/\bAB(?:N|AN)?D\.?\s?RR\b/g, 'ABANDONED RAILROAD')
+    .replace(/(?<=\b[A-Z]{3,})\.(?=[A-Z]{2,})/g, '. ') // "STATE.RD"
+    .replace(/\bRVR\b/g, 'RIVER')
+    .replace(/\bSO\.\s?RR\b/g, 'SOUTHERN RAILWAY')
+    .replace(/\bOVERFLO$/g, 'OVERFLOW')
+    .replace(/\bL(?:TL|IT)\.\s?(?=[A-Z]{3})/g, 'LITTLE ')
+    .replace(/\bCOUNTY ROAD\s?(?:NO\.?|#)\s?(?=\d)/gi, 'COUNTY ROAD ') // "CO RD #861"
+    .replace(/\b(I-?\s?\d{1,3}[A-Z]?)\s+(?:EB-WB|NB-SB|WB-EB|SB-NB)\b/g, '$1') // both directions
     .replace(/\s+\d{6}[A-Z]\b/g, '') // a railroad crossing's federal number: "I65 343316H"
     .replace(/\b(BLVD|AVE|RD|DR|HWY|PKWY)\.(?=[A-Z])/gi, '$1 ') // "BLVD.SB"
     .replace(/\b(I-\d{2,3})(?=[A-Z]{4,})/g, '$1 ') // "I-95DOUBLE DECKER"
@@ -236,6 +246,14 @@ function tidy(raw: string): string {
 
 /** shorthand one state's inspectors use throughout */
 function local(s: string, state: string): string {
+  if (/^(?:AR|OK|KS|CO)$/.test(state)) s = s.replace(/\bL(?:IL|IT|TL)\.?\s+(?=ARK\b)/gi, 'LITTLE ').replace(/\bARK\.?\s?(?=R(?:IV(?:ER)?|VR|V)\b)/gi, 'ARKANSAS ');
+  if (state === 'SD') s = s.replace(/\bMO\.?\s+(?=R(?:IV(?:ER)?|VR|V)\b)/gi, 'MISSOURI ').replace(/\(LK\s/g, '(LAKE ');
+  if (state === 'IL') s = s.replace(/\bSAN\.?\s?(?:DRAIN\.?)?\s?&\s?SHIP CAN(?:AL)?\b\.?/gi, 'SANITARY & SHIP CANAL');
+  if (state === 'NJ') s = s.replace(/\bHUD\.?\s?CO\.?\s?EXT\b\.?/gi, 'HUDSON COUNTY EXTENSION');
+  if (state === 'OH' || state === 'WV') s = s.replace(/\b(?:WLG|WHLNG)\.?\s?CR\b\.?/gi, 'WHEELING CREEK');
+  if (state === 'KY' || state === 'TN') s = s.replace(/\bKY LAKE\b/gi, 'KENTUCKY LAKE');
+  // two letters for the county: "La Cnty Rd 224-1" in Laramie County
+  if (state === 'WY') s = s.replace(/^[A-Z][A-Z]\s+(?=(?:CNTY|CTY|COUNTY)\.?\s+R(?:OA)?D\b)/i, '');
   if (state === 'TX')
     return s
       .replace(/\b(IH?|SH|US|LP|BW|SS|FM|RM|LOOP|SPUR)[ -]*(\d+[EW]?)[ -]*([NSEW]B)(?:[ -]*(?:ML|GP|CD))?\b/gi, '$1 $2 $3')
@@ -265,6 +283,7 @@ function local(s: string, state: string): string {
   if (state === 'MO')
     return s
       .replace(/^(IS\s+\d+)\s+([NSEW])$/i, '$1 $2B')
+      .replace(/(^|\s)CST\s+(\d+)(?=\s|$)/g, '$1CITY STREET $2')
       .replace(/(^|\s)CST\s+/g, '$1') // city street
       .replace(/(^|\s)CRD\s+(?=(?:[NSEW]{1,2}\s)?\d)/g, '$1COUNTY ROAD ')
       .replace(/(^|\s)CRD\s+/g, '$1')
@@ -364,7 +383,8 @@ function local(s: string, state: string): string {
       .replace(/ROCK (?:CREEK|CRK?)\s*&\s*POT(?:OMAC)?\s+(?:PARK\w*|PKW\w*)/i, 'ROCK CREEK PARKWAY')
       .replace(/\bWASH(?=\s+TERM)/i, 'WASHINGTON')
       .replace(/\bBEACH D$/i, 'BEACH DRIVE');
-  if (state === 'ID') return s.replace(/^NHS\s+\d+\s*;\s*(?=[A-Z])/i, '').replace(/^STC\s+[\d-]+\s*;\s*(?=\S)/i, '').replace(/^STC\s+(\d+)$/i, 'LOCAL ROAD (STC $1)').replace(/\bFS\s+(?:ROUTE|ROAD|RD|RTE)\s+(?:NO\.?\s*)?(?=\d)/i, 'FOREST ROAD ');
+  if (state === 'HI') s = s.replace(/\bIC\s?"([A-Z])"/g, 'INTERCHANGE $1').replace(/\bIC\s?-\s?(?=[A-Z]{3})/g, 'INTERCHANGE  ').replace(/\bIC\b/g, 'INTERCHANGE');
+  if (state === 'ID') return s.replace(/\bIC\b/g, 'INTERCHANGE').replace(/^NHS\s+\d+\s*;\s*(?=[A-Z])/i, '').replace(/^STC\s+[\d-]+\s*;\s*(?=\S)/i, '').replace(/^STC\s+(\d+)$/i, 'LOCAL ROAD (STC $1)').replace(/\bFS\s+(?:ROUTE|ROAD|RD|RTE)\s+(?:NO\.?\s*)?(?=\d)/i, 'FOREST ROAD ');
   if (state === 'NM') return s.replace(/^FR-?(?=\d)/, 'FRONTAGE ROAD ');
   if (state === 'VA')
     return s.replace(/\bU\.?S\.?\s+(?=(?:ROUTE|RTE|RT)\b)/gi, '').replace(/\b(?:ROUTE|RTE|RT)\.?\s*0*(\d{1,4})(?=\D|$)/gi, (_, x: string) => {

@@ -197,6 +197,7 @@ export default function Home() {
         <Index
           items={[
             { href: '/famous-bridges', title: 'Famous bridges', text: `The Golden Gate, the Brooklyn and ${allFamous().length - 2} more: how long, how tall, how old, and how they rated.` },
+            { href: '/compare-bridges', title: 'Compare two bridges', text: 'Golden Gate or Mackinac? Pick any two famous ones and see them drawn over each other at one scale.' },
             { href: '/tallest-bridges', title: 'Tallest and highest bridges', text: 'Towers and canyon crossings side by side, drawn to one scale.' },
             { href: '/scariest-bridges', title: 'Scariest bridges in America', text: 'Thirty over water, ranked by height, length and lanes. Pick what scares you and the list reorders.' },
             { href: '/longest-bridges', title: 'Longest bridges in the US', text: 'The 100 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },

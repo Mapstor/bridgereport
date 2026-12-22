@@ -129,6 +129,7 @@ export default function FamousBridges() {
           ]}
         />
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
           <TextLink href="/scariest-bridges">Scariest bridges</TextLink>
           <TextLink href="/longest-bridges">Longest bridges</TextLink>

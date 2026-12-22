@@ -30,6 +30,7 @@ export async function GET() {
     '/bridges-near-me',
     '/famous-bridges',
     ...allFamous().map(famousPath),
+    '/compare-bridges',
     '/tallest-bridges',
     '/scariest-bridges',
     '/rivers',

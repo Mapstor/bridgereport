@@ -58,6 +58,7 @@ const PAGES = [
   // the code of the card for other sites opens under the questions
   { path: '/state/mi', expect: ['The best-known bridges in Michigan', 'Ambassador Bridge', 'Blue Water Bridge', 'Copy the code'], act: async (page) => { await page.getByText('on your site').click(); await page.waitForTimeout(500); } },
   { path: '/embed/state/mi?map=1', expect: ['Michigan: 11,397 highway bridges', 'Rated poor', 'BridgeReport.org'] },
+  { path: '/embed/compare?a=mackinac-bridge&b=golden-gate-bridge', expect: ['The Mackinac Bridge is 2.9 times as long as the Golden Gate Bridge', 'BridgeReport.org'] },
   { path: '/embed/hundred', expect: ['If America had 100 bridges', 'over water', 'BridgeReport.org'] },
   // the search map loads on approach: scroll to it, search, expect the one bridge people mean
   { path: '/state/la', expect: ['Lake Pontchartrain Causeway', 'of 12,684'], act: async (page) => {
@@ -69,12 +70,17 @@ const PAGES = [
   { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor', '330 bridges in Iowa are closed to all traffic', 'Poor bridges by county'], img: true },
   { path: '/bridge/ga/GA-000000026350140', expect: ['Gorman Road Bridge over CSX Railroad', 'closed to all traffic'] },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
+  // route numbers that end in 0 ("Interstate 8" until 2026-12-22)
+  { path: '/bridge/ne/NE-S080%2042729L', expect: ['I-80 Bridge over Platte River', 'Interstate 80'] },
   { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
-  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?'] },
+  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?', 'Compared with the Golden Gate Bridge', 'The Mackinac Bridge is 2.9 times as long'] },
   { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
   { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
   { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },
+  // a pair picked in the list is drawn and told; a pair in the address opens the page with it
+  { path: '/compare-bridges', expect: ['The Mackinac Bridge is 2.9 times as long as the Golden Gate Bridge', 'From end to end', 'Pairs people ask about', '400 feet longer'], act: async (page) => { await page.locator('select').nth(1).selectOption('mackinac-bridge'); await page.waitForTimeout(1800); } },
+  { path: '/compare-bridges#new-river-gorge-bridge+royal-gorge-bridge', expect: ['The road runs higher on the Royal Gorge Bridge', '956 ft above the Arkansas River'] },
   { path: '/tallest-bridges', expect: ['tallest bridge at 746 feet', 'The most room for ships'] },
   // picking what scares you reorders the list: by length the Causeway leads
   { path: '/scariest-bridges', expect: ['scariest bridge is the Astoria–Megler', 'How the points work', '1\nLake Pontchartrain Causeway'], act: async (page) => { await page.getByRole('button', { name: 'Time over water' }).click(); await page.waitForTimeout(500); } },

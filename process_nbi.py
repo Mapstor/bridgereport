@@ -348,7 +348,7 @@ def parse_bridge(row, col_map):
     
     # Classification
     route_prefix = get("ROUTE_PREFIX_005B", get("ROUTE_PREFIX", ""))
-    route_number = get("ROUTE_NUMBER_005D", get("ROUTE_NUMBER", "")).strip("0") or "0"
+    route_number = get("ROUTE_NUMBER_005D", get("ROUTE_NUMBER", "")).lstrip("0") or "0"  # leading zeros only: strip() made I-80 "Interstate 8" until 2026-12-22
     owner = get("OWNER_022", get("OWNER", "")).zfill(2)
     func_class = get("FUNCTIONAL_CLASS_026", get("FUNCTIONAL_CLASS", ""))
     

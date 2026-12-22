@@ -40,6 +40,7 @@ const PAGES: [string, string, string, string][] = [
   ['Longest suspension bridges and spans', '/longest-span-bridges', 'The 100 longest spans', 'span spans suspension longest'],
   ['Tallest and highest bridges', '/tallest-bridges', 'By tower and by height of the road', 'tall tallest high highest height gorge canyon'],
   ['Scariest bridges in America', '/scariest-bridges', 'By height, length and lanes', 'scary scariest dangerous fear frightening gephyrophobia'],
+  ['Compare two bridges', '/compare-bridges', 'Any two famous ones, drawn over each other to scale', 'compare comparison versus vs bigger biggest size difference between'],
   ['Famous bridges', '/famous-bridges', 'The best known, a page each', 'famous landmark iconic best known'],
   ['Busiest bridges', '/most-trafficked-bridges', 'The 500 with the most traffic', 'busy busiest traffic'],
   ['Worst bridges in America', '/worst-condition-bridges', 'Every bridge rated 0 to 3', 'worst poor condition unsafe dangerous deficient closed'],

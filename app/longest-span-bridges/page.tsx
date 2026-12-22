@@ -330,6 +330,7 @@ export default function LongestSpanBridgesPage() {
           <TextLink href="/longest-bridges">Longest bridges, end to end</TextLink>
           <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
           <TextLink href="/famous-bridges">Famous bridges</TextLink>
+          <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           <TextLink href="/most-trafficked-bridges">Busiest bridges</TextLink>
           <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
           <TextLink href="/types-of-bridges">Types of bridges, drawn</TextLink>
