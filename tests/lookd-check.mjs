@@ -38,7 +38,7 @@ const PAGES = [
   { path: '/types-of-bridges/suspension', expect: ['The US has 77 of them', 'Parts of a suspension bridge', 'Ambassador Bridge'] },
   { path: '/types-of-bridges/truss', expect: ['A truss bridge carries its load on triangles', 'Warren truss', 'Rated poor'.toLowerCase()], img: true },
   // one state opened: its bridges show up
-  { path: '/types-of-bridges/drawbridge', expect: ['A drawbridge moves out of the way of ships', 'Vertical lift bridge', 'Rating'], act: async (page) => { await page.locator('details#LA summary').click(); await page.waitForTimeout(400); } },
+  { path: '/types-of-bridges/drawbridge', expect: ['A drawbridge moves out of the way of ships', 'Vertical lift bridge', 'Pin Hook Bridge'], act: async (page) => { await page.locator('details#LA summary').click(); await page.waitForTimeout(400); } },
   { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },
   // the lookup opens the state page with the search filled in
   { path: '/national-bridge-inventory', expect: ['Pennsylvania has', 'Walnut Lane Bridge'], act: async (page) => {
@@ -130,7 +130,16 @@ for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS)
       if (m.h1 !== 1) { row.ok = false; row.notes.push('h1 count ' + m.h1); }
       if (m.brokenImgs.length) { row.ok = false; row.notes.push('broken images ' + m.brokenImgs.join(' ')); }
       if (pg.img) {
-        const ink = await page.evaluate(() => [...document.images].filter((i) => i.src.includes('/maps/')).map((i) => i.naturalWidth));
+        // maps below the fold load when they come into view: go to each and give it ten seconds
+        const ink = await page.evaluate(async () => {
+          const list = [...document.images].filter((i) => i.src.includes('/maps/'));
+          for (const i of list) {
+            i.scrollIntoView({ block: 'center' });
+            for (let t = 0; t < 40 && !i.naturalWidth; t++) await new Promise((r) => setTimeout(r, 250));
+          }
+          window.scrollTo(0, 0);
+          return list.map((i) => i.naturalWidth);
+        });
         if (!ink.length || ink.some((w) => !w)) { row.ok = false; row.notes.push('ink map images ' + JSON.stringify(ink)); }
       }
       const real = errors.filter((e) => !/clarity|googletagmanager|gtag|favicon|tile\.openstreetmap|ERR_NAME|net::|Failed to load resource/i.test(e));
