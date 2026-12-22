@@ -2,14 +2,14 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-041_
+_last update: 2026-12-22 · BRG-043_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-040 — waves 5 and 6: famous bridges, bridge types, covered bridge tours (PR #17) — live 2026-12-22
-- In flight: BRG-041 SEOWAVE7 (statistics, scariest bridges, site search, city and closed-bridge pages, sitemap choice) on branch claude/seo-wave7: preview run, then merge and live check
+- Last confirmed: BRG-042 — wave 7: statistics, scariest bridges, site search, closed bridges, city pages (PR #18) — live 2026-12-22
+- In flight: BRG-043 SPEED (own slim fonts, phone-sized maps) — passed its preview run; merge and live check are in the next entry
 - Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
-- Open questions: headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
+- Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
 ## §1 Site card
 - Domain · status · Raptive: www.bridgereport.org · live · not live (components/ads gated by NEXT_PUBLIC_ADS_ENABLED; no ads served)
@@ -71,6 +71,7 @@ _last update: 2026-12-22 · BRG-041_
 - D-41 · 2026-12-22 · City pages lead with the famous bridges and name them in the title where a city has well-known ones ("Bridges in Boston, MA: Zakim, Harvard, Tobin and 402 More"); 50 cities, the others keep "All N Mapped and Rated"
 - D-42 · 2026-12-22 · A closed bridge says so in its title with the date of the inspection ("Closed as of Feb 2025"), never without the date: the inventory is of June 2025. A bridge on a road without a name goes by what it crosses ("Bridge over Floyd River")
 - D-43 · 2026-12-22 · Site search is a plain GET form to /search (noindex, works without script); names, places, rivers, types and lists only, no record numbers (that is /national-bridge-inventory)
+- D-44 · 2026-12-22 · Phones get 900 px maps (public/maps/<key>-s.webp, scripts/small_maps.py) and four preloaded fonts of 13 KB. Styles inside the page (experimental inlineCss) and synchronous decoding of the first map were measured and brought nothing
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -80,7 +81,7 @@ _last update: 2026-12-22 · BRG-041_
 ## §4 Gotchas & hard rules
 - Data pipeline: scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → render_ink_maps.py), then scripts/build_site_data.sh <raw zip> <ci/geo-sources checkout> <ci/nbi-2025-extra zip> <river lines: ci/geo-sources rivers folder> (names → covered → rankings → cities → records → state lists → near → topics → rivers, ~10 min); the second alone after any change in data/curated. Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
 - process_nbi.py (fixed 2026-12-16): SSss seconds, metres not tenths, years ≤1800 kept, ADT 999999 out of averages, oldestYear by the material rule, newestYear ≤ NBI_YEAR; full pages = length ≥ 500 ft or covered (wood truss/arch)
-- next build fetches Google Fonts; where they are blocked, set NEXT_FONT_GOOGLE_MOCKED_RESPONSES to a file that serves npm Barlow files
+- Fonts are our own since 2026-12-22: public/fonts/*.woff2 (Barlow 400/500/600, Barlow Condensed 600/700, cut to the characters the site uses with fonttools, OFL), declared in app/globals.css, cached for a year. A changed file needs a new name. A character outside the cut (see the unicodes list in BRG-043) falls back to Arial
 - data/bridges is gone: a page reads data/records/<ST>.json; next.config.ts outputFileTracingIncludes must name every data file a route reads, or the page 500s on Vercel only
 - Wikidata positions of small bridges can be 10+ miles off and a few hold a neighbour's; data/curated/covered.json "at" overrides them
 - Never fetch public/spatial-index.json in the browser (44 MB) — use /api/bridges/nearby
@@ -233,7 +234,20 @@ _last update: 2026-12-22 · BRG-041_
 - Files: app/{us-bridge-statistics,scariest-bridges,search}/*, app/{city,worst-bridges,bridge}/**, components/{ScaryList,SearchBox,Header}.tsx, components/look/{HundredBridges,BridgeElevation,TypeExtras}.tsx, lib/{stats,scary,search,city-rows,nbi-names,labels,bridge-text,records,names,state-lists}.ts, scripts/{build_stats,build_cities,build_records}.py, data/{stats.json,cities/*,meta/sitemap-bridges.json,curated/city-notes.json}, tests/*, next.config.ts
 - Verified: tsc 0 errors, eslint 0 errors; production build; seo-check local 0 failures, 6 warnings (435 of 15,488 addresses + 137 linked); 390/1280/1700 px on 25 pages, no sideways scroll, no page errors; header at 8 widths from 360 to 1280; Chrome desktop and Android on the new pages; label changes compared old and new over all 548,773 distinct texts; unverified until the preview run: Firefox, Safari engine
 - Policy pre-flight: no new page sets; two single pages and a search page
-- Commit: see the next entry
+- Commit: 7016b7417 (pushed: yes)
+
+### 2026-12-22 · BRG-042 MERGE18 · chat (shell) + Actions · live
+- What: PR #18 merged (c4a80b5a3) on the owner's OK of 2026-12-21; Vercel dpl_CewP3inhaZWv8H81Q5mYm8UG8ago READY.
+- Verified: preview run 50983893033 on 7016b7417: 250/250, seo-check 0 failures, 7 warnings. Live, read through the Vercel connector: scariest bridges, search with a misspelling, Boston, Iowa's closed bridges, a closed bridge, statistics; no runtime errors. Production cross-browser run 50988140695: 250/250, seo-check 0 failures, 4 warnings.
+- Unverified: a look in the owner's Chrome (not connected).
+- Commit: c4a80b5a3 (pushed: yes)
+
+### 2026-12-22 · BRG-043 SPEED · chat (shell) + Actions · done (branch)
+- What: fonts served from the site and cut to the characters in use (5 files, 64 KB instead of 6 files, 136 KB; the four of the first screen preloaded); phones get 900 px versions of the every-bridge maps (home: 118 KB instead of 353 KB); the map library's styles load only with a map; fonts, maps and drawings get cache headers
+- Files: app/{globals.css,layout.tsx}, components/look/InkMap.tsx, components/{StateBridgeExplorer,near/FinderMap}.tsx, next.config.ts, scripts/{small_maps.py,build_site_data.sh}, public/fonts/*, public/maps/*-s.webp
+- Verified: Lighthouse phone runs on the local production build, before → after: home 80 → 91 (largest paint 4.4 → 2.9 s, 665 → 360 KB), Pennsylvania 82 → 94 (3.9 → 2.6 s), Pittsburgh 93 → 95, a bridge page 91 → 95, longest 89 → 91; layout shift 0; accessibility, best practices and SEO 100 on every page type tried (map tiles are blocked in the shell). Pictures of three pages before and after: not one pixel differs. Preview cross-browser run 50991252605 (production build): 250/250, seo-check 0 failures, 7 warnings.
+- Unicodes in the font cut: U+0020-7E, A0-FF, 131, 152-153, 2BC, 2C6, 2DA, 2DC, 2010-2015, 2018-201E, 2020-2022, 2026, 2030, 2032-2033, 2039-203A, 2044, 20AC, 2122, 2190-2193, 2212, 2215
+- Commit: d70cacc6f (pushed: yes)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
