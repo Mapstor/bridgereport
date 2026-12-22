@@ -68,6 +68,7 @@ export default function RankingJsonLd({
         url: canonicalUrl,
         mainEntityOfPage: canonicalUrl,
         inLanguage: 'en-US',
+        image: `${canonicalUrl}/opengraph-image`,
         dateModified: CONTENT_LASTMOD,
         author: { '@id': `${SITE}/#author` },
         publisher: { '@id': `${SITE}/#organization` },

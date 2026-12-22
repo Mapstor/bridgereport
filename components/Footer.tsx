@@ -15,6 +15,7 @@ const LISTS = [
   ['/historic-bridges', 'Historic bridges'],
   ['/covered-bridges', 'Covered bridges'],
   ['/rivers', 'Bridges by river'],
+  ['/florida-keys-bridges', 'Florida Keys bridges'],
   ['/types-of-bridges', 'Types of bridges'],
   ['/cities-with-the-most-bridges', 'Cities with the most bridges'],
   ['/bridges-near-me', 'Bridges near me'],

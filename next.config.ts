@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // what a bridge, city or state page reads: records (17 MB), cities (38 MB), names and lookups (9 MB)
-const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json', './data/covered-drives.json', './data/famous.json', './data/rivers/*.json'];
+const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json', './data/covered-drives.json', './data/famous.json', './data/rivers/*.json', './data/roads/*.json'];
 
 const LIST_CARD = ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'];
 
@@ -80,6 +80,12 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
       },
       {
+        // Bridge pages are rendered on request (too many to build ahead); the edge keeps each for a day.
+        // They change only with a deployment, and a deployment starts with an empty cache.
+        source: '/bridge/:state/:id',
+        headers: [{ key: 'Vercel-CDN-Cache-Control', value: 'max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
         // JSON data files (spatial index, etc.)
         source: '/spatial-index.json',
         headers: [
@@ -137,7 +143,7 @@ const nextConfig: NextConfig = {
     '/bridge/[state]/[id]': BRIDGE_FILES,
     '/bridge/[state]/[id]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
     '/embed/bridge/[state]/[id]': BRIDGE_FILES,
-    '/embed/state/[abbr]': ['./data/states/*.json'],
+    '/embed/state/[abbr]': ['./data/states/*.json', './data/geo/inkmaps.json'],
     '/state/[abbr]': [...BRIDGE_FILES, './data/near/by-state.json', './data/state-lists/*.json', './data/geo/*.json', './data/rankings/rankings_meta.json'],
     '/longest-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/crossings.json', './data/geo/*.json'],
     '/longest-bridges/[state]/opengraph-image': LIST_CARD,

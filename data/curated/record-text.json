@@ -1,6 +1,42 @@
 {
 "_about": "Road and crossing of prominent records whose filed text is cut down past what lib/nbi-names.ts can spell out. Each is a reading of the record's own text and position; the filed text stays on the bridge's page.",
 "records": {
+"PA-000000000023217": {"road": "Tilghman Street (SR 1002)", "over": "Lehigh River"},
+"PA-000000000038921": {"over": "Schuylkill River"},
+"PA-000000000039075": {"over": "Lincoln Drive and Monoshone Creek"},
+"TX-022200106801160": {"road": "W Rosedale Connector to I-30", "over": "I-30, Clear Fork Trinity River"},
+"VA-000000000031131": {"over": "Little River and George Washington Parkway"},
+"OH-5701929": {"over": "Great Miami River"},
+"OR-01172 009 32764": {"over": "Rogue River"},
+"OR-01822 009 21111": {"over": "Umpqua River and McIntosh Slough"},
+"OR-01823 009 23403": {"over": "Coos Bay"},
+"OR-01823A009 23368": {"over": "Coos Bay"},
+"OR-01823B009 23433": {"over": "Coos Bay"},
+"OR-07020 009 25965": {"over": "Coquille River"},
+"FL-900003": {"road": "US 1 southbound"},
+"FL-900016": {"over": "Bahia Honda Channel", "road": "US 1 southbound"},
+"FL-900045": {"over": "Bahia Honda Channel", "road": "US 1 northbound"},
+"FL-900073": {"road": "US 1 northbound"},
+"FL-900074": {"road": "US 1 northbound"},
+"FL-900077": {"over": "Snake Creek"},
+"FL-900078": {"road": "US 1 northbound"},
+"FL-900086": {"road": "US 1 northbound"},
+"FL-900088": {"over": "Tea Table Relief"},
+"FL-900089": {"over": "Tea Table Channel"},
+"FL-900090": {"over": "Saddlebunch No. 5 Channel"},
+"FL-900091": {"over": "Saddlebunch No. 4 Channel"},
+"FL-900092": {"over": "Saddlebunch No. 3 Channel"},
+"FL-900093": {"over": "Saddlebunch No. 2 Channel"},
+"FL-900097": {"over": "Channel Two"},
+"FL-900098": {"over": "Channel Five"},
+"FL-900099": {"over": "Toms Harbor Cut"},
+"FL-900103": {"over": "Little Duck–Missouri Channel"},
+"FL-900104": {"over": "Missouri–Ohio Channel"},
+"FL-900105": {"over": "Ohio–Bahia Honda Channel"},
+"FL-900114": {"over": "Torch–Ramrod Channel"},
+"FL-900125": {"road": "US 1 southbound"},
+"FL-900127": {"road": "US 1 southbound"},
+"FL-900130": {"road": "US 1 southbound"},
 "AL-000001331700710": {"road": "Reservation Road (Wilson Dam)"},
 "CA-19C0060": {"road": "Auburn–Foresthill Road", "over": "North Fork American River"},
 "AR-000000000002899": {"road": "US 49", "over": "Mississippi River"},
@@ -1369,6 +1405,14 @@
 "NV-I3035": {
 "road": "CC 215 westbound to US 95 southbound ramp",
 "over": "CC 215, US 95 and Sky Pointe Drive"
+},
+"NY-000000005523051": {
+"road": "I-278",
+"over": "Arthur Kill"
+},
+"NY-000000005523052": {
+"road": "I-278",
+"over": "Arthur Kill"
 },
 "NY-000000001055789": {
 "road": "I-678 (Van Wyck Expressway)",

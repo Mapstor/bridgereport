@@ -1,0 +1,273 @@
+{
+ "_about": "Which bridge goes where, for the cities people ask that about. Rows: [from and to, or the water in order; the water crossed (empty when the first field names it); record ids, one per bridge, with a label after | where the record has no name of its own, and its year after a second | where it has no page; the question the row answers, if people type it]. The ids are checked against the inventory by lib/city-ways.ts; names, years and links come from the records. Which places a bridge joins follows from its position and road.",
+ "tables": {
+  "new-york": {
+   "title": "Which bridge goes where",
+   "lede": "Between the boroughs and to New Jersey, on public roads. The Harlem River bridges run from south to north.",
+   "rows": [
+    ["Manhattan – Brooklyn", "East River", ["NY-000000002240019", "NY-000000002240028", "NY-000000002240039"], "Which bridges connect Manhattan and Brooklyn?"],
+    ["Manhattan – Queens", "East River", ["NY-000000002240047", "NY-000000005521889"], "Which bridges connect Manhattan and Queens?"],
+    ["Manhattan – the Bronx", "Harlem River", ["NY-000000005521889", "NY-000000002240059", "NY-000000002240069", "NY-000000002240079", "NY-000000002240089", "NY-000000001240090", "NY-000000001066889", "NY-000000002066919", "NY-000000002240120", "NY-000000002240137", "NY-000000005521258"], "Which bridges connect Manhattan and the Bronx?"],
+    ["Queens – the Bronx", "East River", ["NY-000000005521889", "NY-000000005521229", "NY-000000005521269"], null],
+    ["Brooklyn – Queens", "Newtown Creek", ["NY-000000002240639", "NY-000000002240370", "NY-000000001079731", "NY-000000002240390"], null],
+    ["Brooklyn – Staten Island", "The Narrows", ["NY-000000005521218"], "Which bridge connects Brooklyn and Staten Island?"],
+    ["Brooklyn – the Rockaways", "Rockaway Inlet", ["NY-000000005521240"], null],
+    ["Queens – the Rockaways", "Jamaica Bay", ["NY-000000002240499", "NY-000000005521239"], null],
+    ["Queens – Roosevelt Island", "East River", ["NY-000000002240640"], null],
+    ["Manhattan – New Jersey", "Hudson River", ["NY-000000005522508"], null],
+    ["Staten Island – New Jersey", "Kill Van Kull and Arthur Kill", ["NY-000000005523040", "NY-000000005523052", "NY-000000005523069"], "Which bridges connect Staten Island and New Jersey?"]
+   ]
+  },
+  "san-francisco-bay": {
+   "title": "The bridges around the bay",
+   "lede": "Two of the Bay Area's eight toll crossings start in San Francisco. All eight, with what they join:",
+   "rows": [
+    ["San Francisco – Marin County", "The Golden Gate", ["CA-27 0052"], null],
+    ["San Francisco – Oakland", "San Francisco Bay", ["CA-34 0003"], null],
+    ["San Mateo – Hayward", "San Francisco Bay", ["CA-35 0054"], null],
+    ["Menlo Park – Fremont", "San Francisco Bay", ["CA-35 0038"], null],
+    ["Richmond – San Rafael", "San Francisco Bay", ["CA-28 0100"], null],
+    ["Crockett – Vallejo", "Carquinez Strait", ["CA-23 0015R", "CA-28 0352L"], null],
+    ["Martinez – Benicia", "Carquinez Strait", ["CA-28 0153R"], null],
+    ["Antioch – Sherman Island", "San Joaquin River", ["CA-28 0009"], null]
+   ]
+  },
+  "miami": {
+   "title": "The causeways across Biscayne Bay",
+   "lede": "From south to north, with the bridges the inventory files for each.",
+   "rows": [
+    ["Brickell – Key Biscayne", "Rickenbacker Causeway", ["FL-874545", "FL-874544"], null],
+    ["Downtown Miami – South Beach", "", ["FL-870772"], null],
+    ["Downtown Miami – South Beach, by the islands", "", ["FL-874461"], null],
+    ["Midtown Miami – Mid-Beach", "I-195", ["FL-870301"], null],
+    ["Miami – North Bay Village and North Beach", "", ["FL-870085"], null],
+    ["North Miami – Bay Harbor Islands and Bal Harbour", "", ["FL-875101"], null],
+    ["Aventura – Sunny Isles Beach", "SR 856", ["FL-870607"], null]
+   ]
+  },
+  "tampa-bay": {
+   "title": "Which bridge goes where",
+   "lede": "The bridges across Tampa Bay and out to the beaches.",
+   "rows": [
+    ["Tampa – St. Petersburg", "Old Tampa Bay", ["FL-150210", "FL-100300"], "Which bridges connect Tampa and St. Petersburg?"],
+    ["Tampa – Clearwater", "Old Tampa Bay", ["FL-100301"], null],
+    ["St. Petersburg – Manatee County", "Tampa Bay", ["FL-150189"], null],
+    ["Clearwater – Largo and Pinellas Park", "Old Tampa Bay", ["FL-154259"], null],
+    ["Clearwater – Clearwater Beach", "Clearwater Harbor", ["FL-150244"], null],
+    ["Belleair – Belleair Beach", "Intracoastal Waterway", ["FL-154311"], null]
+   ]
+  },
+  "jacksonville": {
+   "title": "The St. Johns River bridges in order",
+   "lede": "Seven road bridges cross the river inside the city. The St. Johns flows north, so downstream is toward the ocean.",
+   "rows": [
+    ["South of downtown", "St. Johns River", ["FL-720249"], null],
+    ["Downtown, going downstream", "St. Johns River", ["FL-720629", "FL-720570", "FL-720022", "FL-720107", "FL-720076"], "What are the bridges in downtown Jacksonville, in order?"],
+    ["Toward the ocean", "St. Johns River", ["FL-720518"], null]
+   ]
+  },
+  "seattle": {
+   "title": "Which bridge goes where",
+   "lede": "Lake Washington, the Ship Canal and the Duwamish cut the city in three places.",
+   "rows": [
+    ["Seattle – Bellevue and the Eastside", "Lake Washington", ["WA-0018066A0000000", "WA-000000KN0000000", "WA-0012271A0000000"], "Which floating bridges cross Lake Washington?"],
+    ["Over the Ship Canal, from west to east", "", ["WA-085179000000000", "WA-085283000000000", "WA-0001447A0000000", "WA-0006080A0000000", "WA-085278000000000", "WA-000000HH0000000"], null],
+    ["Over the Duwamish, from north to south", "", ["WA-085302000000000", "WA-085944000000000", "WA-0004872A0000000", "WA-088701000000000"], null]
+   ]
+  },
+  "boston": {
+   "title": "The Charles River bridges in order",
+   "lede": "Between Boston and Cambridge, going downstream to the harbor.",
+   "rows": [
+    ["Around Harvard", "Charles River", ["MA-B162464EVDOTNBI", "MA-B160114F2DOTNBI", "MA-B160104EPDOTNBI", "MA-B160064F3DOTNBI"], null],
+    ["Boston University to Kendall Square", "Charles River", ["MA-B160074EGDOTNBI", "MA-B160124EYDOTNBI", "MA-B160094F0DOTNBI"], null],
+    ["At the mouth", "Charles River", ["MA-B166069P9DOTNBI", "MA-B166009PMDOTNBI"], null],
+    ["Charlestown – Chelsea", "Mystic River", ["MA-B160174X3DOTNBI"], null]
+   ]
+  },
+  "charleston": {
+   "title": "Which bridge goes where",
+   "lede": "The peninsula lies between the Ashley and the Cooper; the beaches are behind the Intracoastal Waterway.",
+   "rows": [
+    ["Charleston – Mount Pleasant", "Cooper River", ["SC-000000000009824"], null],
+    ["Charleston – West Ashley", "Ashley River", ["SC-000000000000228"], null],
+    ["North Charleston – Daniel Island", "Cooper River", ["SC-000000000008516"], null],
+    ["Daniel Island – Mount Pleasant", "Wando River", ["SC-000000000008235"], null],
+    ["Charleston – James Island", "Ashley River and Wappoo Creek", ["SC-000000000008617"], null],
+    ["West Ashley – North Charleston", "Ashley River", ["SC-000000000001931", "SC-000000000007329"], null],
+    ["James Island – Johns Island", "Stono River", ["SC-000000000001793"], null],
+    ["West Ashley – Johns Island", "Stono River", ["SC-000000000002668"], null],
+    ["Mount Pleasant – Sullivan's Island", "Intracoastal Waterway", ["SC-000000000001303"], null],
+    ["Mount Pleasant – Isle of Palms", "Intracoastal Waterway", ["SC-000000000008720"], null]
+   ]
+  },
+  "washington": {
+   "title": "The Potomac and Anacostia bridges in order",
+   "lede": "Both going downstream. The George Mason, Rochambeau and Williams bridges stand side by side and are often called the 14th Street bridges; the Woodrow Wilson Bridge touches the city only at its southern tip.",
+   "rows": [
+    ["Over the Potomac, to Virginia", "", ["DC-0001", "DC-0007", "DC-1200(MAIN)", "DC-3300016P0000000", "DC-1133", "DC-0169-1", "DC-0170-1", "MD-100000160173015"], "Which bridges connect Washington, D.C., and Virginia?"],
+    ["Over the Anacostia", "", ["DC-0076", "DC-0052", "DC-0233", "DC-0054", "DC-1415", "DC-1450"], null]
+   ]
+  },
+  "new-orleans": {
+   "title": "Which bridge goes where",
+   "lede": "Across the Mississippi, the Industrial Canal and Lake Pontchartrain.",
+   "rows": [
+    ["New Orleans – Algiers and the West Bank", "Mississippi River", ["LA-023602830802441"], null],
+    ["Jefferson – Bridge City", "Mississippi River", ["LA-022600060100001"], null],
+    ["Over the Industrial Canal, from the river to the lake", "", ["LA-023629578900151", "LA-023600463102341", "LA-023629579900121", "LA-023630003900161", "LA-023604509008511", "LA-023600069001041", "LA-023630019900211"], null],
+    ["Metairie – Mandeville", "Lake Pontchartrain", ["LA-625230123900732"], null],
+    ["New Orleans East – Slidell", "Lake Pontchartrain", ["LA-023600000020468"], null]
+   ]
+  },
+  "pittsburgh": {
+   "title": "Pittsburgh's river bridges in order",
+   "lede": "The Allegheny and the Monongahela meet at the Point and form the Ohio. Road bridges inside the city, starting from the Point.",
+   "rows": [
+    ["The Three Sisters: 6th, 7th and 9th Streets", "Allegheny River", ["PA-000000000002381", "PA-000000000002382", "PA-000000000002383"], "Which are the Three Sisters bridges in Pittsburgh?"],
+    ["Over the Allegheny, going upstream from the Point", "", ["PA-000000000001023", "PA-000000000002381", "PA-000000000002382", "PA-000000000002383", "PA-000000000001244", "PA-000000000002384", "PA-000000000001672", "PA-000000000001674", "PA-000000000000488", "PA-000000000001380"], "What bridges cross the Allegheny River in Pittsburgh, in order?"],
+    ["Over the Monongahela, going upstream from the Point", "", ["PA-000000000001019", "PA-000000000001742", "PA-000000000001808", "PA-000000000002388", "PA-000000000001640", "PA-000000000040785", "PA-000000000001310", "PA-000000000002503"], "What bridges cross the Monongahela River in Pittsburgh, in order?"],
+    ["Over the Ohio, going downstream from the Point", "", ["PA-000000000000535", "PA-000000000001876"], null]
+   ]
+  },
+  "chicago": {
+   "title": "The Chicago River bridges in order",
+   "lede": "Downtown, the river's main branch meets the North and South branches at Wolf Point.",
+   "rows": [
+    ["Over the main branch, going west from the lake", "", ["IL-016603000000000", "IL-016610100000000", "IL-016603500000000", "IL-016605200000000", "IL-016604800000000", "IL-016601400000000", "IL-016601000000000", "IL-016603200000000", "IL-016605400000000", "IL-016602000000000"], "What are the bridges on the Chicago River downtown, in order?"],
+    ["Over the South Branch, going south", "", ["IL-016602900000000", "IL-016610200000000", "IL-016605300000000", "IL-016603400000000", "IL-016603600000000", "IL-016600100000000", "IL-016602600000000", "IL-016605100000000", "IL-016244500000000|I-290 bridge|1956", "IL-016602500000000", "IL-016604700000000"], null],
+    ["Over the North Branch, going north", "", ["IL-016602800000000", "IL-016602100000000", "IL-016020200000000", "IL-016600800000000", "IL-016602300000000"], null]
+   ]
+  },
+  "st-louis": {
+   "title": "The bridges over the Mississippi in order",
+   "lede": "From the city and its suburbs to Illinois, on public roads.",
+   "rows": [
+    ["St. Louis – Illinois, going downstream", "Mississippi River", ["IL-060035000000000", "MO-32776", "IL-082034800000000", "IL-082600100000000", "IL-082992900000000", "IL-082000400000000", "MO-1541"], "Which bridges cross the Mississippi at St. Louis, in order?"],
+    ["North of the city, on US 67", "Missouri River, then the Mississippi", ["MO-2616", "IL-060025500000000"], null]
+   ]
+  },
+  "philadelphia": {
+   "title": "The Delaware and Schuylkill bridges in order",
+   "lede": "Both going downstream, on public roads.",
+   "rows": [
+    ["Philadelphia – New Jersey, going downstream", "Delaware River", ["PA-000000000039272", "PA-000000000039199", "PA-000000000039265", "PA-000000000039190"], "Which bridges connect Philadelphia and New Jersey?"],
+    ["Over the Schuylkill, going downstream", "", ["PA-000000000039140", "PA-000000000038311", "PA-000000000039231", "PA-000000000038389", "PA-000000000039256", "PA-000000000038972|Spring Garden Street Bridge|1966", "PA-000000000038686", "PA-000000000039017", "PA-000000000038378", "PA-000000000038938", "PA-000000000038921", "PA-000000000046462", "PA-000000000038906", "PA-000000000038495", "PA-000000000038999", "PA-000000000038987", "PA-000000000038666", "PA-000000000038530"], "What are the Schuylkill River bridges in Philadelphia, in order?"]
+   ]
+  },
+  "louisville": {
+   "title": "Which bridge goes where",
+   "lede": "Across the Ohio from Louisville to southern Indiana.",
+   "rows": [
+    ["Louisville – Indiana, all five going downstream", "Ohio River", ["KY-056B00543N", "KY-056B00526R", "KY-056B00214L", "KY-056B00136N", "KY-056B00279N"], "Which bridges connect Louisville and Indiana?"],
+    ["Prospect – Utica, on the I-265 loop", "Ohio River", ["KY-056B00543N"], null],
+    ["Downtown – Jeffersonville and Clarksville", "Ohio River", ["KY-056B00526R", "KY-056B00214L", "KY-056B00136N"], null],
+    ["West End – New Albany, on I-64", "Ohio River", ["KY-056B00279N"], null]
+   ]
+  },
+  "cincinnati": {
+   "title": "Which bridge goes where",
+   "lede": "Across the Ohio from Cincinnati to northern Kentucky.",
+   "rows": [
+    ["Cincinnati – Kentucky, going downstream", "Ohio River", ["OH-3117278", "OH-3117685", "OH-3101975", "OH-3101584", "OH-3102475", "OH-3107787"], "Which bridges connect Cincinnati and Kentucky?"],
+    ["Downtown – Newport", "Ohio River", ["OH-3117685", "OH-3101975"], "Which bridges connect Cincinnati and Newport?"],
+    ["Downtown – Covington", "Ohio River", ["OH-3101584", "OH-3102475", "OH-3107787"], "Which bridges connect Cincinnati and Covington?"],
+    ["The I-275 loop: east of the city, and west of it (Kentucky – Indiana)", "Ohio River", ["OH-3117278", "KY-008B00052N"], null]
+   ]
+  },
+  "memphis": {
+   "title": "The bridges over the Mississippi",
+   "lede": "Two road bridges join Memphis and Arkansas; the next ones are more than 50 miles up and down the river.",
+   "rows": [
+    ["Memphis – Arkansas, going downstream", "Mississippi River", ["TN-79I00400001", "TN-79I00550101"], "Which bridges cross the Mississippi at Memphis?"],
+    ["Downtown – West Memphis, on I-40", "Mississippi River", ["TN-79I00400001"], null],
+    ["South of downtown – West Memphis, on I-55", "Mississippi River", ["TN-79I00550101"], null]
+   ]
+  },
+  "savannah": {
+   "title": "Which bridge goes where",
+   "lede": "Across the Savannah River to South Carolina, and over the marsh to the islands.",
+   "rows": [
+    ["Savannah – Hutchinson Island and South Carolina, on US 17", "Savannah River", ["GA-000000005101690", "GA-000000005150960|Back River bridge"], "Which bridge goes from Savannah to South Carolina?"],
+    ["Port Wentworth – South Carolina, on SR 25", "Savannah River", ["GA-000000005151340|Houlihan Bridge"], null],
+    ["Savannah – Tybee Island, on US 80", "", ["GA-000000005101630|Wilmington River bridge", "GA-000000005100640|Turner Creek bridge", "GA-000000005100650|Bull River bridge", "GA-000000005100660|Lazaretto Creek bridge"], "Which bridges lead from Savannah to Tybee Island?"],
+    ["Savannah – Whitemarsh Island, on the Islands Expressway", "Wilmington River", ["GA-000000005151140|Islands Expressway bridge"], null],
+    ["Savannah – Skidaway Island, on the Diamond Causeway", "", ["GA-000000005101460|Moon River bridge", "GA-000000005150830|Skidaway Narrows bridge"], null]
+   ]
+  },
+  "hampton-roads": {
+   "title": "Which bridge goes where",
+   "lede": "The crossings of Hampton Roads, the Chesapeake Bay and the rivers between the seven cities. The bridge–tunnels dive under the ship channels.",
+   "rows": [
+    ["Hampton – Norfolk, on I-64", "Hampton Roads", ["VA-000000000020353|Hampton Roads Bridge–Tunnel"], null],
+    ["Newport News – Suffolk, on I-664", "James River", ["VA-000000000020752|Monitor–Merrimac Memorial Bridge–Tunnel"], null],
+    ["Newport News – Isle of Wight County, on US 17", "James River", ["VA-000000000010364"], null],
+    ["Virginia Beach – Virginia's Eastern Shore, on US 13", "Chesapeake Bay", ["VA-000000000012750|Chesapeake Bay Bridge–Tunnel"], "Which bridge goes from Virginia Beach to the Eastern Shore?"],
+    ["Yorktown – Gloucester Point, on US 17", "York River", ["VA-000000000019824"], null],
+    ["Downtown Norfolk – Berkley and Campostella", "Eastern Branch of the Elizabeth River", ["VA-000000000020947", "VA-000000000020936"], null],
+    ["Over the Elizabeth River's Southern Branch, going upstream", "", ["VA-000000000030717", "VA-000000000027144", "VA-000000000021868", "VA-000000000028794"], null]
+   ]
+  },
+  "austin": {
+   "title": "The Colorado River bridges in order",
+   "lede": "Going downstream through Lake Austin and Lady Bird Lake, as the dammed river is called inside the city.",
+   "rows": [
+    ["West of downtown", "Lake Austin and Lady Bird Lake", ["TX-142270011313093", "TX-142270B01671002|Redbud Trail bridge|1948", "TX-142270313601015|MoPac Expressway bridge"], null],
+    ["Downtown, going downstream", "Lady Bird Lake", ["TX-142270011312065", "TX-142270B00003017|South 1st Street bridge", "TX-142270B00425007", "TX-142270001513096|I-35 bridge"], "What are the bridges over Lady Bird Lake in Austin, in order?"],
+    ["East of downtown", "Colorado River", ["TX-142270B02905014|Pleasant Valley Road bridge at Longhorn Dam", "TX-142270026501100|US 183 bridge"], null]
+   ]
+  },
+  "richmond": {
+   "title": "The James River bridges in order",
+   "lede": "Going downstream through the city, on public roads.",
+   "rows": [
+    ["West of downtown", "James River", ["VA-000000000009857", "VA-000000000026545", "VA-000000000021464", "VA-000000000021528"], null],
+    ["Downtown, going downstream", "James River", ["VA-000000000021390", "VA-000000000021411", "VA-000000000021584", "VA-000000000021494"], "What are the James River bridges in downtown Richmond, in order?"]
+   ]
+  },
+  "nashville": {
+   "title": "The Cumberland River bridges in order",
+   "lede": "Going downstream past downtown, on public roads.",
+   "rows": [
+    ["Downtown, going downstream", "Cumberland River", ["TN-19I00240119|I-24 bridge", "TN-19053330001", "TN-19M32440001", "TN-19SR0060015|James Robertson Parkway bridge", "TN-19L32580001", "TN-19I00650145"], "What are the bridges in downtown Nashville, in order?"]
+   ]
+  }
+ },
+ "cities": {
+  "NY-51000": "new-york",
+  "CA-67000": "san-francisco-bay",
+  "FL-45000": "miami",
+  "FL-45025": "miami",
+  "FL-71000": "tampa-bay",
+  "FL-63000": "tampa-bay",
+  "FL-12875": "tampa-bay",
+  "FL-35000": "jacksonville",
+  "WA-63000": "seattle",
+  "MA-07000": "boston",
+  "MA-11000": "boston",
+  "SC-13330": "charleston",
+  "SC-48535": "charleston",
+  "DC-50000": "washington",
+  "LA-55000": "new-orleans",
+  "PA-61000": "pittsburgh",
+  "IL-14000": "chicago",
+  "MO-65000": "st-louis",
+  "PA-60000": "philadelphia",
+  "KY-48006": "louisville",
+  "OH-15000": "cincinnati",
+  "KY-17848": "cincinnati",
+  "KY-55884": "cincinnati",
+  "TN-48000": "memphis",
+  "GA-69000": "savannah",
+  "VA-57000": "hampton-roads",
+  "VA-82000": "hampton-roads",
+  "VA-56000": "hampton-roads",
+  "VA-35000": "hampton-roads",
+  "VA-16000": "hampton-roads",
+  "VA-64000": "hampton-roads",
+  "VA-76432": "hampton-roads",
+  "TX-05000": "austin",
+  "VA-67000": "richmond",
+  "TN-52006": "nashville"
+ }
+}

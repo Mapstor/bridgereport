@@ -113,6 +113,8 @@ for c in covered:
         known.append([f"c-{c[0]}", c[2], None, c[12], round(c[5], 4), round(c[6], 4), 4 + 2 * c[10], 3 + 1.5 * bool(c[11]), c[7], None, -1, 0, c[3][0]])
 known.sort(key=lambda k: -k[7])
 dump(known, "data/near/known.json")
+# names that more than one bridge carries: their pages say in the headline where they stand
+dump(sorted(n for n, c in collections.Counter(k[1] for k in known if k[1]).items() if c > 1), "data/meta/shared-names.json")
 dump({st: sorted(l, key=lambda x: (-x[0], x[1][0][0]))[:24] for st, l in sorted(by_state.items())}, "data/near/by-state.json")
 print(len(known), "known:", sum(k[6] & 1 for k in known), "famous,", sum(bool(k[6] & 2) for k in known), "on the Register,", sum(bool(k[6] & 4) for k in known), "covered")
 

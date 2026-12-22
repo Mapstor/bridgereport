@@ -32,6 +32,8 @@ export interface RiverMap {
   labels: [string, number, number][];
   course: string;
   len: number;
+  /** units to a mile (roads) */
+  mile?: number;
 }
 
 export interface River {

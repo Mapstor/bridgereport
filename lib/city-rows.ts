@@ -6,6 +6,7 @@ import { allFamous, famousOf, famousPath, type Famous } from './famous';
 import { bridgePath } from './urls';
 import { openedYears } from './state-lists';
 import { calledInTitle, shortInTitle } from './best-known';
+import { milesBetween } from './near';
 import type { City, CityBridge } from './cities';
 
 /** one bridge of a city as its table shows it: [id, name, road, crossing, place, built, rating, vehicles, length, has a page] */
@@ -52,12 +53,15 @@ export function majorBridges(c: City): MajorBridge[] {
     const years = openedYears(g.map((b) => b[0]), [...new Set(g.map((b) => b[4]).filter((y): y is number => !!y))].sort());
     const fame = g.map((b) => famousOf(b[0])).find(Boolean) ?? null;
     const ratings = g.map((b) => b[5]).filter((r): r is number => r != null);
-    // the Bay Bridge is filed as two, one for each side of the island: one bridge, one row
-    const twin = fame ? out.find((m) => m.famous === fame) : null;
+    // the Bay Bridge is filed as two, one for each side of the island: one bridge, one row. So are
+    // the decks of the Marquam Bridge, and the bridges a causeway hops over the islands with
+    const reach = /causeway/i.test(known ?? '') ? 4 : 0.75;
+    const twin = fame ? out.find((m) => m.famous === fame) : out.find((m) => !m.famous && m.name === (known ?? filed) && milesBetween(m.lat, m.lon, first[8], first[9]) < reach);
     if (twin) {
       const all = [...new Set([...twin.built.split(', '), ...years.map(String)])].filter((y) => y !== '—').sort();
       twin.built = all.length > 1 ? `${all[0]}, ${all[all.length - 1]}` : all[0] ?? '—';
-      twin.name = fame!.name;
+      if (fame) twin.name = fame.name;
+      else twin.lengthFt = Math.max(twin.lengthFt ?? 0, ...g.map((b) => b[7] ?? 0)) || null;
       twin.adt = Math.max(twin.adt ?? 0, ...g.map((b) => b[6] ?? 0)) || null;
       twin.rating = ratings.length ? Math.min(twin.rating ?? 9, ...ratings) : twin.rating;
       twin.spans += g.length;

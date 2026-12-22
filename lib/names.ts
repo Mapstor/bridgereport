@@ -42,7 +42,8 @@ function load() {
   for (const f of ['historic-names.json', 'known-bridges.json']) {
     for (const [id, name] of Object.entries((read('curated', f)?.names ?? {}) as Record<string, string>)) curate(id, name);
   }
-  for (const [id, v] of Object.entries(matched)) if (!byId.has(id) && !none.has(id)) byId.set(id, { name: v.n, source: v.s, q: v.q, wiki: v.w });
+  // Wikidata's label can end in a small letter: "4th Street bridge"
+  for (const [id, v] of Object.entries(matched)) if (!byId.has(id) && !none.has(id)) byId.set(id, { name: v.n.replace(/ bridge$/, ' Bridge'), source: v.s, q: v.q, wiki: v.w });
   const byName = new Map<string, string[]>();
   for (const [id, v] of byId) {
     const k = `${id.slice(0, 2)}|${v.name}`;
@@ -50,6 +51,19 @@ function load() {
   }
   cache = { byId, byName };
   return cache;
+}
+
+let shared: Set<string> | null = null;
+/** "Veterans Memorial Bridge": more than one bridge in the country goes by the name */
+export function sharedName(name: string): boolean {
+  if (!shared) {
+    try {
+      shared = new Set(JSON.parse(readFileSync(path.join(process.cwd(), 'data', 'meta', 'shared-names.json'), 'utf8')) as string[]);
+    } catch {
+      shared = new Set();
+    }
+  }
+  return shared.has(name);
 }
 
 /** every record with a name of its own */

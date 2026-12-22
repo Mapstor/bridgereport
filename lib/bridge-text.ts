@@ -1,10 +1,10 @@
 import { formatNumber } from './format';
-import { nameInfo, sameName, designPhrase } from './names';
+import { nameInfo, designPhrase, sharedName } from './names';
 import { labels } from './labels';
 import { wholeBridge } from './sections';
 import { getCountyName } from './data';
 import { cityByFips, cityPath, cityIndexed, type City } from './cities';
-import type { BridgeRecord } from './records';
+import { countyRecords, kinOf, type BridgeRecord } from './records';
 import { kindOf } from '@/components/look/BridgeElevation';
 
 // Wording shared by a bridge's page, its title, description, schema and share card.
@@ -62,7 +62,7 @@ export interface BridgeText {
   /** "Muskegon County, Michigan" */
   place: string;
   isCulvert: boolean;
-  /** tells parallel spans and sections of one name apart: "northbound", "record 28 0153L" */
+  /** tells parallel spans and sections of one name apart: "northbound", "2 of 5" */
   part: string | null;
   metaTitle: string;
   metaDescription: string;
@@ -85,9 +85,13 @@ export function bridgeText(b: BridgeRecord): BridgeText {
   const place = b.state === 'DC' ? 'Washington, D.C.' : `${cityRec ? `${cityRec.name}, ` : county && county !== stateName ? `${county}, ` : ''}${stateName}`;
 
   // twins and sections share a name; say which one this is
-  const kin = sameName(b.id);
-  const dir = road.match(/\b(north|south|east|west)bound\b/)?.[0] ?? null;
-  const part = kin.length ? dir ?? `record ${b.structureNumber.trim().replace(/^0+(?=\d)/, '')}` : null;
+  const kin = kinOf(b);
+  const dir = road.match(/\b(north|south|east|west)bound\b/i)?.[0].toLowerCase() ?? null;
+  // the longest record stands for the bridge and keeps the plain name
+  const size = (x: { lengthFt?: number | null }) => x.lengthFt ?? 0;
+  const order = [b, ...kin].sort((x, y) => size(y) - size(x) || x.id.localeCompare(y.id));
+  const no = order.findIndex((x) => x.id === b.id) + 1;
+  const part = !kin.length ? null : dir ?? (no > 1 ? `${no} of ${order.length}` : null);
 
   const what = isCulvert ? 'culvert' : 'bridge';
   const plainRoad = road.replace(/ (north|south|east|west)bound\b/, '');
@@ -97,8 +101,10 @@ export function bridgeText(b: BridgeRecord): BridgeText {
   const where = cityRec && b.state !== 'DC' ? cityRec.name : county && county !== stateName ? county : null;
   let metaTitle: string;
   if (known) {
+    // many towns have a Veterans Memorial Bridge: the place goes into the title
     const own = `${trimThe(known)}${part ? ` (${part})` : ''}`;
-    const tries = [`${own}: Length, Traffic and Condition Rating`, `${own}: Length and Condition, ${b.state}`, `${own}, ${where ? `${where}, ` : ''}${b.state}`, `${own}, ${b.state}`];
+    const at = `${where && !own.includes(where) ? `${where}, ` : ''}${b.state}`;
+    const tries = [`${own}, ${at}: Length, Traffic and Rating`, `${own}, ${at}: Length and Condition`, `${own}, ${at}: Condition`, `${own}, ${at}`, `${own}, ${b.state}`];
     metaTitle = tries.find((t) => t.length <= LIMIT) ?? tries[tries.length - 1];
   } else {
     const noun = isCulvert ? '' : /bridge$/i.test(plainRoad) ? '' : ' Bridge';
@@ -109,31 +115,103 @@ export function bridgeText(b: BridgeRecord): BridgeText {
     const shut = b.status === 'K' && b.inspect ? `: Closed as of ${MONTHS[Number(b.inspect.slice(5)) - 1].slice(0, 3)} ${b.inspect.slice(0, 4)}` : null;
     const tries = [
       ...(nameless ? [`${isCulvert ? 'Culvert' : 'Bridge'} over ${over}, ${where ? `${where}, ` : ''}${b.state}${shut ?? ''}`, `${isCulvert ? 'Culvert' : 'Bridge'} over ${first}, ${where ? `${where}, ` : ''}${b.state}${shut ?? ''}`, `${isCulvert ? 'Culvert' : 'Bridge'} over ${first}, ${where ? `${where}, ` : ''}${b.state}`] : []),
-      ...(shut ? [`${plainRoad}${noun} over ${first}, ${where ? `${where}, ` : ''}${b.state}${shut}`, `${plainRoad}${noun}, ${where ? `${where}, ` : ''}${b.state}${shut}`, `${plainRoad}${noun}, ${b.state}${shut}`] : []),
+      ...(shut
+        ? [
+            `${plainRoad}${noun} over ${first}, ${where ? `${where}, ` : ''}${b.state}${shut}`,
+            `${plainRoad}${noun} over ${first}, ${b.state}${shut}`,
+            `${plainRoad} over ${first}, ${b.state}${shut}`,
+            `${plainRoad} over ${first}${shut}`,
+            `${plainRoad}${noun}, ${where ? `${where}, ` : ''}${b.state}${shut}`,
+            `${plainRoad}${noun}, ${b.state}${shut}`,
+          ]
+        : []),
       `${plainRoad}${noun}${way} over ${over}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad}${noun}${way} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad}${noun} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad} over ${first}, ${b.state}`,
     ];
-    metaTitle = over ? tries.find((t) => t.length <= LIMIT) ?? tries[tries.length - 1] : `${road}${noun}, ${where ? `${where}, ` : ''}${b.state}`;
+    // a closed bridge may run a little longer: what it crosses tells it from the next one
+    metaTitle = over ? tries.find((t) => t.length <= (shut ? LIMIT + 6 : LIMIT)) ?? tries[tries.length - 1] : `${road}${noun}, ${where ? `${where}, ` : ''}${b.state}`;
   }
 
+  // what it is and where, its rating, then its figures, inside 160 characters
   const seen = monthYear(b.inspect);
-  const bits = [
-    b.lowestRating != null
-      ? `Rated ${b.conditionCategory}: lowest element ${b.lowestRating} of 9${seen ? ` at the ${seen} inspection` : ''}.`
-      : `Not rated in the 2025 inventory.`,
-    [b.yearBuilt ? `Built in ${b.yearBuilt}` : null, b.lengthFt ? `${formatNumber(Math.round(b.lengthFt))} ft long` : null, b.adt ? `${formatNumber(b.adt)} vehicles a day` : null].filter(Boolean).join(', ') + '.',
-    `${cap(STATUS[b.status]?.split(' (')[0] ?? 'status not filed')}.`,
-  ];
-  if (known) bits.unshift(`${road}${over ? ` over ${over}` : ''}, ${b.stateName}.`);
-  let metaDescription = bits.join(' ');
-  if (metaDescription.length > 160) metaDescription = bits.slice(0, -1).join(' ');
-  if (metaDescription.length > 160) metaDescription = bits.slice(1).join(' ');
+  const here = b.state === 'DC' ? 'Washington, D.C.' : `${where ? `${where}, ` : ''}${b.state}`;
+  // twins say which one they are
+  const who = known ? `${trimThe(known)}${part ? `, ${part.endsWith('bound') ? part : `record ${part}`}` : ''}` : filed;
+  const shutNow = b.status === 'K' || b.status === 'E';
+  const score = b.lowestRating != null ? `rated ${b.conditionCategory}, ${b.lowestRating} of 9 at its lowest` : 'not rated in the 2025 inventory';
+  const facts = [b.yearBuilt ? `Built in ${b.yearBuilt}` : null, b.lengthFt ? `${formatNumber(Math.round(b.lengthFt))} ft long` : null, b.adt ? `${formatNumber(b.adt)} vehicles a day` : null].filter(Boolean).join(', ');
+  const status = b.status && STATUS[b.status] ? `${cap(STATUS[b.status].split(' (')[0])}.` : '';
+  const say = (w: string, month: boolean, end: boolean) => {
+    const when = month && seen ? seen : null;
+    const lead = shutNow ? `closed${when ? ` as of ${when}` : ''}, ${score}` : `${score}${when && b.lowestRating != null ? ` (${when})` : ''}`;
+    return `${w}, ${here}: ${lead}.${facts ? ` ${facts}.` : ''}${end && status && !shutNow ? ` ${status}` : ''}`;
+  };
+  const whos = [...(known && road && road !== known ? [`${who} (${filed})`] : []), who, ...(over.includes(', ') ? [`${known ? who : `${road} over ${over.split(', ')[0]}`}`] : [])];
+  // a load limit is worth the room, "open with no restriction" is not
+  const lines = whos.flatMap((w) => [say(w, true, true), ...(b.status !== 'A' && !shutNow ? [say(w, false, true)] : []), say(w, true, false), say(w, false, false)]);
+  const metaDescription = lines.find((x) => x.length <= 160) ?? lines[lines.length - 1];
 
-  const heading = known ?? (GENERIC.test(plainRoad) && over ? `${isCulvert ? 'Culvert' : 'Bridge'} over ${over}` : `${plainRoad}${isCulvert || /bridge$/i.test(plainRoad) || !over ? '' : ' Bridge'}${over ? ` over ${over}` : ''}${dir ? `, ${dir}` : ''}`);
+  // the headline says where it stands unless the name alone does
+  const spot = where && where !== b.stateName ? `, ${where}` : '';
+  const what_ = isCulvert ? 'Culvert' : 'Bridge';
+  const heading = known
+    ? `${known}${sharedName(known) && !known.includes(where ?? '-') ? spot : ''}`
+    : GENERIC.test(plainRoad) && over
+      ? `${what_} over ${over}${spot}`
+      : `${plainRoad}${isCulvert || /bridge$/i.test(plainRoad) || !over ? '' : ' Bridge'}${dir ? ` (${dir})` : ''}${over ? ` over ${over}` : ''}${spot}`;
   return { title: known ?? filed, heading, road, over, filed, known, ref, county, city, place, isCulvert, part, metaTitle, metaDescription };
+}
+
+/** What tells a bridge from the others of its county with the same title: the direction it carries,
+ *  its year, its length, and at last its number. */
+function apart(b: BridgeRecord, same: BridgeRecord[]): string {
+  const alone = (v: (x: BridgeRecord) => string | null) => {
+    const own = v(b);
+    return own && same.every((x) => x.id === b.id || v(x) !== own) ? own : null;
+  };
+  return (
+    alone((x) => labels(x.id, x.facilityCarried, x.featuresIntersected).road.match(/\b(north|south|east|west)bound\b/i)?.[0].toLowerCase() ?? null) ??
+    alone((x) => (x.yearBuilt ? `built ${x.yearBuilt}` : null)) ??
+    alone((x) => (x.lengthFt ? `${formatNumber(Math.round(x.lengthFt))} ft` : null)) ??
+    `No. ${b.structureNumber.trim().replace(/^0+(?=\d)/, '')}`
+  );
+}
+
+const titled = new Map<string, Map<string, BridgeRecord[]>>();
+/** the records of its county that would have the same title */
+function namesakes(b: BridgeRecord, t: BridgeText): BridgeRecord[] {
+  const key = `${b.state}-${b.countyFips}`;
+  let by = titled.get(key);
+  if (!by) {
+    by = new Map();
+    for (const x of countyRecords(b.state, b.countyFips)) {
+      const title = bridgeText(x).metaTitle;
+      by.set(title, [...(by.get(title) ?? []), x]);
+    }
+    if (titled.size > 40) titled.clear();
+    titled.set(key, by);
+  }
+  return by.get(t.metaTitle) ?? [];
+}
+
+/** the page's headline: records that share a name, or a road and a crossing, say which one they are */
+export function bridgeHeadline(b: BridgeRecord, t: BridgeText): string {
+  if (t.known) return t.part ? `${t.heading} (${t.part})` : t.heading;
+  const same = namesakes(b, t);
+  const mark = same.length > 1 ? apart(b, same) : null;
+  return mark && !mark.endsWith('bound') ? `${t.heading} (${mark})` : t.heading;
+}
+
+/** title and description of a bridge's page, both unlike those of any other */
+export function bridgeMeta(b: BridgeRecord, t: BridgeText): { title: string; description: string } {
+  const same = namesakes(b, t);
+  if (same.length < 2) return { title: t.metaTitle, description: t.metaDescription };
+  const mark = apart(b, same);
+  const again = same.some((x) => x.id !== b.id && bridgeText(x).metaDescription === t.metaDescription);
+  return { title: `${t.metaTitle} (${mark})`, description: again ? `${t.metaDescription.replace(/ [A-Z][^.]*\.$/, '')} Structure ${b.structureNumber.trim().replace(/^0+(?=\d)/, '')}.` : t.metaDescription };
 }
 
 export const detour = (km: number) => {
@@ -145,9 +223,8 @@ const ft = (v: number) => `${formatNumber(Math.round(v))} feet`;
 /** questions people type about a bridge, answered from its record */
 export function bridgeQuestions(b: BridgeRecord, t: BridgeText): [string, string][] {
   const out: [string, string][] = [];
-  const Ref = cap(t.ref);
   const seen = monthYear(b.inspect);
-  const kin = sameName(b.id).length;
+  const kin = kinOf(b).length;
   if (b.lengthFt && (t.known || b.lengthFt >= 500)) {
     const mi = b.lengthFt / 5280;
     const size = `${ft(b.lengthFt)}${mi >= 0.5 ? ` (${mi.toFixed(2)} miles, ${formatNumber(Math.round(b.lengthM ?? 0))} meters)` : ` (${formatNumber(Math.round(b.lengthM ?? 0))} meters)`}`;

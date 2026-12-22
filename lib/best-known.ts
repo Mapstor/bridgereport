@@ -95,6 +95,7 @@ export function bestKnown(state: string): KnownBridge[] {
 const CALLED: Record<string, string> = {
   'san-francisco-oakland-bay-bridge': 'Bay Bridge', 'zakim-bridge': 'Zakim Bridge', 'arthur-ravenel-jr-bridge': 'Ravenel Bridge', 'roebling-suspension-bridge': 'Roebling Bridge',
   'benjamin-franklin-bridge': 'Ben Franklin Bridge', 'verrazzano-narrows-bridge': 'Verrazzano', 'robert-f-kennedy-bridge': 'RFK Bridge', 'talmadge-memorial-bridge': 'Talmadge Bridge',
+  'newport-bridge': 'Newport Bridge', 'mario-cuomo-bridge': 'Tappan Zee Bridge', 'hoover-dam-bridge': 'Hoover Dam Bridge',
 };
 export const calledInTitle = (name: string, f: Famous | null) => ((f && CALLED[f.slug]) ?? f?.call ?? name).replace(/^the /i, '').replace(/ \(.*\)$/, '').replace(/, .*$/, '');
 /** "Mackinac Bridge" → "Mackinac" beside others; short names keep the word */

@@ -1,15 +1,16 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
-import { getRecord, nearbyRecords, type BridgeRecord } from '@/lib/records';
-import { nameInfo, sameName } from '@/lib/names';
+import { aroundHere, getRecord, kinOf, nearbyRecords, type BridgeRecord } from '@/lib/records';
+import { commonName, nameInfo } from '@/lib/names';
 import { label } from '@/lib/labels';
-import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
+import { bridgeHeadline, bridgeMeta, bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
 import { typePath } from '@/lib/bridge-types';
 import { coveredIn, coveredPage, coveredRecord } from '@/lib/covered';
 import { driveFor, drivePath } from '@/lib/drives';
 import { famousOf, famousPath } from '@/lib/famous';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
+import { onRoad, roadOf, roadPath } from '@/lib/roads';
 import { NearbyTable, Rows, StateSpot, both, scour, tons } from '@/components/BridgeParts';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
@@ -41,14 +42,14 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const { state, id } = await params;
   const b = getRecord(askedId(state, id));
   if (!b) return { title: 'Bridge not found' };
-  const t = bridgeText(b);
+  const { title, description } = bridgeMeta(b, bridgeText(b));
   // no images here: opengraph-image.tsx in this folder draws the share card
   return {
-    title: { absolute: t.metaTitle },
-    description: t.metaDescription,
+    title: { absolute: title },
+    description,
     alternates: { canonical: SITE + bridgePath(b.id) },
-    openGraph: { title: t.metaTitle, description: t.metaDescription, type: 'article', url: SITE + bridgePath(b.id) },
-    twitter: { card: 'summary_large_image', title: t.metaTitle, description: t.metaDescription },
+    openGraph: { title, description, type: 'article', url: SITE + bridgePath(b.id) },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 
@@ -133,9 +134,9 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
   ];
 
   const near = nearbyRecords(b, 8);
-  const kin = sameName(b.id)
-    .map((k) => getRecord(k))
-    .filter((k): k is BridgeRecord => !!k && k.lat != null && b.lat != null && Math.hypot((k.lat - b.lat) * 69, ((k.lon ?? 0) - (b.lon ?? 0)) * 54) < 12);
+  const kin = kinOf(b);
+  // the ones people look up around here, so that each of them is linked from several pages
+  const mates = aroundHere(b, new Set([...near.map((x) => x.bridge.id), ...kin.map((x) => x.id)]));
 
   const design = typePath(b.designTypeName);
   const covered = coveredRecord(b.id);
@@ -153,6 +154,8 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       </>
     );
   }
+  const road = roadOf(b.id);
+  if (road) facts.push(<>{onRoad(road)} <TextLink href={roadPath(road.key)}>See them in order</TextLink></>);
   const drive = covered && driveFor(covered.states[0], covered.county);
   const stop = drive ? drive.stops.findIndex((x) => x.key === covered.key) + 1 : 0;
   if (drive && stop)
@@ -167,7 +170,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
     else if (b.conditionCategory)
       facts.push(<><Fig>{formatPct(b.conditionCategory === 'good' ? stateData.goodPct : stateData.fairPct)}</Fig> of {b.stateName} bridges share its {b.conditionCategory} rating; {formatPct(stateData.poorPct)} are rated poor.</>);
     if (b.yearBuilt) facts.push(<>Built in <Fig>{b.yearBuilt}</Fig>; the average {b.stateName} bridge dates from {stateData.avgYearBuilt}.</>);
-    if (b.adt) facts.push(<>It carries <Fig>{formatNumber(b.adt)}</Fig> vehicles a day, against an average of {formatNumber(stateData.avgAdt)} for a {b.stateName} bridge.</>);
+    if (b.adt) facts.push(<>It carries <Fig>{formatNumber(b.adt)}</Fig> vehicles a day, against an average of {formatNumber(stateData.avgAdt)} for {/^[AEIO]/.test(b.stateName) ? 'an' : 'a'} {b.stateName} bridge.</>);
   }
 
   return (
@@ -175,7 +178,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       <JsonLd b={b} t={t} crumbs={crumbs} faq={faq} />
       <PageHead
         crumbs={crumbs}
-        title={t.known ? <>{t.title}{t.part && t.part.endsWith('bound') ? `, ${t.part}` : ''}</> : t.heading}
+        title={bridgeHeadline(b, t)}
         lede={
           <p className="m-0">
             {t.known ? `${t.filed}: ${describe(b, t.isCulvert)}` : capital(describe(b, t.isCulvert))} in {t.place}
@@ -308,9 +311,25 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
         </Band>
       )}
 
-      {near.length > 0 && (
-        <Band title="Bridges nearby" lede={<p className="m-0">The closest bridges with a record here, by straight-line distance. <TextLink href="/bridges-near-me">Find the ones closest to you</TextLink></p>}>
-          <NearbyTable near={near} />
+      {near.length + mates.length > 0 && (
+        <Band title="Bridges nearby" lede={<p className="m-0">{near.length > 0 ? 'The closest bridges with a record here, by straight-line distance.' : 'The inventory holds no usable position for this one, so these are bridges of its county and around it.'} <TextLink href="/bridges-near-me">Find the ones closest to you</TextLink></p>}>
+          {near.length > 0 && <NearbyTable near={near} />}
+          {mates.length > 0 && (
+            <>
+              <h3 className="m-0 mt-4 font-cond text-[24px] font-bold">Closed, low-rated and named bridges around here</h3>
+              <ul className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 text-[17px] md:grid-cols-2">
+                {mates.map(({ bridge: m, miles }) => (
+                  <li key={m.id} className="flex items-baseline justify-between gap-4 border-b border-rule py-2">
+                    <span>
+                      <TextLink href={bridgePath(m.id)}>{commonName(m.id) ?? label(m.id, m.facilityCarried, m.featuresIntersected)}</TextLink>
+                      <span className="whitespace-nowrap text-[15px] text-ink-3"> {miles == null ? '' : miles < 0.1 ? 'beside it' : `${miles < 1 ? miles.toFixed(1) : Math.round(miles)} mi`}</span>
+                    </span>
+                    <span className={m.conditionCategory === 'poor' || m.status === 'K' ? 'flex-none text-pencil' : 'flex-none text-ink-2'}>{m.status === 'K' ? 'closed' : m.lowestRating != null ? `${m.lowestRating}, ${m.conditionCategory}` : 'not rated'}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </Band>
       )}
 

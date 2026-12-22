@@ -128,7 +128,7 @@ export function knownNear(lat: number, lon: number, skip: (id: string) => boolea
     .filter((x) => x.d <= 60 && !skip(x.k[0]));
   const close = all.filter((x) => x.d <= 30);
   return (close.length >= 3 ? close : all)
-    .sort((a, b) => b.k[7] * 2 ** (-b.d / 18) - a.k[7] * 2 ** (-a.d / 18))
+    .sort((a, b) => b.k[7] * 2 ** (-b.d / 30) - a.k[7] * 2 ** (-a.d / 30))
     .slice(0, n)
     .sort((a, b) => a.d - b.d)
     .map(({ k, d }) => ({ ...fromKnown(k), miles: d, way: wayTo(lat, lon, k[4], k[5]) }));

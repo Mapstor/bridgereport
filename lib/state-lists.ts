@@ -190,6 +190,9 @@ export function everyState(names: Record<string, string>): { st: string; name: s
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** states with a longest-bridges page of their own: the Virgin Islands' longest bridge is 154 feet */
+export const hasLongestPage = (st: string): boolean => (stateLists(st)?.longest[0]?.lengthFt ?? 0) >= 500;
+
 /** "24.1 miles" from half a mile up, else "1,210 feet" */
 export function lengthPhrase(ft: number): string {
   const mi = ft / 5280;
