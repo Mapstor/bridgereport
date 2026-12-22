@@ -1,13 +1,13 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import Link from '@/components/Link';
 import { coveredPage } from '@/lib/covered';
-import { getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
+import { getStateName, getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
 import { bestKnown, calledInTitle, shortInTitle, type KnownBridge } from '@/lib/best-known';
 import { longText } from '@/lib/famous';
-import { allRivers, riverPath } from '@/lib/rivers';
+import { allRivers, bordersAt, borderQuestion, riverPath } from '@/lib/rivers';
 import { ROAD_OF_STATE, roadPath } from '@/lib/roads';
 import { hasLongestPage, stateLists, lengthPhrase, longestIn, refTo, whatItDoes, type Crossing } from '@/lib/state-lists';
 import { label } from '@/lib/labels';
@@ -225,6 +225,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
     ...(known.length >= 4
       ? [[`What are the most famous bridges in ${name}?`, `The ${listOf(known.filter((b) => !b.famous?.gone).slice(0, known.filter((b) => b.famous).length >= 5 ? 8 : 5).map((b) => b.name.replace(/^the /i, '').replace(/, (.+)$/, ' ($1)')))}.`] as [string, string]]
       : []),
+    ...bordersAt(state.state).slice(0, 3).map((b) => borderQuestion(b, (st) => (st === 'DC' ? 'Washington, D.C.' : getStateName(st) ?? st))),
     [
       `What percentage of ${adj} bridges are in poor condition?`,
       `${formatPct(state.poorPct)}: ${formatNumber(state.poor)} of ${formatNumber(state.total)} have a main element rated 4 or lower. The national figure is ${formatPct(national.poorPct)}.`,

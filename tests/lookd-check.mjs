@@ -33,7 +33,7 @@ const PAGES = [
   { path: '/covered-bridges', expect: ['819 covered bridges still stand', 'The nearest covered bridge to Lancaster, PA'], act: find('lancaster, pa', 'The nearest covered bridge to Lancaster') },
   { path: '/methodology', expect: ['National Bridge Inventory', 'Corrections'] },
   { path: '/rivers', expect: ['road bridges cross 12 of America', 'Mississippi River', 'Willamette River'] },
-  { path: '/rivers/mississippi-river', expect: ['Roads cross the Mississippi River on', 'Eads Bridge', 'Minnesota and Wisconsin', 'How many bridges cross the Mississippi River?'] },
+  { path: '/rivers/mississippi-river', expect: ['Roads cross the Mississippi River on', 'Eads Bridge', 'Minnesota and Wisconsin', 'How many bridges cross the Mississippi River?', 'Which bridges connect Illinois and Missouri?'] },
   { path: '/rivers/hudson-river', expect: ['George Washington Bridge', 'Bear Mountain Bridge'] },
   { path: '/florida-keys-bridges', expect: ['42 bridges carry the Overseas Highway', 'Seven Mile Bridge', 'Which bridge connects the Florida Keys to the mainland?'] },
   { path: '/oregon-coast-bridges', expect: ['on the Oregon coast', 'Yaquina Bay Bridge', 'Who designed the Oregon coast bridges?'] },

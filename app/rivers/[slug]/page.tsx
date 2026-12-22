@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatNumber, stateNameMap } from '@/lib/data';
 import { pageMeta } from '@/lib/page-meta';
-import { allRivers, reaches, river, riverPath, say, type RiverCrossing } from '@/lib/rivers';
+import { allRivers, borderQuestion, bordersOf, reaches, river, riverPath, say, type RiverCrossing } from '@/lib/rivers';
 import { lengthPhrase } from '@/lib/state-lists';
 import { SITE, bridgePath } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -91,6 +91,7 @@ export default async function RiverPage({ params }: { params: Promise<{ slug: st
       `How many bridges cross the ${r.name}?`,
       `${n} bridges carry public roads over it, from ${at(first)}, to ${at(last)}, counting twin spans once. ${states.length > 1 ? `${listOf(states.slice(0, 3).map(([st, c]) => `${place(st)} has ${c}`))}, border bridges counted in both states. ` : ''}Railroad and foot bridges come on top: the federal inventory holds only road bridges.`,
     ],
+    ...bordersOf(r).slice(0, 5).map((b) => borderQuestion(b, place)),
     [`What is the longest bridge over the ${r.name}?`, `${cap(say(long[0]))}: ${lengthPhrase(long[0].lengthFt)}${long[0].lengthFt >= 5280 ? ` (${formatNumber(Math.round(long[0].lengthFt))} feet)` : ''} with its approaches${long[0].year ? `, built in ${long[0].built.replace(', ', ' and ')}` : ''}. Next come ${say(long[1])}, ${lengthPhrase(long[1].lengthFt)}, and ${say(long[2])}, ${lengthPhrase(long[2].lengthFt)}.`],
     [`What is the oldest bridge over the ${r.name}?`, `${cap(say(old[0]))}${spot(old[0])}, built in ${old[0].year}. ${old[1].year === old[0].year ? `${cap(say(old[1]))} is dated the same year.` : `${cap(say(old[1]))} followed in ${old[1].year}.`}`],
     [`What is the busiest bridge over the ${r.name}?`, `${cap(say(busy[0]))}${spot(busy[0])}, with about ${formatNumber(busy[0].adt!)} vehicles a day on the last count filed.`],
