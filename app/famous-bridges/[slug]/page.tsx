@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatNumber, formatPct, getState, stateNameMap } from '@/lib/data';
 import { pageMeta } from '@/lib/page-meta';
-import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, longText, NBI, type Famous, type Figure, type Source } from '@/lib/famous';
+import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, longText, NBI, recordOf, type Famous, type Figure, type Source } from '@/lib/famous';
 import { besideIt, crossing, famousDescription, famousHeadline, famousQuestions, famousTitle } from '@/lib/famous-text';
 import { monthYear, STATUS } from '@/lib/bridge-text';
 import { typePath } from '@/lib/bridge-types';
 import { cityByFips, cityIndexed, cityPath } from '@/lib/cities';
 import { labels } from '@/lib/labels';
-import { getRecord, nearbyRecords, type BridgeRecord } from '@/lib/records';
+import { nearbyRecords } from '@/lib/records';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
 import { nationalLongest, nationalSpans, spanFacts } from '@/lib/state-lists';
 import { SITE, bridgePath } from '@/lib/urls';
@@ -29,18 +29,19 @@ export const generateStaticParams = () => allFamous().map((f) => ({ slug: f.slug
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const ORD = ['', 'longest', 'second longest', 'third longest', 'fourth longest', 'fifth longest', 'sixth longest', 'seventh longest', 'eighth longest', 'ninth longest', 'tenth longest'];
 const kindWord = (f: Famous) => {
-  const d = (f.design ?? '').toLowerCase();
+  if (f.type) return f.type;
   if (f.kind === 'suspension') return 'suspension bridge';
   if (f.kind === 'stayed') return 'cable-stayed bridge';
   if (f.kind === 'archDeck' || f.kind === 'archThru') return 'arch bridge';
   if (f.kind === 'trussDeck' || f.kind === 'trussThru') return 'truss bridge';
-  return /floating|other/.test(d) && /float|hood canal/i.test(f.name) ? 'floating bridge' : 'bridge';
+  const d = f.design ?? '';
+  return d === 'Floating' ? 'floating bridge' : /box/i.test(d) ? 'box girder bridge' : d === 'Orthotropic' ? 'steel girder bridge' : /girder|beam/i.test(d) ? 'girder bridge' : 'bridge';
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const f = famous((await params).slug);
-  const b = f && getRecord(f.main);
-  if (!f || !b) return { title: 'Bridge not found' };
+  if (!f) return { title: 'Bridge not found' };
+  const b = recordOf(f);
   return pageMeta({ title: famousTitle(f, b), description: famousDescription(f, b), url: SITE + famousPath(f) });
 }
 
@@ -52,8 +53,8 @@ function From({ src }: { src: Source }) {
 
 export default async function FamousBridgePage({ params }: { params: Promise<{ slug: string }> }) {
   const f = famous((await params).slug);
-  const b = f && getRecord(f.main);
-  if (!f || !b) notFound();
+  if (!f) notFound();
+  const b = recordOf(f);
   const names = stateNameMap();
   const st = f.states[0];
   const stateData = getState(st);
@@ -62,12 +63,13 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   const faq = famousQuestions(f, b);
   const seen = monthYear(b.inspect);
   const t = crossing(f);
-  const town = b.city ? cityByFips(st, b.city) : null;
+  const town = f.city ? cityByFips(st, f.city) : null;
+  const own = f.why ? f.length.src : NBI;
 
   // the drawing: towers or canyon to scale where the heights are known, else the deck to scale
   const great: Great = {
-    name: f.name, stayed: f.kind === 'stayed', arch: f.kind === 'archDeck' || f.kind === 'archThru', span: f.span?.ft ?? 0,
-    tower: f.tower?.ft ?? null, under: f.under?.ft ?? null, deck: f.deck?.ft ?? null, length: f.length.ft,
+    name: f.name, stayed: f.kind === 'stayed', arch: f.kind === 'archDeck' || f.kind === 'archThru', hung: f.kind === 'suspension', span: f.span?.ft ?? 0,
+    tower: f.tower?.ft ?? null, under: f.under?.ft ?? null, deck: f.deck?.ft ?? null, length: f.length.ft, miles: f.length.miles ? Math.round(f.length.ft / 528) / 10 : undefined,
   };
   const how = drawable(great, !f.keep && (f.kind === 'suspension' || f.kind === 'stayed' || !!f.deck));
 
@@ -76,16 +78,17 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   const rows: [string, React.ReactNode, Source][] = [
     row('Length', <>{longBoth(f.length)}{f.length.note ? `, ${f.length.note}` : ''}</>, f.length.src),
     ...(f.filedFt ? [row('Length as filed', feet(f.filedFt), NBI)] : []),
-    ...(f.tower ? [row(f.kind === 'suspension' || f.kind === 'stayed' ? 'Towers above the water' : 'Height above the water', <>{fig(f.tower)}{f.tower.note ? `, ${f.tower.note}` : ''}</>, f.tower.src)] : []),
+    ...(f.tower ? [row(`${f.kind === 'suspension' || f.kind === 'stayed' ? 'Towers' : 'Height'} above the ${/ground/.test(f.tower.note ?? '') ? 'ground' : 'water'}`, <>{fig(f.tower)}{f.tower.note && !/ground/.test(f.tower.note) ? `, ${f.tower.note}` : ''}</>, f.tower.src)] : []),
     ...(f.deck ? [row(`Road above ${f.deck.above}`, <>{f.deck.note ? `${f.deck.note} ` : ''}{fig(f.deck)}</>, f.deck.src)] : []),
     ...(f.span && f.span.ft >= 200 ? [row('Main span', fig(f.span), f.span.src)] : []),
     ...(f.under ? [row('Room for ships under it', fig(f.under), f.under.src)] : []),
+    ...(f.begun ? [row('Work began', dateText(f.begun), f.opened?.src ?? own)] : []),
     ...(f.opened ? [row('Opened', <>{dateText(f.opened.when)}{f.opened.note ? ` (${f.opened.note})` : ''}</>, f.opened.src)] : f.year ? [row('Built, as filed', f.years.join(' and '), NBI)] : []),
-    ...(f.adt ? [row('Vehicles a day', <>{formatNumber(f.adt.n)}{f.adt.year ? ` (${f.adt.year})` : ''}</>, f.adt.src)] : []),
-    row('Type', f.design && typePath(f.design) ? <TextLink href={typePath(f.design)!}>{cap(kindWord(f))}</TextLink> : cap(kindWord(f)), NBI),
-    row('Toll', b.toll ? 'Yes, as filed' : 'No, as filed', NBI),
+    ...(f.adt ? [row('Vehicles a day', <>{f.adt.total ? 'About ' : ''}{formatNumber(f.adt.n)}{f.adt.total ? ` (${f.adt.total})` : f.adt.year ? ` (${f.adt.year})` : ''}</>, f.adt.src)] : []),
+    row('Type', f.design && typePath(f.design) ? <TextLink href={typePath(f.design)!}>{cap(kindWord(f))}</TextLink> : cap(kindWord(f)), f.type ? f.opened?.src ?? own : own),
+    ...(f.toll ? [row('Toll', f.toll.text, f.toll.src)] : f.why || f.gone ? [] : [row('Toll', b.toll ? 'Yes, as filed' : 'No, as filed', NBI)]),
     ...(f.foot ? [row('On foot', f.foot.text, f.foot.src)] : []),
-    row('Time to cross', `${cap(t.car)} by car at ${t.mph} mph${f.foot?.yes ? `, ${t.foot} on foot` : ''}`, { name: 'Our arithmetic', url: '/methodology' }),
+    ...(f.now || (f.why && f.deck) ? [] : [row('Time to cross', `${cap(t.car)} by car at ${t.mph} mph${f.foot?.yes && !f.foot.part ? `, ${t.foot} on foot` : ''}`, { name: 'Our arithmetic', url: '/methodology' })]),
   ];
 
   const main = ([['Deck', b.deckCondition], ['Superstructure', b.superstructureCondition], ['Substructure', b.substructureCondition]] as [string, string | null][])
@@ -95,32 +98,33 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
 
   const has = (ids: string[]) => ids.some((i) => f.ids.includes(i));
   const byLength = f.keep ? 0 : nationalLongest().findIndex((x) => has(x.ids)) + 1;
-  const spans = [...nationalSpans().map((x) => ({ ft: x.maxSpanFt ?? 0, us: has(x.ids) })), ...spanFacts().unfiled.map((x) => ({ ft: x.ft, us: false }))].sort((x, y) => y.ft - x.ft);
+  const spans = [...nationalSpans().map((x) => ({ ft: x.maxSpanFt ?? 0, us: has(x.ids) })), ...spanFacts().unfiled.map((x) => ({ ft: x.ft, us: x.name === f.name }))].sort((x, y) => y.ft - x.ft);
   const bySpan = spans.findIndex((x) => x.us) + 1;
   const tall = byHeight('tall');
   const high = byHeight('high');
   const [atTall, atHigh] = [tall.findIndex((x) => x.slug === f.slug) + 1, high.findIndex((x) => x.slug === f.slug) + 1];
-  const onRiver = riverOf(f.main);
+  const onRiver = f.main ? riverOf(f.main) : null;
   const step = (x: RiverCrossing | undefined, way: string) => (x ? <> {way}: {x.page ? <TextLink href={bridgePath(x.id)}>{x.call}</TextLink> : x.call}.</> : null);
 
   const ranks: React.ReactNode[] = [
     ...(f.facts.map((x) => <>{x.text} <span className="text-[15px]">(<From src={x.src} />)</span></>)),
     ...(atTall ? [<><Fig>No. {atTall}</Fig> among US bridges by the height of its towers. <TextLink href="/tallest-bridges">The tallest bridges, side by side</TextLink></>] : []),
     ...(atHigh ? [<><Fig>No. {atHigh}</Fig> among US bridges by the height of the road above the ground. <TextLink href="/tallest-bridges#highest">The highest bridges, side by side</TextLink></>] : []),
-    ...(bySpan ? [<>Its main span is {bySpan <= 10 ? <>the <Fig>{ORD[bySpan]}</Fig></> : <><Fig>No. {bySpan}</Fig></>} in the country. <TextLink href="/longest-span-bridges">The longest spans</TextLink></>] : []),
-    ...(byLength ? [<><Fig>No. {byLength}</Fig> in the country by the length of the whole structure. <TextLink href="/longest-bridges">The longest bridges</TextLink></>] : []),
-    ...(b.rankLength && stateData ? [<>By length it is <Fig>No. {b.rankLength}</Fig> of the {formatNumber(stateData.total)} bridges in {names[st]}. <TextLink href={`/state/${st.toLowerCase()}`}>{names[st]} bridges</TextLink></>] : []),
-    ...(b.rankAdt ? [<>By traffic it is <Fig>No. {b.rankAdt}</Fig> in {names[st]}, on the counts the state files. <TextLink href="/most-trafficked-bridges">The busiest bridges</TextLink></>] : []),
+    ...(bySpan && !f.gone ? [<>Its main span is {bySpan <= 10 ? <>the <Fig>{ORD[bySpan]}</Fig></> : <><Fig>No. {bySpan}</Fig></>} in the country. <TextLink href="/longest-span-bridges">The longest spans</TextLink></>] : []),
+    ...(byLength && !f.gone ? [<><Fig>No. {byLength}</Fig> in the country by the length of the whole structure. <TextLink href="/longest-bridges">The longest bridges</TextLink></>] : []),
+    ...(b.rankLength && stateData && !f.gone && !f.keep ? [<>By length it is <Fig>No. {b.rankLength}</Fig> of the {formatNumber(stateData.total)} bridges in {names[st]}. <TextLink href={`/state/${st.toLowerCase()}`}>{names[st]} bridges</TextLink></>] : []),
+    ...(b.rankAdt && !f.now ? [<>By traffic it is <Fig>No. {b.rankAdt}</Fig> in {names[st]}, on the counts the state files. <TextLink href="/most-trafficked-bridges">The busiest bridges</TextLink></>] : []),
     ...(onRiver ? [<>It is <Fig>No. {onRiver.b.no}</Fig> of the {onRiver.river.rows.length} road bridges over the {onRiver.river.name}, counted from the source.{step(onRiver.river.rows[onRiver.b.no - 2], 'Next upstream')}{step(onRiver.river.rows[onRiver.b.no], 'Next downstream')} <TextLink href={riverPath(onRiver.river)}>All {onRiver.river.name} bridges</TextLink></>] : []),
-    ...(b.conditionCategory && stateData && !f.keep ? [<><Fig>{formatPct(b.conditionCategory === 'good' ? stateData.goodPct : b.conditionCategory === 'poor' ? stateData.poorPct : stateData.fairPct)}</Fig> of {names[st]} bridges share its {b.conditionCategory} rating.</>] : []),
+    ...(b.conditionCategory && stateData && !f.keep && !f.gone ? [<><Fig>{formatPct(b.conditionCategory === 'good' ? stateData.goodPct : b.conditionCategory === 'poor' ? stateData.poorPct : stateData.fairPct)}</Fig> of {names[st]} bridges share its {b.conditionCategory} rating.</>] : []),
     ...(f.langs >= 5 ? [<>Wikipedia has an article on it in <Fig>{f.langs}</Fig> languages.</>] : []),
   ];
 
   const beside = besideIt(f);
   const near = nearbyRecords(b, 8);
   const kin = allFamous().filter((x) => x.slug !== f.slug && x.states.some((s) => f.states.includes(s)));
+  const seenOpen = f.now ? null : STATUS[b.status];
   const more = [...kin, ...allFamous().filter((x) => x.slug !== f.slug && !kin.includes(x))].slice(0, 24);
-  const closed = f.records.every((x) => x.status === 'K');
+  const closed = !f.now && f.records.length > 0 && f.records.every((x) => x.status === 'K');
   const parts = f.records.length > 1;
 
   return (
@@ -139,7 +143,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
             ...(f.aka.length ? { alternateName: f.aka } : {}),
             url,
             description: famousDescription(f, b),
-            identifier: f.ids.map((i) => ({ '@type': 'PropertyValue', propertyID: 'NBI structure number', value: `${i.slice(0, 2)} ${i.slice(3).trim()}` })),
+            ...(f.ids.length ? { identifier: f.ids.map((i) => ({ '@type': 'PropertyValue', propertyID: 'NBI structure number', value: `${i.slice(0, 2)} ${i.slice(3).trim()}` })) } : {}),
             address: { '@type': 'PostalAddress', ...(town ? { addressLocality: town.name } : {}), addressRegion: st, addressCountry: 'US' },
             geo: { '@type': 'GeoCoordinates', latitude: f.lat, longitude: f.lon },
             ...(f.q ? { sameAs: [`https://www.wikidata.org/wiki/${f.q}`, ...(f.wiki ? [`https://en.wikipedia.org/wiki/${f.wiki}`] : [])] } : {}),
@@ -160,23 +164,28 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
         crumbs={crumbs}
         title={famousHeadline(f)}
         lede={
-          <p className="m-0">
-            {f.aka.length ? `Also known as the ${f.aka.slice(0, 2).join(' or the ')}, it` : 'It'} is a {kindWord(f)} over {f.over}
+          f.say.lede ? <p className="m-0">{f.say.lede}</p> : <p className="m-0">
+            {f.aka.length ? `Also known as the ${f.aka.slice(0, 2).map((x) => x.replace(/^The /, '')).join(' or the ')}, it` : 'It'} is {/^a/.test(kindWord(f)) ? 'an' : 'a'} {kindWord(f)} over {f.over}
             {f.year && (f.deck || f.tower) ? `, ${f.opened ? 'opened' : 'built'} in ${f.year}` : ''}
-            {f.adt ? `, with about ${formatNumber(f.adt.n)} vehicles a day` : ''}.{' '}
+            {f.adt ? `, with ${f.adt.n % 1000 ? '' : 'about '}${formatNumber(f.adt.n)} vehicles a day` : ''}.{' '}
             {!f.keep && b.lowestRating != null && (
               <>
-                {seen ? `Inspected in ${seen}, it` : 'It'} is rated <strong className={b.conditionCategory === 'poor' ? 'text-pencil' : 'text-ink'}>{b.conditionCategory}</strong>: its lowest part scored {b.lowestRating} of 9.
+                {seen ? `Inspected in ${seen}, it` : 'It'} is rated <strong className={b.conditionCategory === 'poor' ? 'text-pencil' : 'text-ink'}>{b.conditionCategory}</strong>: its lowest part scored {b.lowestRating}&nbsp;of&nbsp;9.
               </>
             )}
           </p>
         }
       >
-        {how ? <GreatBridge b={great} how={how} about={!!f.deck?.note} /> : <BridgeElevation lengthFt={f.length.ft} maxSpanFt={f.span && f.span.ft >= 200 ? f.span.ft : null} design={f.design} feature="river" name={f.name} water={!/swamp|basin/i.test(f.over)} />}
+        {f.now && (
+          <p className="m-0 max-w-[62ch] border-l-4 border-pencil pl-3 text-lg leading-normal text-ink">
+            <strong className="text-pencil">{f.now.lead}</strong> {f.now.rest} <span className="text-[15px]">(<From src={f.now.src} />)</span>
+          </p>
+        )}
+        {how ? <GreatBridge b={great} how={how} about={f.deck?.note} /> : <BridgeElevation lengthFt={f.length.ft} maxSpanFt={f.span && f.span.ft >= 200 ? f.span.ft : null} design={f.design} feature="river" name={f.name} water={!/swamp|basin/i.test(f.over)} miles={great.miles} bays={f.design === 'Floating' ? 18 : f.length.ft > 9000 ? 60 : 12} afloat={f.design === 'Floating'} />}
         {closed && <p className="m-0 border-l-4 border-pencil pl-3 text-lg font-semibold text-pencil">Filed in the 2025 inventory as closed to all traffic.</p>}
       </PageHead>
 
-      <Band title={`${f.call} in numbers`} lede={<p className="m-0">The owner&apos;s own figures where it publishes them, the federal inventory for the rest.</p>}>
+      <Band title={`${f.call} in numbers`} lede={<p className="m-0">{f.why ? `${f.why}. The figures come from the pages linked in the table.` : <>The owner&apos;s own figures where it publishes them, the federal inventory for the rest.</>}</p>}>
         <div className="overflow-x-auto border-t-2 border-ink">
           <table className={`${tableClass} ${hide(3)}`}>
             <thead>
@@ -202,7 +211,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
       {!f.keep && main.length > 0 && (
         <Band
           title="What the inspectors found"
-          lede={<p className="m-0">Bridges on public roads are inspected at least every 24 months as a rule. Each main part gets a score from 0 (failed) to 9 (excellent), and the lowest one is the bridge&apos;s rating: 7 to 9 good, 5 or 6 fair, 4 or lower poor.{b.status && STATUS[b.status] ? ` The 2025 inventory files the bridge as ${STATUS[b.status]}.` : ''}</p>}
+          lede={<p className="m-0">Bridges on public roads are inspected at least every 24 months as a rule. Each main part gets a score from 0 (failed) to 9 (excellent), and the lowest one is the bridge&apos;s rating: 7 to 9 good, 5 or 6 fair, 4 or lower poor.{seenOpen ? ` The 2025 inventory files the bridge as ${seenOpen}.` : ''}</p>}
         >
           <RatingRows rows={main.map((x) => ({ ...x, lowest: x.value === lowest && main.length > 1 }))} />
         </Band>
@@ -247,7 +256,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
         </Band>
       )}
 
-      <Band panel title="How it compares">
+      <Band panel title={`${f.call} facts`}>
         <Notes items={ranks} />
       </Band>
 
@@ -264,7 +273,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
             <SingleBridgeMap lat={f.lat} lon={f.lon} condition={f.keep ? null : b.conditionCategory} facilityCarried={f.name} featuresIntersected={cap(f.over)} height={340} />
             <p className="m-0 text-[15px] text-ink-2">{f.place} · {f.lat.toFixed(4)}, {f.lon.toFixed(4)}</p>
           </div>
-          <StateSpot b={b as BridgeRecord} name={f.name} />
+          <StateSpot b={b} name={f.name} href={famousPath(f)} />
         </div>
       </Band>
 
@@ -293,7 +302,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
         </ul>
       </Band>
 
-      <TitleBlock drawing={f.name} source="Its owner and the 2025 National Bridge Inventory" scale={how ? 'To scale' : 'Length to scale'} sheet={f.records.length} />
+      <TitleBlock drawing={f.name} source={f.why ? 'Linked in the table' : 'Its owner and the 2025 National Bridge Inventory'} scale={how ? 'To scale' : 'Length to scale'} sheet={f.records.length || 1} />
       <DataSourceFooter />
     </>
   );

@@ -1,5 +1,4 @@
-import { famous, heightText, longText } from '@/lib/famous';
-import { getRecord } from '@/lib/records';
+import { famous, heightText, longText, recordOf } from '@/lib/famous';
 import { shareCard, cardSize } from '@/lib/share-card';
 
 export const alt = 'A famous bridge in numbers';
@@ -8,7 +7,7 @@ export const contentType = 'image/png';
 
 export default async function Card({ params }: { params: Promise<{ slug: string }> }) {
   const f = famous((await params).slug)!;
-  const b = getRecord(f.main)!;
+  const b = recordOf(f);
   const high = heightText(f);
   return shareCard({
     where: f.place,

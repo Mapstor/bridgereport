@@ -241,6 +241,7 @@ export default function OldestBridgesPage() {
             <TextLink href="/historic-bridges">Historic bridges</TextLink>
             <TextLink href="/covered-bridges">Covered bridges</TextLink>
             <TextLink href="/longest-bridges">Longest bridges</TextLink>
+            <TextLink href="/famous-bridges">Famous bridges</TextLink>
           </p>
         </div>
       </Band>

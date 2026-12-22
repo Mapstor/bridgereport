@@ -54,7 +54,7 @@ function One({ b, W, k, fs, i }: { b: GreatRow; W: number; k: number; fs: number
       {[a, z].map((x) => (
         <path key={x} d={`M${r(x)},${wl + 2}V${r(top)}`} stroke={INK} strokeWidth={r(tw)} className={s.gbTower} style={wait(0)} />
       ))}
-      <text x={r(a - fs * 0.7)} y={r(top + fs * 0.9)} textAnchor="end" fontFamily={COND} fontWeight="700" fontSize={r(fs * 1.25)} fill={RED}>
+      <text x={r(a)} y={r(top - fs * 0.4)} textAnchor="middle" fontFamily={COND} fontWeight="700" fontSize={r(fs * 1.25)} fill={RED}>
         {n(b.tower)} ft
       </text>
       <text x={mid} y={r(wl - (road < wl - fs * 1.6 ? fs * 0.35 : -fs * 0.7))} textAnchor="middle" fontFamily={FONT} fontSize={r(fs * 0.92)} fill="#3b4652">

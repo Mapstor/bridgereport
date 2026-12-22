@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { formatNumber, stateNameMap } from '@/lib/data';
 import { pageMeta } from '@/lib/page-meta';
-import { allFamous, famousPath, feet, longText, type Famous } from '@/lib/famous';
-import { getRecord } from '@/lib/records';
+import { allFamous, famousPath, feet, longText, recordOf, type Famous } from '@/lib/famous';
 import { SITE } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
@@ -30,7 +29,12 @@ export default function FamousBridges() {
   const states = [...new Set(all.flatMap((f) => f.states))].map((st) => [st, all.filter((f) => f.states.includes(st))] as const).sort((a, b) => b[1].length - a[1].length);
   const crumbs = [{ label: 'Home', href: '/' }, { label: 'Famous bridges' }];
   const ten = all.slice(0, 10);
-  const rating = (f: Famous) => (f.keep ? null : getRecord(f.main));
+  const rating = (f: Famous) => {
+    if (f.gone) return 'collapsed';
+    if (f.keep) return 'in parts';
+    const b = recordOf(f);
+    return b.lowestRating != null ? `${b.lowestRating}, ${b.conditionCategory}` : 'not filed';
+  };
 
   const faq: [string, string][] = [
     ['What is the most famous bridge in the United States?', `The Golden Gate Bridge in San Francisco. Wikipedia has an article on it in ${first.langs} languages, more than on any other American bridge; the Brooklyn Bridge follows with ${second.langs} and the ${third.name} with ${third.langs}.`],
@@ -78,7 +82,7 @@ export default function FamousBridges() {
             </thead>
             <tbody>
               {all.map((f, i) => {
-                const b = rating(f);
+                const score = rating(f);
                 return (
                   <tr key={f.slug}>
                     <td>{i + 1}</td>
@@ -89,7 +93,7 @@ export default function FamousBridges() {
                     <td style={{ textAlign: 'right' }}>{longText(f.length).replace(' feet', ' ft').replace(' miles', ' mi')}</td>
                     <td style={{ textAlign: 'right' }}>{height(f)}</td>
                     <td style={{ textAlign: 'right' }}>{f.year ?? '—'}</td>
-                    <td style={{ textAlign: 'right', color: b?.conditionCategory === 'poor' ? '#c62828' : undefined }}>{b?.lowestRating != null ? `${b.lowestRating}, ${b.conditionCategory}` : 'in parts'}</td>
+                    <td style={{ textAlign: 'right', color: /poor|collapsed/.test(score) ? '#c62828' : undefined }}>{score}</td>
                     <td style={{ textAlign: 'right' }}>{f.langs || '—'}</td>
                   </tr>
                 );
@@ -120,6 +124,7 @@ export default function FamousBridges() {
             <>The order is by the number of Wikipedia language editions with an article on the bridge, read from Wikidata in December 2026.</>,
             <>The list holds bridges on public roads that people look up by name. Railroad bridges such as Hell Gate and footbridges such as the Stone Arch Bridge in Minneapolis are not in the federal inventory.</>,
             <>Length and height are the owners&apos; figures where they publish them, linked on each bridge&apos;s page. The rest is as filed in the 2025 National Bridge Inventory.</>,
+            <>Three of them are not in the 2025 inventory and have no rating here: the Ambassador Bridge is privately owned, the Gordie Howe International Bridge opened in July 2026, and the Royal Gorge Bridge stands in a private park.</>,
             <>The rating is the lowest score of deck, superstructure and substructure at the last inspection on file: 7 to 9 good, 5 or 6 fair, 4 or lower poor.</>,
           ]}
         />

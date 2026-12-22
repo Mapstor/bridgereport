@@ -71,6 +71,14 @@ def plain(b):
 
 out, of = [], {}
 for e in CUR["bridges"]:
+    if e.get("out"):  # not in the inventory: everything comes from the curated file
+        o = e["out"]
+        w = known_as(e, o["lat"], o["lon"], 8000)
+        out.append({
+            "slug": e["slug"], "ids": [], "states": [o["state"]], "county": o["county"], "city": o["city"], "lat": o["lat"], "lon": o["lon"], "ft": None, "span": None,
+            "design": o["design"], "material": o["material"], "years": [], "adt": None, "nav": None,
+            "langs": w[0] if w else 0, "q": w[1] if w else None, "wiki": w[2] if w else None, "records": []})
+        continue
     main = by_id[e["main"]]
     if e.get("whole") == "named":
         g = [b for b in recs if (names.get(b["id"]) or "").startswith(e["name"])]
@@ -86,7 +94,8 @@ for e in CUR["bridges"]:
     out.append({
         "slug": e["slug"], "ids": [b["id"] for b in g], "states": sorted({b["state"] for b in g}, key=lambda s: (s != main["state"], s)),
         "county": main["countyFips"], "city": city_of.get(main["id"]), "lat": round(main["lat"], 5), "lon": round(main["lon"], 5),
-        "ft": whole and round(whole), "span": round(span["maxSpanFt"]) if span["maxSpanFt"] else None, "design": span["designTypeName"], "material": span["materialName"],
+        "ft": whole and round(whole), "span": round(span["maxSpanFt"]) if span["maxSpanFt"] and not e.get("nospan") else None,
+        "design": e.get("design") or span["designTypeName"], "material": e.get("material") or span["materialName"],
         "years": sorted({b["yearBuilt"] for b in g if b["yearBuilt"]}), "adt": max(adts) if adts else None,
         "nav": None if e.get("nonav") else max((nav[b["id"]] for b in g if b["id"] in nav), default=None),
         "langs": w[0] if w else 0, "q": w[1] if w else None, "wiki": w[2] if w else None, "records": [plain(b) for b in g]})

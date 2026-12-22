@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { cityByFips } from './cities';
 import { getCountyName, stateNameMap } from './data';
+import { getRecord, type BridgeRecord } from './records';
 import { kindOf, type Kind } from '@/components/look/BridgeElevation';
 
 // The best-known bridges as whole bridges, one page each. What their owners publish comes from
@@ -47,6 +48,8 @@ export interface Famous {
   name: string;
   /** shorter, for titles and lists: "Zakim Bunker Hill Bridge" */
   call: string;
+  /** what it is, where the design code does not say it: "cantilever truss bridge" */
+  type: string | null;
   /** in a sentence: "the Golden Gate Bridge" */
   ref: string;
   aka: string[];
@@ -59,6 +62,8 @@ export interface Famous {
   states: string[];
   /** "San Francisco, California" */
   place: string;
+  /** Census place it stands in */
+  city: string | null;
   lat: number;
   lon: number;
   length: Figure;
@@ -72,11 +77,13 @@ export interface Famous {
   /** room for ships under it */
   under: Figure | null;
   opened: { when: string; note: string | null; src: Source } | null;
+  /** when the work began */
+  begun: string | null;
   /** the year it opened, or the year built as filed */
   year: number | null;
   years: number[];
-  adt: { n: number; year: number | null; src: Source } | null;
-  foot: { yes: boolean; text: string; src: Source } | null;
+  adt: { n: number; year: number | null; /** the yearly count it is worked out from */ total?: string; src: Source } | null;
+  foot: { yes: boolean; /** only part of the way */ part?: boolean; text: string; src: Source } | null;
   facts: { text: string; src: Source }[];
   design: string | null;
   material: string | null;
@@ -86,15 +93,28 @@ export interface Famous {
   q: string | null;
   wiki: string | null;
   records: FamousRecord[];
+  /** closed or gone: said at the top of the page and first among the questions */
+  now: { q: string; text: string; lead: string; rest: string; src: Source } | null;
+  gone: boolean;
+  /** why the federal inventory does not hold it; null when it does */
+  why: string | null;
+  toll: { text: string; src: Source } | null;
+  /** wording for a page whose news matters more than its length */
+  say: { title?: string; headline?: string; description?: string; lede?: string };
+  ask: { q: string; a: string; src: Source | null }[];
+  /** how high it runs, where one clearance does not say it */
+  aboveText: string | null;
 }
 
 type Num = { ft?: number; mi?: number; note?: string; src: string; above?: string };
 interface Cur {
-  slug: string; name: string; main: string; over: string; call?: string; aka?: string[]; keep?: boolean;
+  slug: string; name: string; main: string | null; over: string; call?: string; type?: string; aka?: string[]; keep?: boolean;
+  out?: { why: string }; now?: { q: string; text: string; lead: string; rest: string; src: string }; gone?: boolean; begun?: string; toll?: { text: string; src: string };
+  say?: Famous['say']; ask?: [string, string, string][]; aboveText?: string; noadt?: boolean;
   length?: Num; span?: Num; tower?: Num; deck?: Num; under?: Num;
   opened?: { when: string; note?: string; src: string };
-  adt?: { n: number; year?: number; src: string };
-  foot?: { yes: boolean; text: string; src: string };
+  adt?: { n: number; year?: number; total?: string; src: string };
+  foot?: { yes: boolean; part?: boolean; text: string; src: string };
   facts?: [string, string][];
 }
 interface Listed { name: string; slug?: string; ft?: number; src?: string; where?: string; year?: number; design?: string; span?: number; length?: number; above?: string; note?: string; about?: boolean }
@@ -135,18 +155,24 @@ export function allFamous(): Famous[] {
     const own = fig(c.length);
     const deck = c.deck ? { ...fig(c.deck)!, above: c.deck.above ?? 'the river' } : null;
     const length = own ?? filed(r.ft)!;
+    const year = c.opened ? Number(c.opened.when.slice(0, 4)) : r.years[0] ?? null;
+    // a count older than the bridge, or than 2005, says nothing about it today
+    const counted = r.records.find((x) => x[5] === r.adt)?.[6] ?? null;
+    const fresh = counted != null && counted >= 2005 && counted >= (year ?? 0);
     return {
       slug: r.slug,
       name: c.name,
       call: c.call ?? c.name,
+      type: c.type ?? null,
       ref: /^London /.test(c.name) ? c.name : `the ${c.name}`,
       aka: c.aka ?? [],
       over: c.over,
       ids: r.ids,
-      main: r.ids[0],
+      main: r.ids[0] ?? '',
       keep: !!c.keep,
       states: r.states,
       place: `${city ? `${city}, ` : county ? `${county}, ` : ''}${names[st] ?? st}`,
+      city: r.city,
       lat: r.lat,
       lon: r.lon,
       length,
@@ -156,9 +182,10 @@ export function allFamous(): Famous[] {
       deck,
       under: fig(c.under) ?? filed(r.nav),
       opened: c.opened ? { when: c.opened.when, note: c.opened.note ?? null, src: sources[c.opened.src] } : null,
-      year: c.opened ? Number(c.opened.when.slice(0, 4)) : r.years[0] ?? null,
+      begun: c.begun ?? null,
+      year,
       years: r.years,
-      adt: c.adt ? { n: c.adt.n, year: c.adt.year ?? null, src: sources[c.adt.src] } : r.adt ? { n: r.adt, year: r.records.find((x) => x[5] === r.adt)?.[6] ?? null, src: NBI } : null,
+      adt: c.noadt ? null : c.adt ? { n: c.adt.n, year: c.adt.year ?? null, total: c.adt.total, src: sources[c.adt.src] } : r.adt && fresh ? { n: r.adt, year: counted, src: NBI } : null,
       foot: c.foot ? { ...c.foot, src: sources[c.foot.src] } : null,
       facts: (c.facts ?? []).map(([text, s]) => ({ text, src: sources[s] })),
       design: r.design,
@@ -168,6 +195,13 @@ export function allFamous(): Famous[] {
       q: r.q,
       wiki: r.wiki,
       records: r.records.map(([id, road, cross, ft, year, adt, adtYear, rating, cond, inspect, status, name, page, lanes]) => ({ id, road, cross, ft, year, adt, adtYear, rating, cond, inspect, status, name, page: page === 1, lanes })),
+      now: c.now ? { ...c.now, src: sources[c.now.src] } : null,
+      gone: !!c.gone,
+      why: c.out?.why ?? null,
+      toll: c.toll ? { ...c.toll, src: sources[c.toll.src] } : null,
+      say: c.say ?? {},
+      ask: (c.ask ?? []).map(([q, a, s]) => ({ q, a, src: s ? sources[s] : null })),
+      aboveText: c.aboveText ?? null,
     };
   });
   return all;
@@ -175,6 +209,17 @@ export function allFamous(): Famous[] {
 
 export const famous = (slug: string): Famous | null => allFamous().find((f) => f.slug === slug) ?? null;
 export const famousPath = (f: { slug: string }) => `/famous-bridges/${f.slug}`;
+
+/** its main record; an empty one for a bridge the inventory does not hold */
+export function recordOf(f: Famous): BridgeRecord {
+  const b = f.main ? getRecord(f.main) : null;
+  if (b) return b;
+  const st = f.states[0];
+  return {
+    id: '', structureNumber: '', state: st, stateName: stateNameMap()[st] ?? st, lat: f.lat, lon: f.lon, city: null, facilityCarried: f.name, featuresIntersected: f.over, status: '', inspect: null,
+    lowestRating: null, conditionCategory: null, deckCondition: null, superstructureCondition: null, substructureCondition: null, rankLength: null, rankAdt: null, toll: false,
+  } as unknown as BridgeRecord;
+}
 
 let of: Map<string, Famous> | null = null;
 /** the famous bridge a record belongs to, its parts with pages of their own included */
@@ -194,6 +239,8 @@ export interface Ranked {
   slug: string | null;
   ft: number;
   about: boolean;
+  /** the source says "more than" */
+  least: boolean;
   src: Source;
   where: string;
   year: number | null;
@@ -211,16 +258,19 @@ export function byHeight(what: 'tall' | 'high'): Ranked[] {
   const names = stateNameMap();
   const listed = curated()[what];
   const given = listed.filter((x) => !x.slug).map((x) => ({
-    name: x.name, slug: null, ft: x.ft!, about: !!x.about, src: sources[x.src!], where: x.where!, year: x.year ?? null, kind: kindOf(x.design), design: x.design ?? '', span: x.span ?? null, length: x.length ?? null, above: x.above ?? null, note: x.note ?? null,
+    name: x.name, slug: null, ft: x.ft!, about: !!x.about, least: false, src: sources[x.src!], where: x.where!, year: x.year ?? null, kind: kindOf(x.design), design: x.design ?? '', span: x.span ?? null, length: x.length ?? null, above: x.above ?? null, note: x.note ?? null,
   }));
+  // a height that belongs to a later part of the crossing brings its own year and span
+  const set = new Map(listed.filter((x) => x.slug && 'year' in x).map((x) => [x.slug!, { year: x.year ?? null, span: x.span ?? null }]));
   const ours = allFamous()
     .filter((f) => (what === 'tall' ? f.tower && f.tower.ft >= 500 : f.deck && f.deck.ft >= 400))
     .map((f) => {
       const h = what === 'tall' ? f.tower! : f.deck!;
       const [city, state] = [f.place.split(', ')[0], f.states];
       return {
-        name: f.name, slug: f.slug, ft: h.ft, about: h.note === 'about', src: h.src, where: `${city}${city === names[state[0]] ? '' : `, ${state.join('–')}`}`, year: f.year, kind: f.kind, design: f.design ?? '', span: f.span?.ft ?? null, length: f.length.ft, above: f.deck?.above ?? null,
-        note: h.note && h.note !== 'about' ? h.note : null,
+        name: f.name, slug: f.slug, ft: h.ft, about: h.note === 'about', least: h.note === 'more than' || h.note === 'over', src: h.src, where: `${city}${city === names[state[0]] ? '' : `, ${state.join('–')}`}`, year: f.year, kind: f.kind, design: f.design ?? '', span: f.span?.ft ?? null, length: f.length.ft, above: f.deck?.above ?? null,
+        note: h.note && !['about', 'more than', 'over'].includes(h.note) ? h.note : null,
+        ...(set.get(f.slug) ?? {}),
       };
     });
   return [...given, ...ours].sort((a, b) => b.ft - a.ft);
@@ -237,7 +287,7 @@ export const heightText = (f: Famous): { label: string; value: string } | null =
 /** the most clearance over a shipping channel, from the owners or item 39 of the inventory */
 export function shipRoom(least = 175): { id: string; name: string; slug: string | null; ft: number; states: string }[] {
   const ours = allFamous()
-    .filter((f) => f.under && f.under.ft >= least)
+    .filter((f) => !f.gone && f.under && f.under.ft >= least)
     .map((f) => ({ id: f.main, name: f.name, slug: f.slug as string | null, ft: f.under!.ft, states: f.states.join('–') }));
   const others = file<[string, string, number, string[]][]>('ship-room.json').map(([id, name, ft, st]) => ({ id, name, slug: null, ft, states: st.join('–') }));
   return [...ours, ...others].sort((a, b) => b.ft - a.ft || a.name.localeCompare(b.name));

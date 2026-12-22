@@ -14,6 +14,8 @@ export interface HeightItem {
   about?: boolean;
   href: string;
   tower?: Tower;
+  /** what carries the road over the canyon */
+  carry?: 'arch' | 'truss' | 'hung';
 }
 
 const INK = '#17212b';
@@ -53,7 +55,7 @@ function TowerShape({ kind, x, y, h, w }: { kind: Tower; x: number; y: number; h
 }
 
 /** a slot of canyon with the road across its top */
-function Slot({ x, y, h, w }: { x: number; y: number; h: number; w: number }): ReactNode {
+function Slot({ x, y, h, w, carry }: { x: number; y: number; h: number; w: number; carry: 'arch' | 'truss' | 'hung' }): ReactNode {
   const top = y - h;
   const b = w * 0.17;
   const wall = (d: 1 | -1) => `M${r(x - (d * w) / 2)},${y + 2}V${r(top + 4)}L${r(x - d * w * 0.36)},${r(top + 4)}L${r(x - d * w * 0.3)},${r(top + h * 0.34)}L${r(x - d * w * 0.24)},${r(top + h * 0.4)}L${r(x - d * w * 0.2)},${r(top + h * 0.78)}L${r(x - d * b)},${y + 2}Z`;
@@ -62,7 +64,11 @@ function Slot({ x, y, h, w }: { x: number; y: number; h: number; w: number }): R
     <>
       <path d={`${wall(1)}${wall(-1)}`} fill="#e3e8ed" stroke="#9aa6b2" strokeWidth="1" />
       <path d={`M${r(x - b)},${y}H${r(x + b)}`} stroke="#8fb3c9" strokeWidth="5" />
-      <path d={`M${r(x - w * 0.31)},${r(top + rise * 1.5)}Q${x},${r(top - rise * 0.75)} ${r(x + w * 0.31)},${r(top + rise * 1.5)}`} stroke={INK} strokeWidth="1.8" fill="none" />
+      {carry === 'arch' && <path d={`M${r(x - w * 0.31)},${r(top + rise * 1.5)}Q${x},${r(top - rise * 0.75)} ${r(x + w * 0.31)},${r(top + rise * 1.5)}`} stroke={INK} strokeWidth="1.8" fill="none" />}
+      {carry === 'truss' && (
+        <path d={`M${r(x - w * 0.36)},${r(top + rise * 0.55)}H${r(x + w * 0.36)}${Array.from({ length: 8 }, (_, i) => `M${r(x + w * (i * 0.09 - 0.36))},${r(top)}l${r(w * 0.045)},${r(rise * 0.55)}l${r(w * 0.045)},${r(-rise * 0.55)}`).join('')}`} stroke={INK} strokeWidth="1.3" fill="none" />
+      )}
+      {carry === 'hung' && <path d={`M${r(x - w * 0.46)},${r(top)}L${r(x - w * 0.31)},${r(top - rise * 0.62)}Q${x},${r(top + rise * 0.5)} ${r(x + w * 0.31)},${r(top - rise * 0.62)}L${r(x + w * 0.46)},${r(top)}M${r(x - w * 0.31)},${r(top - rise * 0.62)}V${r(top + rise * 0.5)}M${r(x + w * 0.31)},${r(top - rise * 0.62)}V${r(top + rise * 0.5)}`} stroke={INK} strokeWidth="1.8" fill="none" />}
       <path d={`M${r(x - w / 2)},${r(top)}H${r(x + w / 2)}`} stroke={INK} strokeWidth="4" />
     </>
   );
@@ -71,7 +77,7 @@ function Slot({ x, y, h, w }: { x: number; y: number; h: number; w: number }): R
 function Row({ items, what, W, H, fs, names }: { items: HeightItem[]; what: 'tall' | 'high'; W: number; H: number; fs: number; names: boolean }) {
   const col = W / (items.length + 1);
   const k = H / Math.max(...items.map((i) => i.ft));
-  const base = fs * 2 + H;
+  const base = fs * (items.some((i) => i.carry === 'hung') ? 2.7 : 2) + H;
   const foot = names ? fs * 4.4 : fs * 2.6;
   const w = what === 'tall' ? Math.min(col * 0.44, 46) : col * 0.86;
   const lib = LIBERTY_FT * k;
@@ -87,10 +93,10 @@ function Row({ items, what, W, H, fs, names }: { items: HeightItem[]; what: 'tal
             <title>{`${it.lines.join(' ')}: ${it.about ? 'about ' : ''}${n(it.ft)} feet`}</title>
             <rect x={r(col * i)} y="0" width={r(col)} height={r(base + foot)} fill="transparent" />
             <g className={s.gbTower} style={{ animationDelay: `${(i * 0.16).toFixed(2)}s` }}>
-              {what === 'tall' ? <TowerShape kind={it.tower ?? 'portal'} x={x} y={base} h={h} w={w} /> : <Slot x={x} y={base} h={h} w={w} />}
+              {what === 'tall' ? <TowerShape kind={it.tower ?? 'portal'} x={x} y={base} h={h} w={w} /> : <Slot x={x} y={base} h={h} w={w} carry={it.carry ?? 'arch'} />}
             </g>
             {what === 'high' && <path d={`M${x},${base - 3}V${r(base - h + 5)}`} stroke={RED} strokeWidth={red ? 2.4 : 1.4} pathLength={1} className={s.gbCable} style={{ animationDelay: `${(1.2 + i * 0.16).toFixed(2)}s` }} />}
-            <text x={x} y={r(base - h - fs * 0.45)} textAnchor="middle" fontFamily={COND} fontWeight="700" fontSize={r(fs * 1.25)} fill={red ? RED : INK} className={s.gbDim} style={{ animationDelay: `${(1.4 + i * 0.16).toFixed(2)}s` }}>
+            <text x={x} y={r(base - h - fs * (it.carry === 'hung' ? 1.15 : 0.45))} textAnchor="middle" fontFamily={COND} fontWeight="700" fontSize={r(fs * 1.25)} fill={red ? RED : INK} className={s.gbDim} style={{ animationDelay: `${(1.4 + i * 0.16).toFixed(2)}s` }}>
               {n(it.ft)}{names ? ' ft' : ''}
             </text>
             {names ? (

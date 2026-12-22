@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-036_
+_last update: 2026-12-22 · BRG-038_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-035 — wave 3 (PR #15) — live 2026-12-22
-- In flight: BRG-036 SEOWAVE4 (branch claude/seo-wave4, bridges by river): preview run, then merge and live check
-- Next action: wave 5: tallest and highest bridges, longest suspension bridges, a search in the header · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · resubmit in Search Console and Bing plus IndexNow only when the last wave is live (D-06)
+- Last confirmed: BRG-037 — wave 4, bridges by river (PR #16) — live 2026-12-22
+- In flight: BRG-038 SEOWAVE5 (branch claude/seo-wave5, famous and tallest bridges): preview run, then merge and live check
+- Next action: wave 6: a page per bridge type (/types-of-bridges/<type>), a search in the header, Madison County on the Iowa covered page, scariest bridges with a stated method · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · resubmit in Search Console and Bing plus IndexNow only when the last wave is live (D-06)
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
@@ -62,6 +62,8 @@ _last update: 2026-12-22 · BRG-036_
 - D-32 · 2026-12-22 · A year from a better source replaces the filed one everywhere (data/meta/years.json, from build_covered.py); the record page shows both
 - D-33 · 2026-12-22 · River pages: only the twelve rivers people search for whose main channel has a line in Natural Earth; a crossing = one public road bridge over the main channel, twin spans and both banks' records merged, listed source to mouth. Hand corrections live in data/curated/rivers.json, each checked against record text, position and the state lines. East River has no line data, left out
 - D-34 · 2026-12-22 · A record on one of the twelve rivers names that river on every page (lib/labels.ts reads data/meta/river-of.json), whatever the filed crossing says ("MISS R; RR; STRS")
+- D-35 · 2026-12-22 · A famous bridge has one page, /famous-bridges/<slug>, for all its records (twins, decks, both banks); the record addresses 308 there through bridgePath. Owners' figures win over the inventory and every figure names its source; a height only appears when an owner, builder or public body publishes it. The list is curated (data/curated/famous.json), never generated from a pattern — why: the names carry most of the search demand (Brooklyn Bridge 673,000 a month) and a record page per deck split it
+- D-36 · 2026-12-22 · High bridges: no imagery or wording about falling or jumping, and no walking access noted for gorge bridges except Bridge Day at New River Gorge
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -89,6 +91,10 @@ _last update: 2026-12-22 · BRG-036_
 - robots.txt must never block /_next/ or /static/ (it did until 2026-12-21: Google could not load CSS or scripts). tests/seo-check.mjs guards this, sitemap addresses, canonicals and redirects; it runs inside lookd-check
 - Links use components/Link.tsx (no viewport prefetch), never next/link directly: prefetch made thousands of ?_rsc= requests
 - Page addresses come from lib/urls.ts bridgePath(record.id)
+- scripts/build_famous.py runs inside build_site_data.sh and takes about 3 minutes; it reads data/curated/famous.json for "out" (not in the inventory), "design", "nospan", "nonav" (the filed value is wrong or misleading), while wording, closures ("now") and owners' figures are read at build time by lib/famous.ts and need no rebuild of the data
+- A closure on a famous page goes stale: Vincent Thomas says "closed until March 2028" (read 2026-12-22), Key Bridge "open by 2030", Gordie Howe's toll is of July 2026
+- scripts/nbi_common.py POSITION_FIX holds hand-made positions: the Bourne Bridge was filed at the Sagamore's
+- Item 39 (clearance over water) is full of codes for "not measured" (999.9, 0.3, 30.5 on some big bridges); only 30–235 ft with navigation code 1 is used, and a wrong one is switched off with "nonav"
 
 - Clarity project zsvcwas3lp: owner added mossmart doo as admin 2026-12-21, so the review works from the Chrome login
 - Clarity masks digits in recordings and heatmaps (▫, ↔ where numbers are) — not a site bug
@@ -102,6 +108,8 @@ _last update: 2026-12-22 · BRG-036_
 - [P2] City tables and waffle: most listed bridges have no page (Fort Scott: 1 of 9); rows without one no longer highlight on hover; a real fix needs coordinates in data/cities to link each row to a map point
 - [P1] New bot crawl in Clarity Dec 18–21: 7,194 sessions in 3 days, 1 s, 99% Chrome, US 2,331 + BR 500 + VN 427 + CO 342 + EC 313 — check GA4 (owner OK needed) and include in the firewall decision
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
+- [P2] Famous bridges without an owner's height or opening date yet (Seven Mile, Newport, Dames Point, Zakim, Astoria–Megler …): add when an owner's page is found; mdta.maryland.gov, ritba.org, maine.gov/dot, azdot.gov answer with a bot check
+- [P3] A source for bridge heights beyond the famous ones: the FAA obstacle file; the Actions job for it was not run (needs the owner's OK)
 
 ## §6 Log (append-only, newest at bottom)
 ### 2026-12-14 · BRG-001 WAVE1 · chat (shell) · live
@@ -281,3 +289,16 @@ _last update: 2026-12-22 · BRG-036_
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
 - 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
 - 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)
+
+### 2026-12-22 · BRG-037 MERGE16 · chat (shell + owner's Chrome) · live
+- What: PR #16 merged (dc76a5b00) on the owner's standing OK; Vercel dpl_GiVZXNL2ftuSosjVLJaTxknefFPe READY; /rivers and the Mississippi page looked at in his Chrome.
+- Verified: production browser run 50946250789: 175/175; seo-check 0 failures, 4 warnings. No console errors.
+- Commit: dc76a5b00 (pushed: yes)
+
+### 2026-12-22 · BRG-038 SEOWAVE5 · chat (shell + owner's Chrome) · done (branch)
+- What: 74 famous bridges, one page each (/famous-bridges/<slug>): owner's length, towers, span, opening, toll, walking, closure notes, a drawing to scale with the Statue of Liberty, last inspection, rank by height, span and length, neighbours, questions; hub /famous-bridges with eight drawn at one scale; /tallest-bridges (10 tallest by towers, 10 highest by road, 23 with 175 ft or more for ships). 120 record pages fold into them (308). Four stand outside the working inventory: Gordie Howe, Ambassador, Royal Gorge; Key Bridge collapsed.
+- Data: figures read on about 80 owners' and public pages, 2026-12-22 (data/curated/famous.json); Bourne Bridge position fixed; ship clearances from item 39.
+- Links: footer, home, state pages, longest, spans, types, oldest, busiest, rivers; sitemap-rankings; folded records left out of the bridge sitemaps.
+- Policy pre-flight (google-ai-content-policy, 74 pages): 1 unique data: owner's figures beside the inventory's and the last inspection; 2 not commodity: to-scale drawings, ranks, closures; 3 intent: how long, tall, old, open, walkable, each answered by name; 4 every figure carries its source, gaps stay gaps; 5 no variants, fewer addresses than before (120 records → 74); 6 drawing, map, comparison. Passed.
+- Verified: tsc and eslint clean; production build; seo-check local: 0 failures, 6 warnings (447 addresses); 390/1280/1700 px on 20 pages, no sideways scroll; cross-browser preview run: see the next entry.
+- Commit: pending (pushed: no)

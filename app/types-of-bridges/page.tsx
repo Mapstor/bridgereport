@@ -294,6 +294,8 @@ export default function TypesOfBridgesPage() {
           <TextLink href="/longest-span-bridges">Longest suspension bridges and spans</TextLink>
           <TextLink href="/covered-bridges">Covered bridges</TextLink>
           <TextLink href="/longest-bridges">Longest bridges</TextLink>
+          <TextLink href="/tallest-bridges">Tallest and highest bridges</TextLink>
+          <TextLink href="/famous-bridges">Famous bridges</TextLink>
           <TextLink href="/bridges-near-me">Bridges near you</TextLink>
         </p>
       </Questions>

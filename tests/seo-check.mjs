@@ -27,7 +27,7 @@ for (const m of maps) {
   if (!list.length) fail(m, 'empty');
   for (const l of list) { if (seen.has(l)) fail(l, `listed twice (${m})`); seen.add(l); }
   total += list.length;
-  pages.push(...pick(list, /rankings/.test(m) ? 100 : /states/.test(m) ? PER * 3 : PER));
+  pages.push(...pick(list, /rankings/.test(m) ? 150 : /states/.test(m) ? PER * 3 : PER));
 }
 console.log(`${maps.length} sitemaps, ${total} addresses, checking ${pages.length}`);
 
@@ -56,9 +56,13 @@ async function check(p) {
 for (let i = 0; i < pages.length; i += 4) await Promise.all(pages.slice(i, i + 4).map((p) => check(p).catch((e) => fail(p, e.message))));
 
 const REDIRECTS = [
-  ['/bridge/ca/27%200052', '/bridge/ca/CA-27%200052'],
-  ['/bridge/ca/CA-27_0052', '/bridge/ca/CA-27%200052'],
-  ['/bridge/CA/CA-27%200052', '/bridge/ca/CA-27%200052'],
+  ['/bridge/ca/34%200046', '/bridge/ca/CA-34%200046'],
+  ['/bridge/ca/CA-34_0046', '/bridge/ca/CA-34%200046'],
+  ['/bridge/CA/CA-34%200046', '/bridge/ca/CA-34%200046'],
+  // a famous bridge has one page for all its records, whichever way the address is written
+  ['/bridge/ca/27%200052', '/famous-bridges/golden-gate-bridge'],
+  ['/bridge/ca/CA-27%200052', '/famous-bridges/golden-gate-bridge'],
+  ['/bridge/mi/MI-000000000002456', '/famous-bridges/mackinac-bridge'],
   ['/bridge/39/OH-1537229', '/bridge/oh/OH-1537229'],
   ['/bridge/fl', '/state/fl'],
   ['/state/TX', '/state/tx'],
@@ -75,7 +79,7 @@ for (const [from, to] of REDIRECTS) {
 }
 // links between pages go straight to the address, never through a redirect or to a dead end
 const linked = new Map();
-for (const p of ['/', '/longest-bridges', '/longest-bridges/oh', '/longest-span-bridges', '/oldest-bridges', '/historic-bridges', '/most-trafficked-bridges', '/worst-condition-bridges', '/worst-bridges/pa', '/covered-bridges', '/covered-bridges/oh', '/bridges-near-me', '/rivers', '/rivers/ohio-river', '/types-of-bridges', '/cities-with-the-most-bridges', '/national-bridge-inventory', '/rankings', '/state/ny', '/state/pr', '/city/pa/pittsburgh', '/bridge/mi/MI-000000000002456']) {
+for (const p of ['/', '/longest-bridges', '/longest-bridges/oh', '/longest-span-bridges', '/oldest-bridges', '/historic-bridges', '/most-trafficked-bridges', '/worst-condition-bridges', '/worst-bridges/pa', '/covered-bridges', '/covered-bridges/oh', '/bridges-near-me', '/rivers', '/rivers/ohio-river', '/types-of-bridges', '/cities-with-the-most-bridges', '/national-bridge-inventory', '/rankings', '/state/ny', '/state/pr', '/city/pa/pittsburgh', '/bridge/mn/MN-62017', '/famous-bridges', '/famous-bridges/golden-gate-bridge', '/famous-bridges/chesapeake-bay-bridge-tunnel', '/tallest-bridges']) {
   const h = await (await get(p)).text();
   const own = [...new Set([...h.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)].map((m) => decode(m[1])))].filter((u) => !seen.has(u) && !linked.has(u));
   for (const u of pick(own, PER * 2)) linked.set(u, p);

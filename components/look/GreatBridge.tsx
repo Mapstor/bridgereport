@@ -9,6 +9,8 @@ export interface Great {
   name: string;
   stayed: boolean;
   arch: boolean;
+  /** a suspension bridge */
+  hung: boolean;
   span: number;
   /** towers above the water, ft */
   tower: number | null;
@@ -17,6 +19,8 @@ export interface Great {
   /** road above the canyon floor or river, ft */
   deck: number | null;
   length: number;
+  /** the length in miles, where its owner gives it so */
+  miles?: number;
 }
 
 const INK = '#17212b';
@@ -128,8 +132,9 @@ function Towers({ b, W, fs, tall }: { b: Great; W: number; fs: number; tall: num
       {[a, z].map((x) => (
         <path key={x} d={`M${r(x - tw * 0.8)},${wl + 5}L${r(x - tw * 0.4)},${top}h${r(tw * 0.8)}L${r(x + tw * 0.8)},${wl + 5}z`} fill={INK} className={s.gbTower} />
       ))}
+      <path d={`M${r(a - tw - fs * 0.7)},${r(road - 6)}V${top}`} stroke="#fff" strokeWidth="7" className={s.gbDim} />
       <Dim x1={r(a - tw - fs * 0.7)} y1={wl} x2={r(a - tw - fs * 0.7)} y2={top} />
-      <Label x={a - tw - fs * 1.3} y={(wl + top) / 2 - fs} anchor="end" size={fs * 1.35} bold red>
+      <Label x={a} y={top - fs * 0.5} size={fs * 1.35} bold red>
         {n(T)} ft
       </Label>
       <Dim x1={a} y1={r(wl + fs * 1.1)} x2={z} y2={r(wl + fs * 1.1)} />
@@ -152,11 +157,11 @@ function Towers({ b, W, fs, tall }: { b: Great; W: number; fs: number; tall: num
 function Canyon({ b, W, fs, tall }: { b: Great; W: number; fs: number; tall: number }) {
   const D = b.deck!;
   const k = Math.min(W / (b.length * 1.1), tall / D);
-  const road = fs * 1.9;
+  const road = b.hung ? fs * 1.9 + D * k * 0.16 : fs * 1.9;
   const floor = r(road + D * k);
   const H = r(floor + fs * 2.2);
   const [l, e] = [W / 2 - (b.length * k) / 2, W / 2 + (b.length * k) / 2];
-  const span = Math.min(b.span, b.length * 0.97) * k;
+  const span = Math.min(b.span || b.length * 0.7, b.length * 0.97) * k;
   const [a, z] = [W / 2 - span / 2, W / 2 + span / 2];
   const drop = D * k;
   const foot = b.arch ? Math.min(span * 0.25, drop * 0.72) : drop * 0.55; // where arch or piers meet the rock
@@ -174,7 +179,17 @@ function Canyon({ b, W, fs, tall }: { b: Great; W: number; fs: number; tall: num
   const right = `M${W},${road + 5}${wall(-1)}`;
   const posts: string[] = [];
   let shape = '';
-  if (b.arch) {
+  if (b.hung) {
+    const up = road - drop * 0.16;
+    const low = road - 6;
+    shape = `M${r(l)},${r(road)}L${r(a)},${r(up)}Q${W / 2},${r(2 * low - up)} ${r(z)},${r(up)}L${r(e)},${r(road)}`;
+    const cnt = Math.max(12, Math.round(span / (fs * 0.8)));
+    for (let i = 1; i < cnt; i++) {
+      const t = i / cnt;
+      posts.push(`M${r(a + t * span)},${r((1 - t) * (1 - t) * up + 2 * (1 - t) * t * (2 * low - up) + t * t * up)}V${r(road)}`);
+    }
+    for (const x of [a, z]) posts.push(`M${r(x - 3)},${r(up)}V${r(road + foot * 0.4)}M${r(x + 3)},${r(up)}V${r(road + foot * 0.4)}`);
+  } else if (b.arch) {
     const crown = road + Math.max(7, drop * 0.03);
     const ctrl = 2 * crown - (road + foot);
     const yAt = (t: number, off = 0) => (1 - t) * (1 - t) * (road + foot) + 2 * (1 - t) * t * (ctrl + off) + t * t * (road + foot);
@@ -216,7 +231,7 @@ function Canyon({ b, W, fs, tall }: { b: Great; W: number; fs: number; tall: num
       <path d={`${right}V${H}H${W}Z`} fill="#e9edf1" stroke="none" />
       <path d={left} stroke={INK} strokeWidth="2" fill="none" pathLength={1} className={s.gbCable} style={{ animationDelay: '0.2s' }} />
       <path d={right} stroke={INK} strokeWidth="2" fill="none" pathLength={1} className={s.gbCable} style={{ animationDelay: '0.2s' }} />
-      <Liberty x={ra - lib * 0.05} y={floor + 1} h={lib} />
+      {D >= 330 && <Liberty x={ra - lib * 0.05} y={floor + 1} h={lib} />}
       <path d={shape} stroke={INK} strokeWidth="2.2" fill="none" pathLength={1} className={s.gbCable} style={{ animationDelay: '1.4s' }} />
       <path d={posts.join('')} stroke={INK} strokeWidth="1" fill="none" className={s.gbHang} />
       <path d={`M0,${road}H${W}`} stroke={INK} strokeWidth={Math.max(3.5, fs * 0.32)} className={s.gbDeck} />
@@ -234,21 +249,23 @@ export function drawable(b: Great, whole: boolean): 'towers' | 'canyon' | null {
   return b.tower && b.span >= 700 ? 'towers' : null;
 }
 
-export default function GreatBridge({ b, how, about = false }: { b: Great; how: 'towers' | 'canyon'; about?: boolean }) {
+export default function GreatBridge({ b, how, about = null }: { b: Great; how: 'towers' | 'canyon'; /** "about", "over": what the height is given with */ about?: string | null }) {
   const high = how === 'canyon';
   const big = high ? b.deck! : b.length;
+  const miles = high ? undefined : b.miles;
   const Draw = high ? Canyon : Towers;
+  const beside = !high || b.deck! >= 330;
   return (
     <figure className="m-0 flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline gap-x-3.5 font-cond font-bold text-pencil">
-        <Counter value={Math.round(big)} name="greatMain" duration={3} className="text-[56px] leading-none md:text-[88px]" label={`${n(Math.round(big))} feet ${high ? 'high' : 'long'}`} />
-        <span className="text-[26px] md:text-[34px]">{high ? `ft ${about ? 'or so ' : ''}up` : 'ft long'}</span>
+        <Counter value={miles ?? Math.round(big)} decimals={miles ? 1 : 0} name="greatMain" duration={3} className="text-[56px] leading-none md:text-[88px]" label={miles ? `${miles} miles long` : `${n(Math.round(big))} feet ${high ? 'high' : 'long'}`} />
+        <span className="text-[26px] md:text-[34px]">{high ? (!about ? 'ft up' : about === 'about' ? 'ft or so up' : 'ft up, at least') : miles ? 'miles long' : 'ft long'}</span>
         <span className="ml-1 flex items-baseline gap-x-2 text-ink md:ml-4">
           <Counter value={Math.round(high ? b.length : b.tower!)} name="greatSide" duration={3} delay={1} className="text-[34px] leading-none md:text-[52px]" label={`${n(Math.round(high ? b.length : b.tower!))} feet ${high ? 'long' : 'tall'}`} />
           <span className="text-[20px] md:text-[26px]">{high ? 'ft long' : 'ft tall'}</span>
         </span>
       </div>
-      <div role="img" aria-label={high ? `${b.name} drawn to scale: the road stands ${n(b.deck!)} feet above the canyon floor. The Statue of Liberty, 305 feet, stands beside it for size.` : `${b.name} drawn to scale: towers of ${n(b.tower!)} feet, ${n(b.span)} feet apart. The Statue of Liberty, 305 feet, stands beside it for size.`}>
+      <div role="img" aria-label={high ? `${b.name} drawn to scale: the road stands ${n(b.deck!)} feet above the canyon floor.${beside ? ' The Statue of Liberty, 305 feet, stands beside it for size.' : ''}` : `${b.name} drawn to scale: towers of ${n(b.tower!)} feet, ${n(b.span)} feet apart. The Statue of Liberty, 305 feet, stands beside it for size.`}>
         <div className={s.desk}>
           <Draw b={b} W={1180} fs={17} tall={high ? 360 : 300} />
         </div>
@@ -257,7 +274,7 @@ export default function GreatBridge({ b, how, about = false }: { b: Great; how: 
         </div>
       </div>
       <figcaption className="text-[15px] text-ink-2">
-        {high ? 'Height, length and main span to scale; the canyon walls are schematic.' : 'Towers, main span and clearance to scale; the side spans are schematic.'} In grey: the Statue of Liberty, 305 feet from the ground to the torch.
+        {high ? (b.hung ? 'Height and length to scale; towers, cables and canyon walls are schematic.' : 'Height, length and main span to scale; the canyon walls are schematic.') : 'Towers, main span and clearance to scale; the side spans are schematic.'}{beside ? ' In grey: the Statue of Liberty, 305 feet from the ground to the torch.' : ''}
       </figcaption>
     </figure>
   );

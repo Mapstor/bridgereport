@@ -4,7 +4,6 @@ import { citiesOf, cityPath } from '@/lib/cities';
 import { allFamous, famousPath, longText } from '@/lib/famous';
 import { pageMeta } from '@/lib/page-meta';
 import { recordTitle } from '@/lib/record-rows';
-import { getRecord } from '@/lib/records';
 import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import { statePaths } from '@/lib/albers';

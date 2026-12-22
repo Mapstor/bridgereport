@@ -41,6 +41,10 @@ const LINES: Record<string, [string[], Tower?]> = {
 
 const short = (x: Ranked) => x.name.replace(/ \(.*\)/, '').replace("Mike O'Callaghan–Pat Tillman Memorial Bridge", "O'Callaghan–Tillman Bridge at Hoover Dam");
 
+const TextLinkOut = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} rel="noopener" className="underline decoration-1 underline-offset-2 hover:text-pencil">{children}</a>
+);
+
 function Name({ x }: { x: Ranked }) {
   return (
     <>
@@ -69,7 +73,7 @@ function Heights({ rows, what }: { rows: Ranked[]; what: 'tall' | 'high' }) {
             <tr key={x.name} id={`${what}-${i + 1}`} style={{ scrollMarginTop: 80 }}>
               <td>{i + 1}</td>
               <th scope="row" style={{ fontWeight: 600 }}><Name x={x} /></th>
-              <td style={{ textAlign: 'right', fontWeight: 700, color: i === 0 ? '#c62828' : undefined }}>{x.about ? 'about ' : ''}{formatNumber(x.ft)} ft</td>
+              <td style={{ textAlign: 'right', fontWeight: 700, color: i === 0 ? '#c62828' : undefined }}>{x.about ? 'about ' : x.least ? 'over ' : ''}{formatNumber(x.ft)} ft</td>
               <td style={{ textAlign: 'right' }}>{what === 'tall' ? (x.span ? `${formatNumber(Math.round(x.span))} ft` : '—') : x.length ? `${formatNumber(Math.round(x.length))} ft` : '—'}</td>
               <td style={{ textAlign: 'right' }}>{x.year ?? '—'}</td>
               <td className="text-ink-2" style={{ paddingLeft: 28 }}>
@@ -86,10 +90,10 @@ function Heights({ rows, what }: { rows: Ranked[]; what: 'tall' | 'high' }) {
 export default function TallestBridges() {
   const tall = byHeight('tall');
   const high = byHeight('high');
-  const road = high.filter((x) => x.slug || x.name !== 'Royal Gorge Bridge');
+  const road = high.filter((x) => x.name !== 'Royal Gorge Bridge');
   const ships = shipRoom();
   const items = (rows: Ranked[], what: 'tall' | 'high'): HeightItem[] =>
-    rows.map((x, i) => ({ key: x.name, lines: LINES[x.name]?.[0] ?? [x.name.replace(' Bridge', '')], ft: x.ft, about: x.about, href: x.slug ? famousPath({ slug: x.slug }) : `#${what}-${i + 1}`, tower: LINES[x.name]?.[1] }));
+    rows.map((x, i) => ({ key: x.name, lines: LINES[x.name]?.[0] ?? [x.name.replace(' Bridge', '')], ft: x.ft, about: x.about, href: x.slug ? famousPath({ slug: x.slug }) : `#${what}-${i + 1}`, tower: LINES[x.name]?.[1], carry: x.kind === 'suspension' ? 'hung' : x.kind === 'trussDeck' || x.kind === 'trussThru' ? 'truss' : 'arch' }));
   const crumbs = [{ label: 'Home', href: '/' }, { label: 'Tallest bridges' }];
   const lib = sourceOf('liberty');
   const skyway = allFamous().find((f) => f.slug === 'sunshine-skyway-bridge')!;
@@ -98,6 +102,7 @@ export default function TallestBridges() {
     ['What is the tallest bridge in the United States?', `The Golden Gate Bridge in California. Its two towers rise ${feet(tall[0].ft)} above the water. The ${tall[1].name} between Detroit and Windsor, open since July 27, 2026, is second at ${feet(tall[1].ft)}, and New York's ${tall[2].name} third at ${feet(tall[2].ft)}.`],
     ['What is the highest bridge in the United States?', `The Royal Gorge Bridge near Cañon City, Colorado, ${feet(high[0].ft)} above the Arkansas River. It stands in a private park. The highest on a public road is the ${short(road[0])}, ${feet(road[0].ft)} above the Colorado River, ahead of West Virginia's ${road[1].name} at ${feet(road[1].ft)}.`],
     ['What is the difference between the tallest and the highest bridge?', 'Tall is the size of the bridge itself, measured to the top of its towers. High is the drop under the road. The Golden Gate Bridge is the tallest, but its road is only some 220 feet above the water, and the Royal Gorge Bridge is the highest because of the canyon under it.'],
+    ['What are the tallest and the highest bridge in the world?', 'The tallest is the Millau Viaduct in France, 1,104 feet (336.4 meters). The highest is the Huajiang Grand Canyon Bridge in China, open since September 2025: its road is 2,051 feet (625 meters) above the river.'],
     ['What is the tallest bridge in New York?', `The ${tall[2].name}, with towers of ${feet(tall[2].ft)}. The ${tall[3].name} is next at ${feet(tall[3].ft)}.`],
     ['What is the highest bridge in California?', `The Foresthill Bridge at Auburn: its road is ${feet(high.find((x) => x.slug === 'foresthill-bridge')!.ft)} above the North Fork of the American River.`],
     ['How tall is the Sunshine Skyway Bridge?', `Its two towers over Tampa Bay are ${feet(skyway.tower!.ft)} tall, and ships have ${feet(skyway.under!.ft)} of room under the road.`],
@@ -120,7 +125,7 @@ export default function TallestBridges() {
       />
       <PageHead
         crumbs={crumbs}
-        title={<>The tallest bridge in America is the Golden Gate: {tall[0].ft} feet. The highest is the Royal Gorge: {high[0].ft}.</>}
+        title={<>The Golden Gate is America&apos;s tallest bridge at {tall[0].ft} feet. The Royal Gorge is the highest at {high[0].ft}.</>}
         lede={
           <p className="m-0">
             <strong className="text-ink">Tall</strong> is the bridge itself, up to the top of its towers. <strong className="text-ink">High</strong> is how far the road is above the ground. The highest bridge on a public road is the one below Hoover Dam, {road[0].ft} feet over the Colorado River.
@@ -131,7 +136,7 @@ export default function TallestBridges() {
           items={items(tall, 'tall')}
           what="tall"
           label={`Towers of the tallest US bridges side by side: ${tall.map((x) => `${x.name} ${x.ft} feet`).join(', ')}, and the Statue of Liberty, 305 feet.`}
-          caption={<>Towers above the water, one scale. The numbers on a phone are the ones in the list below. The Statue of Liberty is 305 feet from the ground to the torch (<a href={lib.url} rel="noopener" className="underline decoration-1 underline-offset-2 hover:text-pencil">{lib.name}</a>).</>}
+          caption={<>Towers above the water, one scale. <span className="md:hidden">The numbers under them are those of the list below. </span>The Statue of Liberty is 305 feet from the ground to the torch (<a href={lib.url} rel="noopener" className="underline decoration-1 underline-offset-2 hover:text-pencil">{lib.name}</a>).</>}
         />
       </PageHead>
 
@@ -168,6 +173,7 @@ export default function TallestBridges() {
             <>The federal inventory holds no tower heights and no canyon depths. That is why both rankings rest on what owners, builders and parks publish; every figure links to its page.</>,
             <>Two figures circulate for the Rio Grande Gorge Bridge. The one here is from the New Mexico Department of Transportation, which owns it.</>,
             <>Railroad bridges and footbridges are left out, except the Royal Gorge Bridge, which many people mean when they ask for the highest.</>,
+            <>The world records: Millau from <TextLinkOut href="https://www.guinnessworldrecords.com/world-records/tallest-bridge">Guinness World Records</TextLinkOut>, Huajiang from <TextLinkOut href="https://www.cnn.com/travel/huajiang-bridge-china-tourism-intl-hnk">CNN</TextLinkOut>.</>,
             <>The Gordie Howe International Bridge and the Harbor Bridge in Corpus Christi opened after the 2025 inventory was filed.</>,
           ]}
         />

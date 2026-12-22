@@ -45,7 +45,7 @@ export function Rows({ title, rows }: { title: string; rows: [string, React.Reac
 }
 
 /** the bridge on the dot map of its state */
-export function StateSpot({ b, name }: { b: BridgeRecord; name: string }) {
+export function StateSpot({ b, name, href }: { b: BridgeRecord; name: string; href?: string }) {
   const map = getInkMap(b.state);
   if (!map || b.lat == null || b.lon == null) return null;
   const [x, y] = map.project(b.lon, b.lat);
@@ -55,7 +55,7 @@ export function StateSpot({ b, name }: { b: BridgeRecord; name: string }) {
       map={map}
       showPoor={false}
       markDelay={0.4}
-      marks={[{ key: 'this', x, y, href: bridgePath(b.id), title: `${name}, ${b.stateName}`, r: 7 }]}
+      marks={[{ key: 'this', x, y, href: href ?? bridgePath(b.id), title: `${name}, ${b.stateName}`, r: 7 }]}
       alt={`Map of ${b.stateName} with its ${formatNumber(map.mapped)} mapped bridges as dots and this bridge marked in red`}
     />
   );

@@ -337,6 +337,10 @@
   "keyrebuild": {
    "name": "Maryland Transportation Authority",
    "url": "https://keybridgerebuild.com/faq/"
+  },
+  "nbi": {
+   "name": "National Bridge Inventory 2025",
+   "url": "/national-bridge-inventory"
   }
  },
  "bridges": [
@@ -369,10 +373,6 @@
    },
    "facts": [
     [
-     "In the twelve months to June 2026, 34.3 million vehicles crossed it.",
-     "ggbtraffic"
-    ],
-    [
      "The suspended part, side spans included, is 6,450 feet long, and the towers rise 500 feet above the road.",
      "ggb"
     ]
@@ -386,7 +386,8 @@
    "adt": {
     "n": 94000,
     "year": 2026,
-    "src": "ggbtraffic"
+    "src": "ggbtraffic",
+    "total": "34.3 million in the twelve months to June 2026"
    }
   },
   {
@@ -654,7 +655,8 @@
     ]
    ],
    "begun": "1901",
-   "nospan": true
+   "nospan": true,
+   "type": "cantilever truss bridge"
   },
   {
    "slug": "sunshine-skyway-bridge",
@@ -709,7 +711,8 @@
      "With its approach roads the crossing is 20 miles long.",
      "cbbt"
     ]
-   ]
+   ],
+   "type": "chain of trestles and bridges with two tunnels"
   },
   {
    "slug": "bixby-creek-bridge",
@@ -761,7 +764,8 @@
    "foot": {
     "yes": true,
     "text": "Half of it. A path runs over the East Span from Oakland to Yerba Buena Island.",
-    "src": "baybridge"
+    "src": "baybridge",
+    "part": true
    },
    "facts": [
     [
@@ -934,7 +938,8 @@
      "John Rennie's bridge was finished in London in 1831. In 1968 its stone facing was sold to Robert McCulloch for 2.46 million dollars and rebuilt here around a concrete frame.",
      "havasu"
     ]
-   ]
+   ],
+   "type": "concrete bridge faced with the stone of the old London Bridge"
   },
   {
    "slug": "verrazzano-narrows-bridge",
@@ -1037,7 +1042,8 @@
    "adt": {
     "n": 93000,
     "year": 2024,
-    "src": "drpabf"
+    "src": "drpabf",
+    "total": "34.1 million in 2024"
    },
    "foot": {
     "yes": true,
@@ -1096,7 +1102,11 @@
     ]
    ],
    "nospan": true,
-   "design": "Floating"
+   "design": "Floating",
+   "say": {
+    "title": "Hood Canal Bridge: 1.5 Miles Long, Floating, Rated Poor",
+    "headline": "The Hood Canal Bridge is 1.5 miles long, the longest floating bridge on salt water."
+   }
   },
   {
    "slug": "san-mateo-hayward-bridge",
@@ -1168,7 +1178,12 @@
      "Oregon's transportation department calls it the longest continuous truss bridge in North America.",
      "odot"
     ]
-   ]
+   ],
+   "adt": {
+    "n": 9117,
+    "year": 2022,
+    "src": "nbi"
+   }
   },
   {
    "slug": "delaware-memorial-bridge",
@@ -1213,7 +1228,8 @@
    "adt": {
     "n": 41000,
     "year": 2024,
-    "src": "drpacb"
+    "src": "drpacb",
+    "total": "15.1 million in 2024"
    },
    "foot": {
     "yes": false,
@@ -1339,7 +1355,8 @@
    "adt": {
     "n": 107000,
     "year": 2024,
-    "src": "drpaww"
+    "src": "drpaww",
+    "total": "39.3 million in 2024"
    },
    "foot": {
     "yes": false,
@@ -1420,7 +1437,9 @@
    "now": {
     "q": "Is the Vincent Thomas Bridge open?",
     "text": "No. It has been closed to all traffic since November 7, 2026 while Caltrans replaces the deck, and is expected to reopen on March 1, 2028.",
-    "src": "vtb"
+    "src": "vtb",
+    "lead": "Closed to all traffic since November 7, 2026.",
+    "rest": "Caltrans is replacing the deck and expects to reopen the bridge on March 1, 2028."
    },
    "noadt": true,
    "say": {
@@ -1751,11 +1770,14 @@
    "now": {
     "q": "Is the Wheeling Suspension Bridge open?",
     "text": "Not to vehicles. It was closed to them for good in 2019, after a tour bus over the weight limit damaged it. The state is preserving it for people on foot.",
-    "src": "wheeling"
+    "src": "wheeling",
+    "lead": "Closed to vehicles for good.",
+    "rest": "A tour bus over the weight limit damaged it in 2019. The state is preserving it for people on foot."
    },
    "say": {
     "title": "Wheeling Suspension Bridge: Closed to Cars, Opened 1849",
-    "description": "The Wheeling Suspension Bridge of 1849 has been closed to vehicles since 2019 and will be kept for people on foot. Length, span, age and last inspection."
+    "description": "The Wheeling Suspension Bridge of 1849 has been closed to vehicles since 2019 and will be kept for people on foot. Length, span, age and last inspection.",
+    "headline": "The Wheeling Suspension Bridge of 1849 is closed to cars for good. It is 1,307 feet long."
    },
    "facts": [
     [
@@ -1876,7 +1898,8 @@
    "adt": {
     "n": 191000,
     "year": 2025,
-    "src": "rfk"
+    "src": "rfk",
+    "total": "69.7 million in 2025"
    },
    "foot": {
     "yes": true,
@@ -2084,13 +2107,15 @@
    "now": {
     "q": "What happened to the Francis Scott Key Bridge?",
     "text": "It collapsed on March 26, 2024, when the container ship Dali lost power and hit a pier of the main span. Six road workers died. Maryland is building a new bridge in its place.",
-    "src": "ntsb"
+    "src": "ntsb",
+    "lead": "Collapsed on March 26, 2024.",
+    "rest": "The container ship Dali lost power and hit a pier of the main span. Six road workers died. Maryland is building a new bridge in its place."
    },
    "say": {
     "title": "Francis Scott Key Bridge: Length, Collapse and the New Bridge",
     "headline": "The Francis Scott Key Bridge was 1.7 miles long. A ship brought it down on March 26, 2024.",
     "description": "Baltimore's Key Bridge was 9,091 feet long and collapsed on March 26, 2024. The state aims to open its replacement by 2030. Length, span and last inspection.",
-    "lede": "It was a truss bridge over the Patapsco River in Baltimore, built in 1976. Inspected in May 2023, it was rated fair: its lowest part scored 6 of 9."
+    "lede": "It was a truss bridge over the Patapsco River in Baltimore, built in 1976. Its last inspection on file, in May 2023, rated it fair: the lowest part scored 6 of 9."
    },
    "ask": [
     [
@@ -2167,7 +2192,9 @@
   },
   {
    "name": "San Francisco–Oakland Bay Bridge",
-   "slug": "san-francisco-oakland-bay-bridge"
+   "slug": "san-francisco-oakland-bay-bridge",
+   "year": 2013,
+   "span": null
   },
   {
    "name": "Long Beach International Gateway",

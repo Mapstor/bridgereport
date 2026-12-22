@@ -17,7 +17,7 @@ const find = (place, answer) => async (page) => {
 };
 const type = (label, text) => async (page) => { await page.getByLabel(label).first().fill(text); await page.waitForTimeout(700); };
 const PAGES = [
-  { path: '/', expect: ['America has 624,193 highway bridges', 'Well-known bridges', 'Cities with the most bridges'], img: true },
+  { path: '/', expect: ['America has 624,193 highway bridges', 'Famous bridges', 'Cities with the most bridges'], img: true },
   // the box on the home page is a plain form that lands on the finder with the place filled in
   { path: '/#place', expect: ['Well known near Houston, TX'], act: async (page) => {
     await page.getByLabel('Bridges near a city or ZIP code').fill('houston');
@@ -56,9 +56,13 @@ const PAGES = [
   } },
   { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor', 'Poor bridges by county'], img: true },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
-  { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
-  { path: '/bridge/mi/MI-000000000002456', expect: ['Mackinac Bridge', '3.6'] },
-  { path: '/bridge/mo/MO-12992', expect: ['Eads Bridge', 'road bridges over the Mississippi River', 'Next downstream'] },
+  { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
+  { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
+  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?'] },
+  { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
+  { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
+  { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },
+  { path: '/tallest-bridges', expect: ['tallest bridge at 746 feet', 'The most room for ships'] },
   { path: '/city/tx/houston', expect: ['highway bridges in Houston, Texas'] },
   { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania'] },
   // a column heading sorts: Iowa has the largest share rated poor

@@ -206,6 +206,7 @@ export default function MostTraffickedBridgesPage() {
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
             <TextLink href="/longest-bridges">Longest bridges</TextLink>
             <TextLink href="/longest-span-bridges">Longest spans</TextLink>
+            <TextLink href="/famous-bridges">Famous bridges</TextLink>
             <TextLink href="/bridges-near-me">Bridges near me</TextLink>
             <TextLink href="/rankings">State rankings</TextLink>
           </p>

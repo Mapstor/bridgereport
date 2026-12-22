@@ -280,6 +280,19 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         </Band>
       )}
 
+      {renowned.length > 0 && (
+        <Band title={`Famous bridges in ${name}`} lede={<p className="m-0">Each with its length, height, age and last inspection. <TextLink href="/famous-bridges">Famous bridges across the country</TextLink></p>}>
+          <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2 lg:columns-3">
+            {renowned.map((f) => (
+              <li key={f.slug} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-rule py-2 text-[17px]">
+                <span className="font-semibold"><TextLink href={famousPath(f)}>{f.call}</TextLink></span>
+                <span className="flex-none tabular-nums text-ink-2">{longText(f.length).replace(' feet', ' ft').replace(' miles', ' mi')}</span>
+              </li>
+            ))}
+          </ul>
+        </Band>
+      )}
+
       {worst.length > 0 && (
         <Band
           title={`The lowest-rated bridges in ${name}`}
@@ -386,19 +399,6 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
               </div>
             </details>
           )}
-        </Band>
-      )}
-
-      {renowned.length > 0 && (
-        <Band title={`Famous bridges in ${name}`} lede={<p className="m-0">Each with its length, height, age and last inspection. <TextLink href="/famous-bridges">Famous bridges across the country</TextLink></p>}>
-          <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2 lg:columns-3">
-            {renowned.map((f) => (
-              <li key={f.slug} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-rule py-2 text-[17px]">
-                <span className="font-semibold"><TextLink href={famousPath(f)}>{f.call}</TextLink></span>
-                <span className="flex-none tabular-nums text-ink-2">{longText(f.length).replace(' feet', ' ft').replace(' miles', ' mi')}</span>
-              </li>
-            ))}
-          </ul>
         </Band>
       )}
 
