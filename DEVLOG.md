@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-059_
-- Step: reopened by the owner on 2026-12-22 for on-page work (BRG-059); frozen again from its merge until 2027-03-22 (all pages in look D since 2026-12-15) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; finishing line crossed 2026-12-22: Search Console, Bing and IndexNow have the pages. After BRG-059 no changes until the review of 2027-03-22, except toll prices and the weak-page decision in January (D-58)
-- Last confirmed: BRG-057 REUSE (PR #26) — live 2026-12-22, seen in the owner's Chrome
-- In flight: BRG-059 ONPAGE — PR from claude/onpage, merges when the preview run passes
+_last update: 2026-12-22 · BRG-060_
+- Step: frozen until 2027-03-22 (all pages in look D since 2026-12-15; on-page work of 2026-12-22 is live) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
+- Phase: live; finishing line crossed 2026-12-22: Search Console, Bing and IndexNow had the pages before BRG-059 (they were not told again about its changes; the sitemaps are read by themselves). No changes until the review of 2027-03-22, except toll prices and the weak-page decision in January (D-58)
+- Last confirmed: BRG-059 ONPAGE (PR #28) — live 2026-12-22, seen in the owner's Chrome and in Google's live test
+- In flight: none
 - Next action (all three are scheduled tasks of the chat): 2026-12-23 ask Google in Search Console to index ten pages (owner OK 2026-12-22) · 2026-12-28 GA4 check, read only (owner OK 2026-12-21): bot share after the firewall, clean-window date · 2027-01-04 toll prices, §5 [P1] Tolls (owner OK 2026-12-22 to start without a word from him) · mid-January: §5 [P2] weak pages with fresh Search Console numbers · 2027-03-22 review with Search Console, Bing and GA4 numbers
 - Waiting on owner: makes the repository private himself (said 2026-12-22); from then on each browser check costs about 30 of the account's Actions minutes, so put changes into one run · reads /famous-bridges, /compare-bridges, /scariest-bridges, /us-bridge-statistics, /types-of-bridges/trestle and /types-of-bridges/viaduct (new since his review), then applies to Raptive about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; the 30 review pages read 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: the Actions job for bridge heights (§5 [P3]) was stopped by the permission check on 2026-12-22 and is not approved · the 2026 inventory comes in a new federal format (§5 [P2]): move to it in spring? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -387,3 +387,10 @@ _last update: 2026-12-22 · BRG-059_
 - Content policy: six questions answered for the 74 famous pages (own drawings, inspection results, facts with their owner's page; one page per bridge); two new pages only, no template
 - Files: lib/{schema,pictures,diagrams,page-meta,type-data,famous,famous-text}.ts, components/types/RowPage.tsx, components/look/*, app/**, data/curated/*, scripts/{build_trestles.py,build_records.py,build_state_lists.py,build_near.py,render_diagrams.cjs,pictures/*}, tests/*
 - Verified: tsc 0 errors; production build; seo-check on it 0 failures (56 sitemaps, 18,402 addresses, 435 pages, 470 pictures, every question and answer in the markup found on its page); 16 page types at 390/1280/1700 without sideways scroll; titles of 15,718 bridge pages unique but one pair. Preview run 51149350943 on 854891760: 330/330 in Chrome, Firefox and Safari's engine, desktop and phone, seo-check 0 failures; its pictures of the new pages looked at. After it only the caption of the trestle drawing changed (local check)
+
+### 2026-12-22 · BRG-060 MERGE28 · chat (shell) + Actions + Chrome · live
+- What: PR #28 (BRG-059) merged 124837215 on the owner's standing OK of 2026-12-21; Vercel dpl_4nDF5dxEPMT6xXFxNjnHAfLkCAJ4 READY. The site is frozen from here (D-58)
+- Verified on www in the owner's Chrome: /longest-bridges, /types-of-bridges/trestle and /viaduct, the Golden Gate page with both pictures, New York City, the finder and a bridge page built on request; all 165 list pages answer 200 with their own canonical, a picture and primaryImageOfPage; 175 pictures of the sitemap load
+- Google's live test (Search Console, read only, nothing submitted): both new kinds of page "available to Google", rendered with fonts and drawing; /longest-bridges: breadcrumbs, data set and 3 pictures valid (the data set was one of the 53 invalid ones)
+- Data: the road of the Powder Point Bridge spelled out (record-text.json)
+- Scheduled in the chat: 2026-12-23 ten index requests (trestle and viaduct among them) · 2026-12-28 GA4 check · 2027-01-04 toll prices
