@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-055_
+_last update: 2026-12-22 · BRG-056_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
-- Last confirmed: BRG-050 — one page per border bridge, wrong counties and positions (PR #23) — live 2026-12-22
-- In flight: BRG-053 CODES, BRG-054 FASTDOTS and BRG-055 CUTNAMES on claude/codes-wave13 (PR #24): merged when the preview run passes, see `git log main` and Vercel; the live check goes into the next entry
-- Next action: when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords (city, type, closure and statistics terms) and a look at the new pages in it · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · then the finishing line: resubmit in Search Console and Bing plus IndexNow (D-06), freeze until 2027-03-16
+- Phase: live; the SEO build (waves 2–13, 2026-12-21/22) is finished and checked on the live site
+- Last confirmed: BRG-053 CODES, BRG-054 FASTDOTS, BRG-055 CUTNAMES (PR #24) — live 2026-12-22, production run 315/315
+- In flight: none
+- Next action: the owner's word on the finishing line. Then, with Chrome open: resubmit in Search Console and Bing (D-06), start the workflow "Report changed pages to Bing (IndexNow)" with send, freeze until 2027-03-16 · when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords and a look at the new pages · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · first week of January: tolls (§5)
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
@@ -141,6 +141,7 @@ _last update: 2026-12-22 · BRG-055_
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
 - [P2] Famous bridges without an owner's height or opening date yet (Seven Mile, Newport, Dames Point, Zakim, Astoria–Megler …): add when an owner's page is found; mdta.maryland.gov, ritba.org, maine.gov/dot, azdot.gov answer with a bot check
 - [P1] Tolls: prices on the famous pages and a list of US toll bridges ("golden gate bridge toll" and the like are searched a lot): many change on January 1, so read each owner's toll page in the first week of January, with its date. The inventory names 626 toll bridge records but some are stale or misfiled (creek bridges in Kansas and Pennsylvania, ferry docks), so a list needs the owners' pages too
+- [P3] 719 of the 13,124 record pages in the sitemaps still show some shorthand ("CN RR", "CTRL CH", "LK"): polish for lib/nbi-names.ts
 - [P3] A source for bridge heights beyond the famous ones: the FAA obstacle file; the Actions job for it was not run (needs the owner's OK)
 
 ## §6 Log (append-only, newest at bottom)
@@ -338,6 +339,12 @@ _last update: 2026-12-22 · BRG-055_
 - What: the inventory cuts roads at 18 characters and crossings at 24; 187 names on the pages ended in half a word ("Little Caney Branc", "Outfall Cana") and are finished where only one word fits (lib/nbi-names.ts uncut). Louisiana's owners and roads say parish.
 - Verified: all changed names read in a before/after list; local production build, seo-check 0 failures.
 - Unverified: the preview run in three browsers (next entry).
+
+### 2026-12-22 · BRG-056 MERGE24 · chat (shell) + Actions · live
+- What: PR #24 (BRG-053 to BRG-055) merged 38983f6f1 on the owner's OK of 2026-12-21; Vercel dpl_6KAQghE5xTVHMG3jtx4s86fSJSER READY. Ready for the finishing line: IndexNow key in public/, scripts/indexnow.mjs and a workflow started by hand (counts by default, sends only with "send"); nothing was sent.
+- Verified: preview run 51055362392 on d618c96c5: 315/315, seo-check 0 failures; production run 51062418572: 315/315 in Chrome, Firefox and Safari's engine, desktop and phone, 0 failures. Crawl of the same build: 20,463 pages, all 200, none without a link. Live through the Vercel connector: Skyway and Tacoma tolls, a West Virginia I-77 page, the owner table (11,152 federal), /oldest-bridges 638 KB; no runtime errors. scripts/indexnow.mjs counts 15,474 addresses.
+- Unverified: a look in the owner's Chrome (not connected); Google's reaction.
+- Commit: 38983f6f1 (pushed: yes)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
