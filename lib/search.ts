@@ -159,6 +159,13 @@ export function searchSite(q: string, n = 25): Hits {
   for (const p of findPlaces(q.replace(/\b(bridges?|in|near|the)\b/gi, ' ').trim(), names, 6))
     places.push({ label: `Bridges in ${p.label}`.replace('in ZIP', 'near ZIP'), note: p.href ? 'City page' : 'Bridges around it', href: p.href ?? `/bridges-near-me?place=${encodeURIComponent(p.label.replace('ZIP code ', ''))}` });
 
+  // the finder, for what stands around the first place meant
+  const first = places[0];
+  if (first?.href.startsWith('/city/') && /, [A-Z]{2}$/.test(first.label)) {
+    const at = first.label.replace(/^Bridges in /, '');
+    places.splice(places.indexOf(first) + 1, 0, { label: `Bridges around ${at}`, note: 'The well-known ones and the 50 closest', href: `/bridges-near-me?place=${encodeURIComponent(at)}` });
+  }
+
   const pages: Hit[] = [];
   for (const key of RIVER_KEYS) if (words.length && words.every((w) => `${key} river`.split(' ').some((x) => x.startsWith(w)))) pages.push({ label: `${key[0].toUpperCase()}${key.slice(1)} River bridges`, note: 'Every road bridge in order', href: `/rivers/${key}-river` });
   for (const t of TYPE_SLUGS) if (words.length && words.every((w) => `${plain(t)} ${t === 'drawbridge' ? 'movable bascule lift draw' : ''} type kind`.split(' ').some((x) => x.startsWith(w)))) pages.push({ label: `${t[0].toUpperCase()}${t.slice(1)}${t === 'drawbridge' ? 's' : ' bridges'}`, note: 'How they work, and where they are', href: typeUrl(t) });

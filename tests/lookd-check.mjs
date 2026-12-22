@@ -18,10 +18,11 @@ const find = (place, answer) => async (page) => {
 const type = (label, text) => async (page) => { await page.getByLabel(label).first().fill(text); await page.waitForTimeout(700); };
 const PAGES = [
   { path: '/', expect: ['America has 624,193 highway bridges', 'Famous bridges', 'Cities with the most bridges'], img: true },
-  // the box on the home page is a plain form that lands on the finder with the place filled in
+  // the box on the home page is a plain form: a city leads to its page and, one click on, to the finder
   { path: '/#place', expect: ['Well known near Houston, TX'], act: async (page) => {
-    await page.getByLabel('Bridges near a city or ZIP code').fill('houston');
-    await page.getByRole('button', { name: 'Find bridges' }).click();
+    await page.getByLabel('Bridge, city, state, river or ZIP code').fill('houston');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('link', { name: 'Bridges around Houston, TX' }).click();
     await page.waitForSelector('text=Well known near Houston', { timeout: 60000 });
   } },
   { path: '/longest-bridges', expect: ['Lake Pontchartrain Causeway', '24.1', 'The longest bridge in every state'] },

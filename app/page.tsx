@@ -9,7 +9,7 @@ import { getInkMap } from '@/lib/inkmap';
 import { statePaths } from '@/lib/albers';
 import { allCovered } from '@/lib/covered';
 import DataSourceFooter from '@/components/DataSourceFooter';
-import PlaceBox from '@/components/near/PlaceBox';
+import SearchBox from '@/components/SearchBox';
 import InkMap from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
@@ -140,7 +140,7 @@ export default function Home() {
       </PageHead>
 
       <Band title="Look up a bridge">
-        <PlaceBox />
+        <SearchBox id="home-search" />
         <Index
           items={[
             { href: '/bridges-near-me', title: 'Bridges near me', text: 'The famous, covered and historic bridges around you, and the 50 closest of any kind.' },
