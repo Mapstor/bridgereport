@@ -18,7 +18,7 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = pageMeta({
   title: 'Bridges Near Me: Famous, Covered & Historic Bridges, Mapped',
-  description: 'Type a city or ZIP code, or use your location: the best-known bridges around you, the 50 closest, and the covered, historic and poorly rated ones, each with distance, age and condition.',
+  description: 'Type a city or ZIP code, or use your location: the famous, covered and historic bridges around you and the 50 closest, with distance, age and condition.',
   url: URL,
 });
 

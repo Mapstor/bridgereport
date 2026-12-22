@@ -42,7 +42,7 @@ export function generateMetadata(): Metadata {
   const [a, b, c] = cities();
   return pageMeta({
     title: 'Cities With the Most Bridges: The US Top 100, Counted',
-    description: `${a.name} has the most highway bridges of any US city, ${formatNumber(a.all)}, ahead of ${b.name} and ${c.name}. The top 100, with bridges over water, per person and rated poor, and where Pittsburgh stands.`,
+    description: `${a.name} has the most highway bridges of any US city, ${formatNumber(a.all)}, ahead of ${b.name} and ${c.name}. The top 100, bridges over water and per person, and Pittsburgh's rank.`,
     url: URL,
   });
 }

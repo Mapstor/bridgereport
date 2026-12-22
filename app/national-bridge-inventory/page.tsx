@@ -23,7 +23,7 @@ const NTAD = 'https://ngda-transportation-geoplatform.hub.arcgis.com/datasets/us
 
 export const metadata: Metadata = pageMeta({
   title: 'National Bridge Inventory (NBI): Look Up Any US Bridge',
-  description: 'Search the 624,193 bridges of the 2025 National Bridge Inventory by state, road, water, name or structure number. What each item and rating means, and how many are poor, posted or closed.',
+  description: 'Look up any of the 624,193 bridges in the 2025 National Bridge Inventory (NBI) by state, road, water or name, and see what each item and rating means.',
   url: URL,
 });
 

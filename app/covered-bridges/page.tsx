@@ -25,7 +25,7 @@ export function generateMetadata(): Metadata {
   const [a, b, c] = coveredStates();
   return pageMeta({
     title: `Covered Bridges Near Me and by State: All ${total}, Mapped`,
-    description: `Find the covered bridges closest to you by city or ZIP code. ${total} still stand in the US: ${a.count} in ${a.name}, ${b.count} in ${b.name}, ${c.count} in ${c.name}. With ages, map links and which ones cars may cross.`,
+    description: `Find the covered bridges near any city or ZIP code. ${total} still stand in the US: ${a.count} in ${a.name}, ${b.count} in ${b.name}, ${c.count} in ${c.name}. Ages, maps, open to cars or not.`,
     url: URL,
   });
 }

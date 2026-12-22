@@ -16,7 +16,7 @@ const URL = `${SITE}/types-of-bridges`;
 
 export const metadata: Metadata = pageMeta({
   title: 'Types of Bridges, With Drawings and How Many the US Has',
-  description: 'Beam, truss, arch, cantilever, suspension, cable-stayed, movable: how each type of bridge works, drawn and counted across all 624,193 US highway bridges, with the longest of each.',
+  description: 'How beam, truss, arch, suspension, cable-stayed and movable bridges work, each one drawn, with how many the US has and the longest of each type.',
   url: URL,
 });
 
