@@ -5,7 +5,7 @@ import { pageMeta } from '@/lib/page-meta';
 import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import { drivePath, drivesIn } from '@/lib/drives';
-import { byAge, coveredIn, coveredPage, coveredStates, theBridge, type Covered } from '@/lib/covered';
+import { byAge, coveredIn, coveredNearCities, coveredPage, coveredStates, theBridge, type Covered } from '@/lib/covered';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import CoveredTable from '@/components/CoveredTable';
 import DriveList from '@/components/DriveList';
@@ -100,6 +100,10 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
     ...(by.length > 1 && by[0].count > 2
       ? ([[`Which county in ${name} has the most covered bridges?`, ties.length > 2 ? `${listOf(ties)} have ${by[0].count} each.` : `${listOf(ties)}, with ${by[0].count}${ties.length > 1 ? ' each' : ''}${by[ties.length] ? `, ahead of ${by[ties.length].name} with ${by[ties.length].count}` : ''}.`]] as [string, string][])
       : []),
+    ...coveredNearCities(st).map((c): [string, string] => {
+      const where = ({ b, miles }: (typeof c.rows)[number]) => `${theBridge(b)}${b.countyName ? ` in ${b.countyName}${b.states[0] === st ? '' : `, ${names[b.states[0]]}`}` : ''} (${miles < 1.5 ? 'about a mile' : `${Math.round(miles)} miles`})`;
+      return [`Which covered bridges are closest to ${c.city}?`, `From the middle of the city in a straight line: ${listOf(c.rows.map(where))}.`];
+    }),
   ];
 
   return (

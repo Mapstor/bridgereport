@@ -6,7 +6,8 @@ import { allFamous, famousOf, famousPath, type Famous } from './famous';
 import { bridgePath } from './urls';
 import { openedYears } from './state-lists';
 import { calledInTitle, shortInTitle } from './best-known';
-import { milesBetween } from './near';
+import { fameOf, milesBetween } from './near';
+import { leadOf } from './city-ways';
 import type { City, CityBridge } from './cities';
 
 /** one bridge of a city as its table shows it: [id, name, road, crossing, place, built, rating, vehicles, length, has a page] */
@@ -41,6 +42,10 @@ export interface MajorBridge {
 export function majorBridges(c: City): MajorBridge[] {
   const at = new Map<string, CityBridge>([...c.bridges, ...(c.also ?? [])].map((b) => [b[0], b]));
   const out: MajorBridge[] = [];
+  const fames = new Map<MajorBridge, number>();
+  const lead = leadOf(c);
+  // "Marion County Bridge 0501F" is a number, not a name
+  const fameIn = (name: string | null, ids: string[]) => (!name || /\b[A-Z]?\d{3,}[A-Z]?\b/.test(name) ? 0 : lead.includes(name) ? 100 - lead.indexOf(name) : fameOf(ids));
   for (const ids of c.major) {
     const g = ids.map((i) => at.get(i)).filter((b): b is CityBridge => !!b);
     if (!g.length) continue;
@@ -65,6 +70,7 @@ export function majorBridges(c: City): MajorBridge[] {
       twin.adt = Math.max(twin.adt ?? 0, ...g.map((b) => b[6] ?? 0)) || null;
       twin.rating = ratings.length ? Math.min(twin.rating ?? 9, ...ratings) : twin.rating;
       twin.spans += g.length;
+      fames.set(twin, Math.max(fames.get(twin) ?? 0, fameIn(known, ids)));
       continue;
     }
     out.push({
@@ -83,6 +89,7 @@ export function majorBridges(c: City): MajorBridge[] {
       famous: fame,
       href: fame ? famousPath(fame) : hasBridgePage(first[0]) ? bridgePath(first[0]) : null,
     });
+    fames.set(out[out.length - 1], fameIn(known, ids));
   }
   // Detroit's two bridges to Canada are not in the federal inventory
   for (const f of allFamous()) {
@@ -94,7 +101,8 @@ export function majorBridges(c: City): MajorBridge[] {
   }
   const all = allFamous();
   const place = (m: MajorBridge) => (m.famous ? all.indexOf(m.famous) : all.length);
-  return out.sort((a, b) => place(a) - place(b) || a.no - b.no).map((m, i) => ({ ...m, no: i + 1 }));
+  // the famous ones, then those people here would name, then the long crossings
+  return out.sort((a, b) => place(a) - place(b) || (fames.get(b) ?? 0) - (fames.get(a) ?? 0) || a.no - b.no).map((m, i) => ({ ...m, no: i + 1 }));
 }
 
 /** the bridges a city is known for, still standing, best known first */

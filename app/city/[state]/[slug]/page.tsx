@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const { state, slug } = await params;
   const c = cityBySlug(state, slug);
   if (!c) return { title: 'City not found' };
-  const title = notesFor(c).find((x) => x.title)?.title ?? cityTitle(c, c.name === 'San Francisco' ? c.name : short(c));
+  const title = notesFor(c).find((x) => x.title)?.title ?? titleOf(c);
   const description = summary(c);
   const url = SITE + cityPath(c);
   return {
@@ -60,13 +60,21 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   };
 }
 
+/** with the state, unless that leaves no room for a big city's bridges: "Bridges in New Orleans: Crescent City Connection and 374 More" */
+function titleOf(c: City): string {
+  if (c.name === 'San Francisco') return cityTitle(c, c.name);
+  const long = cityTitle(c, short(c));
+  const bare = / Rated$/.test(long) && (c.pop ?? 0) > 300000 ? cityTitle(c, c.name) : long;
+  return / Rated$/.test(bare) ? long : bare;
+}
+
 /** the page in 160 characters: for search results and the structured data */
 function summary(c: City): string {
   const n = formatNumber(c.total);
   const named = majorBridges(c).filter((m) => m.named).slice(0, 3).map((m) => the(m.name));
   const lead = `${short(c)} has ${n} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, ${c.poor ? `${formatNumber(c.poor)} rated poor` : 'none rated poor'}.`;
   const tail = [
-    ...[3, 2, 1].filter((k) => named.length >= k).map((k) => ` ${list(named.slice(0, k))} and the rest: length, age, traffic, condition.`),
+    ...[3, 2, 1].filter((k) => named.length >= k).map((k) => ` ${named.slice(0, k).join(', ')} and the rest: length, age, traffic, condition.`),
     ' Length, age, traffic and condition of each, on a map and in a table.',
     ' Length, age, traffic and condition of each.',
   ].find((t) => (lead + t).length <= 160);

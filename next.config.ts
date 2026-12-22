@@ -149,7 +149,7 @@ const nextConfig: NextConfig = {
     '/longest-bridges/[state]/opengraph-image': LIST_CARD,
     '/worst-bridges/[state]': [...BRIDGE_FILES, './data/inventory.json', './data/state-lists/*.json', './data/rankings/*.json', './data/geo/*.json'],
     '/worst-bridges/[state]/opengraph-image': LIST_CARD,
-    '/covered-bridges/[state]': ['./data/covered.json', './data/covered-drives.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/geo/*.json'],
+    '/covered-bridges/[state]': ['./data/covered.json', './data/covered-drives.json', './data/near/places.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/geo/*.json'],
     '/covered-bridges/[state]/opengraph-image': [...LIST_CARD, './data/covered.json'],
     '/covered-bridges/[state]/[county]': ['./data/covered.json', './data/covered-drives.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json'],
     '/covered-bridges/[state]/[county]/opengraph-image': [...LIST_CARD, './data/covered.json', './data/covered-drives.json'],
@@ -158,11 +158,12 @@ const nextConfig: NextConfig = {
     '/types-of-bridges/[type]/opengraph-image': [...BRIDGE_FILES, './data/types/*.json', './data/fonts/*.woff'],
     '/state/[abbr]/opengraph-image': ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'],
     '/city/[state]/[slug]': [...BRIDGE_FILES, './data/near/known.json', './data/near/by-state.json'],
-    '/city/[state]/[slug]/opengraph-image': [...BRIDGE_FILES, './data/near/by-state.json', './data/fonts/*.woff'],
+    '/city/[state]/[slug]/opengraph-image': [...BRIDGE_FILES, './data/near/known.json', './data/near/by-state.json', './data/fonts/*.woff'],
     '/api/cities/[state]/[slug]/bridges': BRIDGE_FILES,
     '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json', './data/meta/bridge-names.json', './data/curated/*.json'],
     // the bridge finder reads only the files around the point asked for
     '/api/near': ['./data/near/cells/*.gz', './data/near/known.json', './data/meta/bridge-names.json', './data/meta/river-of.json', './data/curated/*.json'],
+    '/bridges-near-me': [...BRIDGE_FILES, './data/near/known.json'],
     '/search': ['./data/near/known.json', './data/near/places.json', './data/near/zips.json', './data/famous.json', './data/meta/*.json', './data/curated/*.json', './data/states/*.json'],
     '/api/places': ['./data/near/places.json', './data/near/zips.json', './data/states/*.json'],
     // the old finder's address; pages cached before 2026-12-22 still call it
