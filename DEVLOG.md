@@ -2,11 +2,11 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-057_
+_last update: 2026-12-22 · BRG-058_
 - Step: frozen until 2027-03-22 (all pages in look D since 2026-12-15) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; finishing line crossed 2026-12-22: Search Console, Bing and IndexNow have the pages. No changes until the review of 2027-03-22, except toll prices in the first week of January (D-58)
-- Last confirmed: BRG-053 CODES, BRG-054 FASTDOTS, BRG-055 CUTNAMES (PR #24) — live 2026-12-22, production run 315/315
-- In flight: BRG-057 REUSE (branch claude/reuse): live once its PR is merged and Vercel shows it READY
+- Last confirmed: BRG-057 REUSE (PR #26) — live 2026-12-22, seen in the owner's Chrome
+- In flight: none
 - Next action: 2026-12-28 GA4 check, read only (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · first week of January 2027, when the owner says "tolls": §5 [P1] Tolls · 2027-03-22 review with Search Console, Bing and GA4 numbers
 - Waiting on owner: the word "tolls" in the first week of January · reads /famous-bridges, /compare-bridges, /scariest-bridges and /us-bridge-statistics (new since his review), then applies to Raptive about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; the 30 review pages read 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: may Search Console "Request indexing" be used for the ten most important new pages (D-06 covers sitemaps only)? · the Actions job for bridge heights (§5 [P3]) was stopped by the permission check on 2026-12-22 and is not approved · should this repo stay public? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
@@ -145,6 +145,7 @@ _last update: 2026-12-22 · BRG-057_
 - [P2] Famous bridges without an owner's height or opening date yet (Seven Mile, Newport, Dames Point, Zakim, Astoria–Megler …): add when an owner's page is found; mdta.maryland.gov, ritba.org, maine.gov/dot, azdot.gov answer with a bot check
 - [P1] Tolls: prices on the famous pages and a list of US toll bridges. The largest demand we do not answer: 54 toll terms = 89,050 searches a month in the US (Keyword Planner, 2026-12-22): Golden Gate 9,900 · George Washington 8,100 · Verrazzano, Bay Bridge 6,600 · Chesapeake Bay Bridge, Chesapeake Bay Bridge–Tunnel 3,600 · Mackinac, Whitestone, Mid-Bay, "toll bridges" 2,400 · Throgs Neck, RFK, Goethals, San Mateo, Tappan Zee, Bay Area bridge tolls 1,900 · Delaware Memorial, Tacoma Narrows, Dumbarton, Benicia, Hood River 1,600 · Mario Cuomo 1,300 · Richmond, Carquinez, Outerbridge, NYC bridge tolls 1,000 · Ambassador 880 · Sunshine Skyway, Brooklyn 720 (free) · Bayonne, Newport, Bridge of the Gods, Gordie Howe 590. Many change on January 1, so read each owner's toll page in the first week of January, with its date. The inventory names 626 toll bridge records but some are stale or misfiled (creek bridges in Kansas and Pennsylvania, ferry docks), so a list needs the owners' pages too
 - [P2] Demand without a page of ours (Keyword Planner, US, 2026-12-22): "bridges in manhattan" 74,000 (the New York City page has them in a table; give Manhattan its own heading, together with the tolls), trestle 27,100 + trestle bridge 6,600, viaduct 18,100 + what is a viaduct 2,900 + viaduct vs bridge 880, bridge drawing 6,600. Hardly searched, not worth a page: covered bridges near <city>, most single counties, "toll bridges in the us", length or size comparison
+- [P3] Famous pages: the water's dashes run through "4,200 ft between the towers" (GreatBridge.tsx line 143); give the label the halo PairSheet has (stroke #e3ecf2, paintOrder stroke). Do it with the tolls in January
 - [P3] 719 of the 13,124 record pages in the sitemaps still show some shorthand ("CN RR", "CTRL CH", "LK"): polish for lib/nbi-names.ts
 - [P3] A source for bridge heights beyond the famous ones: the FAA obstacle file; the Actions job for it was not run (needs the owner's OK)
 
@@ -355,6 +356,12 @@ _last update: 2026-12-22 · BRG-057_
 - Files: components/look/{FreeToUse,Diagrams,GreatBridge}.tsx, components/{CompareBridges,PageJsonLd}.tsx, app/terms/page.tsx, app/types-of-bridges/**, tests/lookd-check.mjs
 - Verified: PR #25 merged 307fe0bc9, Vercel dpl_Gch5d7RdNhQEgNUPWG5fjxnYnfyJ READY; six pages looked at in the owner's Chrome (compare, truss, Tacoma Narrows, New York City, scariest, Pennsylvania). Reuse: local production build, seo-check 0 failures, changed pages at 390, 1280 and 1700 px, Chrome desktop and phone tests pass, the copied code pasted into a foreign page shows the picture and one link.
 - Unverified: Firefox and Safari until the preview run; whether Google shows the licence badge.
+
+### 2026-12-22 · BRG-058 MERGE26 · chat (shell) + Actions + Chrome · live
+- What: PR #26 (BRG-057) merged 4e27b8f95 on the owner's OK of 2026-12-21; Vercel dpl_GbfLuM4eYowMkjFWbT3U4uWgSYm3 READY. The site is frozen from here (D-58).
+- Verified: preview run 51074847085 on a48a7cfe0: 315/315 in Chrome, Firefox and Safari's engine, desktop and phone, seo-check 0 failures. Live in the owner's Chrome: the truss page with the code and the licence data, the terms paragraph, the Golden Gate page; no runtime errors in 24 h.
+- Unverified: Google's reaction; whether it shows the licence badge.
+- Commit: 4e27b8f95 (pushed: yes)
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
