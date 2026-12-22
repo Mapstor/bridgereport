@@ -75,7 +75,7 @@ for (const [from, to] of REDIRECTS) {
 }
 // links between pages go straight to the address, never through a redirect or to a dead end
 const linked = new Map();
-for (const p of ['/', '/longest-bridges', '/longest-bridges/oh', '/longest-span-bridges', '/oldest-bridges', '/historic-bridges', '/most-trafficked-bridges', '/worst-condition-bridges', '/worst-bridges/pa', '/covered-bridges', '/covered-bridges/oh', '/bridges-near-me', '/types-of-bridges', '/cities-with-the-most-bridges', '/national-bridge-inventory', '/rankings', '/state/ny', '/state/pr', '/city/pa/pittsburgh', '/bridge/mi/MI-000000000002456']) {
+for (const p of ['/', '/longest-bridges', '/longest-bridges/oh', '/longest-span-bridges', '/oldest-bridges', '/historic-bridges', '/most-trafficked-bridges', '/worst-condition-bridges', '/worst-bridges/pa', '/covered-bridges', '/covered-bridges/oh', '/bridges-near-me', '/rivers', '/rivers/ohio-river', '/types-of-bridges', '/cities-with-the-most-bridges', '/national-bridge-inventory', '/rankings', '/state/ny', '/state/pr', '/city/pa/pittsburgh', '/bridge/mi/MI-000000000002456']) {
   const h = await (await get(p)).text();
   const own = [...new Set([...h.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)].map((m) => decode(m[1])))].filter((u) => !seen.has(u) && !linked.has(u));
   for (const u of pick(own, PER * 2)) linked.set(u, p);

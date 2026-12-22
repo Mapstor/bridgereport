@@ -6,6 +6,21 @@ import { roadName, crossingName } from './nbi-names';
 // lib/nbi-names.ts; data/curated/record-text.json holds the few prominent records whose text is
 // too cut-down for rules ("IH35E IH635 N E DC").
 let text: Record<string, { road?: string; over?: string }> | null = null;
+let rivers: Record<string, [string, number]> | null = null;
+
+/** the big river a record crosses (data/meta/river-of.json), for the records that file it as
+ *  "MISS R; RR; STRS" or name only the street below */
+function bigRiver(id: string): string | null {
+  if (!rivers) {
+    try {
+      rivers = JSON.parse(readFileSync(join(process.cwd(), 'data', 'meta', 'river-of.json'), 'utf-8'));
+    } catch {
+      rivers = {};
+    }
+  }
+  const key = rivers![id]?.[0];
+  return key ? `${key[0].toUpperCase()}${key.slice(1)} River` : null;
+}
 
 export function labels(id: string, road: string | null, crossing: string | null): { road: string; over: string } {
   if (!text) {
@@ -20,7 +35,9 @@ export function labels(id: string, road: string | null, crossing: string | null)
   // Tennessee files the federal-aid number as the road and the state route in the bridge number
   const tn = st === 'TN' && /^FA[PSU] /.test(road ?? '') ? id.match(/^TN-\d{2}SR(\d{3})\d{4}$/) : null;
   if (tn) road = `SR ${Number(tn[1])}`;
-  return { road: o?.road ?? both(roadName(road, st)), over: o?.over ?? both(crossingName(crossing, st)) };
+  const over = o?.over ?? both(crossingName(crossing, st));
+  const river = bigRiver(id);
+  return { road: o?.road ?? both(roadName(road, st)), over: river && !over.includes(river) ? river : over };
 }
 
 /** "I-95 northbound & southbound" says nothing more than "I-95" */

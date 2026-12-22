@@ -90,7 +90,9 @@ function isWater(r: Raw): boolean {
 
 export function crossing(r: Raw): Crossing {
   const ST = r[0][0].slice(0, 2);
-  const text = labels(r[0][0], r[2], r[3]);
+  // a bridge both banks filed can carry the other state's text: "SR 0006 TR 6" is Pennsylvania's
+  const from = /^SR 0\d{3}\b/.test(r[2] ?? '') ? (r[0].find((i) => i.startsWith('PA-')) ?? r[0][0]) : r[0][0];
+  const text = labels(from, r[2], r[3]);
   const road = text.road.replace(r[0].length > 1 ? / (north|south|east|west)bound\b/ : /$^/, '');
   const over = text.over;
   const county = getCountyName(ST, r[4]);
@@ -190,7 +192,8 @@ const article = (over: string) => (/^the /i.test(over) || !/^(\p{Lu}[\p{L}.'’-
 /** how a sentence calls a crossing: "the Mackinac Bridge", "the I-10 bridge over the Pascagoula River",
  *  "the I-135 viaduct in Wichita" */
 export function refTo(b: Crossing): string {
-  if (b.named) return /^(I-|US )\d+( over|,)/.test(b.title) ? b.title : `the ${the(b.title)}`;
+  if (b.named) return /^(I-|US )\d+( over|,)/.test(b.title) || /^\p{Lu}[\p{L}.]*['’]s? \p{Lu}/u.test(b.title) ? b.title : `the ${the(b.title)}`; // "Roebling's Delaware Aqueduct"
+
   const road = b.road.replace(/ \((?!Lorain|I-)[^)]*\)$/, '').replace(/ (north|south|east|west)bound$/, '');
   if (b.water && b.over && b.over.length < 48) return `the ${road} bridge over ${article(b.over)}`;
   const kind = /ramp|connector|viaduct|trestle|flyover|boardwalk|bridge/i.test(road) ? '' : ' viaduct';

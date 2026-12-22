@@ -10,6 +10,7 @@ const LISTS = [
   ['/oldest-bridges', 'Oldest bridges'],
   ['/historic-bridges', 'Historic bridges'],
   ['/covered-bridges', 'Covered bridges'],
+  ['/rivers', 'Bridges by river'],
   ['/types-of-bridges', 'Types of bridges'],
   ['/cities-with-the-most-bridges', 'Cities with the most bridges'],
   ['/bridges-near-me', 'Bridges near me'],

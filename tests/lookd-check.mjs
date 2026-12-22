@@ -31,6 +31,9 @@ const PAGES = [
   { path: '/historic-bridges', expect: ['National Register of Historic Places', 'Frankford Avenue Bridge', 'Historic bridges by state', 'The nearest listed historic bridge to Savannah, GA'], act: find('savannah, ga', 'The nearest listed historic bridge to Savannah') },
   { path: '/covered-bridges', expect: ['819 covered bridges still stand', 'The nearest covered bridge to Lancaster, PA'], act: find('lancaster, pa', 'The nearest covered bridge to Lancaster') },
   { path: '/methodology', expect: ['National Bridge Inventory', 'Corrections'] },
+  { path: '/rivers', expect: ['road bridges cross 12 of America', 'Mississippi River', 'Willamette River'] },
+  { path: '/rivers/mississippi-river', expect: ['Roads cross the Mississippi River on', 'Eads Bridge', 'Minnesota and Wisconsin', 'How many bridges cross the Mississippi River?'] },
+  { path: '/rivers/hudson-river', expect: ['George Washington Bridge', 'Bear Mountain Bridge'] },
   { path: '/types-of-bridges', expect: ['plain beams and culverts', 'Cable-stayed bridge', 'What are the seven types of bridges?'] },
   { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },
   // the lookup opens the state page with the search filled in
@@ -55,6 +58,7 @@ const PAGES = [
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   { path: '/bridge/ny/NY-000000005521217', expect: ['Inspection ratings'] },
   { path: '/bridge/mi/MI-000000000002456', expect: ['Mackinac Bridge', '3.6'] },
+  { path: '/bridge/mo/MO-12992', expect: ['Eads Bridge', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/city/tx/houston', expect: ['highway bridges in Houston, Texas'] },
   { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania'] },
   // a column heading sorts: Iowa has the largest share rated poor

@@ -1,0 +1,271 @@
+{
+ "_about": "Hand corrections to scripts/build_rivers.py, checked against record text, position and the maps: 'drop' records that are not over the main channel (lock access roads, canal and ramp bridges, branches, railroad lines named after the river), 'add' records whose crossing field does not name the river, 'join' records that are parts of one crossing.",
+ "mississippi": {
+  "add": [
+   "MO-6656",
+   "MO-3954",
+   "MO-12992",
+   "MO-1244",
+   "MO-33066",
+   "TN-79I00400001"
+  ],
+  "join": [
+   [
+    "LA-614704340200001",
+    "LA-614704340300011"
+   ]
+  ],
+  "drop": [
+   "MN-86005A"
+  ],
+  "states": {
+   "WI-B47002300000000": [
+    "MN",
+    "WI"
+   ],
+   "WI-B32020200030000": [
+    "MN",
+    "WI"
+   ],
+   "IL-000000000819903": [
+    "IA",
+    "IL"
+   ],
+   "IL-034990200000000": [
+    "IA",
+    "IL"
+   ]
+  }
+ },
+ "missouri": {
+  "drop": [
+   "MO-12072",
+   "WY-FIL"
+  ],
+  "add": [],
+  "note": "The list starts below Three Forks, Montana.",
+  "states": {
+   "NE-S034 38208": [
+    "IA",
+    "NE"
+   ],
+   "MO-6000": [
+    "KS",
+    "MO"
+   ]
+  }
+ },
+ "ohio": {
+  "drop": [
+   "WV-CEPORHWV5029307",
+   "KY-CEPLRLKY0002009"
+  ],
+  "join": [
+   [
+    "KY-CEPORHKY4028601",
+    "KY-045B00060N"
+   ]
+  ],
+  "note": "The list starts at Pittsburgh, where the Allegheny and the Monongahela meet.",
+  "states": {
+   "WV-00000000015A801": [
+    "OH",
+    "WV"
+   ],
+   "OH-4100964": [
+    "OH",
+    "WV"
+   ],
+   "WV-00000000005A088": [
+    "OH",
+    "WV"
+   ],
+   "WV-00000000026A084": [
+    "OH",
+    "WV"
+   ],
+   "OH-4400089": [
+    "OH",
+    "WV"
+   ],
+   "KY-MP0391188B00032": [
+    "IN",
+    "KY"
+   ],
+   "IN-026348": [
+    "IN",
+    "KY"
+   ]
+  }
+ },
+ "colorado": {
+  "add": [
+   "AZ-00537"
+  ],
+  "note": "This is the Colorado River that starts in Rocky Mountain National Park and reaches the Mexican border at Yuma. Texas has a river of the same name; its bridges are not here.",
+  "states": {
+   "NV-B3215": [
+    "NV",
+    "AZ"
+   ],
+   "AZ-0000H51604B0047": [
+    "NV",
+    "AZ"
+   ],
+   "AZ-00000000000H042": [
+    "AZ",
+    "CA"
+   ],
+   "AZ-10618": [
+    "AZ",
+    "CA"
+   ]
+  }
+ },
+ "columbia": {
+  "note": "The list covers the river below the Canadian border.",
+  "states": {
+   "OR-02592 283 00039": [
+    "OR",
+    "WA"
+   ],
+   "OR-09555 064 02632": [
+    "OR",
+    "WA"
+   ]
+  }
+ },
+ "delaware": {
+  "drop": [
+   "KS-000000000440001",
+   "KS-000070993003301"
+  ],
+  "note": "The list starts at Hancock, New York, where the East and West Branches meet.",
+  "states": {
+   "PA-000000000030073": [
+    "NJ",
+    "PA"
+   ]
+  }
+ },
+ "hudson": {
+  "drop": [
+   "NY-000000001074940",
+   "NY-000000002229339"
+  ],
+  "add": [
+   "NY-000000005025530",
+   "NY-000000005060381",
+   "NY-000000005522507",
+   "NY-000000005522508",
+   "NY-000000001004279",
+   "NY-000000005006599",
+   "NY-000000005017820"
+  ],
+  "note": "Tunnels are not in it: the Lincoln and Holland tunnels also carry roads under the Hudson."
+ },
+ "potomac": {
+  "add": [
+   "DC-0007",
+   "VA-000000000000152",
+   "WV-00000000033A066"
+  ],
+  "states": {
+   "WV-00000000033A066": [
+    "MD",
+    "WV"
+   ],
+   "WV-00000000033A067": [
+    "MD",
+    "WV"
+   ],
+   "WV-00000000002A157": [
+    "MD",
+    "WV"
+   ],
+   "DC-1200(MAIN)": [
+    "DC",
+    "VA"
+   ],
+   "DC-3300016P0000000": [
+    "DC",
+    "VA"
+   ]
+  },
+  "note": "The list starts where the North and South Branches meet, below Cumberland, Maryland."
+ },
+ "susquehanna": {
+  "drop": [
+   "PA-000000000029159",
+   "PA-000000000028954",
+   "PA-000000000020941",
+   "PA-000000000056914"
+  ],
+  "add": [
+   "PA-000000000006285"
+  ],
+  "join": [
+   [
+    "PA-000000000029046",
+    "PA-000000000029048"
+   ],
+   [
+    "PA-000000000014144",
+    "PA-000000000014769",
+    "PA-000000000014146"
+   ],
+   [
+    "PA-000000000014531",
+    "PA-000000000014529"
+   ]
+  ],
+  "note": "The list follows the North Branch and the main stem. Bridges over the West Branch are not in it."
+ },
+ "tennessee": {
+  "drop": [
+   "KY-2140790062S0001"
+  ],
+  "add": [
+   "TN-47L37750001",
+   "TN-47X00710001",
+   "TN-33SR1530021"
+  ],
+  "note": "The list starts at Knoxville, where the Holston and the French Broad meet."
+ },
+ "connecticut": {
+  "drop": [
+   "VT-200113010209072",
+   "VT-200113009909072",
+   "CT-01428D"
+  ],
+  "states": {
+   "NH-012500420004400": [
+    "NH",
+    "VT"
+   ],
+   "NH-012500430004400": [
+    "NH",
+    "VT"
+   ],
+   "NH-017401100012500": [
+    "NH",
+    "VT"
+   ]
+  }
+ },
+ "willamette": {
+  "drop": [
+   "OR-14444 253 00050",
+   "OR-18006 000 00040",
+   "OR-02374 01E 01229",
+   "OR-04117A222 00520"
+  ],
+  "join": [
+   [
+    "OR-02757 000000000",
+    "OR-02757D000000000"
+   ]
+  ],
+  "note": "The list starts near Eugene, where the Coast Fork and the Middle Fork meet."
+ }
+}
