@@ -140,7 +140,7 @@ function phrase(s: string, st: string, water: boolean): string {
 const RAILS: [RegExp, string][] = [
   [/\bR\s?\/\s?R\b|\bR\.\s?R\.(?=\W|$)|\bR&R\b|\bR-R\b/gi, 'RR'],
   [/\bRR (CSXT|NS)\b/g, '$1 RR'], // South Carolina's order
-  [/\bNYS\s?&\s?W(?:\s?RR)?(?![A-Z])/gi, 'NYS&W RAILROAD'],
+  [/\bNYS\s?&\s?W(?:\s?(?:RR|RAILROAD))?(?![A-Z])/gi, 'NYS&W RAILROAD'],
   [/\b(?:UPRR|UP\s?RR|U\.\s?P\.\s?RR|U\.?P\.? (?:RAIL\s?R\w*|RWY)|UN(?:ION)?\.? PAC(?:IFIC)?\.?(?:\s?(?:RR|RAIL\s?R\w*))?)(?![A-Z])/gi, 'UNION PACIFIC RAILROAD'],
   [/\bBNSF(?:\s?(?:RR|RY|RWY|RAIL\s?[RW]\w*|R))?(?![A-Z])/gi, 'BNSF RAILWAY'],
   [/\b(?:BNRR|B\.?N\.?\s?RR|BURL(?:INGTON)? NO(?:RTHERN)?\.?(?:\s?(?:RR|RAIL\s?R\w*))?)(?![A-Z])/gi, 'BURLINGTON NORTHERN RAILROAD'],
@@ -345,6 +345,16 @@ function local(s: string, state: string): string {
       .replace(/\bAUGUSTINE R$/i, 'AUGUSTINE ROAD');
   if (state === 'LA') return aid(s.replace(/\bINNER\s?HARBOR(?:\s+NAV\w*)?(?:\s+C\w*)?(?=\W|$)/gi, 'INNER HARBOR NAVIGATION CANAL'));
   if (state === 'WA') return aid(s.replace(/\bL(?:AKE|K)\.? WASH\b\.?/gi, 'LAKE WASHINGTON').replace(/\bLAKEVIEW V$/i, 'LAKEVIEW VIADUCT'));
+  // "US17S" is southbound, "I85N.BUS" the business route
+  if (state === 'NC')
+    return s
+      .replace(/\bI-I-?(?=\d)/g, 'I-')
+      .replace(/\b(I-?|US|NC)(\d{1,3})([NSEW])\.?BUS\b/g, '$1$2 BUSINESS $3B')
+      .replace(/\b(I-?|US|NC)(\d{1,3})(?:\.?BUS|B)\b/g, '$1$2 BUSINESS')
+      .replace(/\b(I-?|US|NC)(\d{1,3})([NSEW])\.?BYP?\b/g, '$1$2 BYPASS $3B')
+      .replace(/\b(I-?|US|NC)(\d{1,3})\.?BYP?\b/g, '$1$2 BYPASS')
+      .replace(/\b(I-?|US|NC)(?!19[EW])(\d{1,3})([NSEW])(?=\s|$|\/|&)/g, '$1$2 $3B') // US 19E and 19W are roads of their own
+      .replace(/\b((?:I-?|US|NC)\d{1,3}(?: BUSINESS| BYPASS)?) ([NSEW]B) ((?:I-?|US|NC)\d{1,3}(?: BUSINESS| BYPASS)?) \2\b/g, '$1/$3 $2');
   if (state === 'GA') return aid(s.replace(/(?<=\d)-(?=(?:SR|CR|US|I)\s?\d|[A-Z]{4,})/g, '  ')); // "SR 4-CR2469-CANAL"
   if (state === 'UT') return aid(s.replace(/^RP\.?\s?(?=I)/, 'RAMP ').replace(/\bI-?(\d{2,3})([NSEW]B)(?=to|\W|$)/gi, 'I-$1 $2 ').replace(/\bto\s?(?=I-?\d)/gi, 'to '));
   if (state === 'DC')
@@ -357,7 +367,7 @@ function local(s: string, state: string): string {
   if (state === 'ID') return s.replace(/^NHS\s+\d+\s*;\s*(?=[A-Z])/i, '').replace(/^STC\s+[\d-]+\s*;\s*(?=\S)/i, '').replace(/^STC\s+(\d+)$/i, 'LOCAL ROAD (STC $1)').replace(/\bFS\s+(?:ROUTE|ROAD|RD|RTE)\s+(?:NO\.?\s*)?(?=\d)/i, 'FOREST ROAD ');
   if (state === 'NM') return s.replace(/^FR-?(?=\d)/, 'FRONTAGE ROAD ');
   if (state === 'VA')
-    return s.replace(/\b(?:ROUTE|RTE|RT)\.?\s*0*(\d{1,4})(?=\D|$)/gi, (_, x: string) => {
+    return s.replace(/\bU\.?S\.?\s+(?=(?:ROUTE|RTE|RT)\b)/gi, '').replace(/\b(?:ROUTE|RTE|RT)\.?\s*0*(\d{1,4})(?=\D|$)/gi, (_, x: string) => {
       const n = Number(x);
       return VA_I.has(n) ? `I-${n}` : VA_US.has(n) ? `US ${n}` : n < 600 ? `VA ${n}` : `ROUTE ${n}`;
     });
