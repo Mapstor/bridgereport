@@ -68,7 +68,7 @@ export const ROWS: Record<RowSlug, Content> = {
         <strong className="text-ink">Each frame is called a bent: posts under a cap, held stiff by crossed braces.</strong> Short beams run from one bent to the next. Railroads crossed valleys and wetlands this way, first in timber, later in steel. The timber trestles left on public roads are old and worn: {share(d.poor, d.n)} are rated poor.
       </>
     ),
-    caption: 'Left, a trestle from the side; right, one of its frames from the front. The red dashes run the way the load does, down the posts into the ground.',
+    caption: 'A trestle from the side, and one of its frames from the front. The red dashes run the way the load does, down the posts into the ground.',
     parts: [
       ['Bent', 'One frame of posts, cap and braces. A trestle is a row of them. Where the posts are driven into the ground it is a pile bent.'],
       ['Cap', 'The beam across the top of the posts. It gathers the load and shares it between them.'],
