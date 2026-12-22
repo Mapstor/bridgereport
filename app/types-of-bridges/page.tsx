@@ -105,7 +105,7 @@ export default function TypesOfBridgesPage() {
 
   return (
     <>
-      <PageJsonLd headline="Types of bridges, with drawings and counts" description="How each type of bridge works, drawn and counted across all US highway bridges." url={URL} crumbs={crumbs} faq={faq} images={[HUB_DIAGRAM.src]} />
+      <PageJsonLd headline="Types of bridges, with drawings and counts" description="How each type of bridge works, drawn and counted across all US highway bridges." url={URL} crumbs={crumbs} faq={faq} pictures={[HUB_DIAGRAM]} />
       <PageHead
         crumbs={crumbs}
         title={
@@ -262,7 +262,7 @@ export default function TypesOfBridgesPage() {
       </Band>
 
       <Band title="Types of bridges on one chart">
-        <Diagrams items={[HUB_DIAGRAM]} />
+        <Diagrams items={[HUB_DIAGRAM]} page="/types-of-bridges" />
       </Band>
 
       <Band title="Every design in the inventory" lede={<p className="m-0">Item 43 of the federal coding guide, as filed for the main span. Typical means the median. A few hundred bridges are filed as mixed or other.</p>}>

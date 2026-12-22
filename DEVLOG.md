@@ -2,14 +2,14 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-056_
-- Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; the SEO build (waves 2–13, 2026-12-21/22) is finished and checked on the live site
+_last update: 2026-12-22 · BRG-057_
+- Step: frozen until 2027-03-22 (all pages in look D since 2026-12-15) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
+- Phase: live; finishing line crossed 2026-12-22: Search Console, Bing and IndexNow have the pages. No changes until the review of 2027-03-22, except toll prices in the first week of January (D-58)
 - Last confirmed: BRG-053 CODES, BRG-054 FASTDOTS, BRG-055 CUTNAMES (PR #24) — live 2026-12-22, production run 315/315
-- In flight: none
-- Next action: the owner's word on the finishing line. Then, with Chrome open: resubmit in Search Console and Bing (D-06), start the workflow "Report changed pages to Bing (IndexNow)" with send, freeze until 2027-03-16 · when Chrome is reachable: Keyword Planner lookup of the 337 prepared keywords and a look at the new pages · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · first week of January: tolls (§5)
-- Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
-- Open questions: may teachers reuse the bridge drawings with a link to the site (a line under the drawings could earn school links)? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
+- In flight: BRG-057 REUSE (branch claude/reuse): live once its PR is merged and Vercel shows it READY
+- Next action: 2026-12-28 GA4 check, read only (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · first week of January 2027, when the owner says "tolls": §5 [P1] Tolls · 2027-03-22 review with Search Console, Bing and GA4 numbers
+- Waiting on owner: the word "tolls" in the first week of January · reads /famous-bridges, /compare-bridges, /scariest-bridges and /us-bridge-statistics (new since his review), then applies to Raptive about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; the 30 review pages read 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
+- Open questions: may Search Console "Request indexing" be used for the ten most important new pages (D-06 covers sitemaps only)? · the Actions job for bridge heights (§5 [P3]) was stopped by the permission check on 2026-12-22 and is not approved · should this repo stay public? · headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
 ## §1 Site card
 - Domain · status · Raptive: www.bridgereport.org · live · not live (components/ads gated by NEXT_PUBLIC_ADS_ENABLED; no ads served)
@@ -20,7 +20,7 @@ _last update: 2026-12-22 · BRG-056_
 - Stack · Node: Next.js 15 App Router, TypeScript, Tailwind 3, Leaflet/react-leaflet · Node 24.x on Vercel
 - Commands: dev `npm run dev` · build `npm run build` (8 GB heap) · lint `npm run lint` · cross-browser smoke `tests/browser-check.mjs` (GitHub Actions on branch ci/browser-check, against production) · look D check `tests/lookd-check.mjs` (Actions on push to preview/**, dev server in the runner; shots force-pushed to branch ci/lookd-shots; quick local run with only Chrome: LOCAL_CHROME=/usr/bin/google-chrome ONLY=covered) · search plumbing `tests/seo-check.mjs <base> 5`
 - Deploy: Vercel project bridgereport (prj_v0cY8tpfQvrUI3teOMpMg3dxJqIK), team marko-visics-projects, auto-deploy from main; previews SSO-protected
-- Analytics / Search Console / Bing / Clarity: GA4 G-X717PR12L8 (property 531399892) · GSC URL-prefix https://www.bridgereport.org/ on moving.data.systems · Bing verified 2026-12-14 (meta tag; codes in app/layout.tsx + public/BingSiteAuth.xml), sitemap-index.xml submitted to Bing and GSC 2026-12-14 · Clarity project zsvcwas3lp, custom tags browser_lang / english
+- Analytics / Search Console / Bing / Clarity: GA4 G-X717PR12L8 (property 531399892) · GSC URL-prefix https://www.bridgereport.org/ on moving.data.systems · Bing verified 2026-12-14 (meta tag; codes in app/layout.tsx + public/BingSiteAuth.xml), sitemap-index.xml submitted to Bing and GSC 2026-12-14 and again 2026-12-22 · IndexNow workflow indexnow.yml, 15,474 addresses accepted 2026-12-22 · Clarity project zsvcwas3lp, custom tags browser_lang / english
 - Data sources: FHWA NBI 2025 via BTS NTAD (branch ci/nbi-2025-raw; more columns — clearances, fracture critical, navigation — on ci/nbi-2025-extra) · Wikidata CC0, USGS GNIS 2021, Census places/population/ZIP gazetteer, NPS National Register, Natural Earth (branch ci/geo-sources) · covered bridge lists (ci/covered-sources, facts only)
 - Key paths: app/ routes · components/look/* (look D kit) · lib/names.ts, lib/labels.ts, lib/record-rows.ts (what a bridge is called) · lib/cities.ts, lib/state-lists.ts, lib/covered.ts, lib/near.ts (finder), lib/bridge-types.ts · data/records (every bridge with a page), data/cities, data/state-lists, data/rankings, data/covered.json, data/curated (hand-checked facts with sources) · scripts/build_site_data.sh · lib/inkmap.ts + public/maps/*.webp · public/spatial-index.json (617,615 rows) · app/api/bridges/nearby
 - Skills in repo: .claude/skills/devlog
@@ -84,6 +84,8 @@ _last update: 2026-12-22 · BRG-056_
 - D-54 · 2026-12-22 · /compare-bridges is one address for every pair: the pair sits behind the # (and in ?a=&b= of the card), so no thin page per pair arises. Drawn only from figures on file; what is schematic is said under the drawing (dashed towers = no height on file). No price, no ranking of our own on it
 - D-55 · 2026-12-22 · A bridge on a state line is filed by both states and has two pages (249 bridges). One stands for it in search: the record inside a town, else the longer one; the other keeps its address for the state's lists, points to it with its canonical link and is not in the sitemap. Both show the two files side by side (lib/records.ts acrossOf; of twin spans the records most alike by direction, year and length go together, an old bridge never with its successor)
 - D-56 · 2026-12-22 · Counties and positions that cannot be right are put right or dropped, never shown (scripts/build_filed_wrong.py → data/meta/filed-wrong.json): 128 counties, 291 positions of 624,193. No map is better than a wrong one
+- D-57 · 2026-12-22 · The bridge drawings (11 PNG files, the elevations of the famous bridges, the comparison) may be used in class, in print and on other sites with a link (owner, 2026-12-22); maps and tables are not included. Terms #drawings leave the marking of the link (nofollow) to the other site: Google's spam policies count a link demanded by terms without that choice as link spam. The code for a picture holds one plain link with the site's name, never keywords
+- D-58 · 2026-12-22 · The site is finished and left alone for three months, to 2027-03-22, except toll prices in January (owner, question card)
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -125,6 +127,7 @@ _last update: 2026-12-22 · BRG-056_
 - Hundreds of SVG dots with an animation each keep a phone busy for over a second: draw them with components/look/dots.ts (plain markup, two dozen waves)
 - Item 39 (clearance over water) is full of codes for "not measured" (999.9, 0.3, 30.5 on some big bridges); only 30–235 ft with navigation code 1 is used, and a wrong one is switched off with "nonav"
 
+- IndexNow refuses a new key for some minutes (403 SiteVerificationNotCompleted), then takes it: start the workflow again
 - Clarity project zsvcwas3lp: owner added mossmart doo as admin 2026-12-21, so the review works from the Chrome login
 - Clarity masks digits in recordings and heatmaps (▫, ↔ where numbers are) — not a site bug
 
@@ -140,7 +143,8 @@ _last update: 2026-12-22 · BRG-056_
 - [P3] More inventory columns would help: deck type (item 107, open grating) for the scariest list, railings (36A); needs an Actions fetch and the owner's OK
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
 - [P2] Famous bridges without an owner's height or opening date yet (Seven Mile, Newport, Dames Point, Zakim, Astoria–Megler …): add when an owner's page is found; mdta.maryland.gov, ritba.org, maine.gov/dot, azdot.gov answer with a bot check
-- [P1] Tolls: prices on the famous pages and a list of US toll bridges ("golden gate bridge toll" and the like are searched a lot): many change on January 1, so read each owner's toll page in the first week of January, with its date. The inventory names 626 toll bridge records but some are stale or misfiled (creek bridges in Kansas and Pennsylvania, ferry docks), so a list needs the owners' pages too
+- [P1] Tolls: prices on the famous pages and a list of US toll bridges. The largest demand we do not answer: 54 toll terms = 89,050 searches a month in the US (Keyword Planner, 2026-12-22): Golden Gate 9,900 · George Washington 8,100 · Verrazzano, Bay Bridge 6,600 · Chesapeake Bay Bridge, Chesapeake Bay Bridge–Tunnel 3,600 · Mackinac, Whitestone, Mid-Bay, "toll bridges" 2,400 · Throgs Neck, RFK, Goethals, San Mateo, Tappan Zee, Bay Area bridge tolls 1,900 · Delaware Memorial, Tacoma Narrows, Dumbarton, Benicia, Hood River 1,600 · Mario Cuomo 1,300 · Richmond, Carquinez, Outerbridge, NYC bridge tolls 1,000 · Ambassador 880 · Sunshine Skyway, Brooklyn 720 (free) · Bayonne, Newport, Bridge of the Gods, Gordie Howe 590. Many change on January 1, so read each owner's toll page in the first week of January, with its date. The inventory names 626 toll bridge records but some are stale or misfiled (creek bridges in Kansas and Pennsylvania, ferry docks), so a list needs the owners' pages too
+- [P2] Demand without a page of ours (Keyword Planner, US, 2026-12-22): "bridges in manhattan" 74,000 (the New York City page has them in a table; give Manhattan its own heading, together with the tolls), trestle 27,100 + trestle bridge 6,600, viaduct 18,100 + what is a viaduct 2,900 + viaduct vs bridge 880, bridge drawing 6,600. Hardly searched, not worth a page: covered bridges near <city>, most single counties, "toll bridges in the us", length or size comparison
 - [P3] 719 of the 13,124 record pages in the sitemaps still show some shorthand ("CN RR", "CTRL CH", "LK"): polish for lib/nbi-names.ts
 - [P3] A source for bridge heights beyond the famous ones: the FAA obstacle file; the Actions job for it was not run (needs the owner's OK)
 
@@ -345,6 +349,12 @@ _last update: 2026-12-22 · BRG-056_
 - Verified: preview run 51055362392 on d618c96c5: 315/315, seo-check 0 failures; production run 51062418572: 315/315 in Chrome, Firefox and Safari's engine, desktop and phone, 0 failures. Crawl of the same build: 20,463 pages, all 200, none without a link. Live through the Vercel connector: Skyway and Tacoma tolls, a West Virginia I-77 page, the owner table (11,152 federal), /oldest-bridges 638 KB; no runtime errors. scripts/indexnow.mjs counts 15,474 addresses.
 - Unverified: a look in the owner's Chrome (not connected); Google's reaction.
 - Commit: 38983f6f1 (pushed: yes)
+
+### 2026-12-22 · BRG-057 REUSE · chat (shell) + Chrome · done (branch)
+- What: finishing line, on the owner's OK: sitemap-index.xml submitted again in Search Console ("submitted successfully", 32,603 pages known from it) and Bing ("processing"); IndexNow run 51071285298 sent 15,474 addresses (200 OK; the first try, 51070899041, got 403 for the new key) · the drawings may be used by others (D-57): a line under them, a code to copy for the 11 picture files, a paragraph in the terms, licence data for Google Images · Keyword Planner: 320 terms read (§5)
+- Files: components/look/{FreeToUse,Diagrams,GreatBridge}.tsx, components/{CompareBridges,PageJsonLd}.tsx, app/terms/page.tsx, app/types-of-bridges/**, tests/lookd-check.mjs
+- Verified: PR #25 merged 307fe0bc9, Vercel dpl_Gch5d7RdNhQEgNUPWG5fjxnYnfyJ READY; six pages looked at in the owner's Chrome (compare, truss, Tacoma Narrows, New York City, scariest, Pennsylvania). Reuse: local production build, seo-check 0 failures, changed pages at 390, 1280 and 1700 px, Chrome desktop and phone tests pass, the copied code pasted into a foreign page shows the picture and one link.
+- Unverified: Firefox and Safari until the preview run; whether Google shows the licence badge.
 
 ## §7 History & archive
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)

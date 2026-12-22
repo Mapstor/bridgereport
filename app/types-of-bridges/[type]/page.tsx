@@ -103,7 +103,7 @@ export default async function BridgeTypePage({ params }: { params: Promise<{ typ
         url={url}
         crumbs={crumbs}
         faq={faq}
-        images={DIAGRAMS[type].map((x) => x.src)}
+        pictures={DIAGRAMS[type]}
         extra={[{ '@type': 'ItemList', name: `The longest ${lower} in the United States by main span`, numberOfItems: top.length, itemListElement: top.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.title, ...(b.href?.startsWith('/') ? { url: SITE + b.href } : {}) })) }]}
       />
       <PageHead crumbs={crumbs} title={c.headline(d)} lede={<p className="m-0">{c.lede}</p>}>
@@ -256,7 +256,7 @@ export default async function BridgeTypePage({ params }: { params: Promise<{ typ
       </Band>
 
       <Band title={`${c.name} diagram${DIAGRAMS[type].length > 1 ? 's' : ''} to print`}>
-        <Diagrams items={DIAGRAMS[type]} />
+        <Diagrams items={DIAGRAMS[type]} page={`/types-of-bridges/${type}`} />
       </Band>
 
       {famous.length > 0 && (
