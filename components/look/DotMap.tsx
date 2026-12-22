@@ -19,15 +19,26 @@ interface DotMapProps {
   label?: { x: number; y: number; line1: string; line2: string };
   ariaLabel: string;
   intro?: boolean; // hero use: dots drop in on load instead of on scroll
+  light?: boolean; // hundreds of dots: all alike, no entry, a third of the markup
 }
 
 // Contiguous-US dot map drawn at build time. Each dot links to its bridge page.
 // Dots drop in, shortest first, as the map scrolls into view (where the browser supports it).
-export default function DotMap({ width, height, statesPath, dots, label, ariaLabel, intro = false }: DotMapProps) {
+export default function DotMap({ width, height, statesPath, dots, label, ariaLabel, intro = false, light = false }: DotMapProps) {
   return (
     <svg viewBox={`0 0 ${width} ${height + 20}`} role="img" aria-label={ariaLabel} className="block h-auto w-full">
       <path d={statesPath} fill="#eef2f6" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
-      {dots.map((d) => (
+      {light && (
+        <g fill="#17212b" fillOpacity="0.5">
+          {dots.map((d) => (
+            <a key={d.key} href={d.href}>
+              <title>{d.title}</title>
+              <circle cx={Math.round(d.x)} cy={Math.round(d.y)} r={d.r} />
+            </a>
+          ))}
+        </g>
+      )}
+      {!light && dots.map((d) => (
         <a key={d.key} href={d.href}>
           <title>{d.title}</title>
           <circle

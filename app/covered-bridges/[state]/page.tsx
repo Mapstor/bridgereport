@@ -4,9 +4,11 @@ import { formatNumber, getStateName, stateNameMap } from '@/lib/data';
 import { pageMeta } from '@/lib/page-meta';
 import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
+import { drivePath, drivesIn } from '@/lib/drives';
 import { byAge, coveredIn, coveredPage, coveredStates, theBridge, type Covered } from '@/lib/covered';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import CoveredTable from '@/components/CoveredTable';
+import DriveList from '@/components/DriveList';
 import CoveredJsonLd from '@/components/CoveredJsonLd';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const top = counties(l, st).slice(0, 3);
   return pageMeta({
     title: `Covered Bridges in ${name}: Map and List of All ${l.length}`,
-    description: `${l.length} covered bridges stand in ${name}; cars may cross ${l.filter((b) => b.status === 1).length}. ${top.length > 1 ? `Most are in ${listOf(top.map((c) => c.name))}. ` : ''}${oldest ? `The oldest is ${theBridge(oldest)}, ${oldest.year}.` : ''}`,
+    description: `${l.length} covered bridges stand in ${name}${l.some((b) => b.status === 1) ? `, ${l.filter((b) => b.status === 1).length} of them open to cars` : ''}. ${top.length > 1 ? `Most are in ${listOf(top.map((c) => c.name))}. ` : ''}${oldest ? `The oldest is ${theBridge(oldest)}, ${oldest.year}.` : ''}`,
     url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
   });
 }
@@ -73,6 +75,8 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
   const rows = [...l].sort((a, b) => (a.states[0] === st ? 0 : 1) - (b.states[0] === st ? 0 : 1) || (a.countyName ?? '').localeCompare(b.countyName ?? '') || a.name.localeCompare(b.name));
   const ties = by.filter((c) => c.count === by[0].count).map((c) => c.name);
 
+  const drives = drivesIn(st);
+  const tour = new Map(drives.map((d) => [d.name, drivePath(d)]));
   const map = getInkMap(st);
   const marks: InkMark[] = map
     ? l
@@ -87,8 +91,8 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
   const filed = n - none;
   const inventory =
     filed === 0
-      ? 'None is in the federal road inventory: they are kept for walkers, stand in parks or on private land, or were bypassed.'
-      : `${filed === n ? 'All of them are' : filed === 1 ? 'One is' : `${filed} are`} in the federal road inventory${open.length === filed ? ' and open to cars' : open.length ? `, ${open.length} of those open to cars` : ', none of them open to cars'}${none ? `; the other ${none === 1 ? 'one is' : `${none} are`} kept for walkers, stand${none === 1 ? 's' : ''} in parks or on private land, or ${none === 1 ? 'was' : 'were'} bypassed` : ''}.`;
+      ? 'None is in the federal road inventory. Most are kept for walkers, stand in parks or on private land, or were bypassed.'
+      : `${filed === n ? 'All of them are' : filed === 1 ? 'One is' : `${filed} are`} in the federal road inventory${open.length === filed ? ' and open to cars' : open.length ? `, ${open.length} of those open to cars` : ', none of them open to cars'}${none ? `; ${none === 1 ? 'the other one is' : `most of the other ${none} are`} kept for walkers, stand${none === 1 ? 's' : ''} in parks or on private land, or ${none === 1 ? 'was' : 'were'} bypassed` : ''}.`;
   const faq: [string, string][] = [
     [`How many covered bridges are in ${name}?`, `${n} that can be named and placed${rank === 0 ? ', more than in any other state' : rank < 6 ? `, the ${['', 'second', 'third', 'fourth', 'fifth', 'sixth'][rank]} most of any state` : ''}. ${inventory}`],
     ...(oldest ? ([[`What is the oldest covered bridge in ${name}?`, `${cap(theBridge(oldest))}${oldest.countyName ? ` in ${oldest.countyName}` : ''}, built in ${oldest.year}${aged[1] ? `. Next comes ${theBridge(aged[1])}, ${aged[1].year}` : ''}.`]] as [string, string][]) : []),
@@ -111,7 +115,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         }
         lede={
           <p className="m-0">
-            {open.length === 0 ? 'None of them is on a public road open to cars. ' : open.length === n ? 'Cars may cross all of them. ' : `Cars may cross ${open.length}; the rest are for walkers, in parks, on private land or closed. `}
+            {open.length === 0 ? 'None of them is in the federal road inventory as open to cars. ' : open.length === n ? 'Cars may cross all of them. ' : `Cars may cross ${open.length}; most of the rest are for walkers, in parks, on private land or closed. `}
             {by.length > 1 && by[0].count > 2 && ties.length === 1 && `${by[0].name} has the most, ${by[0].count}.`}
           </p>
         }
@@ -131,16 +135,22 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         </p>
       </PageHead>
 
+      {drives.length > 0 && (
+        <Band title={drives.length === 1 ? `The drive through ${drives[0].name}` : 'Driving tours by county'} lede={<p className="m-0">The bridges of one county on one map, numbered in the shortest order we found, with links that open the route in Google Maps.</p>}>
+          <DriveList drives={drives} />
+        </Band>
+      )}
+
       <Band title={`All ${n} covered bridges in ${name}, by county`}>
         <CoveredTable rows={rows} names={names} inState={st} />
-        {none > 0 && <p className="m-0 text-[15px] text-ink-2">Cars: a dash marks a bridge that is not in the road inventory. It is for walkers, in a park, on private land or bypassed; check access before you go.</p>}
+        {none > 0 && <p className="m-0 text-[15px] text-ink-2">Cars: a dash marks a bridge that is not in the road inventory. Most of those are for walkers, in a park, on private land or bypassed; check access before you go.</p>}
       </Band>
 
       {by.length > 3 && by[0].count > 2 && (
         <Band title="By county">
           <div className="grid grid-cols-1 gap-x-14 gap-y-3.5 md:grid-cols-2">
-            <LineBars rows={by.slice(0, Math.min(8, Math.ceil(by.length / 2))).map((c, i) => ({ label: c.name, value: c.count, red: i === 0 }))} />
-            <LineBars rows={by.slice(Math.min(8, Math.ceil(by.length / 2)), 16).map((c) => ({ label: c.name, value: c.count }))} />
+            <LineBars rows={by.slice(0, Math.min(8, Math.ceil(by.length / 2))).map((c, i) => ({ label: c.name, value: c.count, href: tour.get(c.name), red: i === 0 }))} />
+            <LineBars rows={by.slice(Math.min(8, Math.ceil(by.length / 2)), 16).map((c) => ({ label: c.name, value: c.count, href: tour.get(c.name) }))} />
           </div>
         </Band>
       )}

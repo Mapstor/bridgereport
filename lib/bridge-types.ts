@@ -2,6 +2,7 @@ import 'server-only';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { crossing, type Crossing, type Raw } from './state-lists';
+import { typeUrl, type TypeSlug } from './type-data';
 
 // Every design the inventory knows, counted (data/types.json from scripts/build_topics.py),
 // and the families people sort bridges into.
@@ -36,10 +37,15 @@ export const FAMILIES: Record<string, string[]> = {
   stayed: ['Cable-Stayed'],
 };
 
-/** where a design is explained on /types-of-bridges */
+/** families with a page of their own */
+export const FAMILY_PAGE: Record<string, TypeSlug> = { beam: 'beam', truss: 'truss', arch: 'arch', suspension: 'suspension', stayed: 'cable-stayed', movable: 'drawbridge' };
+
+/** the page that explains a design */
 export const typePath = (design: string | null | undefined): string | null => {
   const f = Object.entries(FAMILIES).find(([, l]) => l.includes(design ?? ''))?.[0];
-  return f ? `/types-of-bridges#${f}` : null;
+  if (!f) return null;
+  if (design === 'Movable - Swing') return typeUrl('swing');
+  return FAMILY_PAGE[f] ? typeUrl(FAMILY_PAGE[f]) : `/types-of-bridges#${f}`;
 };
 
 let data: { total: number; periods: [number, number][]; designs: Map<string, DesignStats> } | null = null;

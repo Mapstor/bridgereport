@@ -206,7 +206,7 @@ export default function Home() {
             { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places, by state.' },
             { href: '/covered-bridges', title: 'Covered bridges by state', text: `All ${allCovered().length} still standing, mapped, with names, ages and a search for the ones near you.` },
             { href: '/rivers', title: 'Bridges by river', text: 'Every road bridge over the Mississippi, the Ohio, the Hudson and nine more, in order from source to mouth.' },
-            { href: '/types-of-bridges', title: 'Types of bridges', text: 'Beam, truss, arch, suspension and the rest: drawn, counted, and the longest of each.' },
+            { href: '/types-of-bridges', title: 'Types of bridges', text: 'Suspension, truss, arch, drawbridges and the rest: how each one works, with its parts drawn and where they stand.' },
           ]}
         />
       </Band>

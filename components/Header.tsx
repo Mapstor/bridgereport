@@ -4,11 +4,14 @@ import Link from '@/components/Link';
 import { useState } from 'react';
 import { STATES } from '@/lib/states';
 
-const MENU: [string, string][] = [
-  ['/longest-bridges', 'Longest'],
-  ['/rankings', 'Bridges by State'],
-  ['/covered-bridges', 'Covered Bridges'],
-  ['/bridges-near-me', 'Near Me'],
+// address, label in the bar, label in the phone menu, only on wide screens
+const MENU: [string, string, string, boolean?][] = [
+  ['/famous-bridges', 'Famous', 'Famous Bridges', true],
+  ['/longest-bridges', 'Longest', 'Longest Bridges'],
+  ['/types-of-bridges', 'Types', 'Types of Bridges', true],
+  ['/covered-bridges', 'Covered Bridges', 'Covered Bridges'],
+  ['/rankings', 'Bridges by State', 'Bridges by State'],
+  ['/bridges-near-me', 'Near Me', 'Near Me'],
 ];
 const linkCls = 'text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil';
 
@@ -27,8 +30,8 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav aria-label="Site" className="hidden md:flex items-center space-x-6">
-            {MENU.map(([href, label]) => (
-              <Link key={href} href={href} className={linkCls}>
+            {MENU.map(([href, label, , wide]) => (
+              <Link key={href} href={href} className={`${linkCls} ${wide ? 'hidden lg:inline' : ''}`}>
                 {label}
               </Link>
             ))}
@@ -91,9 +94,9 @@ export default function Header() {
         {isMobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-rule">
             <nav className="flex flex-col space-y-3">
-              {MENU.map(([href, label]) => (
+              {MENU.map(([href, , label]) => (
                 <Link key={href} href={href} className={linkCls} onClick={() => setIsMobileMenuOpen(false)}>
-                  {label === 'Longest' ? 'Longest Bridges' : label}
+                  {label}
                 </Link>
               ))}
               <div className="pt-2 border-t border-rule">

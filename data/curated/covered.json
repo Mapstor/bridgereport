@@ -1,5 +1,5 @@
 {
- "note": "Corrections to the covered bridge list that scripts/build_covered.py joins from Wikidata, the National Register and the inventory. drop: items that no longer stand, never had a roof here, or repeat another item. add: covered bridges the inventory files without a Wikidata item near them. also: items typed as plain bridges that are covered. same: records of a bridge whose item carries a rough position. filed: records in steel or concrete that are the covered bridge itself; notfiled: records of the road bridge that took its traffic, though age or listing suggests otherwise. more: standing bridges that only the state lists name [name, state, county FIPS, lat, lon, year, crosses]; no position means the list gives none. at: a better position than the item's (GNIS or the article). years: build years from the state lists and articles where the inventory's or Wikidata's is off or missing (a full rebuild counts as new).",
+ "note": "Corrections to the covered bridge list that scripts/build_covered.py joins from Wikidata, the National Register and the inventory. drop: items that no longer stand, never had a roof here, or repeat another item. add: covered bridges the inventory files without a Wikidata item near them. also: items typed as plain bridges that are covered. same: records of a bridge whose item carries a rough position. filed: records in steel or concrete that are the covered bridge itself; notfiled: records of the road bridge that took its traffic, though age or listing suggests otherwise. more: standing bridges that only the state lists name [name, state, county FIPS, lat, lon, year, crosses]; no position means the list gives none. at: a better position than the item's (GNIS or the article). years: build years from the state lists and articles where the inventory's or Wikidata's is off or missing (a full rebuild counts as new). unplaced: bridges whose published position is in another county; they stay in the lists without a map mark.",
  "drop": {
   "Q2487965": "Green Island Bridge, NY: the present lift bridge; its covered predecessor is gone",
   "Q125866982": "Troy–Green Island Bridge, NY: gone",
@@ -695,6 +695,11 @@
  },
  "county": {
   "Q14689055": "121",
-  "Q7856691": "025"
- }
+  "Q7856691": "025",
+  "Q111590701": "101",
+  "Q122704948": "045"
+ },
+ "unplaced": [
+  "Q7856691"
+ ]
 }

@@ -4,6 +4,7 @@ import { getUsMap } from '@/lib/albers';
 import { pageMeta } from '@/lib/page-meta';
 import { nationalSpans, spanFacts, everyState, type Crossing } from '@/lib/state-lists';
 import { allFamous, famousPath } from '@/lib/famous';
+import { typeData, typeUrl } from '@/lib/type-data';
 import { SITE, bridgePath } from '@/lib/urls';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -93,11 +94,11 @@ export default function LongestSpanBridgesPage() {
   const inState = (x: Span) => x.states.map((st) => names[st]).join('–');
   const [top, second, third] = all;
   const of = (k: string) => all.filter((x) => x.kind === k);
-  const kinds: [string, string, number][] = [
-    ['Suspension', 'Longest suspension bridges', 10],
-    ['Cable-stayed', 'Longest cable-stayed bridges', 10],
-    ['Arch', 'Longest arch bridges', 8],
-    ['Truss', 'Longest truss bridges', 8],
+  const kinds: [string, string, number, string, string][] = [
+    ['Suspension', 'Longest suspension bridges', 10, typeUrl('suspension'), `All ${typeData('suspension').m} suspension bridges, and how they work`],
+    ['Cable-stayed', 'Longest cable-stayed bridges', 10, typeUrl('cable-stayed'), `All ${typeData('cable-stayed').m} cable-stayed bridges, and how they work`],
+    ['Arch', 'Longest arch bridges', 8, typeUrl('arch'), 'How an arch bridge works'],
+    ['Truss', 'Longest truss bridges', 8, typeUrl('truss'), 'Types of truss, and how they work'],
   ];
   const [stayed, stayedUs] = [of('Cable-stayed')[0], of('Cable-stayed').filter((x) => x.states[0] !== 'MI')[0]];
   const over1000 = all.filter((x) => x.span >= 1000).length;
@@ -183,7 +184,7 @@ export default function LongestSpanBridgesPage() {
 
       <Band title="The longest of each kind">
         <div className="grid grid-cols-1 gap-x-12 gap-y-9 md:grid-cols-2">
-          {kinds.map(([k, h, n]) => (
+          {kinds.map(([k, h, n, page, more]) => (
             <div key={k} className="flex flex-col gap-2.5">
               <h3 className="m-0 font-cond text-[26px] font-bold">{h}</h3>
               <ol className="m-0 list-none border-t border-ink p-0">
@@ -202,6 +203,7 @@ export default function LongestSpanBridgesPage() {
                     </li>
                   ))}
               </ol>
+              <TextLink href={page}>{more}</TextLink>
             </div>
           ))}
         </div>

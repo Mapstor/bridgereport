@@ -2,12 +2,12 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-22 · BRG-038_
+_last update: 2026-12-22 · BRG-039_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
 - Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
 - Last confirmed: BRG-037 — wave 4, bridges by river (PR #16) — live 2026-12-22
-- In flight: BRG-038 SEOWAVE5 (branch claude/seo-wave5, famous and tallest bridges): preview run, then merge and live check
-- Next action: wave 6: a page per bridge type (/types-of-bridges/<type>), a search in the header, Madison County on the Iowa covered page, scariest bridges with a stated method · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · resubmit in Search Console and Bing plus IndexNow only when the last wave is live (D-06)
+- In flight: BRG-038 SEOWAVE5 (famous and tallest bridges) and BRG-039 SEOWAVE6 (type pages, covered bridge tours), together on branch claude/seo-wave6: preview run, then merge and live check
+- Next action: after the merge: bridge statistics page, floating bridges and viaducts, a search in the header, scariest bridges with a stated method · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date · resubmit in Search Console and Bing plus IndexNow only when the last wave is live (D-06)
 - Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
 - Open questions: headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
@@ -64,6 +64,8 @@ _last update: 2026-12-22 · BRG-038_
 - D-34 · 2026-12-22 · A record on one of the twelve rivers names that river on every page (lib/labels.ts reads data/meta/river-of.json), whatever the filed crossing says ("MISS R; RR; STRS")
 - D-35 · 2026-12-22 · A famous bridge has one page, /famous-bridges/<slug>, for all its records (twins, decks, both banks); the record addresses 308 there through bridgePath. Owners' figures win over the inventory and every figure names its source; a height only appears when an owner, builder or public body publishes it. The list is curated (data/curated/famous.json), never generated from a pattern — why: the names carry most of the search demand (Brooklyn Bridge 673,000 a month) and a record page per deck split it
 - D-36 · 2026-12-22 · High bridges: no imagery or wording about falling or jumping, and no walking access noted for gorge bridges except Bridge Day at New River Gorge
+- D-37 · 2026-12-22 · Type pages count whole bridges (twins and both banks once) and add the ones the inventory misses (span-facts "unfiled": Ambassador, Gordie Howe, new Harbor Bridge); /types-of-bridges keeps counting records, for the shares
+- D-38 · 2026-12-22 · A county gets a covered bridge tour from 5 bridges up. The order is the shortest straight line past all; no road distances or driving times are claimed. "Not in the road inventory" is not "closed to cars" (Cedar Bridge, Madison County)
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
@@ -93,6 +95,8 @@ _last update: 2026-12-22 · BRG-038_
 - Page addresses come from lib/urls.ts bridgePath(record.id)
 - scripts/build_famous.py runs inside build_site_data.sh and takes about 3 minutes; it reads data/curated/famous.json for "out" (not in the inventory), "design", "nospan", "nonav" (the filed value is wrong or misleading), while wording, closures ("now") and owners' figures are read at build time by lib/famous.ts and need no rebuild of the data
 - A closure on a famous page goes stale: Vincent Thomas says "closed until March 2028" (read 2026-12-22), Key Bridge "open by 2030", Gordie Howe's toll is of July 2026
+- data/curated/span-facts.json corrects lists everywhere: "fixes" (span), "designs", "opened" (year), "unfiled"; data/curated/type-notes.json only the type pages. After a change run build_topics, build_types and the state lists, or build_site_data.sh
+- The covered bridge tours need two public files outside the repo, in the river lines folder: counties-10m.json (npm us-atlas) and ne_10m_roads_north_america.* (github nvkelso/natural-earth-vector, 10m_cultural)
 - scripts/nbi_common.py POSITION_FIX holds hand-made positions: the Bourne Bridge was filed at the Sagamore's
 - Item 39 (clearance over water) is full of codes for "not measured" (999.9, 0.3, 30.5 on some big bridges); only 30–235 ft with navigation code 1 is used, and a wrong one is switched off with "nonav"
 
@@ -285,11 +289,6 @@ _last update: 2026-12-22 · BRG-038_
 - Verified: tsc 0 errors; production build; seo-check 0 failures; widths 390/1280/1700 on river, bridge and state pages, no sideways scroll or page errors; every crossing tested against the state lines (us-atlas 10m); unverified until the preview run: Firefox, Safari engine
 - Policy pre-flight (12 river pages): 1 data slice = that river's road bridges in channel order, joined from both banks' records, no other page has it; 2 insight = the order, the gaps, which bank each belongs to, which are closed, poor, oldest, busiest; 3 answers "how many bridges cross the <river>" and "bridges over the <river>" in full; 4 every figure from the 2025 inventory, names from Wikidata/GNIS or hand-checked; 5 one page per river, twelve in all, no page per question; 6 a drawn river map and a ribbon table
 
-## §7 History & archive
-- 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
-- 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
-- 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)
-
 ### 2026-12-22 · BRG-037 MERGE16 · chat (shell + owner's Chrome) · live
 - What: PR #16 merged (dc76a5b00) on the owner's standing OK; Vercel dpl_GiVZXNL2ftuSosjVLJaTxknefFPe READY; /rivers and the Mississippi page looked at in his Chrome.
 - Verified: production browser run 50946250789: 175/175; seo-check 0 failures, 4 warnings. No console errors.
@@ -300,5 +299,19 @@ _last update: 2026-12-22 · BRG-038_
 - Data: figures read on about 80 owners' and public pages, 2026-12-22 (data/curated/famous.json); Bourne Bridge position fixed; ship clearances from item 39.
 - Links: footer, home, state pages, longest, spans, types, oldest, busiest, rivers; sitemap-rankings; folded records left out of the bridge sitemaps.
 - Policy pre-flight (google-ai-content-policy, 74 pages): 1 unique data: owner's figures beside the inventory's and the last inspection; 2 not commodity: to-scale drawings, ranks, closures; 3 intent: how long, tall, old, open, walkable, each answered by name; 4 every figure carries its source, gaps stay gaps; 5 no variants, fewer addresses than before (120 records → 74); 6 drawing, map, comparison. Passed.
-- Verified: tsc and eslint clean; production build; seo-check local: 0 failures, 6 warnings (447 addresses); 390/1280/1700 px on 20 pages, no sideways scroll; cross-browser preview run: see the next entry.
-- Commit: pending (pushed: no)
+- Verified: tsc and eslint clean; production build; seo-check local: 0 failures, 6 warnings (447 addresses); 390/1280/1700 px on 20 pages, no sideways scroll; cross-browser preview run 50959736806 on a dev server: 192/195, then 194/195; every page passed in one try or the other, the four misses were time-outs on four different pages. No merge on that; the branch goes live with BRG-039's run.
+- Commit: 45ded752b (pushed: yes)
+
+### 2026-12-22 · BRG-039 SEOWAVE6 · chat (shell) + Actions · done (branch)
+- What: 8 pages, one per bridge type (/types-of-bridges/suspension, cable-stayed, truss, arch, cantilever, beam, drawbridge, swing): numbered parts drawing with the load running through it, how it works, advantages, US map, longest to scale, all of them (or the 25 longest), decades, questions; truss page: 12 patterns with solved member forces; beam page: 9 cross-sections; drawbridge page: three ways to open, animated, all 746 by state. 44 covered bridge driving tours (/covered-bridges/<state>/<county>, counties with 5+): county map with roads, rivers, towns, stops numbered in the shortest order, Google Maps links, distances. /find: the inventory lookup works before the script loads. Menu: Famous, Types. 11 picture files of the drawings with the parts named (public/diagrams, scripts/render_diagrams.cjs), on the pages, in the structured data and the sitemap, for image search and for printing.
+- Fixed: seven bridges showed the filed year instead of the opening year (Verrazzano 1961 → 1964 …; span-facts "opened"); Bayonne arch 1,675 ft everywhere (Port Authority); Parkersburg–Belpre and St. Croix filed under a wrong design on one bank; Tuscarora Club Bridge lost its wrong map mark; "open to cars" now says it comes from the road inventory; CI checks a production build, a time-out gets one second try and is counted.
+- Files: app/types-of-bridges/[type], app/covered-bridges/[state]/[county], app/find, components/{types/content,DriveList}.tsx, components/look/{TypeParts,TypeExtras,DriveMap}.tsx, lib/{type-data,drives}.ts, scripts/{build_types,build_covered_drives,solve_trusses}.py, data/types/*, data/covered-drives.json, data/curated/{type-notes,trusses,span-facts,covered}.json, tests/*, .github/workflows/lookd-check.yml
+- Policy pre-flight, 8 type pages: 1 data = every US bridge of that type with span, age, traffic, rating; 2 insight = solved truss forces, shares poor, which are missing from the inventory; 3 "what is a … bridge", parts, how it works, longest, how many; 4 counts from the inventory, mechanics in our own words, no dates without a source; 5 eight subjects, no variants; 6 animated drawings, maps, scale. Passed.
+- Policy pre-flight, 44 county tours: 1 data = that county's covered bridges in an order worked out for it, hop lengths, nearest towns; 2 insight = the route, closest pair, longest hop, which carry cars; 3 "covered bridges in <county>", map and tour; 4 lists as in BRG-034, positions tested against county lines; 5 only counties with 5+, the rest stay in the state page; 6 drawn map and Maps links. Passed.
+- Verified: tsc 0 errors, eslint 0 errors; production build; seo-check local 0 failures, 7 warnings (435 addresses + 125 linked); 390/1280/1700 px on all 8 type pages, 8 county tours, hub, covered pages, home, lookup: no sideways scroll, no page errors; menu at 768/1023/1024/1280; text of all types and tours read; unverified until the preview run: Firefox, Safari engine
+- Commit: see the next entry
+
+## §7 History & archive
+- 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
+- 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
+- 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)

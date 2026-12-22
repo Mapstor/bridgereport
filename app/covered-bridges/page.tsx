@@ -7,6 +7,8 @@ import { allCovered, byAge, coveredStates, theBridge, type Covered } from '@/lib
 import DataSourceFooter from '@/components/DataSourceFooter';
 import Finder from '@/components/near/Finder';
 import CoveredTable from '@/components/CoveredTable';
+import DriveList from '@/components/DriveList';
+import { allDrives } from '@/lib/drives';
 import CoveredJsonLd from '@/components/CoveredJsonLd';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Counter from '@/components/look/Counter';
@@ -64,7 +66,7 @@ export default function CoveredBridgesPage() {
     ['Why were bridges covered?', 'To keep the weather off the timber. The roof and walls protect the trusses that carry the load; engineers at Iowa State University put the life of a covered timber bridge at up to five times that of an uncovered one.'],
     ['What is the oldest covered bridge in the United States?', hyde ? `Hyde Hall Bridge in Glimmerglass State Park, New York, built in 1825, is the oldest with documents to show it. Pennsylvania’s Hassenplug Bridge is also dated 1825. The oldest still open to cars on public roads are ${listOf(aged.filter((b) => b.status === 1 && b.name !== 'Hassenplug Bridge').slice(0, 2).map((b) => `${named(b)} (${b.year})`))}.` : ''],
     ['What is the longest covered bridge in the United States?', `${cap(theBridge(long[0]))} near Ashtabula, Ohio: ${formatNumber(Math.round(long[0].ft!))} feet, opened in ${long[0].year}. The longest from the 19th century is ${theBridge(long.find((b) => b.year && b.year < 1900)!)} between New Hampshire and Vermont, ${formatNumber(Math.round(long.find((b) => b.year && b.year < 1900)!.ft!))} feet, built in ${long.find((b) => b.year && b.year < 1900)!.year}.`],
-    ['Can you drive through a covered bridge?', `Through ${open} of them: they are on public roads and filed as open to cars, most with a posted weight limit and a single lane. The others are kept for walkers, stand in parks or on private land, or are closed.`],
+    ['Can you drive through a covered bridge?', `Through ${open} of them: they are on public roads and filed as open to cars, most with a posted weight limit and a single lane. Most of the others are kept for walkers, stand in parks or on private land, or are closed.`],
   ];
   const crumbs = [{ label: 'Home', href: '/' }, { label: 'Covered Bridges' }];
 
@@ -128,6 +130,10 @@ export default function CoveredBridgesPage() {
             </tbody>
           </table>
         </div>
+      </Band>
+
+      <Band id="tours" title="Covered bridge driving tours" lede={<p className="m-0">Every county with five or more. Each page has the bridges on one map, numbered in driving order, with the miles between them and links that open the route in Google Maps.</p>}>
+        <DriveList drives={allDrives()} names={names} />
       </Band>
 
       <Band title="The ten oldest">

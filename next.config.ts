@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // what a bridge, city or state page reads: records (17 MB), cities (38 MB), names and lookups (9 MB)
-const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json', './data/famous.json', './data/rivers/*.json'];
+const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json', './data/covered-drives.json', './data/famous.json', './data/rivers/*.json'];
 
 const LIST_CARD = ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'];
 
@@ -133,10 +133,13 @@ const nextConfig: NextConfig = {
     '/longest-bridges/[state]/opengraph-image': LIST_CARD,
     '/worst-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/rankings/*.json', './data/geo/*.json'],
     '/worst-bridges/[state]/opengraph-image': LIST_CARD,
-    '/covered-bridges/[state]': ['./data/covered.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/geo/*.json'],
+    '/covered-bridges/[state]': ['./data/covered.json', './data/covered-drives.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/geo/*.json'],
     '/covered-bridges/[state]/opengraph-image': [...LIST_CARD, './data/covered.json'],
+    '/covered-bridges/[state]/[county]': ['./data/covered.json', './data/covered-drives.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json'],
+    '/covered-bridges/[state]/[county]/opengraph-image': [...LIST_CARD, './data/covered.json', './data/covered-drives.json'],
     '/rivers/[slug]/opengraph-image': [...LIST_CARD, './data/rivers/*.json'],
     '/famous-bridges/[slug]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
+    '/types-of-bridges/[type]/opengraph-image': [...BRIDGE_FILES, './data/types/*.json', './data/fonts/*.woff'],
     '/state/[abbr]/opengraph-image': ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'],
     '/city/[state]/[slug]': BRIDGE_FILES,
     '/city/[state]/[slug]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],

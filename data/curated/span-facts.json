@@ -22,14 +22,18 @@
    "url": "https://www.aisc.org/globalassets/modern-steel/archives/2005/11/2005v11_ravanel.pdf"
   },
   "NJ-3823040": {
-   "ft": 1652,
-   "by": "the West Virginia Division of Highways",
-   "url": "https://transportation.wv.gov/highways/bridge_facts/Modern-Bridges/Pages/NewRiver.aspx"
+   "ft": 1675,
+   "by": "the Port Authority of New York and New Jersey",
+   "url": "https://www.panynj.gov/bridges-tunnels/en/bayonne-bridge/facts-info.html"
   }
  },
  "designs": {
   "TX-121020038912090": "Cable-Stayed",
-  "UT-0C 372": "Suspension"
+  "TX-121020038912089": "Cable-Stayed",
+  "TX-180570019607108": "Cable-Stayed",
+  "UT-0C 372": "Suspension",
+  "OH-8401225": "Truss - Thru",
+  "WI-B55022400000000": "Cable-Stayed"
  },
  "unfiled": [
   {
@@ -74,5 +78,15 @@
    "why": "opened on June 28, 2025, after this inventory was filed",
    "url": "https://www.txdot.gov/about/newsroom/stories/2025/txdot-celebrates-new-harbor-bridge.html"
   }
- ]
+ ],
+ "opened": {
+  "CA-51 0037": 1964,
+  "FL-150189": 1987,
+  "MD-300000AAZ050013": 1952,
+  "NY-000000005521217": 1964,
+  "NY-000000005521218": 1964,
+  "NY-000000005521229": 1939,
+  "OR-02592 283 00039": 1926,
+  "WA-0003418A0000000": 1950
+ }
 }

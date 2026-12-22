@@ -7,6 +7,7 @@ import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RAT
 import { SITE, bridgePath } from '@/lib/urls';
 import { typePath } from '@/lib/bridge-types';
 import { coveredIn, coveredPage, coveredRecord } from '@/lib/covered';
+import { driveFor, drivePath } from '@/lib/drives';
 import { famousOf, famousPath } from '@/lib/famous';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
 import { NearbyTable, Rows, StateSpot, both, scour, tons } from '@/components/BridgeParts';
@@ -152,6 +153,10 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       </>
     );
   }
+  const drive = covered && driveFor(covered.states[0], covered.county);
+  const stop = drive ? drive.stops.findIndex((x) => x.key === covered.key) + 1 : 0;
+  if (drive && stop)
+    facts.push(<>It is stop <Fig>{stop}</Fig> on <TextLink href={drivePath(drive)}>the drive past the {drive.stops.length} covered bridges of {drive.name}</TextLink>.</>);
   if (covered && coveredPage(b.state))
     facts.push(<>It is one of <Fig>{coveredIn(b.state).length}</Fig> covered bridges still standing in {b.stateName}. <TextLink href={`/covered-bridges/${st}`}>See them all, mapped</TextLink></>);
   if (stateData) {

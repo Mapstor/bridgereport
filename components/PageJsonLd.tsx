@@ -4,7 +4,7 @@ import { SITE } from '@/lib/urls';
 type Node = Record<string, unknown>;
 
 // Article + breadcrumbs + questions for a page that is no list; author, publisher and site by @id (app/layout.tsx).
-export default function PageJsonLd({ headline, description, url, crumbs, faq = [], extra = [] }: { headline: string; description: string; url: string; crumbs: { label: string; href?: string }[]; faq?: [string, string][]; extra?: Node[] }) {
+export default function PageJsonLd({ headline, description, url, crumbs, faq = [], extra = [], images = [] }: { headline: string; description: string; url: string; crumbs: { label: string; href?: string }[]; faq?: [string, string][]; extra?: Node[]; /** pictures on the page, as site paths */ images?: string[] }) {
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -16,7 +16,7 @@ export default function PageJsonLd({ headline, description, url, crumbs, faq = [
         url,
         mainEntityOfPage: url,
         dateModified: CONTENT_LASTMOD,
-        image: `${url}/opengraph-image`,
+        image: images.length ? [...images.map((i) => SITE + i), `${url}/opengraph-image`] : `${url}/opengraph-image`,
         isPartOf: { '@id': `${SITE}/#website` },
         author: { '@id': `${SITE}/#author` },
         publisher: { '@id': `${SITE}/#organization` },

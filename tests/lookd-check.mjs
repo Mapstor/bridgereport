@@ -35,6 +35,10 @@ const PAGES = [
   { path: '/rivers/mississippi-river', expect: ['Roads cross the Mississippi River on', 'Eads Bridge', 'Minnesota and Wisconsin', 'How many bridges cross the Mississippi River?'] },
   { path: '/rivers/hudson-river', expect: ['George Washington Bridge', 'Bear Mountain Bridge'] },
   { path: '/types-of-bridges', expect: ['plain beams and culverts', 'Cable-stayed bridge', 'What are the seven types of bridges?'] },
+  { path: '/types-of-bridges/suspension', expect: ['The US has 77 of them', 'Parts of a suspension bridge', 'Ambassador Bridge'] },
+  { path: '/types-of-bridges/truss', expect: ['A truss bridge carries its load on triangles', 'Warren truss', 'Rated poor'.toLowerCase()], img: true },
+  // one state opened: its bridges show up
+  { path: '/types-of-bridges/drawbridge', expect: ['A drawbridge moves out of the way of ships', 'Vertical lift bridge', 'Rating'], act: async (page) => { await page.locator('details#LA summary').click(); await page.waitForTimeout(400); } },
   { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },
   // the lookup opens the state page with the search filled in
   { path: '/national-bridge-inventory', expect: ['Pennsylvania has', 'Walnut Lane Bridge'], act: async (page) => {
@@ -70,6 +74,8 @@ const PAGES = [
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
   { path: '/worst-condition-bridges', expect: ['are rated 3 or lower', 'Worst bridges by state'] },
   { path: '/covered-bridges/pa', expect: ['Pennsylvania has 200 covered bridges'] },
+  { path: '/covered-bridges/pa/lancaster-county', expect: ['has 29 covered bridges', 'The drive, stop by stop', 'Google Maps: stops 1 to 8'] },
+  { path: '/covered-bridges/ia/madison-county', expect: ['Madison County, Iowa, has 6 covered bridges', 'Roseman Covered Bridge', 'Open the drive in Google Maps'] },
   { path: '/about', expect: ['Marko Visic'] },
   { path: '/contact', expect: ['info@bridgereport.org'] },
   { path: '/privacy', expect: ['Privacy Policy'] },
@@ -90,9 +96,10 @@ const { LOCAL_CHROME, ONLY } = process.env;
 
 const results = [];
 let failures = 0;
+let seconds = 0;
 for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS) {
   const browser = await run.type.launch(LOCAL_CHROME ? { executablePath: LOCAL_CHROME, args: ['--no-sandbox'] } : {});
-  for (const pg of PAGES.filter((x) => !ONLY || new RegExp(ONLY).test(x.path))) {
+  const check = async (pg) => {
     const ctx = await browser.newContext({ ...run.ctx, geolocation: { latitude: 41.5868, longitude: -93.625 }, permissions: ['geolocation'] });
     // keep test runs out of GA4 and Clarity when checking production
     await ctx.route(/googletagmanager\.com|google-analytics\.com|clarity\.ms/, (r) => r.abort());
@@ -142,13 +149,24 @@ for (const run of LOCAL_CHROME ? RUNS.filter((r) => r.type === chromium) : RUNS)
     } catch (e) {
       row.ok = false; row.notes.push('error: ' + e.message.slice(0, 200));
     }
+    await ctx.close();
+    return row;
+  };
+  for (const pg of PAGES.filter((x) => !ONLY || new RegExp(ONLY).test(x.path))) {
+    let row = await check(pg);
+    // a busy runner sometimes drops one request; only a time-out gets a second try, and it is counted
+    if (!row.ok && row.notes.every((n) => /Timeout \d+ms exceeded/.test(n))) {
+      const first = row.notes.join(' | ').split('\n')[0];
+      seconds++;
+      row = await check(pg);
+      row.notes.push('second try after: ' + first);
+    }
     if (!row.ok) failures++;
     results.push(row);
     console.log(`${row.ok ? 'PASS' : 'FAIL'} ${run.name} ${pg.path} ${row.status ?? ''} ${row.notes.join(' | ')}`);
-    await ctx.close();
   }
   await browser.close();
 }
 fs.writeFileSync(`${OUT}/results.json`, JSON.stringify(results, null, 1));
-console.log(`\n${results.length - failures}/${results.length} passed`);
+console.log(`\n${results.length - failures}/${results.length} passed${seconds ? `, ${seconds} on a second try` : ''}`);
 process.exit(failures ? 1 : 0);
