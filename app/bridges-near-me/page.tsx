@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import { formatNumber, formatPct, getAllStates, getNational, stateNameMap } from '@/lib/data';
 import { citiesOf, cityPath, type City } from '@/lib/cities';
 import { allCovered, coveredStates } from '@/lib/covered';
-import { commonName } from '@/lib/names';
+import { knownIn } from '@/lib/city-rows';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { pageMeta } from '@/lib/page-meta';
-import { SITE, bridgePath } from '@/lib/urls';
+import { SITE } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import Finder from '@/components/near/Finder';
 import Questions from '@/components/look/Questions';
@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMeta({
 });
 
 /** the bridge most people would name first in a city */
-const star = (c: City): string | null => c.major.map((ids) => ids.find((id) => commonName(id))).find(Boolean) ?? null;
+const star = (c: City) => knownIn(c)[0] ?? null;
 
 export default function BridgesNearMePage() {
   const names = stateNameMap();
@@ -100,16 +100,16 @@ export default function BridgesNearMePage() {
             </thead>
             <tbody>
               {big.map((c) => {
-                const id = star(c);
+                const top = star(c);
                 return (
                   <tr key={`${c.state}${c.slug}`}>
                     <th scope="row">
                       <a href={cityPath(c)}>{c.name}</a>
                       {c.state !== 'DC' && <span className="font-normal text-ink-3">, {c.state}</span>}
-                      {id && <span className={`${s.under} ${s.narrow}`}>{commonName(id)}</span>}
+                      {top && <span className={`${s.under} ${s.narrow}`}>{top.name}</span>}
                     </th>
                     <td className={s.r}>{formatNumber(c.total)}</td>
-                    <td className={s.wide}>{id ? <a href={bridgePath(id)}>{commonName(id)}</a> : '—'}</td>
+                    <td className={s.wide}>{top ? top.href ? <a href={top.href}>{top.name}</a> : top.name : '—'}</td>
                     <td className={`${s.r} ${c.poorPct > (national?.poorPct ?? 7) ? s.bad : ''}`}>{formatPct(c.poorPct)}</td>
                   </tr>
                 );

@@ -2,11 +2,13 @@ import Link from '@/components/Link';
 import { STATES } from '@/lib/states';
 
 const LISTS = [
+  ['/us-bridge-statistics', 'US bridge statistics'],
   ['/rankings', 'Number of bridges by state'],
   ['/famous-bridges', 'Famous bridges'],
   ['/longest-bridges', 'Longest bridges'],
   ['/tallest-bridges', 'Tallest bridges'],
   ['/longest-span-bridges', 'Longest suspension bridges'],
+  ['/scariest-bridges', 'Scariest bridges'],
   ['/most-trafficked-bridges', 'Busiest bridges'],
   ['/worst-condition-bridges', 'Worst bridges'],
   ['/oldest-bridges', 'Oldest bridges'],

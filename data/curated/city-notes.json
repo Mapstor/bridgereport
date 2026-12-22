@@ -3,7 +3,9 @@
     {
       "text": "The 446 often quoted for Pittsburgh comes from Bob Regan's 2006 book The Bridges of Pittsburgh, which counted footbridges and railroad bridges along with road bridges.",
       "source": "Pittsburgh Magazine",
-      "url": "https://www.pittsburghmagazine.com/?p=149871"
+      "url": "https://www.pittsburghmagazine.com/?p=149871",
+      "lede": "The 446 often quoted for Pittsburgh is a 2006 count that includes footbridges and railroad bridges.",
+      "title": "Bridges in Pittsburgh: 292 for Cars, 446 Counting All"
     }
   ],
   "NY-51000": [
@@ -17,7 +19,8 @@
     {
       "text": "Twelve bridges cross the Willamette River inside Portland.",
       "source": "Travel Portland",
-      "url": "https://www.travelportland.com/attractions/portland-bridges/"
+      "url": "https://www.travelportland.com/attractions/portland-bridges/",
+      "lede": "Twelve bridges cross the Willamette inside the city."
     }
   ]
 }

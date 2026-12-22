@@ -48,8 +48,11 @@ Text contrast stays at 4.5:1 or better (ink-2 on white passes; red pencil on whi
 - **To-scale rows**: name + state, value in Barlow Condensed (red for #1), a 3 px deck bar with 1-in-7 px pier ticks, width = value / max. Rows grow from the left as they scroll into view.
 - **Dot map**: Albers USA (contiguous), states #eef2f6 with white lines, dots sized 1.4 + 1.55·√miles; dots drop in by rank (shortest first) as the map scrolls into view; one labelled leader to the record holder. AK, HI and PR noted in the caption when not drawn.
 - **Close-up**: Natural Earth 10 m land on water, the record crossing drawn as a red line between its NBI end coordinates, shore-town labels.
+- **Bridge profiles** (/scariest-bridges): one row per bridge at one scale, length across, heights ten times enlarged, a dashed red line for the height; the red dots of the first ten rows cross at one speed.
+- **A hundred bridges** (/us-bridge-statistics): 100 small bridges, the share a fact covers turns red; radio buttons and CSS, no script.
+- **Closed bridge**: striped barriers at both ends of the elevation and no car.
 - **State bars**: 3 px ink line per state with a pale offset line beneath; the highlighted state in red.
-- **General notes**: numbered list, key figure in Barlow Condensed.
+- **General notes**: list in two columns, no numerals (most notes begin with a figure), key figure in Barlow Condensed.
 - **Title block footer**: Drawing · Source · Scale · Sheet.
 
 ## Motion

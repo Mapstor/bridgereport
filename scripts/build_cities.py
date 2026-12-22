@@ -164,7 +164,8 @@ for g, bs in by.items():
     def weight(gr):
         b = gr[0]
         ids = [x["id"] for x in gr]
-        w = (b["lengthFt"] or 0) / 1000 + (max((x["adt"] or 0) for x in gr if C.P.plausible_adt(x) or not x["adt"]) if any(C.P.plausible_adt(x) or not x["adt"] for x in gr) else 0) / 60000
+        # length counts up to 4,000 ft, so a miles-long viaduct does not outrank the bridge people know
+        w = min((b["lengthFt"] or 0) / 1000, 4) + (max((x["adt"] or 0) for x in gr if C.P.plausible_adt(x) or not x["adt"]) if any(C.P.plausible_adt(x) or not x["adt"] for x in gr) else 0) / 60000
         w += 1.5 * any(i in names for i in ids) + 5 * any(i in curated for i in ids)
         # fame: how many Wikipedia editions have an article on it
         return w + 2.2 * math.log2(1 + max((wiki.get(i, {}).get("l", 0) for i in ids), default=0))

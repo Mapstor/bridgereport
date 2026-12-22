@@ -80,7 +80,15 @@ json.dump(sorted(ids), open("data/meta/page-ids.json", "w"), separators=(",", ":
 print(total, "records with a page")
 
 # pages worth a crawl: national lists, well-known bridges, covered bridges, each state's longest,
-# its busiest, its lowest-rated and its busiest poor ones
+# its lowest-rated and its busiest poor ones, and what people look up by name: serious ratings,
+# closures and busy poor bridges. Measured in Search Console 2026-12-21, share of pages with any
+# impression: rated 0-3 with 300+ vehicles a day 3.8 %, closed with 300+ 4.7 %, rated 4 with
+# 10,000+ 3.0 %, state's 40 longest 1.9 %; the state's 10 busiest had none and left the list
+def looked_up(b):
+    r, adt = b["lowestRating"], b["adt"] or 0
+    return (r is not None and r <= 3 and adt >= 300) or (b["status"] == "K" and adt >= 300) or (r == 4 and adt >= 10000)
+
+
 picked = collections.defaultdict(set)
 for f in ("longest_bridges", "longest_span", "most_trafficked", "oldest_bridges", "historic_bridges"):
     for b in json.load(open(f"data/rankings/{f}.json")):
@@ -92,7 +100,7 @@ for i in names:
         picked[i[:2]].add(i)
 for st, bs in by_state.items():
     poor = sorted((b for b in bs if b["conditionCategory"] == "poor"), key=lambda b: b["lowestRating"])
-    for part in (sorted((b for b in bs if b.get("rankLength", 999) <= 40), key=lambda b: b["rankLength"]), [b for b in bs if b.get("rankAdt", 999) <= 10], poor[:25],
+    for part in (sorted((b for b in bs if b.get("rankLength", 999) <= 40), key=lambda b: b["rankLength"]), [b for b in bs if looked_up(b)], poor[:25],
                  sorted(poor, key=lambda b: -(b["adt"] or 0))[:40]):
         picked[st].update(b["id"] for b in part)
 json.dump({k: sorted(v & ids) for k, v in sorted(picked.items())}, open("data/meta/sitemap-bridges.json", "w"), separators=(",", ":"))

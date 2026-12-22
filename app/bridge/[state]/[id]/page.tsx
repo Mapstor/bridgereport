@@ -175,7 +175,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
       <JsonLd b={b} t={t} crumbs={crumbs} faq={faq} />
       <PageHead
         crumbs={crumbs}
-        title={t.known ? <>{t.title}{t.part && t.part.endsWith('bound') ? `, ${t.part}` : ''}</> : t.title}
+        title={t.known ? <>{t.title}{t.part && t.part.endsWith('bound') ? `, ${t.part}` : ''}</> : t.heading}
         lede={
           <p className="m-0">
             {t.known ? `${t.filed}: ${describe(b, t.isCulvert)}` : capital(describe(b, t.isCulvert))} in {t.place}
@@ -191,7 +191,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
           </p>
         }
       >
-        {b.lengthFt ? <BridgeElevation lengthFt={b.lengthFt} maxSpanFt={b.maxSpanFt} design={b.designTypeName} feature={b.featuresIntersected} name={t.title} /> : null}
+        {b.lengthFt ? <BridgeElevation lengthFt={b.lengthFt} maxSpanFt={b.maxSpanFt} design={b.designTypeName} feature={b.featuresIntersected} name={t.title} closed={b.status === 'K'} /> : null}
         {b.status && b.status !== 'A' && STATUS[b.status] && (
           <p className="m-0 border-l-4 border-pencil pl-3 text-lg font-semibold text-pencil">Filed in the 2025 inventory as {STATUS[b.status]}.</p>
         )}

@@ -194,9 +194,10 @@ interface Props {
   miles?: number; // a length its owner gives in miles is shown in miles
   bays?: number; // equal bays to draw where there is no main span
   afloat?: boolean; // a floating bridge
+  closed?: boolean; // to all traffic: barriers at both ends, no car
 }
 
-export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, name, measure = 'length', water: waterProp, miles, bays: n = 0, afloat = false }: Props) {
+export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, name, measure = 'length', water: waterProp, miles, bays: n = 0, afloat = false, closed = false }: Props) {
   const kind = kindOf(design);
   const water = waterProp ?? overWater(feature);
   const L = Math.max(lengthFt, 1);
@@ -225,6 +226,17 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
       <rect x="36" y="121" width="3" height="3" fill="#c62828" />
     </>
   );
+  const gate = (
+    <>
+      <path d="M4,132V104M30,132V104" stroke="#17212b" strokeWidth="2.6" />
+      {[104, 115].map((y) => (
+        <g key={y}>
+          <rect x="0" y={y} width="34" height="7" fill="#fff" stroke="#c62828" strokeWidth="1.2" />
+          <path d={`M4,${y + 7}l5,-7h5l-5,7zM16,${y + 7}l5,-7h5l-5,7zM28,${y + 7}l5,-7h1v5l-1.4,2z`} fill="#c62828" />
+        </g>
+      ))}
+    </>
+  );
   const m = (L * 0.3048).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const showSpan = !whole && span;
   const typeWord = kind === 'culvert' ? 'culvert' : 'bridge';
@@ -251,7 +263,7 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
         )}
       </div>
 
-      <svg className={s.desk} viewBox="0 0 1180 262" role="img" aria-label={`Side elevation of ${name}, a ${Math.round(L)}-foot ${typeWord}${showSpan ? ` with a ${Math.round(span!)}-foot main span` : ''}; a car drives across while its length is measured`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
+      <svg className={s.desk} viewBox="0 0 1180 262" role="img" aria-label={`Side elevation of ${name}, a ${Math.round(L)}-foot ${typeWord}${showSpan ? ` with a ${Math.round(span!)}-foot main span` : ''}${closed ? '; barriers close it at both ends' : '; a car drives across while its length is measured'}`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
         {spanMode ? (
           <>
             <path className="spanDimD" d={`M${msD},20H${meD}`} stroke="#c62828" strokeWidth="2" fill="none" />
@@ -277,9 +289,16 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
             </text>
           </g>
         )}
-        <g className={s.car}>
-          <g transform="translate(40,0)">{car}</g>
-        </g>
+        {closed ? (
+          <>
+            <g transform="translate(48,0)">{gate}</g>
+            <g transform="translate(1098,0)">{gate}</g>
+          </>
+        ) : (
+          <g className={s.car}>
+            <g transform="translate(40,0)">{car}</g>
+          </g>
+        )}
       </svg>
 
       <svg className={s.phone} viewBox="0 0 400 210" role="img" aria-label={`Side elevation of ${name}`} style={{ width: '100%', height: 'auto', overflow: 'hidden' }}>
@@ -301,9 +320,16 @@ export default function BridgeElevation({ lengthFt, maxSpanFt, design, feature, 
         <Drawing kind={kind} g={gp} ms={msP} me={meP} water={water} spacing={spacingP} idPrefix="p" n={whole ? Math.min(n, afloat ? 9 : 28) : 0} afloat={afloat} />
         <path d="M20,95H380" stroke="#17212b" strokeWidth="6" fill="none" />
         {showSpan && !spanMode && <path d={`M${msP},${gp.ground + 32}H${meP}M${msP},${gp.ground + 26}v12M${meP},${gp.ground + 26}v12`} stroke="#17212b" strokeWidth="1.3" />}
-        <g className={s.carPhone}>
-          <g transform="translate(20,-40)">{car}</g>
-        </g>
+        {closed ? (
+          <>
+            <g transform="translate(26,-40)">{gate}</g>
+            <g transform="translate(340,-40)">{gate}</g>
+          </>
+        ) : (
+          <g className={s.carPhone}>
+            <g transform="translate(20,-40)">{car}</g>
+          </g>
+        )}
       </svg>
 
       <p className="m-0 text-[15px] text-ink-2">

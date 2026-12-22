@@ -1,9 +1,13 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { adtHolds, getState, getStateName, getAllStateAbbrs, getCountyName, getNational, getBridgeRanking, stateNameMap, formatNumber, formatPct } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
 import { pageMeta } from '@/lib/page-meta';
 import { recordRef, recordRows, recordTitle } from '@/lib/record-rows';
+import { closedIn } from '@/lib/records';
+import { monthYear } from '@/lib/bridge-text';
 import { stateLists } from '@/lib/state-lists';
 import { cityOf } from '@/lib/cities';
 import { SITE, bridgePath } from '@/lib/urls';
@@ -20,6 +24,8 @@ import type { RankingBridge } from '@/types';
 
 type Props = { params: Promise<{ state: string }> };
 
+const OPEN = 50;
+const CLOSED = 120;
 const LISTED = 300; // keeps the page light; every bridge rated poor is on its city's and county's lists
 
 export function generateStaticParams() {
@@ -80,6 +86,9 @@ export default async function WorstBridgesStatePage({ params }: Props) {
   const ten = busiest(poor).slice(0, 10);
   const low = getBridgeRanking('worst_condition').filter((b) => b.state === d.state);
   const open = busiest(low.filter((b) => b.status && STATUS[b.status]));
+  const closed = closedIn(d.state);
+  // every one the state filed, the few without a page of their own included
+  const shut = (JSON.parse(readFileSync(join(process.cwd(), 'data', 'inventory.json'), 'utf-8')) as { states: Record<string, number[]> }).states[d.state]?.[2] ?? closed.length;
   const counties = (stateLists(ab)?.counties ?? []).filter((c) => c.poor > 0).sort((a, b) => b.poor - a.poor);
   const names = stateNameMap();
   const crumbs = [{ label: 'Home', href: '/' }, { label: name, href: `/state/${ab}` }, { label: 'Worst bridges' }];
@@ -103,6 +112,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
     ...(open.length
       ? [[`What is the worst bridge in ${name} still open to traffic?`, `The busiest one rated 3 or lower is ${recordRef(open[0])}${where(open[0]) ? ` in ${where(open[0])}` : ''}, rated ${open[0].lowestRating} with ${formatNumber(open[0].adt ?? 0)} vehicles a day. ${formatNumber(open.length)} ${open.length === 1 ? 'bridge' : 'bridges'} in ${name} rated 3 or lower ${open.length === 1 ? 'is' : 'are'} open.`] as [string, string]]
       : []),
+    ...(shut > 0 ? [[`How many bridges are closed in ${name}?`, `${formatNumber(shut)} ${shut === 1 ? 'is' : 'are'} filed as closed to all traffic in the 2025 National Bridge Inventory${d.total ? `, ${((100 * shut) / d.total).toFixed(1)}% of the state's bridges` : ''}. Closures since then are not in it.`] as [string, string]] : []),
     ...(counties.length > 1 ? [[`Which county in ${name} has the most poor bridges?`, `${counties[0].name}, with ${formatNumber(counties[0].poor)} of its ${formatNumber(counties[0].total)} bridges rated poor. ${counties[1].name} is next with ${formatNumber(counties[1].poor)}.`] as [string, string]] : []),
     ['Is it dangerous to drive over a bridge rated poor?', 'A poor rating means a main part of the bridge has deteriorated, not that it is about to fail. Under federal inspection rules a bridge that cannot carry legal loads must be posted with a weight limit or closed.'],
   ];
@@ -196,7 +206,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
       )}
 
       {open.length > 0 && (
-        <Band title="Rated 3 or lower and still open" lede={<p className="m-0">{open.length > 25 ? `The 25 busiest of ${formatNumber(open.length)}.` : 'Busiest first.'} The status is the one on file at the last inspection.</p>}>
+        <Band title="Rated 3 or lower and still open" lede={<p className="m-0">{open.length > OPEN ? `The ${OPEN} busiest of ${formatNumber(open.length)}.` : 'Busiest first.'} The status is the one on file at the last inspection.</p>}>
           <div className="overflow-x-auto border-t-2 border-ink">
             <table className={`${s.table} ${s.schedule}`}>
               <thead>
@@ -208,7 +218,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {open.slice(0, 25).map((b) => (
+                {open.slice(0, OPEN).map((b) => (
                   <tr key={b.id}>
                     <th scope="row">
                       <a href={bridgePath(b.id)}>{recordTitle(b)}</a>
@@ -223,6 +233,28 @@ export default async function WorstBridgesStatePage({ params }: Props) {
               </tbody>
             </table>
           </div>
+        </Band>
+      )}
+
+      {closed.length > 0 && (
+        <Band
+          id="closed"
+          title={shut === 1 ? `One bridge in ${name} is closed to all traffic` : `${formatNumber(shut)} bridges in ${name} are closed to all traffic`}
+          lede={
+            <p className="m-0">
+              Filed as closed in the 2025 inventory, with the month of the last inspection on file. Some have reopened or been replaced since, and newer closures are not here.
+              {closed.length > CLOSED ? ` These are the ${CLOSED} that carried the most traffic.` : ''}
+            </p>
+          }
+        >
+          <ul className="m-0 list-none gap-x-10 p-0 md:columns-2">
+            {closed.slice(0, CLOSED).map((b) => (
+              <li key={b.id} className="break-inside-avoid border-b border-rule py-1.5 text-[17px]">
+                <a href={bridgePath(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">{recordTitle(b)}</a>
+                <span className={s.under}>{[where(b), monthYear(b.inspect)].filter(Boolean).join(', ')}</span>
+              </li>
+            ))}
+          </ul>
         </Band>
       )}
 

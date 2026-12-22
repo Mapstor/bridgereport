@@ -52,6 +52,9 @@ function load() {
   return cache;
 }
 
+/** every record with a name of its own */
+export const allNames = (): Map<string, NameInfo> => load().byId;
+
 export function nameInfo(id: string): NameInfo | null {
   return load().byId.get(id) ?? null;
 }

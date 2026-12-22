@@ -272,6 +272,8 @@ export default function WorstConditionBridgesPage() {
           </p>
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
             <TextLink href="/rankings">States ranked</TextLink>
+            <TextLink href="/us-bridge-statistics">US bridge statistics</TextLink>
+            <TextLink href="/scariest-bridges">Scariest bridges, which is another matter</TextLink>
             <TextLink href="/methodology">How the ratings work</TextLink>
             <TextLink href="/bridges-near-me">Bridges near me</TextLink>
           </p>

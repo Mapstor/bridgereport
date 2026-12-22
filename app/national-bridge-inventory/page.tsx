@@ -295,6 +295,7 @@ export default function NationalBridgeInventoryPage() {
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           <TextLink href="/rankings">Number of bridges by state</TextLink>
           <TextLink href="/worst-condition-bridges">Lowest-rated bridges</TextLink>
+          <TextLink href="/us-bridge-statistics">US bridge statistics</TextLink>
           <TextLink href="/types-of-bridges">Types of bridges</TextLink>
           <TextLink href="/bridges-near-me">Bridges near you</TextLink>
         </p>

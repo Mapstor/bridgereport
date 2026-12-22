@@ -43,8 +43,10 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export const trimThe = (n: string) => n.replace(/^the /i, '');
 
 export interface BridgeText {
-  /** H1 and link text: the name people use, else road over crossing */
+  /** link text: the name people use, else road over crossing */
   title: string;
+  /** H1: "Roscoe Road Bridge over Rock River", the way people look for it */
+  heading: string;
   /** "Ryerson Road" */
   road: string;
   /** "Cedar Creek" */
@@ -67,6 +69,8 @@ export interface BridgeText {
 }
 
 const LIMIT = 62;
+/** a road without a name of its own: the bridge is then known by what it crosses */
+const GENERIC = /^(unnamed|local|farm-to-market|county|township|town|city|private|access|frontage|service|rural|forest|public)?\s?(road|roads|street|highway|route|drive|lane)$/i;
 
 export function bridgeText(b: BridgeRecord): BridgeText {
   const info = nameInfo(b.id);
@@ -87,7 +91,7 @@ export function bridgeText(b: BridgeRecord): BridgeText {
 
   const what = isCulvert ? 'culvert' : 'bridge';
   const plainRoad = road.replace(/ (north|south|east|west)bound\b/, '');
-  const ref = known ? `the ${trimThe(known)}` : /^(unnamed road|local|county road|road)$/i.test(plainRoad) || !/[a-z]/i.test(plainRoad) ? `this ${what}` : `the ${plainRoad} ${/bridge$/i.test(plainRoad) ? '' : what}`.trim();
+  const ref = known ? `the ${trimThe(known)}` : GENERIC.test(plainRoad) || !/[a-z]/i.test(plainRoad) ? `this ${what}` : `the ${plainRoad} ${/bridge$/i.test(plainRoad) ? '' : what}`.trim();
 
   // titles: what the bridge is called, where it is, inside about 60 characters
   const where = cityRec && b.state !== 'DC' ? cityRec.name : county && county !== stateName ? county : null;
@@ -99,14 +103,20 @@ export function bridgeText(b: BridgeRecord): BridgeText {
   } else {
     const noun = isCulvert ? '' : /bridge$/i.test(plainRoad) ? '' : ' Bridge';
     const first = over.split(', ')[0];
+    const nameless = GENERIC.test(plainRoad) && !!over;
+    const way = dir ? ` (${dir})` : '';
+    // people look a closed bridge up to learn that it is closed; the date says how old the word is
+    const shut = b.status === 'K' && b.inspect ? `: Closed as of ${MONTHS[Number(b.inspect.slice(5)) - 1].slice(0, 3)} ${b.inspect.slice(0, 4)}` : null;
     const tries = [
-      `${road}${noun} over ${over}, ${where ? `${where}, ` : ''}${b.state}`,
-      `${road}${noun} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
+      ...(nameless ? [`${isCulvert ? 'Culvert' : 'Bridge'} over ${over}, ${where ? `${where}, ` : ''}${b.state}${shut ?? ''}`, `${isCulvert ? 'Culvert' : 'Bridge'} over ${first}, ${where ? `${where}, ` : ''}${b.state}${shut ?? ''}`, `${isCulvert ? 'Culvert' : 'Bridge'} over ${first}, ${where ? `${where}, ` : ''}${b.state}`] : []),
+      ...(shut ? [`${plainRoad}${noun} over ${first}, ${where ? `${where}, ` : ''}${b.state}${shut}`, `${plainRoad}${noun}, ${where ? `${where}, ` : ''}${b.state}${shut}`, `${plainRoad}${noun}, ${b.state}${shut}`] : []),
+      `${plainRoad}${noun}${way} over ${over}, ${where ? `${where}, ` : ''}${b.state}`,
+      `${plainRoad}${noun}${way} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad}${noun} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad} over ${first}, ${where ? `${where}, ` : ''}${b.state}`,
       `${plainRoad} over ${first}, ${b.state}`,
     ];
-    metaTitle = over ? tries.find((t) => t.length <= LIMIT) ?? tries[4] : `${road}${noun}, ${where ? `${where}, ` : ''}${b.state}`;
+    metaTitle = over ? tries.find((t) => t.length <= LIMIT) ?? tries[tries.length - 1] : `${road}${noun}, ${where ? `${where}, ` : ''}${b.state}`;
   }
 
   const seen = monthYear(b.inspect);
@@ -122,7 +132,8 @@ export function bridgeText(b: BridgeRecord): BridgeText {
   if (metaDescription.length > 160) metaDescription = bits.slice(0, -1).join(' ');
   if (metaDescription.length > 160) metaDescription = bits.slice(1).join(' ');
 
-  return { title: known ?? filed, road, over, filed, known, ref, county, city, place, isCulvert, part, metaTitle, metaDescription };
+  const heading = known ?? (GENERIC.test(plainRoad) && over ? `${isCulvert ? 'Culvert' : 'Bridge'} over ${over}` : `${plainRoad}${isCulvert || /bridge$/i.test(plainRoad) || !over ? '' : ' Bridge'}${over ? ` over ${over}` : ''}${dir ? `, ${dir}` : ''}`);
+  return { title: known ?? filed, heading, road, over, filed, known, ref, county, city, place, isCulvert, part, metaTitle, metaDescription };
 }
 
 export const detour = (km: number) => {

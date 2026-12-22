@@ -198,6 +198,7 @@ export default function Home() {
           items={[
             { href: '/famous-bridges', title: 'Famous bridges', text: `The Golden Gate, the Brooklyn and ${allFamous().length - 2} more: how long, how tall, how old, and how they rated.` },
             { href: '/tallest-bridges', title: 'Tallest and highest bridges', text: 'Towers and canyon crossings side by side, drawn to one scale.' },
+            { href: '/scariest-bridges', title: 'Scariest bridges in America', text: 'Thirty over water, ranked by height, length and lanes. Pick what scares you and the list reorders.' },
             { href: '/longest-bridges', title: 'Longest bridges in the US', text: 'The 100 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
             { href: '/longest-span-bridges', title: 'Longest suspension bridges', text: 'The 100 longest spans: suspension, cable-stayed, arch and truss.' },
             { href: '/most-trafficked-bridges', title: 'Busiest bridges', text: 'The 500 that carry the most vehicles a day.' },
@@ -206,6 +207,7 @@ export default function Home() {
             { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places, by state.' },
             { href: '/covered-bridges', title: 'Covered bridges by state', text: `All ${allCovered().length} still standing, mapped, with names, ages and a search for the ones near you.` },
             { href: '/rivers', title: 'Bridges by river', text: 'Every road bridge over the Mississippi, the Ohio, the Hudson and nine more, in order from source to mouth.' },
+            { href: '/us-bridge-statistics', title: 'US bridge statistics', text: 'If America had 100 bridges: how many are poor, old, short, over water. Every national figure in one place.' },
             { href: '/types-of-bridges', title: 'Types of bridges', text: 'Suspension, truss, arch, drawbridges and the rest: how each one works, with its parts drawn and where they stand.' },
           ]}
         />

@@ -11,6 +11,7 @@ import { labels } from '@/lib/labels';
 import { nearbyRecords } from '@/lib/records';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
 import { nationalLongest, nationalSpans, spanFacts } from '@/lib/state-lists';
+import { scaryBridges } from '@/lib/scary';
 import { SITE, bridgePath } from '@/lib/urls';
 import { NearbyTable, StateSpot } from '@/components/BridgeParts';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -103,6 +104,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   const tall = byHeight('tall');
   const high = byHeight('high');
   const [atTall, atHigh] = [tall.findIndex((x) => x.slug === f.slug) + 1, high.findIndex((x) => x.slug === f.slug) + 1];
+  const scary = scaryBridges().rows.findIndex((x) => x.key === f.slug) + 1;
   const onRiver = f.main ? riverOf(f.main) : null;
   const step = (x: RiverCrossing | undefined, way: string) => (x ? <> {way}: {x.page ? <TextLink href={bridgePath(x.id)}>{x.call}</TextLink> : x.call}.</> : null);
 
@@ -110,6 +112,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
     ...(f.facts.map((x) => <>{x.text} <span className="text-[15px]">(<From src={x.src} />)</span></>)),
     ...(atTall ? [<><Fig>No. {atTall}</Fig> among US bridges by the height of its towers. <TextLink href="/tallest-bridges">The tallest bridges, side by side</TextLink></>] : []),
     ...(atHigh ? [<><Fig>No. {atHigh}</Fig> among US bridges by the height of the road above the ground. <TextLink href="/tallest-bridges#highest">The highest bridges, side by side</TextLink></>] : []),
+    ...(scary && scary <= 30 ? [<><Fig>No. {scary}</Fig> among the country&apos;s scariest bridges over water, by height, length and lanes. <TextLink href="/scariest-bridges">The scariest bridges, measured</TextLink></>] : []),
     ...(bySpan && !f.gone ? [<>Its main span is {bySpan <= 10 ? <>the <Fig>{ORD[bySpan]}</Fig></> : <><Fig>No. {bySpan}</Fig></>} in the country. <TextLink href="/longest-span-bridges">The longest spans</TextLink></>] : []),
     ...(byLength && !f.gone ? [<><Fig>No. {byLength}</Fig> in the country by the length of the whole structure. <TextLink href="/longest-bridges">The longest bridges</TextLink></>] : []),
     ...(b.rankLength && stateData && !f.gone && !f.keep ? [<>By length it is <Fig>No. {b.rankLength}</Fig> of the {formatNumber(stateData.total)} bridges in {names[st]}. <TextLink href={`/state/${st.toLowerCase()}`}>{names[st]} bridges</TextLink></>] : []),
