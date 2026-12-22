@@ -5,6 +5,7 @@ import EmbedBox from './EmbedBox';
 import Link from './Link';
 import { compare, lines, type Side } from '@/lib/compare';
 import { SITE } from '@/lib/urls';
+import FreeToUse from './look/FreeToUse';
 import PairSheet, { dashed, fit, measures, remeasured, type Sheet } from './look/PairSheet';
 import d from './look/look.module.css';
 
@@ -204,7 +205,7 @@ export default function CompareBridges({ sides, first, children }: { sides: Side
             <div className={d.phone}><Overlay a={a} b={b} W={380} tall={200} fs={13} side={0.1} /></div>
           </div>
           <figcaption className="text-[15px] text-ink-2">
-            Heights and main spans to scale, with the Statue of Liberty in grey where she fits; side spans, cables and arches are schematic.{dashed(a) || dashed(b) ? ' Dashed towers have no height on file.' : ''}
+            Heights and main spans to scale, with the Statue of Liberty in grey where she fits; side spans, cables and arches are schematic.{dashed(a) || dashed(b) ? ' Dashed towers have no height on file.' : ''} <FreeToUse />
           </figcaption>
         </figure>
         <div aria-live="polite" className="max-w-[60ch] text-[20px] leading-normal text-ink md:text-[22px]">

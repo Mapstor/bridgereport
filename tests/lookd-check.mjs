@@ -40,7 +40,7 @@ const PAGES = [
   { path: '/big-sur-bridges', expect: ['Highway 1 crosses 44 bridges along Big Sur', 'Rocky Creek Bridge', 'Pfeiffer Canyon Bridge'] },
   { path: '/types-of-bridges', expect: ['plain beams and culverts', 'Cable-stayed bridge', 'What are the seven types of bridges?'] },
   { path: '/types-of-bridges/suspension', expect: ['The US has 77 of them', 'Parts of a suspension bridge', 'Ambassador Bridge'] },
-  { path: '/types-of-bridges/truss', expect: ['A truss bridge carries its load on triangles', 'Warren truss', 'Rated poor'.toLowerCase()], img: true },
+  { path: '/types-of-bridges/truss', expect: ['A truss bridge carries its load on triangles', 'Warren truss', 'Rated poor'.toLowerCase(), 'Put this picture on your site', 'You may use it in class'], img: true },
   // one state opened: its bridges show up
   { path: '/types-of-bridges/drawbridge', expect: ['A drawbridge moves out of the way of ships', 'Vertical lift bridge', 'Pin Hook Bridge'], act: async (page) => { await page.locator('details#LA summary').click(); await page.waitForTimeout(400); } },
   { path: '/cities-with-the-most-bridges', expect: ['Houston has more bridges than any other US city', 'Pittsburgh'] },

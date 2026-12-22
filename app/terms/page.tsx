@@ -85,7 +85,7 @@ function TermsJsonLd() {
 }
 
 export default function TermsPage() {
-  const lastUpdated = 'December 16, 2026';
+  const lastUpdated = 'December 22, 2026';
 
   return (
     <>
@@ -222,7 +222,14 @@ export default function TermsPage() {
               <li>Software code and database structure</li>
             </ul>
             <p>
-              ...are protected by copyright and may not be reproduced without our permission.
+              ...are protected by copyright and may not be reproduced without our permission, except as the next paragraphs allow.
+            </p>
+            <h3 id="drawings" className="m-0 mt-2 scroll-mt-24 font-cond text-[24px] font-bold leading-tight text-ink">Drawings you may use</h3>
+            <p>
+              You may copy, print and publish the drawings and diagrams of bridges on this Website free of charge: in class, in print, in a presentation or on another website. Please name BridgeReport.org as the source; online, make the name a link to the page the drawing comes from.
+            </p>
+            <p>
+              Please do not change what a drawing shows and do not present it as your own work. This permission covers the drawings and diagrams, not the rest of the Website. The cards we offer for other sites (look for &quot;on your site&quot; under a map or a drawing) may be embedded as they are, with their line of credit. Whether you mark a link to us as nofollow is your choice.
             </p>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Counter from './Counter';
+import FreeToUse from './FreeToUse';
 import s from './look.module.css';
 
 // A great bridge drawn to one scale both ways, from the figures on its page: towers, main span, the
@@ -274,7 +275,7 @@ export default function GreatBridge({ b, how, about = null }: { b: Great; how: '
         </div>
       </div>
       <figcaption className="text-[15px] text-ink-2">
-        {high ? (b.hung ? 'Height and length to scale; towers, cables and canyon walls are schematic.' : 'Height, length and main span to scale; the canyon walls are schematic.') : 'Towers, main span and clearance to scale; the side spans are schematic.'}{beside ? ' In grey: the Statue of Liberty, 305 feet from the ground to the torch.' : ''}
+        {high ? (b.hung ? 'Height and length to scale; towers, cables and canyon walls are schematic.' : 'Height, length and main span to scale; the canyon walls are schematic.') : 'Towers, main span and clearance to scale; the side spans are schematic.'}{beside ? ' In grey: the Statue of Liberty, 305 feet from the ground to the torch.' : ''} <FreeToUse />
       </figcaption>
     </figure>
   );
