@@ -1,3 +1,4 @@
+import { famous } from '@/lib/famous';
 import type { Metadata } from 'next';
 import { getAllStateAbbrs, getStateName, formatNumber } from '@/lib/data';
 import { getUsMap, getRegionLand } from '@/lib/albers';
@@ -99,6 +100,7 @@ export default function LongestBridgesPage() {
   const cbbt = lengthNotes('VA')[0];
   const both = (b: Crossing) => `${miles(b).toFixed(1)} miles (${formatNumber(Math.round(b.lengthFt))} feet)`;
 
+  const deck = famous('manchac-swamp-bridge')!.ids.reduce((n, i) => n + (getRecord(i)?.deckArea ?? 0) * 10.7639, 0);
   const span = (id: string) => formatNumber(Math.round(getRecord(id)?.maxSpanFt ?? 0));
   const faq: [string, string][] = [
     ['What is the longest bridge in the United States?', `${cap(refTo(top))} in Louisiana: ${both(top)} across Lake Pontchartrain, between Metairie and Mandeville. Its two parallel spans were built in ${top.built.replace(', ', ' and ')}.`],
@@ -107,6 +109,10 @@ export default function LongestBridgesPage() {
     [
       'What is the longest suspension bridge in the US?',
       `By main span, the Verrazzano-Narrows Bridge in New York: ${span('NY-000000005521217')} feet in the inventory. The Mackinac Bridge in Michigan is longer overall, 3.6 miles, with a main span of ${span('MI-000000000002456')} feet.`,
+    ],
+    [
+      'What is the biggest bridge in the US?',
+      `It depends on what you measure. The longest is ${refTo(top)}, ${miles(top).toFixed(1)} miles. The most road surface is on Louisiana's Manchac Swamp Bridge, about ${Math.round(deck / 43560)} acres of deck on its two spans. The longest single span is the Verrazzano-Narrows Bridge's, 4,260 feet, and the tallest towers are the Golden Gate Bridge's, 746 feet.`,
     ],
     ['Which state has the most long bridges?', `${names[byState[0][0]]}: ${byState[0][1]} of the ${N} longest. ${names[byState[1][0]]} has ${byState[1][1]} and ${names[byState[2][0]]} ${byState[2][1]}.`],
     ['How is the length of a bridge measured?', 'Here it is structure length in the National Bridge Inventory: the deck from abutment to abutment. Bridges filed as several records end to end are added up; parallel spans count once.'],
@@ -287,6 +293,8 @@ export default function LongestBridgesPage() {
           <TextLink href="/most-trafficked-bridges">Busiest bridges</TextLink>
           <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
           <TextLink href="/rivers">Bridges by river</TextLink>
+          <TextLink href="/tallest-bridges">Tallest bridges</TextLink>
+          <TextLink href="/famous-bridges">Famous bridges</TextLink>
           <TextLink href="/types-of-bridges">Types of bridges</TextLink>
           <TextLink href="/rankings">Bridges by state</TextLink>
         </p>

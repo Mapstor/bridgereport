@@ -161,3 +161,17 @@
 /* rivers on the national map */
 .riverPick { cursor: pointer; }
 .riverPick:hover .riverLine, .riverPick:focus-visible .riverLine { stroke: #c62828; stroke-width: 4.5; }
+
+/* a great bridge going up (GreatBridge.tsx) */
+.gbTower { transform-box: fill-box; transform-origin: bottom; animation: rise 1.5s cubic-bezier(.2, .7, .2, 1) 0.2s both; }
+.gbCable { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.9s ease-in-out 1.5s forwards; }
+.gbDeck { transform-box: fill-box; transform-origin: center; animation: grow 1.5s ease-out 2.2s both; }
+.gbHang { animation: show 1s ease-out 3.2s both; opacity: 0; }
+.gbDim { animation: show 0.7s ease-out 3.6s both; opacity: 0; }
+.ship { animation: lane 48s linear 2s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gbTower, .gbDeck { animation: none; }
+  .gbCable { animation: none; stroke-dashoffset: 0; }
+  .gbHang, .gbDim { animation: none; opacity: 1; }
+  .ship { display: none; }
+}

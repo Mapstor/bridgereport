@@ -1,11 +1,10 @@
 import Link from '@/components/Link';
 import { getNational, getAllStates, getBridgeRanking, formatNumber, formatPct } from '@/lib/data';
 import { citiesOf, cityPath } from '@/lib/cities';
-import { commonName } from '@/lib/names';
+import { allFamous, famousPath, longText } from '@/lib/famous';
 import { pageMeta } from '@/lib/page-meta';
 import { recordTitle } from '@/lib/record-rows';
 import { getRecord } from '@/lib/records';
-import { wholeBridge } from '@/lib/sections';
 import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import { statePaths } from '@/lib/albers';
@@ -65,12 +64,6 @@ function JsonLd() {
 const NAME_TO_ABBR: Record<string, string> = {};
 
 // bridges people look up by name, with the record that holds the main span
-const KNOWN = [
-  'CA-27 0052', 'NY-000000002240019', 'MI-000000000002456', 'NY-000000005522508', 'CA-34 0003', 'NY-000000005521218', 'LA-625230123900731', 'FL-150189', 'MD-300000AAZ050013', 'FL-900101',
-  'WA-0003418A0000000', 'WV-00000000010A214', 'CA-57 0857', 'CA-44 0019', 'SC-000000000009824', 'OR-07949C009 00241', 'NY-000000002240027', 'NY-000000005516342', 'MO-12992', 'KY-059B00048N',
-  'NJ-4500010', 'RI-000000000009000', 'NV-B2704', 'MA-B166009PMDOTNBI', 'LA-611700071000001', 'OR-06497 123 00091', 'MA-CEPNEDMA2510001', 'NY-000000005516290',
-];
-
 function Index({ items }: { items: { href: string; title: string; text: string }[] }) {
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-x-12 p-0 md:grid-cols-2">
@@ -110,7 +103,7 @@ export default function Home() {
   const maxPct = Math.max(...states.map((x) => x.poorPct));
   const avgAge = 2026 - national.avgYearBuilt;
   const lead = states.find((x) => !['VI', 'PR', 'GU'].includes(x.state)) ?? states[0];
-  const known = KNOWN.map((id) => getRecord(id)).filter((b): b is NonNullable<typeof b> => !!b);
+  const known = allFamous().slice(0, 30);
   const cities = allStates.flatMap((x) => citiesOf(x.state).slice(0, 12)).sort((a, b) => b.total - a.total).slice(0, 36);
 
   return (
@@ -204,6 +197,8 @@ export default function Home() {
       <Band title="National lists">
         <Index
           items={[
+            { href: '/famous-bridges', title: 'Famous bridges', text: `The Golden Gate, the Brooklyn and ${allFamous().length - 2} more: how long, how tall, how old, and how they rated.` },
+            { href: '/tallest-bridges', title: 'Tallest and highest bridges', text: 'Towers and canyon crossings side by side, drawn to one scale.' },
             { href: '/longest-bridges', title: 'Longest bridges in the US', text: 'The 100 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
             { href: '/longest-span-bridges', title: 'Longest suspension bridges', text: 'The 100 longest spans: suspension, cable-stayed, arch and truss.' },
             { href: '/most-trafficked-bridges', title: 'Busiest bridges', text: 'The 500 that carry the most vehicles a day.' },
@@ -217,17 +212,14 @@ export default function Home() {
         />
       </Band>
 
-      <Band title="Well-known bridges" lede={<p className="m-0">Length from end to end and year built, as states file them. Each has its inspection record.</p>}>
-        <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2">
-          {known.map((b) => (
-            <li key={b.id} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-rule py-2 text-[17px]">
-              <a href={bridgePath(b.id)} className="font-semibold underline decoration-1 underline-offset-2 hover:text-pencil">
-                {commonName(b.id) ?? recordTitle(b)}
+      <Band title="Famous bridges" lede={<p className="m-0">How long, how tall and how old, with the last inspection. <TextLink href="/famous-bridges">All {allFamous().length}, best known first</TextLink></p>}>
+        <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2 lg:columns-3">
+          {known.map((f) => (
+            <li key={f.slug} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-rule py-2 text-[17px]">
+              <a href={famousPath(f)} className="font-semibold underline decoration-1 underline-offset-2 hover:text-pencil">
+                {f.call}
               </a>
-              <span className="flex-none text-right tabular-nums text-ink-2">
-                {`${formatNumber(Math.round(wholeBridge(b.id)?.lengthFt ?? b.lengthFt ?? 0))} ft`}
-                {b.yearBuilt ? `, ${b.yearBuilt}` : ''}
-              </span>
+              <span className="flex-none text-right tabular-nums text-ink-2">{longText(f.length).replace(' feet', ' ft').replace(' miles', ' mi')}</span>
             </li>
           ))}
         </ul>

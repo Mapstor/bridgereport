@@ -18,6 +18,8 @@ csv.field_size_limit(10**9)
 
 # records filed under another county than the one they stand in (position checked on the map)
 COUNTY_FIX = {"NY-4870001P0000000": "105"}  # Roebling's Delaware Aqueduct: Sullivan County, not Suffolk
+# records filed with a neighbour's position
+POSITION_FIX = {"MA-CEPNEDMA2510001": (41.7477, -70.5895)}  # Bourne Bridge, filed where the Sagamore Bridge stands
 
 
 def sourced_years():
@@ -41,7 +43,7 @@ def load_records(zip_path, as_filed=False):
             b = P.parse_bridge(row, cm)
             if not b:
                 continue
-            b["lat"], b["lon"] = pos.get(b["id"], (None, None))
+            b["lat"], b["lon"] = POSITION_FIX.get(b["id"]) or pos.get(b["id"], (None, None))
             if b["id"] in COUNTY_FIX:
                 b["countyFips"] = COUNTY_FIX[b["id"]]
             if b["id"] in better:

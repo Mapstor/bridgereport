@@ -3,6 +3,7 @@
  * GET /sitemap-rankings.xml
  */
 
+import { allFamous, famousPath } from '@/lib/famous';
 import { allRivers, riverPath } from '@/lib/rivers';
 import { urlset } from '@/lib/sitemap';
 
@@ -21,6 +22,9 @@ export async function GET() {
     '/historic-bridges',
     '/covered-bridges',
     '/bridges-near-me',
+    '/famous-bridges',
+    ...allFamous().map(famousPath),
+    '/tallest-bridges',
     '/rivers',
     ...allRivers().map(riverPath),
     '/types-of-bridges',

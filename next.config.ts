@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // what a bridge, city or state page reads: records (17 MB), cities (38 MB), names and lookups (9 MB)
-const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json', './data/rivers/*.json'];
+const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json', './data/famous.json', './data/rivers/*.json'];
 
 const LIST_CARD = ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'];
 
@@ -136,13 +136,14 @@ const nextConfig: NextConfig = {
     '/covered-bridges/[state]': ['./data/covered.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/geo/*.json'],
     '/covered-bridges/[state]/opengraph-image': [...LIST_CARD, './data/covered.json'],
     '/rivers/[slug]/opengraph-image': [...LIST_CARD, './data/rivers/*.json'],
+    '/famous-bridges/[slug]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
     '/state/[abbr]/opengraph-image': ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'],
     '/city/[state]/[slug]': BRIDGE_FILES,
     '/city/[state]/[slug]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
     '/api/cities/[state]/[slug]/bridges': BRIDGE_FILES,
     '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json', './data/meta/bridge-names.json', './data/curated/*.json'],
     // the bridge finder reads only the files around the point asked for
-    '/api/near': ['./data/near/cells/*.gz', './data/near/known.json', './data/meta/bridge-names.json', './data/curated/*.json'],
+    '/api/near': ['./data/near/cells/*.gz', './data/near/known.json', './data/meta/bridge-names.json', './data/meta/river-of.json', './data/curated/*.json'],
     '/api/places': ['./data/near/places.json', './data/near/zips.json', './data/states/*.json'],
     // the old finder's address; pages cached before 2026-12-22 still call it
     '/api/bridges/nearby': ['./public/spatial-index.json', './data/meta/page-ids.json'],
