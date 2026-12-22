@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getAllStateAbbrs, getStateName, formatNumber } from '@/lib/data';
 import { getInkMap } from '@/lib/inkmap';
-import { stateLists, nationalLongest, lengthPhrase, longestIn, refTo, whatItDoes, lengthNotes, type Crossing } from '@/lib/state-lists';
+import { hasLongestPage, stateLists, nationalLongest, lengthPhrase, longestIn, refTo, whatItDoes, lengthNotes, type Crossing } from '@/lib/state-lists';
 import { SITE, bridgePath } from '@/lib/urls';
 import CrossingTable from '@/components/CrossingTable';
 import RankingJsonLd from '@/components/RankingJsonLd';
@@ -17,11 +17,8 @@ import type { Metadata } from 'next';
 export const revalidate = 86400;
 export const dynamicParams = true;
 
-/** states with a list worth a page: the Virgin Islands' longest bridge is 154 feet */
-const worthIt = (st: string) => (stateLists(st)?.longest[0]?.lengthFt ?? 0) >= 500;
-
 export function generateStaticParams() {
-  return getAllStateAbbrs().filter(worthIt).map((st) => ({ state: st.toLowerCase() }));
+  return getAllStateAbbrs().filter(hasLongestPage).map((st) => ({ state: st.toLowerCase() }));
 }
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -31,7 +28,7 @@ const mi = (ft: number) => (ft / 5280).toFixed(1);
 export async function generateMetadata({ params }: { params: Promise<{ state: string }> }): Promise<Metadata> {
   const { state } = await params;
   const lists = stateLists(state);
-  if (!lists || !worthIt(state)) return { title: 'State not found' };
+  if (!lists || !hasLongestPage(state)) return { title: 'State not found' };
   const place = placeName(state.toUpperCase());
   const { lead: a, longer } = longestIn(lists.longest);
   const b = lists.longest.find((x) => x !== a && x !== longer && x.water === a.water) ?? lists.longest[1];
@@ -58,7 +55,7 @@ export default async function LongestInState({ params }: { params: Promise<{ sta
   const { state } = await params;
   const ST = state.toUpperCase();
   const lists = stateLists(ST);
-  if (!lists || !worthIt(ST)) notFound();
+  if (!lists || !hasLongestPage(ST)) notFound();
   const st = ST.toLowerCase();
   if (state !== st) permanentRedirect(`/longest-bridges/${st}`);
 
@@ -244,7 +241,7 @@ export default async function LongestInState({ params }: { params: Promise<{ sta
       <Band title="Longest bridges in other states">
         <p className="m-0 flex flex-wrap gap-x-4 gap-y-1.5 text-[16px] [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-2 [&_a:hover]:text-pencil">
           {getAllStateAbbrs()
-            .filter((x) => x !== ST && worthIt(x))
+            .filter((x) => x !== ST && hasLongestPage(x))
             .map((x) => [x, placeName(x)] as const)
             .sort((a, b) => a[1].localeCompare(b[1]))
             .map(([x, name]) => (

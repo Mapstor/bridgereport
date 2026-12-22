@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import SearchBox from '@/components/SearchBox';
 import { Band, PageHead, TextLink } from '@/components/look/Sheet';
 import { searchSite, type Hit } from '@/lib/search';
@@ -30,6 +31,8 @@ const List = ({ items }: { items: Hit[] }) => (
 export default async function SearchPage({ searchParams }: Props) {
   const q = await asked(searchParams);
   const r = q ? searchSite(q) : null;
+  // a ZIP code can only mean one thing: what stands around it
+  if (/^\d{5}$/.test(q) && r?.places.length === 1) redirect(r.places[0].href);
   const n = r ? r.bridges.length + r.places.length + r.pages.length : 0;
   const places = r && r.places.length > 0 && <Band title="Places"><List items={r.places} /></Band>;
   return (

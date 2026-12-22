@@ -304,7 +304,7 @@ export const TYPES: Record<TypeSlug, TypeContent> = {
     name: 'Beam bridge',
     plural: 'Beam and girder bridges',
     title: () => 'Beam and Girder Bridges: How They Work, and the 9 Kinds',
-    description: (d) => `How a beam bridge carries its load, its parts, and the nine kinds of beam and girder bridge drawn in cross-section, with how many of each the US has.`,
+    description: () => `How a beam bridge carries its load, its parts, and the nine kinds of beam and girder bridge drawn in cross-section, with how many of each the US has.`,
     headline: (d) => <>A beam bridge is a stiff deck resting on supports. {n(d.n)} US bridges are built that way, more than any other type.</>,
     lede: (
       <>

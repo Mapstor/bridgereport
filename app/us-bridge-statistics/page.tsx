@@ -3,11 +3,13 @@ import type { ReactNode } from 'react';
 import { formatNumber, getAllStates } from '@/lib/data';
 import { bridgeTypes, FAMILIES, family } from '@/lib/bridge-types';
 import { pageMeta } from '@/lib/page-meta';
+import { hundredFacts } from '@/lib/hundred';
 import { usStats, type StatRow } from '@/lib/stats';
 import { SITE } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
-import HundredBridges, { type HundredFact } from '@/components/look/HundredBridges';
+import EmbedBox from '@/components/EmbedBox';
+import HundredBridges from '@/components/look/HundredBridges';
 import Questions from '@/components/look/Questions';
 import { DecadeBars } from '@/components/look/TypeExtras';
 import { Band, Fig, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
@@ -71,20 +73,10 @@ export default function UsBridgeStatisticsPage() {
   const culverts = family('culvert').n;
   const owner = (k: string) => d.owners.find((r) => r[0] === k)!;
   const road = (k: string) => d.roads.find((r) => r[0] === k)!;
-  const short = d.lengths[0][1] + d.lengths[1][1];
-  const quiet = d.volumes[0];
   const inspected = Object.values(d.freq).reduce((a, b) => a + b, 0);
   const round = (v: number) => `${Math.floor((10 * v) / 24901) * 10}%`; // of the equator, 24,901 miles
 
-  const facts: HundredFact[] = [
-    { key: 'poor', label: 'in poor condition', n: hundred(d.poor), text: <><Fig>{n(d.poor)}</Fig> bridges are rated poor: deck, superstructure, substructure or culvert is at 4 or lower on a scale that ends at 9. {n(d.poorOpen)} of them are open to traffic.</> },
-    { key: 'old', label: '50 years or older', n: hundred(d.over50), text: <><Fig>{n(d.over50)}</Fig> were built in {d.year - 50} or earlier. {n(d.over100)} have passed 100.</> },
-    { key: 'water', label: 'over water', n: hundred(d.under.water), text: <><Fig>{n(d.under.water)}</Fig> cross a river, a creek or other water. {n(d.under.road)} cross another road and {n(d.under.rail)} a railroad.</> },
-    { key: 'culvert', label: 'culverts', n: hundred(culverts), text: <><Fig>{n(culverts)}</Fig> are culverts, pipes or concrete boxes under the road. The inventory counts them from 20 feet up.</> },
-    { key: 'short', label: 'shorter than 100 feet', n: hundred(short), text: <><Fig>{n(short)}</Fig> are shorter than 100 feet. Half of all bridges are under {d.medianFt} feet; {n(d.lengths[4][1])} records are longer than a mile.</> },
-    { key: 'limit', label: 'with a posted weight limit', n: hundred(d.posted), text: <><Fig>{n(d.posted)}</Fig> are posted: heavy trucks have to go another way. {n(d.closed)} are closed altogether.</> },
-    { key: 'quiet', label: 'with under 100 vehicles a day', n: hundred(quiet[1]), text: <><Fig>{n(quiet[1])}</Fig> carry fewer than 100 vehicles a day. The busiest 1% carry {d.top1}% of all crossings.</> },
-  ];
+  const { facts } = hundredFacts();
 
   const faq: [string, string][] = [
     ['How many bridges are there in the United States?', `${n(T)} highway bridges and large culverts, by the ${d.year} National Bridge Inventory. It counts every structure on a public road longer than 20 feet. ${most.stateName} has the most, ${n(most.total)}.`],
@@ -106,7 +98,7 @@ export default function UsBridgeStatisticsPage() {
         url={URL}
         crumbs={crumbs}
         faq={faq}
-        extra={[{ '@type': 'Dataset', '@id': `${URL}#dataset`, name: `US bridge statistics ${d.year}`, description: `Bridges in the United States by road class, owner, decade built, length, traffic and material, with the share rated poor and the share of daily crossings. From the ${d.year} National Bridge Inventory of the Federal Highway Administration.`, url: URL, creator: { '@id': `${SITE}/#organization` }, temporalCoverage: String(d.year), spatialCoverage: { '@type': 'Place', name: 'United States' }, isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi/ascii.cfm', isAccessibleForFree: true, distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/us-bridge-statistics.csv` } }]}
+        extra={[{ '@type': 'Dataset', '@id': `${URL}#dataset`, name: `US bridge statistics ${d.year}`, description: `Bridges in the United States by road class, owner, decade built, length, traffic and material, with the share rated poor and the share of daily crossings. From the ${d.year} National Bridge Inventory of the Federal Highway Administration.`, url: URL, creator: { '@id': `${SITE}/#organization` }, temporalCoverage: String(d.year), spatialCoverage: { '@type': 'Place', name: 'United States' }, isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi/ascii.cfm', isAccessibleForFree: true, license: 'https://www.usa.gov/government-works', distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/us-bridge-statistics.csv` } }]}
       />
       <PageHead
         crumbs={crumbs}
@@ -193,6 +185,7 @@ export default function UsBridgeStatisticsPage() {
         <p className="m-0 max-w-[820px] select-all border border-ink bg-white px-4 py-3 text-[17px] leading-normal">
           BridgeReport.org, US Bridge Statistics {d.year}, from the FHWA National Bridge Inventory {d.year}. {URL}
         </p>
+        <EmbedBox what="the hundred bridges" src="/embed/hundred" page="/us-bridge-statistics" title="If America had 100 bridges" height={785} />
         <p className="m-0 max-w-[820px] text-[15px] leading-normal text-ink-2">
           One record is one structure: twin spans count twice, and a bridge between two states can be filed by both. Counts of vehicles are the last ones the owners filed; those above what the lanes can carry are left out. The inventory covers all states, the District of Columbia, Puerto Rico and the US Virgin Islands.
         </p>

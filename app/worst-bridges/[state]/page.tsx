@@ -32,7 +32,9 @@ export function generateStaticParams() {
   return getAllStateAbbrs().map((state) => ({ state: state.toLowerCase() }));
 }
 
-const place = (ab: string) => (ab === 'DC' ? 'Washington, D.C.' : getStateName(ab) ?? ab);
+const place = (ab: string) => (ab === 'DC' ? 'Washington, D.C.' : ab === 'VI' ? 'the U.S. Virgin Islands' : getStateName(ab) ?? ab);
+/** "Ohio's", "the U.S. Virgin Islands'" */
+const own = (name: string) => (/Islands$/.test(name) ? `${name}'` : `${name}'s`);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { state } = await params;
@@ -42,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const top = busiest(d.worstBridges ?? [])[0];
   return pageMeta({
     title: `Worst Bridges in ${name}: ${formatNumber(d.poor)} Rated Poor${d.countyCount > 1 && name.length < 16 ? ', by County' : ''}`,
-    description: `${formatNumber(d.poor)} of ${name}'s ${formatNumber(d.total)} bridges, ${formatPct(d.poorPct)}, are rated poor. The busiest${top?.adt ? ` carries ${formatNumber(top.adt)} vehicles a day` : ''}. The lowest-rated, on a map${d.countyCount > 1 ? ' and by county' : ''}.`,
+    description: `${formatNumber(d.poor)} of ${own(name)} ${formatNumber(d.total)} bridges, ${formatPct(d.poorPct)}, are rated poor. The busiest${top?.adt ? ` carries ${formatNumber(top.adt)} vehicles a day` : ''}. The lowest-rated, on a map${d.countyCount > 1 ? ' and by county' : ''}.`,
     url: `${SITE}/worst-bridges/${d.state.toLowerCase()}`,
   });
 }
@@ -91,7 +93,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
   const shut = (JSON.parse(readFileSync(join(process.cwd(), 'data', 'inventory.json'), 'utf-8')) as { states: Record<string, number[]> }).states[d.state]?.[2] ?? closed.length;
   const counties = (stateLists(ab)?.counties ?? []).filter((c) => c.poor > 0).sort((a, b) => b.poor - a.poor);
   const names = stateNameMap();
-  const crumbs = [{ label: 'Home', href: '/' }, { label: name, href: `/state/${ab}` }, { label: 'Worst bridges' }];
+  const crumbs = [{ label: 'Home', href: '/' }, { label: name.replace(/^the /, ''), href: `/state/${ab}` }, { label: 'Worst bridges' }];
   const url = `${SITE}/worst-bridges/${ab}`;
 
   const map = getInkMap(d.state);
@@ -281,7 +283,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
       )}
 
       <Band
-        title={`How ${name}'s bridges rate`}
+        title={`How ${own(name)} bridges rate`}
         lede={
           <p className="m-0">
             Each bridge counted once, at its lowest main element. Of the {formatNumber(d.poor)} rated poor,{' '}
@@ -294,7 +296,7 @@ export default async function WorstBridgesStatePage({ params }: Props) {
           </p>
         }
       >
-        <RatingRuler distribution={d.ratingDistribution} label={`Bar chart of ${name} bridges by lowest condition rating from 0 to 9`} />
+        <RatingRuler distribution={d.ratingDistribution} label={`Bar chart of ${name.replace(/^the /, '')} bridges by lowest condition rating from 0 to 9`} />
         <dl className="m-0 flex flex-wrap gap-x-10 gap-y-2 text-lg">
           {SCALE_WORDS.map(([r, w]) => (
             <div key={r} className="flex items-baseline gap-3">
@@ -305,9 +307,9 @@ export default async function WorstBridgesStatePage({ params }: Props) {
         </dl>
       </Band>
 
-      <Questions title={`Questions about ${name}'s worst bridges`} faq={faq}>
+      <Questions title={`Questions about ${own(name)} worst bridges`} faq={faq}>
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          <TextLink href={`/state/${ab}`}>All {name} bridges</TextLink>
+          <TextLink href={`/state/${ab}`}>All {name.replace(/^the /, '')} bridges</TextLink>
           <TextLink href="/worst-condition-bridges">Worst bridges nationwide</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>

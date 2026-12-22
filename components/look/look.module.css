@@ -134,6 +134,9 @@
 .riverBox svg { display: block; width: 100%; height: auto; }
 .riverLine { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 6s linear 0.6s forwards; }
 .riverMark { animation: show 0.5s ease-out both; opacity: 0; }
+/* a coast road beside its list: the frame closes in on it at every width */
+.riverCrop { aspect-ratio: var(--cw) / var(--ch); }
+.riverCrop svg { position: absolute; width: calc(100% * 1132 / var(--cw)); left: calc(-100% * var(--cx) / var(--cw)); top: calc(-100% * var(--cy) / var(--ch)); }
 @media (max-width: 860px) {
   .riverBox { aspect-ratio: var(--cw) / var(--ch); }
   .riverBox svg { position: absolute; width: calc(100% * 1132 / var(--cw)); left: calc(-100% * var(--cx) / var(--cw)); top: calc(-100% * var(--cy) / var(--ch)); }
@@ -151,6 +154,8 @@
 .ribbon tbody td:first-child::before, .reach th::before { content: ''; position: absolute; left: 6px; top: 0; bottom: -1px; width: 6px; background: #a9c3d3; }
 .ribbon tbody td:first-child::after { content: ''; position: absolute; left: 1px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; border: 3px solid #fff; background: #17212b; box-sizing: border-box; }
 .ribbon .stopBad td:first-child::after { background: #c62828; }
+/* a road instead of a river */
+.road tbody td:first-child::before, .road .reach th::before { background: #9aa6b1; }
 .table .reach th { padding: 22px 12px 10px 30px; font-family: var(--font-barlow-cond), 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; border-bottom: 2px solid #17212b; }
 .ribbon tr[id] { scroll-margin-top: 80px; }
 @media (max-width: 640px) {

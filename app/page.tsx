@@ -9,7 +9,7 @@ import { getInkMap } from '@/lib/inkmap';
 import { statePaths } from '@/lib/albers';
 import { allCovered } from '@/lib/covered';
 import DataSourceFooter from '@/components/DataSourceFooter';
-import PlaceBox from '@/components/near/PlaceBox';
+import SearchBox from '@/components/SearchBox';
 import InkMap from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
@@ -140,7 +140,7 @@ export default function Home() {
       </PageHead>
 
       <Band title="Look up a bridge">
-        <PlaceBox />
+        <SearchBox id="home-search" />
         <Index
           items={[
             { href: '/bridges-near-me', title: 'Bridges near me', text: 'The famous, covered and historic bridges around you, and the 50 closest of any kind.' },
@@ -207,6 +207,9 @@ export default function Home() {
             { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places, by state.' },
             { href: '/covered-bridges', title: 'Covered bridges by state', text: `All ${allCovered().length} still standing, mapped, with names, ages and a search for the ones near you.` },
             { href: '/rivers', title: 'Bridges by river', text: 'Every road bridge over the Mississippi, the Ohio, the Hudson and nine more, in order from source to mouth.' },
+            { href: '/florida-keys-bridges', title: 'Florida Keys bridges', text: 'All 42 on the road to Key West, mile by mile, with Seven Mile Bridge drawn to scale.' },
+            { href: '/oregon-coast-bridges', title: 'Oregon Coast bridges', text: 'The big ones on US 101 from Astoria to Brookings, McCullough\'s landmarks among them.' },
+            { href: '/big-sur-bridges', title: 'Big Sur bridges', text: 'Bixby, Rocky Creek and the other 42 on Highway 1, and the seven concrete arches at one scale.' },
             { href: '/us-bridge-statistics', title: 'US bridge statistics', text: 'If America had 100 bridges: how many are poor, old, short, over water. Every national figure in one place.' },
             { href: '/types-of-bridges', title: 'Types of bridges', text: 'Suspension, truss, arch, drawbridges and the rest: how each one works, with its parts drawn and where they stand.' },
           ]}

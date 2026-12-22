@@ -19,7 +19,8 @@ csv.field_size_limit(10**9)
 # records filed under another county than the one they stand in (position checked on the map)
 COUNTY_FIX = {"NY-4870001P0000000": "105"}  # Roebling's Delaware Aqueduct: Sullivan County, not Suffolk
 # records filed with a neighbour's position
-POSITION_FIX = {"MA-CEPNEDMA2510001": (41.7477, -70.5895)}  # Bourne Bridge, filed where the Sagamore Bridge stands
+POSITION_FIX = {"MA-CEPNEDMA2510001": (41.7477, -70.5895),  # Bourne Bridge, filed where the Sagamore Bridge stands
+                "DC-0054": (38.8769, -76.9779)}  # John Philip Sousa Bridge, latitude filed as 38 58 for 38 52
 
 
 def sourced_years():

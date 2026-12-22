@@ -9,6 +9,7 @@ import { SITE } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import Finder from '@/components/near/Finder';
 import Questions from '@/components/look/Questions';
+import EmbedBox from '@/components/EmbedBox';
 import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
 
@@ -142,6 +143,7 @@ export default function BridgesNearMePage() {
           <TextLink href="/worst-condition-bridges">Lowest-rated bridges</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>
+        <EmbedBox what="a bridge search" src="/embed/find" page="/bridges-near-me" title="Bridges near you" height={210} />
       </Questions>
 
       <TitleBlock drawing="Bridges near you" sheet={formatNumber(total)} scale="Rings in miles" />

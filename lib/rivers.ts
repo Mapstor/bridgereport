@@ -32,6 +32,8 @@ export interface RiverMap {
   labels: [string, number, number][];
   course: string;
   len: number;
+  /** units to a mile (roads) */
+  mile?: number;
 }
 
 export interface River {
@@ -113,4 +115,50 @@ export function reaches(rows: RiverCrossing[]): Reach[] {
     else out.push({ states: b.states, rows: [b] });
   });
   return out;
+}
+
+export interface Border {
+  river: River;
+  /** the two states, as the river table names them */
+  states: [string, string];
+  rows: RiverCrossing[];
+}
+
+/** the state lines a river runs along, with the road bridges across each */
+export function bordersOf(r: River): Border[] {
+  const out = new Map<string, Border>();
+  for (const x of reaches(r.rows)) {
+    if (x.states.length !== 2) continue;
+    const key = [...x.states].sort().join('-');
+    const have = out.get(key);
+    if (have) have.rows.push(...x.rows);
+    else out.set(key, { river: r, states: x.states as [string, string], rows: [...x.rows] });
+  }
+  return [...out.values()].filter((b) => b.rows.length > 1).sort((a, b) => b.rows.length - a.rows.length);
+}
+
+/** the state lines of one state that rivers draw, most bridges first */
+export const bordersAt = (st: string): Border[] =>
+  allRivers()
+    .flatMap(bordersOf)
+    .filter((b) => b.states.includes(st))
+    .sort((a, b) => b.rows.length - a.rows.length);
+
+/** "Which bridges connect New Jersey and Pennsylvania?", answered from the river's table */
+export function borderQuestion(b: Border, place: (st: string) => string): [string, string] {
+  // the number people know the road by: the interstate if there is one, not "US 30 Connection"
+  const route = (x: RiverCrossing) => {
+    const no = x.road.match(/\bI-\d+/)?.[0] ?? x.road.match(/^(?:US |SR |Route |[A-Z]{2} )\d+[A-Z]?(?:\/US \d+)?(?! Conn)(?=\W|$)/)?.[0];
+    return x.named && no && !new RegExp(`\\b${no.match(/\d+/)![0]}\\b`).test(x.title) ? ` (${no})` : '';
+  };
+  const list = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
+  const say2 = (x: RiverCrossing) => `${say(x)}${route(x)}`;
+  const n = b.rows.length;
+  const lead = `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][n] ?? n} road bridges cross the ${b.river.name} between them`;
+  const busy = b.rows.filter((x) => x.adt != null).sort((x, y) => (y.adt ?? 0) - (x.adt ?? 0));
+  const [one, two] = b.states.map(place);
+  return [
+    `Which bridges connect ${one.replace(/\.$/, '.,')} and ${two}?`,
+    n <= 9 ? `${lead}, going downstream: ${list(b.rows.map(say2))}.` : `${lead}, from ${say2(b.rows[0])} down to ${say2(b.rows[n - 1])}. The busiest are ${list(busy.slice(0, 5).map(say2))}.`,
+  ];
 }

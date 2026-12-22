@@ -106,6 +106,34 @@ function famous(lat: number, lon: number, n: number): FoundBridge[] {
   return [];
 }
 
+const WINDS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+/** which way it lies: "northwest" */
+export function wayTo(lat1: number, lon1: number, lat2: number, lon2: number): string {
+  const dy = lat2 - lat1;
+  const dx = (lon2 - lon1) * Math.cos((((lat1 + lat2) / 2) * Math.PI) / 180);
+  return WINDS[Math.round(((Math.atan2(dx, dy) * 180) / Math.PI + 360) / 45) % 8];
+}
+
+export interface KnownNear extends FoundBridge {
+  miles: number;
+  way: string;
+}
+
+/** well-known bridges around a place, the ones that `skip` names left out; the best known and the
+ *  closest first, then in order of distance */
+export function knownNear(lat: number, lon: number, skip: (id: string) => boolean, n = 9): KnownNear[] {
+  const all = knownBridges()
+    .filter((k) => k[6] & FAMOUS && k[11] === 1)
+    .map((k) => ({ k, d: milesBetween(lat, lon, k[4], k[5]) }))
+    .filter((x) => x.d <= 60 && !skip(x.k[0]));
+  const close = all.filter((x) => x.d <= 30);
+  return (close.length >= 3 ? close : all)
+    .sort((a, b) => b.k[7] * 2 ** (-b.d / 30) - a.k[7] * 2 ** (-a.d / 30))
+    .slice(0, n)
+    .sort((a, b) => a.d - b.d)
+    .map(({ k, d }) => ({ ...fromKnown(k), miles: d, way: wayTo(lat, lon, k[4], k[5]) }));
+}
+
 export function findNear(lat: number, lon: number): Found {
   const all = around(lat, lon, 50);
   return {

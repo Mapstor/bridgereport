@@ -5,6 +5,7 @@
 
 import { allFamous, famousPath } from '@/lib/famous';
 import { allRivers, riverPath } from '@/lib/rivers';
+import { roadPath } from '@/lib/roads';
 import { DIAGRAMS, HUB_DIAGRAM } from '@/lib/diagrams';
 import { allDrives, drivePath } from '@/lib/drives';
 import { urlset } from '@/lib/sitemap';
@@ -33,6 +34,9 @@ export async function GET() {
     '/scariest-bridges',
     '/rivers',
     ...allRivers().map(riverPath),
+    roadPath('florida-keys'),
+    roadPath('oregon-coast'),
+    roadPath('big-sur'),
     '/types-of-bridges',
     ...TYPE_SLUGS.map(typeUrl),
     '/cities-with-the-most-bridges',

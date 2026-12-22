@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const top = counties(l, st).slice(0, 3);
   return pageMeta({
     title: `Covered Bridges in ${name}: Map and List of All ${l.length}`,
-    description: `${l.length} covered bridges stand in ${name}${l.some((b) => b.status === 1) ? `, ${l.filter((b) => b.status === 1).length} of them open to cars` : ''}. ${top.length > 1 ? `Most are in ${listOf(top.map((c) => c.name))}. ` : ''}${oldest ? `The oldest is ${theBridge(oldest)}, ${oldest.year}.` : ''}`,
+    description: `${l.length} covered bridges stand in ${name}${l.some((b) => b.status === 1) ? `, ${l.filter((b) => b.status === 1).length} of them open to cars` : ''}. ${top.length > 1 && top[0].count > top[1].count ? `${top[0].name} has the most, ${top[0].count}. ` : ''}${oldest ? `The oldest is ${theBridge(oldest)}, ${oldest.year}.` : ''}`,
     url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
   });
 }

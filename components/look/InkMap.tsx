@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import s from './look.module.css';
 
 // "Every bridge" map (DESIGN.md): every mapped bridge as an ink dot, then the red pencil
@@ -22,9 +23,10 @@ interface InkMapProps {
   priority?: boolean;
   markDelay?: number; // seconds before the first mark drops in (after the sweep by default)
   regions?: { key: string; d: string; href: string; title: string }[]; // clickable outlines (states)
+  children?: ReactNode; // drawn over the map, in its frame
 }
 
-export default function InkMap({ map, alt, marks = [], showPoor = true, label, priority = false, markDelay = 3.9, regions = [] }: InkMapProps) {
+export default function InkMap({ map, alt, marks = [], showPoor = true, label, priority = false, markDelay = 3.9, regions = [], children }: InkMapProps) {
   const { key, w, h } = map;
   const left = label ? label.x > w * 0.62 : false;
   return (
@@ -96,6 +98,7 @@ export default function InkMap({ map, alt, marks = [], showPoor = true, label, p
           )}
         </svg>
       )}
+      {children}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { cityByFips, cityIndexed, cityPath } from '@/lib/cities';
 import { labels } from '@/lib/labels';
 import { nearbyRecords } from '@/lib/records';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
+import { onRoad, roadOf, roadPath } from '@/lib/roads';
 import { nationalLongest, nationalSpans, spanFacts } from '@/lib/state-lists';
 import { scaryBridges } from '@/lib/scary';
 import { SITE, bridgePath } from '@/lib/urls';
@@ -106,6 +107,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   const [atTall, atHigh] = [tall.findIndex((x) => x.slug === f.slug) + 1, high.findIndex((x) => x.slug === f.slug) + 1];
   const scary = scaryBridges().rows.findIndex((x) => x.key === f.slug) + 1;
   const onRiver = f.main ? riverOf(f.main) : null;
+  const coast = f.main ? roadOf(f.main) : null;
   const step = (x: RiverCrossing | undefined, way: string) => (x ? <> {way}: {x.page ? <TextLink href={bridgePath(x.id)}>{x.call}</TextLink> : x.call}.</> : null);
 
   const ranks: React.ReactNode[] = [
@@ -117,6 +119,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
     ...(byLength && !f.gone ? [<><Fig>No. {byLength}</Fig> in the country by the length of the whole structure. <TextLink href="/longest-bridges">The longest bridges</TextLink></>] : []),
     ...(b.rankLength && stateData && !f.gone && !f.keep ? [<>By length it is <Fig>No. {b.rankLength}</Fig> of the {formatNumber(stateData.total)} bridges in {names[st]}. <TextLink href={`/state/${st.toLowerCase()}`}>{names[st]} bridges</TextLink></>] : []),
     ...(b.rankAdt && !f.now ? [<>By traffic it is <Fig>No. {b.rankAdt}</Fig> in {names[st]}, on the counts the state files. <TextLink href="/most-trafficked-bridges">The busiest bridges</TextLink></>] : []),
+    ...(coast ? [<>{onRoad(coast)} <TextLink href={roadPath(coast.key)}>See them in order</TextLink></>] : []),
     ...(onRiver ? [<>It is <Fig>No. {onRiver.b.no}</Fig> of the {onRiver.river.rows.length} road bridges over the {onRiver.river.name}, counted from the source.{step(onRiver.river.rows[onRiver.b.no - 2], 'Next upstream')}{step(onRiver.river.rows[onRiver.b.no], 'Next downstream')} <TextLink href={riverPath(onRiver.river)}>All {onRiver.river.name} bridges</TextLink></>] : []),
     ...(b.conditionCategory && stateData && !f.keep && !f.gone ? [<><Fig>{formatPct(b.conditionCategory === 'good' ? stateData.goodPct : b.conditionCategory === 'poor' ? stateData.poorPct : stateData.fairPct)}</Fig> of {names[st]} bridges share its {b.conditionCategory} rating.</>] : []),
     ...(f.langs >= 5 ? [<>Wikipedia has an article on it in <Fig>{f.langs}</Fig> languages.</>] : []),

@@ -100,11 +100,32 @@
    ]
   },
   {
+   "name": "Hood Canal Bridge",
+   "lines": [
+    [
+     "WA-0011964A0000000",
+     "WA-0016525A0000000",
+     "WA-0016525B0000000"
+    ]
+   ]
+  },
+  {
    "name": "Yaquina Bay Bridge",
    "lines": [
     [
+     "OR-01820A009 14140",
      "OR-01820 009 14168",
      "OR-01820B009 14182"
+    ]
+   ]
+  },
+  {
+   "name": "Conde McCullough Memorial Bridge",
+   "lines": [
+    [
+     "OR-01823A009 23368",
+     "OR-01823 009 23403",
+     "OR-01823B009 23433"
     ]
    ]
   }

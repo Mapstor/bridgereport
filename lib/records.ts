@@ -2,7 +2,8 @@ import 'server-only';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { Bridge, ConditionCategory } from '@/types';
-import { getMeta } from './data';
+import { getMeta, getSitemapBridgeIds } from './data';
+import { sameName } from './names';
 
 // Full inventory records of every bridge with a page: data/records/{ST}.json, built by
 // scripts/build_records.py as one array per bridge (field order in the file).
@@ -141,6 +142,109 @@ export function closedIn(st: string): BridgeRecord[] {
     .filter(([, r]) => r[f.at.status] === 'K')
     .map(([id, r]) => expand(id, r, f.at))
     .sort((a, b) => (b.adt ?? 0) - (a.adt ?? 0) || a.id.localeCompare(b.id));
+}
+
+const counties = new Map<string, BridgeRecord[]>();
+/** the bridges of one county that have a page */
+export function countyRecords(st: string, fips: string): BridgeRecord[] {
+  const key = `${st}-${fips}`;
+  let l = counties.get(key);
+  if (!l) {
+    const f = load(st);
+    l = f ? Object.entries(f.rows).filter(([, r]) => r[f.at.countyFips] === fips).map(([id, r]) => expand(id, r, f.at)) : [];
+    if (counties.size > 40) counties.clear();
+    counties.set(key, l);
+  }
+  return l;
+}
+
+/** position along a Hilbert curve over a square around the point (0–1): neighbours on the curve are neighbours on the ground */
+function along(x: number, y: number): number {
+  const n = 1 << 14;
+  let [px, py, d] = [Math.floor(x * (n - 1)), Math.floor(y * (n - 1)), 0];
+  for (let s = n / 2; s >= 1; s /= 2) {
+    const rx = (px & s) > 0 ? 1 : 0;
+    const ry = (py & s) > 0 ? 1 : 0;
+    d += s * s * ((3 * rx) ^ ry);
+    if (!ry) {
+      if (rx) [px, py] = [n - 1 - px, n - 1 - py];
+      [px, py] = [py, px];
+    }
+  }
+  return d;
+}
+
+interface Chain {
+  /** ids of the state's bridges in the sitemap, in the order of the curve */
+  ids: string[];
+  at: number[];
+  place: (lat: number, lon: number) => number;
+}
+const chains = new Map<string, Chain>();
+function chainOf(st: string): Chain | null {
+  const have = chains.get(st);
+  if (have) return have;
+  const f = load(st);
+  if (!f) return null;
+  const spotOf = (id: string) => {
+    const [lat, lon] = [f.rows[id][f.at.lat], f.rows[id][f.at.lon]] as (number | null)[];
+    return lat != null && lon != null ? { id, lat, lon } : null;
+  };
+  // a few records hold no usable position: they stand in the middle of their county
+  const middle = (id: string) => {
+    const all = Object.keys(f.rows).filter((x) => f.rows[x][f.at.countyFips] === f.rows[id][f.at.countyFips]).map(spotOf).filter((p) => !!p);
+    return all.length ? { id, lat: all.reduce((n, p) => n + p.lat, 0) / all.length, lon: all.reduce((n, p) => n + p.lon, 0) / all.length } : null;
+  };
+  const pts = getSitemapBridgeIds(st)
+    .filter((id) => f.rows[id])
+    .map((id) => spotOf(id) ?? middle(id))
+    .filter((p) => !!p);
+  if (!pts.length) return null;
+  const [la0, lo0] = [Math.min(...pts.map((p) => p.lat)), Math.min(...pts.map((p) => p.lon))];
+  const size = Math.max(Math.max(...pts.map((p) => p.lat)) - la0, Math.max(...pts.map((p) => p.lon)) - lo0, 0.01);
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const place = (lat: number, lon: number) => along(clamp((lon - lo0) / size), clamp((lat - la0) / size));
+  const sorted = pts.map((p) => ({ id: p.id, d: place(p.lat, p.lon) })).sort((a, b) => a.d - b.d || a.id.localeCompare(b.id));
+  const chain = { ids: sorted.map((x) => x.id), at: sorted.map((x) => x.d), place };
+  chains.set(st, chain);
+  return chain;
+}
+
+/** The bridges around here that people look up (closed, low-rated or named: the ones in the sitemap):
+ *  the four before and the four after this one on a curve through all of the state's. Every one of
+ *  them is linked from eight others that way, so none hangs loose. */
+export function aroundHere(b: BridgeRecord, skip: Set<string>, n = 4): { bridge: BridgeRecord; miles: number | null }[] {
+  const chain = chainOf(b.state);
+  if (!chain) return [];
+  const own = chain.ids.indexOf(b.id);
+  if (own < 0 && (b.lat == null || b.lon == null)) return [];
+  const spot = own >= 0 ? 0 : chain.place(b.lat!, b.lon!);
+  const at = own >= 0 ? own : chain.at.findIndex((d) => d >= spot);
+  const from = at < 0 ? chain.ids.length : at;
+  const total = chain.ids.length;
+  const pick = new Set<string>();
+  for (let k = 1; k <= n && k < total; k++) {
+    pick.add(chain.ids[(((from - k) % total) + total) % total]);
+    pick.add(chain.ids[(from + (own >= 0 ? k : k - 1)) % total]);
+  }
+  pick.delete(b.id);
+  return [...pick]
+    .filter((id) => !skip.has(id))
+    .map((id) => getRecord(id))
+    .filter((r): r is BridgeRecord => !!r)
+    .map((r) => ({
+      bridge: r,
+      miles: [r.lat, r.lon, b.lat, b.lon].includes(null) ? null : Math.hypot((r.lat! - b.lat!) * 69.05, (r.lon! - b.lon!) * 69.17 * Math.cos((b.lat! * Math.PI) / 180)),
+    }))
+    .sort((x, y) => (x.miles ?? 1e9) - (y.miles ?? 1e9));
+}
+
+/** other records of the same bridge: parallel spans, approaches, sections. A bridge of the same
+ *  name elsewhere in the state is not one of them */
+export function kinOf(b: BridgeRecord): BridgeRecord[] {
+  return sameName(b.id)
+    .map((k) => getRecord(k))
+    .filter((k): k is BridgeRecord => !!k && k.lat != null && b.lat != null && Math.hypot((k.lat - b.lat) * 69, ((k.lon ?? 0) - (b.lon ?? 0)) * 54) < 12);
 }
 
 export interface NearbyRecord {

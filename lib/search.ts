@@ -47,6 +47,9 @@ const PAGES: [string, string, string, string][] = [
   ['Historic bridges', '/historic-bridges', 'On the National Register of Historic Places', 'historic historical register landmark'],
   ['Covered bridges by state', '/covered-bridges', 'Every one still standing, mapped', 'covered wooden kissing'],
   ['Bridges by river', '/rivers', 'Every road bridge over twelve big rivers', 'river rivers'],
+  ['Florida Keys bridges', '/florida-keys-bridges', 'All 42 on the Overseas Highway, in order', 'florida keys key west overseas highway'],
+  ['Oregon Coast bridges', '/oregon-coast-bridges', 'The big ones on US 101, north to south', 'oregon coast mccullough 101'],
+  ['Big Sur bridges', '/big-sur-bridges', 'All 44 on Highway 1, with Bixby and Rocky Creek', 'big sur highway 1 pacific coast bixby'],
   ['Types of bridges', '/types-of-bridges', 'How each kind works, drawn', 'type types kind kinds'],
   ['Number of bridges by state', '/rankings', 'All states compared', 'state states number count many rankings'],
   ['Cities with the most bridges', '/cities-with-the-most-bridges', 'Houston leads', 'city cities most'],
@@ -158,6 +161,13 @@ export function searchSite(q: string, n = 25): Hits {
   if (state) places.push({ label: `Bridges in ${state[1]}`, note: 'State page', href: `/state/${state[0].toLowerCase()}` });
   for (const p of findPlaces(q.replace(/\b(bridges?|in|near|the)\b/gi, ' ').trim(), names, 6))
     places.push({ label: `Bridges in ${p.label}`.replace('in ZIP', 'near ZIP'), note: p.href ? 'City page' : 'Bridges around it', href: p.href ?? `/bridges-near-me?place=${encodeURIComponent(p.label.replace('ZIP code ', ''))}` });
+
+  // the finder, for what stands around the first place meant
+  const first = places[0];
+  if (first?.href.startsWith('/city/') && /, [A-Z]{2}$/.test(first.label)) {
+    const at = first.label.replace(/^Bridges in /, '');
+    places.splice(places.indexOf(first) + 1, 0, { label: `Bridges around ${at}`, note: 'The well-known ones and the 50 closest', href: `/bridges-near-me?place=${encodeURIComponent(at)}` });
+  }
 
   const pages: Hit[] = [];
   for (const key of RIVER_KEYS) if (words.length && words.every((w) => `${key} river`.split(' ').some((x) => x.startsWith(w)))) pages.push({ label: `${key[0].toUpperCase()}${key.slice(1)} River bridges`, note: 'Every road bridge in order', href: `/rivers/${key}-river` });

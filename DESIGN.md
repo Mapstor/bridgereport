@@ -51,6 +51,11 @@ Text contrast stays at 4.5:1 or better (ink-2 on white passes; red pencil on whi
 - **Bridge profiles** (/scariest-bridges): one row per bridge at one scale, length across, heights ten times enlarged, a dashed red line for the height; the red dots of the first ten rows cross at one speed.
 - **A hundred bridges** (/us-bridge-statistics): 100 small bridges, the share a fact covers turns red; radio buttons and CSS, no script.
 - **Closed bridge**: striped barriers at both ends of the elevation and no car.
+- **Numbered map** (state pages): the list beside it and the map share numbers; ink circles with white numerals on the every-bridge map, the map stays in view on wide screens while the list scrolls.
+- **Road strip** (/florida-keys-bridges): the road as one line by mile marker, every bridge a thick bar in its true length, the car drives it once.
+- **Arches to scale** (/big-sur-bridges): the concrete arches drawn at one scale from length and main span, one above the other.
+- **Road map** (road pages): the river map's frame with the road as the line, bridges as dashes across it and the car beside it.
+- **Cards for other sites** (/embed): 2 px ink frame, title, picture, figures, source line; no header, no footer, no analytics.
 - **State bars**: 3 px ink line per state with a pale offset line beneath; the highlighted state in red.
 - **General notes**: list in two columns, no numerals (most notes begin with a figure), key figure in Barlow Condensed.
 - **Title block footer**: Drawing · Source · Scale · Sheet.

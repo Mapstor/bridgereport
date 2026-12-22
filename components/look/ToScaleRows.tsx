@@ -32,8 +32,7 @@ export default function ToScaleRows({ rows, feetOnly = false, unit, mark }: { ro
                   </Link>
                 )}{' '}
                 <span className="font-sans text-base font-normal text-ink-3">
-                  {r.state}
-                  {r.note ? ` · ${r.note}` : ''}
+                  {[r.state, r.note].filter(Boolean).join(' · ')}
                 </span>
               </div>
               <div className="font-cond text-[22px] font-bold tabular-nums" style={{ color }}>
