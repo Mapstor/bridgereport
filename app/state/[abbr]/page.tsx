@@ -5,7 +5,8 @@ import { getState, getNational, getCountyName, formatNumber, formatPct } from '@
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
-import { allFamous, famousPath, longText } from '@/lib/famous';
+import { bestKnown, calledInTitle, shortInTitle, type KnownBridge } from '@/lib/best-known';
+import { longText } from '@/lib/famous';
 import { allRivers, riverPath } from '@/lib/rivers';
 import { stateLists, lengthPhrase, longestIn, refTo, whatItDoes, type Crossing } from '@/lib/state-lists';
 import { label } from '@/lib/labels';
@@ -15,6 +16,7 @@ import CrossingTable from '@/components/CrossingTable';
 import StateBridgeExplorer from '@/components/StateBridgeExplorer';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
+import KnownMap from '@/components/look/KnownMap';
 import MapJump from '@/components/look/MapJump';
 import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
@@ -31,6 +33,7 @@ export async function generateStaticParams() {
 }
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const listOf = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
 /** what people type for the place: "Washington, D.C." for the District */
 const placeName = (s: StateSummary) => (s.state === 'DC' ? 'Washington, D.C.' : s.stateName);
 
@@ -50,8 +53,17 @@ export async function generateMetadata({ params }: { params: Promise<{ abbr: str
   const n = formatNumber(s.total);
   const place = placeName(s);
   const by = s.state === 'DC' ? 'by ' : `by ${unitOf(s.state)[0].split(' ')[0].replace(/^\w/, (c) => c.toUpperCase())}, `;
+  // people who type "Michigan bridges" look for the Mackinac Bridge first
+  const known = bestKnown(s.state).filter((b) => !b.famous?.gone && (b.famous || b.weight >= 12)).slice(0, 2);
+  const [first, second] = known.map((b) => calledInTitle(b.name, b.famous));
+  const unit = s.state === 'DC' ? '' : ` by ${unitOf(s.state)[0].split(' ')[0].replace(/^\w/, (c) => c.toUpperCase())}`;
   const title =
-    [`${place} Bridges: All ${n} ${by}Length and Condition`, `${place} Bridges: All ${n} by Length and Condition`, `${place} Bridges: All ${n} Listed and Rated`].find((t) => t.length <= 62) ?? `${place} Bridges: All ${n}`;
+    [
+      ...(second ? [`${place} Bridges: ${shortInTitle(first)}, ${shortInTitle(second)} and All ${n}${unit}`, `${place} Bridges: ${shortInTitle(first)}, ${shortInTitle(second)} and All ${n}`] : []),
+      ...(first ? [`${place} Bridges: ${first} and All ${n}${unit}`, `${place} Bridges: ${shortInTitle(first)} and All ${n}${unit}`] : []),
+      `${place} Bridges: All ${n} ${by}Length and Condition`, `${place} Bridges: All ${n} by Length and Condition`,
+      `${place} Bridges: All ${n} Listed and Rated`,
+    ].find((t) => t.length <= 62) ?? `${place} Bridges: All ${n}`;
   const longest = stateLists(s.state)?.longest ?? [];
   const top = longest.length ? longestIn(longest).lead : null;
   const lead = `${place} has ${n} highway bridges; ${s.poor ? `${formatNumber(s.poor)} (${formatPct(s.poorPct)}) are` : 'none are'} rated poor.`;
@@ -168,7 +180,18 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
   const topMaterial = materials[0];
   const versus = state.poorPct < national.poorPct ? 'below' : state.poorPct > national.poorPct ? 'above' : 'equal to';
   const hasLong = longest.length >= 5;
-  const renowned = allFamous().filter((f) => f.states.includes(state.state));
+  const known = bestKnown(state.state);
+  const knownMarks = map
+    ? known
+        .slice(0, 15)
+        .filter((b) => b.lat != null && b.lon != null)
+        .map((b) => {
+          const [x, y] = map.project(b.lon as number, b.lat as number);
+          return { no: b.no, x, y, href: b.href ?? '#known', title: b.name };
+        })
+        .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
+    : [];
+  const wide = !!map && map.w / map.h > 1.9;
   const oldestYear = oldest[0]?.year ?? state.oldestYear;
 
   const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, { label: 'States', href: '/rankings' }, { label: isDC ? 'Washington, D.C.' : state.stateName }];
@@ -187,6 +210,9 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         ]
       : []),
     ...(busiest[0]?.adt ? [[`What is the busiest bridge in ${name}?`, `${cap(busiest[0].named ? refTo(busiest[0]) : `the ${busiest[0].title} bridge`)}${busiest[0].where && !isDC ? ` in ${busiest[0].where}` : ''}, with about ${formatNumber(busiest[0].adt)} vehicles a day on the count filed with the inventory.`] as [string, string]] : []),
+    ...(known.length >= 4
+      ? [[`What are the most famous bridges in ${name}?`, `The ${listOf(known.filter((b) => !b.famous?.gone).slice(0, known.filter((b) => b.famous).length >= 5 ? 8 : 5).map((b) => b.name.replace(/^the /i, '').replace(/, (.+)$/, ' ($1)')))}.`] as [string, string]]
+      : []),
     [
       `What percentage of ${name} bridges are in poor condition?`,
       `${formatPct(state.poorPct)}: ${formatNumber(state.poor)} of ${formatNumber(state.total)} have a main element rated 4 or lower. The national figure is ${formatPct(national.poorPct)}.`,
@@ -264,6 +290,38 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         <ConditionSplit good={state.good} fair={state.fair} poor={state.poor} poorHref={`/worst-bridges/${ab}`} />
       </PageHead>
 
+      {known.length >= 3 && (
+        <Band
+          id="known"
+          title={`The best-known bridges in ${name}`}
+          lede={
+            <p className="m-0">
+              {known.some((b) => b.famous) ? 'The famous ones first, then by' : 'By'} how widely each is written about, its place on the National Register, its length and its traffic.{' '}
+              {known.some((b) => b.famous) && <TextLink href="/famous-bridges">Famous bridges across the country</TextLink>}
+            </p>
+          }
+        >
+          <div className={wide ? 'flex flex-col gap-6' : 'grid grid-cols-1 items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]'}>
+            {map && knownMarks.length >= 3 && (
+              <div className={wide ? 'mx-auto w-full max-w-[760px]' : 'mx-auto w-full max-w-[440px]'}>
+                <KnownMap map={map} marks={knownMarks} alt={`Map of ${name} with its ${knownMarks.length} best-known bridges numbered as in the table`} />
+              </div>
+            )}
+            <div>
+              <KnownTable rows={known.slice(0, 15)} />
+              {known.length > 15 && (
+                <details className="mt-4 text-lg">
+                  <summary className="cursor-pointer font-semibold underline decoration-1 underline-offset-2">{known.length - 15} more</summary>
+                  <div className="mt-4">
+                    <KnownTable rows={known.slice(15)} />
+                  </div>
+                </details>
+              )}
+            </div>
+          </div>
+        </Band>
+      )}
+
       {hasLong && (
         <Band
           id="longest"
@@ -277,19 +335,6 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
           }
         >
           <CrossingTable rows={longest.slice(0, 10)} cols={isDC ? ['length', 'built', 'adt', 'rating'] : ['where', 'length', 'built', 'adt', 'rating']} />
-        </Band>
-      )}
-
-      {renowned.length > 0 && (
-        <Band title={`Famous bridges in ${name}`} lede={<p className="m-0">Each with its length, height, age and last inspection. <TextLink href="/famous-bridges">Famous bridges across the country</TextLink></p>}>
-          <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2 lg:columns-3">
-            {renowned.map((f) => (
-              <li key={f.slug} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-rule py-2 text-[17px]">
-                <span className="font-semibold"><TextLink href={famousPath(f)}>{f.call}</TextLink></span>
-                <span className="flex-none tabular-nums text-ink-2">{longText(f.length).replace(' feet', ' ft').replace(' miles', ' mi')}</span>
-              </li>
-            ))}
-          </ul>
         </Band>
       )}
 
@@ -533,6 +578,40 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
       <TitleBlock drawing={`${name} highway bridges`} sheet={formatNumber(state.total)} scale="Map not to scale" />
       <DataSourceFooter />
     </>
+  );
+}
+
+function KnownTable({ rows }: { rows: KnownBridge[] }) {
+  return (
+    <div className="overflow-x-auto border-t-2 border-ink">
+      <table className={`${tableClass} ${hide(3, 6)}`} style={{ minWidth: 560 }}>
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: '6%' }}>No.</th>
+            <th scope="col">Bridge</th>
+            <th scope="col" style={{ width: '18%' }}>Where</th>
+            <th scope="col" style={{ width: '11%', textAlign: 'right' }}>Built</th>
+            <th scope="col" style={{ width: '14%', textAlign: 'right' }}>Length</th>
+            <th scope="col" style={{ width: '15%' }}>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((b) => (
+            <tr key={b.key}>
+              <td>{b.no}</td>
+              <th scope="row" style={{ fontWeight: 600 }}>
+                {b.href ? <TextLink href={b.href}>{b.name}</TextLink> : b.name}
+                {b.under && <span className="block text-[14px] font-normal text-ink-3">{b.under}</span>}
+              </th>
+              <td>{b.where ?? '—'}</td>
+              <td style={{ textAlign: 'right' }}>{b.built}</td>
+              <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>{b.lengthFt ? longText({ ft: b.lengthFt }).replace(' feet', ' ft').replace(' miles', ' mi') : '—'}</td>
+              <td>{b.typeHref ? <TextLink href={b.typeHref}>{b.type}</TextLink> : b.type || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

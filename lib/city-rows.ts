@@ -5,6 +5,7 @@ import { labels, underName } from './labels';
 import { allFamous, famousOf, famousPath, type Famous } from './famous';
 import { bridgePath } from './urls';
 import { openedYears } from './state-lists';
+import { calledInTitle, shortInTitle } from './best-known';
 import type { City, CityBridge } from './cities';
 
 /** one bridge of a city as its table shows it: [id, name, road, crossing, place, built, rating, vehicles, length, has a page] */
@@ -51,6 +52,17 @@ export function majorBridges(c: City): MajorBridge[] {
     const years = openedYears(g.map((b) => b[0]), [...new Set(g.map((b) => b[4]).filter((y): y is number => !!y))].sort());
     const fame = g.map((b) => famousOf(b[0])).find(Boolean) ?? null;
     const ratings = g.map((b) => b[5]).filter((r): r is number => r != null);
+    // the Bay Bridge is filed as two, one for each side of the island: one bridge, one row
+    const twin = fame ? out.find((m) => m.famous === fame) : null;
+    if (twin) {
+      const all = [...new Set([...twin.built.split(', '), ...years.map(String)])].filter((y) => y !== '—').sort();
+      twin.built = all.length > 1 ? `${all[0]}, ${all[all.length - 1]}` : all[0] ?? '—';
+      twin.name = fame!.name;
+      twin.adt = Math.max(twin.adt ?? 0, ...g.map((b) => b[6] ?? 0)) || null;
+      twin.rating = ratings.length ? Math.min(twin.rating ?? 9, ...ratings) : twin.rating;
+      twin.spans += g.length;
+      continue;
+    }
     out.push({
       no: out.length + 1,
       id: first[0],
@@ -86,19 +98,13 @@ export const knownIn = (c: City): MajorBridge[] =>
   // Houston's limits follow the ship channel out to the Fred Hartman Bridge at Baytown
   majorBridges(c).filter((m) => m.named && !m.famous?.gone && !/collapsed/.test(m.name) && !(c.name === 'Houston' && m.famous));
 
-/** what people call them, for titles */
-const CALLED: Record<string, string> = {
-  'san-francisco-oakland-bay-bridge': 'Bay Bridge', 'zakim-bridge': 'Zakim Bridge', 'arthur-ravenel-jr-bridge': 'Ravenel Bridge', 'roebling-suspension-bridge': 'Roebling Bridge',
-  'benjamin-franklin-bridge': 'Ben Franklin Bridge', 'verrazzano-narrows-bridge': 'Verrazzano', 'robert-f-kennedy-bridge': 'RFK Bridge', 'talmadge-memorial-bridge': 'Talmadge Bridge',
-};
-
 /** "Bridges in Charleston, SC: Ravenel, Don N. Holt and 103 More": the names people look for, where
  *  a city has well-known ones */
 export function cityTitle(c: City, where: string): string {
   const n = c.total.toLocaleString('en-US');
   const known = knownIn(c);
-  const names = [...new Set(known.map((m) => ((m.famous && CALLED[m.famous.slug]) ?? m.famous?.call ?? m.name).replace(/^the /i, '').replace(/ \(.*\)$/, '').replace(/, .*$/, '')))];
-  const cut = (t: string) => (t.length < 12 ? t : t.replace(/ Bridge$/, ''));
+  const names = [...new Set(known.map((m) => calledInTitle(m.name, m.famous)))];
+  const cut = shortInTitle;
   // one that the inventory does not hold is not among the city's count
   const more = (k: number) => `${(c.total - known.slice(0, k).filter((m) => m.id).length).toLocaleString('en-US')} More`;
   const base = `Bridges in ${where}`;

@@ -4,11 +4,12 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { adtHolds, getNational, getState, getStateName, formatNumber, formatPct } from '@/lib/data';
 import { cityBySlug, cityPath, cityFull, cityIndexed, citiesOf, movedCity, nearbyCities, type City } from '@/lib/cities';
 import { cityRow, cityTitle, majorBridges, type MajorBridge } from '@/lib/city-rows';
-import { famousPath, type Famous } from '@/lib/famous';
+import { famousOf, famousPath, longText, type Famous } from '@/lib/famous';
+import { knownNear } from '@/lib/near';
 import { label } from '@/lib/labels';
 import { riverOf, riverPath, type River } from '@/lib/rivers';
 import { commonName } from '@/lib/names';
-import { SITE } from '@/lib/urls';
+import { SITE, bridgePath } from '@/lib/urls';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import Link from '@/components/Link';
 import CityBridgeTable from '@/components/CityBridgeTable';
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   const n = formatNumber(c.total);
   const named = majorBridges(c).filter((m) => m.named).slice(0, 3).map((m) => the(m.name));
   const title = notesFor(c).find((x) => x.title)?.title ?? cityTitle(c, c.name === 'San Francisco' ? c.name : short(c));
-  const lead = `${c.name} has ${n} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, ${c.poor ? `${formatNumber(c.poor)} rated poor` : 'none rated poor'}.`;
+  const lead = `${short(c)} has ${n} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, ${c.poor ? `${formatNumber(c.poor)} rated poor` : 'none rated poor'}.`;
   const tail = [
     ...[3, 2, 1].filter((k) => named.length >= k).map((k) => ` ${list(named.slice(0, k))} and the rest: length, age, traffic, condition.`),
     ' Length, age, traffic and condition of each, on a map and in a table.',
@@ -190,6 +191,14 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
   const owners = sorted(c.owners);
   const vsState = stateData && !isDC ? (c.poorPct < stateData.poorPct ? 'below' : c.poorPct > stateData.poorPct ? 'above' : 'the same as') : null;
   const near = isDC ? [] : nearbyCities(c, 12);
+  // the well-known ones just outside: people look for "bridges in San Francisco" and mean the bay
+  const inside = new Set(every.map((b) => b[0]));
+  const famousHere = new Set(shownMajor.map((m) => m.famous).filter(Boolean));
+  const seenNear = new Set<Famous>();
+  const around = knownNear(c.lat, c.lon, (id) => inside.has(id) || famousHere.has(famousOf(id)), 12)
+    .map((b) => ({ ...b, fame: famousOf(b.id) }))
+    .filter((b) => !b.fame || (!seenNear.has(b.fame) && !!seenNear.add(b.fame)))
+    .slice(0, 9);
   const planMarks = shownMajor.slice(0, 12);
   const limits = /city|town|village|borough/.test(c.kind ?? 'city') ? `${(c.kind ?? 'city').replace(/ .*/, '')} limits` : 'boundary';
 
@@ -393,7 +402,26 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
         </Band>
       )}
 
-      <Band title={near.length ? `Bridges near ${c.name}` : 'More'}>
+      <Band
+        id="near"
+        title={near.length || around.length ? `Bridges near ${c.name}` : 'More'}
+        lede={around.length > 0 ? <p className="m-0">Well-known bridges outside the {limits}, by straight-line distance. <TextLink href={`/bridges-near-me?place=${encodeURIComponent(short(c))}`}>Every kind, on a map</TextLink></p> : undefined}
+      >
+        {around.length > 0 && (
+          <ul className="m-0 grid list-none grid-cols-1 gap-x-10 border-t-2 border-ink p-0 text-lg sm:grid-cols-2 lg:grid-cols-3">
+            {around.map((b) => (
+              <li key={b.id} className="border-b border-rule py-2.5">
+                <TextLink href={bridgePath(b.id)}>{b.fame ? b.fame.name : b.name}</TextLink>
+                <span className="block text-[15px] text-ink-3">
+                  {Math.max(1, Math.round(b.miles))} mi {b.way}
+                  {b.fame ? `, ${longText(b.fame.length)}` : b.ft ? `, ${longText({ ft: b.ft })}` : ''}
+                  {(b.fame?.year ?? b.year) ? `, built ${b.fame?.year ?? b.year}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {near.length > 0 && around.length > 0 && <h3 className="m-0 mt-4 font-cond text-[24px] font-bold">Cities and towns nearby</h3>}
         {near.length > 0 && (
           <ul className="m-0 grid list-none grid-cols-1 gap-x-10 gap-y-2 p-0 text-lg sm:grid-cols-2 lg:grid-cols-3">
             {near.map(({ city: o, miles }) => (

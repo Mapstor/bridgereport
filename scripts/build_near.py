@@ -4,6 +4,8 @@
       [id, lat, lon, road, crossing, condition 0 poor 1 fair 2 good -1 unrated, year built, length ft, has a page]
   data/near/known.json                 one row per crossing that is well known (1), on the National
       Register (2) or covered (4): [id or c-key, name, road, crossing, lat, lon, kinds, weight, year, length ft, condition, has a page, state]
+  data/near/by-state.json              the best-known crossings of each state, [weight, row of the state lists],
+      best known first; one between two states is in both, from its own state's record
   data/near/places.json, zips.json     [name, state, lat, lon, population, city page slug] and ZIP centres
   python3 scripts/build_near.py <nbi zip> <checkout of branch ci/geo-sources>"""
 import collections
@@ -86,6 +88,8 @@ def weight(g, listed):
 
 
 known = []
+row = C.rower(names, pages, json.load(open("data/meta/city-of.json")))
+by_state = collections.defaultdict(list)
 for g in C.crossings([b for b in recs if b["id"] in names or b["historical"] == "1" or b["id"] in roofed], names):
     b = next((x for x in g if x["id"] in curated), None) or next((x for x in g if x["id"] in names), g[0])
     ids = [x["id"] for x in g]
@@ -99,11 +103,17 @@ for g in C.crossings([b for b in recs if b["id"] in names or b["historical"] == 
         continue
     known.append([b["id"], cov[2] if cov else name, b["facilityCarried"], b["featuresIntersected"], round(b["lat"], 4), round(b["lon"], 4), kinds, round(weight(g, listed), 1),
                   cov[7] if cov else year(b), feet(g[0]), min((c for c in map(cond, g) if c >= 0), default=-1), int(b["id"] in pages), b["state"]])
+    if famous:
+        for st in {x["state"] for x in g}:
+            own = sorted(g, key=lambda x: (x["state"] != st, x["id"] not in pages, -(x["lengthFt"] or 0)))
+            if own[0]["id"] in pages:
+                by_state[st].append((round(weight(g, listed), 1), row(own)))
 for c in covered:
     if not c[1] and c[5] is not None:
         known.append([f"c-{c[0]}", c[2], None, c[12], round(c[5], 4), round(c[6], 4), 4 + 2 * c[10], 3 + 1.5 * bool(c[11]), c[7], None, -1, 0, c[3][0]])
 known.sort(key=lambda k: -k[7])
 dump(known, "data/near/known.json")
+dump({st: sorted(l, key=lambda x: (-x[0], x[1][0][0]))[:24] for st, l in sorted(by_state.items())}, "data/near/by-state.json")
 print(len(known), "known:", sum(k[6] & 1 for k in known), "famous,", sum(bool(k[6] & 2) for k in known), "on the Register,", sum(bool(k[6] & 4) for k in known), "covered")
 
 
