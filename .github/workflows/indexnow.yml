@@ -1,0 +1,25 @@
+name: Report changed pages to Bing (IndexNow)
+
+# Started by hand, and only at the site's finishing line (DEVLOG D-06). Without "send" it counts the
+# addresses in the live sitemaps and sends nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      send:
+        description: 'Send the addresses (otherwise only count them)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/indexnow.mjs ${{ inputs.send && '--send' || '' }}
