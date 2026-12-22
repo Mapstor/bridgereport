@@ -72,7 +72,7 @@ const PAGES = [
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
-  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?'] },
+  { path: '/famous-bridges/mackinac-bridge', expect: ['26,372', '552 feet tall', 'How long does it take to cross the Mackinac Bridge?', 'Compared with the Golden Gate Bridge', 'The Mackinac Bridge is 2.9 times as long'] },
   { path: '/famous-bridges/new-river-gorge-bridge', expect: ['stands 876 feet above the New River'] },
   { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
   { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },

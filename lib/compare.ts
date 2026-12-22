@@ -26,7 +26,10 @@ export interface Side {
   above: string | null;
   /** room for ships, ft */
   under: number | null;
+  /** null where it was built in stages, or stood elsewhere before */
   year: number | null;
+  /** its years where one does not say it: "built 1982, 2007 and 2009" */
+  built: string | null;
   /** the year it opened, not the year built as filed */
   opened: boolean;
   adt: number | null;
@@ -58,11 +61,12 @@ function against([l, s]: [string, string]): string {
   return `${l} against ${s.endsWith(` ${unit}`) ? s.slice(0, -unit.length - 1) : s}`;
 }
 
+const WORD: Record<number, string> = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' };
 /** 1.49 → "1.5 times", 2.03 → "twice" */
 export function times(r: number): string {
   if (r >= 9.5) return `${n(Math.round(r))} times`;
   const w = Math.round(r * 10) / 10;
-  return w === 2 ? 'twice' : w === 3 ? 'three times' : w === 4 ? 'four times' : w === 5 ? 'five times' : `${n(w)} times`;
+  return w === 2 ? 'twice' : WORD[w] ? `${WORD[w]} times` : `${n(w)} times`;
 }
 
 /** the longer first */
@@ -92,7 +96,7 @@ function lengthSaid(a: Side, b: Side): Said {
 }
 
 function heightSaid(a: Side, b: Side): Said | null {
-  if (a.tower && b.tower) {
+  if (a.tower && b.tower && !a.parts && !b.parts) {
     const [t, s] = order(a, b, (x) => x.tower!);
     if (t.tower === s.tower) return both(`Both rise ${feet(t.tower!)}.`);
     const r = t.tower! / s.tower!;
@@ -107,7 +111,7 @@ function heightSaid(a: Side, b: Side): Said | null {
     return { who: h, full: `The road runs higher on ${h.ref}: ${rest}`, its: `Its road runs higher: ${rest}`, turns: true };
   }
   const [d, t] = a.deck ? [a, b] : [b, a];
-  if (d.deck && t.tower) {
+  if (d.deck && t.tower && !t.parts) {
     const rest = `runs ${at(d.deckNote)}${feet(d.deck)} above ${d.above}, ${d.deck > t.tower ? 'higher than' : 'lower than'} the tops of the towers of ${t.ref} at ${feet(t.tower)}.`;
     return { who: d, full: `The road of ${d.ref} ${rest}`, its: `Its road ${rest}`, turns: true };
   }
@@ -187,14 +191,14 @@ export function lines(a: Side, b: Side): Line[] {
     { label: 'Main span', a: a.span ? `${n(a.span)} ft` : none, b: b.span ? `${n(b.span)} ft` : none, diff: gap(a.span, b.span) },
   ];
   if (a.tower || b.tower) {
-    const t = (s: Side) => (s.tower ? `${n(s.tower)} ft${s.towerNote ? `, ${s.towerNote}` : ''}` : s.deck ? 'no towers' : none);
+    const t = (s: Side) => (s.tower ? `${n(s.tower)} ft${s.towerNote ? `, ${s.towerNote}` : ''}` : /^(suspension|stayed|trussThru)$/.test(s.kind) ? none : 'no towers');
     out.push({ label: 'Top of the towers', a: t(a), b: t(b), diff: gap(a.tower, b.tower) });
   }
   if (a.deck || b.deck) {
     const t = (s: Side) => (s.deck ? `${at(s.deckNote)}${n(s.deck)} ft above ${s.above}` : s.under ? `${n(s.under)} ft for ships` : none);
     out.push({ label: 'Height of the road', a: t(a), b: t(b), diff: a.deck && b.deck ? gap(a.deck, b.deck) : '—' });
   } else if (a.under || b.under) out.push({ label: 'Room for ships', a: a.under ? `${n(a.under)} ft` : none, b: b.under ? `${n(b.under)} ft` : none, diff: gap(a.under, b.under) });
-  const y = (s: Side) => (s.year ? `${s.opened ? 'opened' : 'built'} ${s.year}` : none);
+  const y = (s: Side) => (s.year ? `${s.opened ? 'opened' : 'built'} ${s.year}` : s.built ?? none);
   out.push({ label: 'Age', a: y(a), b: y(b), diff: a.year && b.year ? gap(a.year, b.year, Math.abs(a.year - b.year) === 1 ? ' year' : ' years') : '—' });
   if (a.adt || b.adt) out.push({ label: 'Vehicles a day', a: a.adt ? `${n(a.adt)}${a.adtYear ? ` (${a.adtYear})` : ''}` : none, b: b.adt ? `${n(b.adt)}${b.adtYear ? ` (${b.adtYear})` : ''}` : none, diff: gap(a.adt, b.adt, '') });
   if (a.foot || b.foot) {

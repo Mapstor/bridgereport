@@ -6,6 +6,8 @@ import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, long
 import { besideIt, crossing, famousDescription, famousHeadline, famousQuestions, famousTitle } from '@/lib/famous-text';
 import { monthYear, STATUS } from '@/lib/bridge-text';
 import { typePath } from '@/lib/bridge-types';
+import { compare } from '@/lib/compare';
+import { besidePair } from '@/lib/compare-sides';
 import { cityByFips, cityIndexed, cityPath } from '@/lib/cities';
 import { labels } from '@/lib/labels';
 import { nearbyRecords } from '@/lib/records';
@@ -16,14 +18,17 @@ import { scaryBridges } from '@/lib/scary';
 import { SITE, bridgePath } from '@/lib/urls';
 import { NearbyTable, StateSpot } from '@/components/BridgeParts';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import EmbedBox from '@/components/EmbedBox';
 import PageJsonLd from '@/components/PageJsonLd';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
 import BridgeElevation from '@/components/look/BridgeElevation';
 import GreatBridge, { drawable, type Great } from '@/components/look/GreatBridge';
+import PairSheet, { dashed } from '@/components/look/PairSheet';
 import Questions from '@/components/look/Questions';
 import { RatingRows } from '@/components/look/Ratings';
 import { Band, Fig, Notes, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
 import ToScaleRows from '@/components/look/ToScaleRows';
+import s from '@/components/look/look.module.css';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allFamous().map((f) => ({ slug: f.slug }));
@@ -126,6 +131,7 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   ];
 
   const beside = besideIt(f);
+  const pair = besidePair(f.slug);
   const near = nearbyRecords(b, 8);
   const kin = allFamous().filter((x) => x.slug !== f.slug && x.states.some((s) => f.states.includes(s)));
   const seenOpen = f.now ? null : STATUS[b.status];
@@ -266,12 +272,28 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
         <Notes items={ranks} />
       </Band>
 
-      <Band title="Next to other famous bridges" lede={<p className="m-0">Total length, all to one scale. {!f.gone && <><TextLink href={`/compare-bridges#${f.slug}`}>Draw another bridge over {f.ref}</TextLink>. </>}<TextLink href="/famous-bridges">All {allFamous().length} famous bridges</TextLink></p>}>
+      <Band title="Next to other famous bridges" lede={<p className="m-0">Total length, all to one scale. <TextLink href="/famous-bridges">All {allFamous().length} famous bridges</TextLink></p>}>
         <ToScaleRows
           mark={famousPath(f)}
           rows={beside.map((x) => ({ rank: 0, name: x.call, state: x.states.join('–'), miles: x.length.ft / 5280, feet: x.length.ft, href: famousPath(x), note: x.tower ? `${formatNumber(x.tower.ft)} ft tall` : x.deck ? `${formatNumber(x.deck.ft)} ft up` : undefined }))}
         />
       </Band>
+
+      {pair && (
+        <Band title={`Compared with ${pair[1].ref}`} lede={<p className="m-0">{compare(...pair, ['length', 'height', 'span', 'age'])}</p>}>
+          <figure className="m-0 flex flex-col gap-2">
+            <div role="img" aria-label={`${pair[0].name} and ${pair[1].name} drawn over each other at one scale`}>
+              <div className={s.desk}><PairSheet a={pair[0]} b={pair[1]} W={1130} tall={260} fs={16} side={0.2} /></div>
+              <div className={s.phone}><PairSheet a={pair[0]} b={pair[1]} W={380} tall={180} fs={13} side={0.1} /></div>
+            </div>
+            <figcaption className="text-[15px] text-ink-2">
+              In ink {pair[0].ref}, in red pencil {pair[1].ref}. Heights and main spans to scale; side spans, cables and arches are schematic.{pair.some(dashed) ? ' Dashed towers have no height on file.' : ''}
+            </figcaption>
+          </figure>
+          <p className="m-0 text-lg"><TextLink href={`/compare-bridges#${pair[0].slug}+${pair[1].slug}`}>Compare {f.ref} with another bridge</TextLink></p>
+          <EmbedBox what="this drawing" src={`/embed/compare?a=${pair[0].slug}&b=${pair[1].slug}`} page={famousPath(f)} title={`${pair[0].name} and ${pair[1].name}, drawn to one scale`} height={600} width={640} />
+        </Band>
+      )}
 
       <Band title="Where it stands">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">

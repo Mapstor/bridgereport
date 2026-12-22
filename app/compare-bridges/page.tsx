@@ -58,8 +58,8 @@ export default function ComparePage() {
   const busy = top((s) => s.adt ?? 0);
   const faq: [string, string][] = [
     [
-      'What is the biggest bridge in the United States?',
-      `It depends on what you measure. The longest is ${long[0].ref}, ${miles(long[0].ft)}. The longest main span is that of ${span[0].ref}, ${feet(span[0].span!)}. The tallest towers are those of ${tall[0].ref}, ${feet(tall[0].tower!)}. The highest road runs over ${high[0].ref}, ${feet(high[0].deck!)} above ${high[0].above}.`,
+      'How is the size of a bridge measured?',
+      `In four ways, and each has a different record holder. From end to end, ${long[0].ref} leads with ${miles(long[0].ft)}. Between two supports it is ${span[0].ref}, with a main span of ${feet(span[0].span!)}. By its towers it is ${tall[0].ref} at ${feet(tall[0].tower!)}, and by the height of the road ${high[0].ref}, ${feet(high[0].deck!)} above ${high[0].above}.`,
     ],
     ...pairs.map((p): [string, string] => [p.q, p.text]),
   ];
@@ -117,7 +117,7 @@ export default function ComparePage() {
         />
       </Band>
 
-      <Questions title="Questions about size" faq={faq.slice(0, 1)}>
+      <Questions title="A question of size" faq={faq.slice(0, 1)}>
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           <TextLink href="/famous-bridges">Famous bridges</TextLink>
           <TextLink href="/tallest-bridges">Tallest bridges</TextLink>

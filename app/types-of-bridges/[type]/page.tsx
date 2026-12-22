@@ -270,6 +270,7 @@ export default async function BridgeTypePage({ params }: { params: Promise<{ typ
       <Questions title={`Questions about ${lower}`} faq={faq}>
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           <TextLink href="/types-of-bridges">All types of bridges</TextLink>
+          <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           {TYPE_SLUGS.filter((x) => x !== type).map((x) => <TextLink key={x} href={typeUrl(x)}>{TYPES[x].plural}</TextLink>)}
           <TextLink href="/covered-bridges">Covered bridges</TextLink>
         </p>
