@@ -182,26 +182,26 @@ function apart(b: BridgeRecord, same: BridgeRecord[]): string {
 }
 
 const titled = new Map<string, Map<string, BridgeRecord[]>>();
-/** the records of its county that would have the same title */
-function namesakes(b: BridgeRecord, t: BridgeText): BridgeRecord[] {
+/** the records of its county that would have the same title, or the same headline */
+function namesakes(b: BridgeRecord, t: BridgeText, what: 'metaTitle' | 'heading' = 'metaTitle'): BridgeRecord[] {
   const key = `${b.state}-${b.countyFips}`;
   let by = titled.get(key);
   if (!by) {
     by = new Map();
     for (const x of countyRecords(b.state, b.countyFips)) {
-      const title = bridgeText(x).metaTitle;
-      by.set(title, [...(by.get(title) ?? []), x]);
+      const text = bridgeText(x);
+      for (const k of ['metaTitle', 'heading'] as const) by.set(`${k} ${text[k]}`, [...(by.get(`${k} ${text[k]}`) ?? []), x]);
     }
     if (titled.size > 40) titled.clear();
     titled.set(key, by);
   }
-  return by.get(t.metaTitle) ?? [];
+  return by.get(`${what} ${t[what]}`) ?? [];
 }
 
 /** the page's headline: records that share a name, or a road and a crossing, say which one they are */
 export function bridgeHeadline(b: BridgeRecord, t: BridgeText): string {
   if (t.known) return t.part ? `${t.heading} (${t.part})` : t.heading;
-  const same = namesakes(b, t);
+  const same = namesakes(b, t, 'heading');
   const mark = same.length > 1 ? apart(b, same) : null;
   return mark && !mark.endsWith('bound') ? `${t.heading} (${mark})` : t.heading;
 }

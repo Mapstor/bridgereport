@@ -15,6 +15,7 @@ import Counter from '@/components/look/Counter';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 const URL = 'https://www.bridgereport.org/covered-bridges';
 const MANUAL = 'https://www.fhwa.dot.gov/publications/research/infrastructure/structures/04098/01.cfm';
@@ -29,6 +30,7 @@ export function generateMetadata(): Metadata {
     title: `Covered Bridges Near Me and by State: All ${total}, Mapped`,
     description: `Find the covered bridges near any city or ZIP code. ${total} still stand in the US: ${a.count} in ${a.name}, ${b.count} in ${b.name}, ${c.count} in ${c.name}. Ages, maps, open to cars or not.`,
     url: URL,
+    picture: PIC.covered,
   });
 }
 

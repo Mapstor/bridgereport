@@ -11,6 +11,7 @@ import DriveMap from '@/components/look/DriveMap';
 import Questions from '@/components/look/Questions';
 import { Band, Fig, Notes, PageHead, TextLink, TitleBlock } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 export const revalidate = 86400;
 export const generateStaticParams = () => allDrives().map((d) => ({ state: d.st.toLowerCase(), county: d.slug }));
@@ -29,6 +30,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `Covered Bridges ${d.st === 'IA' ? 'of' : 'in'} ${d.name}, ${d.st}: Map & Driving Tour`,
     description: `All ${n} covered bridges ${d.st === 'IA' ? 'of' : 'in'} ${d.name}, ${stateNameMap()[d.st]} on one map in driving order: miles between stops, year built, length and which ones cars may cross.`,
     url: SITE + drivePath(d),
+    picture: PIC.covered,
   });
 }
 

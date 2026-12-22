@@ -8,13 +8,14 @@ import ScaryList from '@/components/ScaryList';
 import Questions from '@/components/look/Questions';
 import { Band, Fig, PageHead, TextLink, TitleBlock, tableClass } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 const URL_ = `${SITE}/scariest-bridges`;
 const N = 30;
 const TITLE = 'The 30 Scariest Bridges in America, Ranked by the Numbers';
 const DESCRIPTION = 'Astoria–Megler, Chesapeake Bay, Mackinac: the scariest bridges in America ranked by height, length and lanes, with the rating each got at its last inspection.';
 
-export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_ });
+export const metadata: Metadata = pageMeta({ title: TITLE, description: DESCRIPTION, url: URL_, picture: PIC.scariest });
 
 /** both ends on high ground */
 const LEVEL = new Set(['golden-gate-bridge', 'george-washington-bridge', 'tacoma-narrows-bridge', 'deception-pass-bridge']);
@@ -54,6 +55,7 @@ export default function ScariestBridgesPage() {
         headline={TITLE}
         description={DESCRIPTION}
         url={URL_}
+        picture={PIC.scariest}
         crumbs={crumbs}
         faq={faq}
         extra={[{ '@type': 'ItemList', name: 'The scariest bridges in America by height, length and lanes', numberOfItems: rows.length, itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.name, url: SITE + r.href })) }]}

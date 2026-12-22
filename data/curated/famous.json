@@ -1,5 +1,5 @@
 {
- "_about": "The best-known US bridges, one page each at /famous-bridges/<slug>: figures as their owners publish them, read 2026-12-22 on the linked pages. Whatever is missing here comes from the 2025 inventory (scripts/build_famous.py). 'keep': the inventory files the bridge in parts that keep their own record pages. 'out': not in the inventory. 'now': closed or gone, said at the top of the page. 'nospan', 'nonav', 'design': the inventory's figure is wrong or misleading. 'tall' and 'high' are the lists of /tallest-bridges; an entry with a slug takes its figure from the bridge.",
+ "_about": "The best-known US bridges, one page each at /famous-bridges/<slug>: figures as their owners publish them, read 2026-12-22 on the linked pages. Whatever is missing here comes from the 2025 inventory (scripts/build_famous.py). 'keep': the inventory files the bridge in parts that keep their own record pages. 'out': not in the inventory. 'now': closed or gone, said at the top of the page. 'nospan', 'nonav', 'design': the inventory's figure is wrong or misleading. 'by', 'connects', 'cost', 'died', 'owner', 'named' and 'color' answer what people ask most: 'text' is the whole answer, 'short' stands in the table. 'at': where along the water, when the town and state do not say it. 'tall' and 'high' are the lists of /tallest-bridges; an entry with a slug takes its figure from the bridge.",
  "read": "2026-12-22",
  "sources": {
   "ggb": {
@@ -341,6 +341,90 @@
   "nbi": {
    "name": "National Bridge Inventory 2025",
    "url": "/national-bridge-inventory"
+  },
+  "ggbcolor": {
+   "name": "Golden Gate Bridge, Highway and Transportation District",
+   "url": "https://www.goldengate.org/bridge/history-research/bridge-features/color-art-deco-styling/"
+  },
+  "ggbdesign": {
+   "name": "Golden Gate Bridge, Highway and Transportation District",
+   "url": "https://www.goldengate.org/bridge/history-research/bridge-construction/bridge-design/"
+  },
+  "ggbbonds": {
+   "name": "Golden Gate Bridge, Highway and Transportation District",
+   "url": "https://www.goldengate.org/bridge/history-research/bridge-construction/bond-measure-passes/"
+  },
+  "nypl": {
+   "name": "New York Public Library",
+   "url": "https://www.nypl.org/blog/2019/05/24/not-for-sale-brooklyn-bridge-130-years"
+  },
+  "ascebrooklyn": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/brooklyn-bridge"
+  },
+  "ascegwb": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/george-washington-bridge"
+  },
+  "ascemackinac": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/mackinac-bridge"
+  },
+  "ascebayonne": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/bayonne-bridge"
+  },
+  "ascewilliamsburg": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/williamsburg-bridge"
+  },
+  "ascemanhattan": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/manhattan-bridge"
+  },
+  "ascequeensboro": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/queensboro-bridge"
+  },
+  "ascewheeling": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/wheeling-suspension-bridge"
+  },
+  "asceroebling": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/john-a-roebling-bridge"
+  },
+  "mackinachistory": {
+   "name": "Mackinac Bridge Authority",
+   "url": "https://www.mackinacbridge.org/ufaq-category/history/"
+  },
+  "mackinaccost": {
+   "name": "Mackinac Bridge Authority",
+   "url": "https://www.mackinacbridge.org/?p=1180"
+  },
+  "ambowner": {
+   "name": "Michigan Public",
+   "url": "https://www.michiganpublic.org/politics-government/2017-09-08/gordie-howe-bridge-point-person-says-new-ambassador-bridge-permit-changes-nothing"
+  },
+  "gordieowner": {
+   "name": "BNN Bloomberg",
+   "url": "https://www.bnnbloomberg.ca/business/politics/2026/02/10/fact-check-canada-paid-for-gordie-howe-bridge-but-doesnt-own-it-alone/"
+  },
+  "gordiename": {
+   "name": "Fast Company",
+   "url": "https://www.fastcompany.com/91578926/gordie-howe-international-bridge-design"
+  },
+  "cbbthistory": {
+   "name": "Chesapeake Bay Bridge and Tunnel District",
+   "url": "https://www.cbbt.com/history/"
+  },
+  "royalgorgeabout": {
+   "name": "Royal Gorge Bridge & Park",
+   "url": "https://rgbridge.com/about/"
+  },
+  "ascebay": {
+   "name": "American Society of Civil Engineers",
+   "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/san-francisco-oakland-bay-bridge"
   }
  },
  "bridges": [
@@ -388,6 +472,39 @@
     "year": 2026,
     "src": "ggbtraffic",
     "total": "34.3 million in the twelve months to June 2026"
+   },
+   "connects": {
+    "text": "It connects San Francisco with Marin County.",
+    "src": "ggbfaq"
+   },
+   "by": {
+    "short": "Joseph B. Strauss (chief engineer), Charles A. Ellis, Leon Moisseiff, Irving F. Morrow",
+    "text": "Joseph B. Strauss was the chief engineer. Charles A. Ellis directed the calculations and got no credit for it, Leon Moisseiff worked out the suspension design, and the architect Irving F. Morrow gave the bridge its shapes and its color.",
+    "src": "ggbdesign"
+   },
+   "cost": {
+    "short": "$35 million in bonds",
+    "text": "Voters approved $35 million in bonds on November 4, 1930. Tolls had paid them off by 1971, together with nearly $39 million in interest.",
+    "src": "ggbbonds"
+   },
+   "died": {
+    "short": "11",
+    "text": "Eleven workers died during construction, ten of them in one accident on February 17, 1937. A safety net saved 19 others.",
+    "src": "ggbfaq"
+   },
+   "owner": {
+    "short": "Golden Gate Bridge, Highway and Transportation District",
+    "text": "The Golden Gate Bridge, Highway and Transportation District, which built it and still runs it.",
+    "src": "ggbfaq"
+   },
+   "named": {
+    "text": "After the Golden Gate, the strait between San Francisco Bay and the Pacific. John C. Frémont gave the strait its name around 1846. The name has nothing to do with the color of the bridge.",
+    "src": "ggbfaq"
+   },
+   "color": {
+    "short": "International Orange",
+    "text": "The color is called International Orange. The architect Irving F. Morrow got the idea from the red lead primer on the steel: it blends with the hills and stands out against the sea and the sky.",
+    "src": "ggbcolor"
    }
   },
   {
@@ -413,8 +530,8 @@
     "src": "brooklyn"
    },
    "opened": {
-    "when": "1883",
-    "src": "brooklyn"
+    "when": "1883-05-24",
+    "src": "ascebrooklyn"
    },
    "adt": {
     "n": 103051,
@@ -436,7 +553,33 @@
      "brooklyn"
     ]
    ],
-   "begun": "1869"
+   "begun": "1869",
+   "connects": {
+    "text": "It connects Manhattan with Brooklyn.",
+    "src": "brooklyn"
+   },
+   "by": {
+    "short": "John A. Roebling; built under Washington and Emily Roebling",
+    "text": "John A. Roebling designed it but died before the work began. His son Washington Roebling became chief engineer, and when he fell ill his wife Emily Roebling took over part of his duties.",
+    "src": "ascebrooklyn"
+   },
+   "died": {
+    "short": "27 to 40, by estimate",
+    "text": "An estimated 27 to 40 men died during construction.",
+    "src": "nypl"
+   },
+   "owner": {
+    "short": "City of New York",
+    "text": "The city of New York. Its Department of Transportation looks after it.",
+    "src": "brooklyn"
+   },
+   "ask": [
+    [
+     "Did elephants cross the Brooklyn Bridge?",
+     "Yes. On May 17, 1884, about a year after it opened, P. T. Barnum led 21 elephants over it.",
+     "nypl"
+    ]
+   ]
   },
   {
    "slug": "mackinac-bridge",
@@ -476,7 +619,31 @@
      "The road is 199 feet above the water at midspan.",
      "mackinac"
     ]
-   ]
+   ],
+   "connects": {
+    "text": "It connects the Upper and Lower peninsulas of Michigan, from St. Ignace to Mackinaw City.",
+    "src": "mackinac"
+   },
+   "by": {
+    "short": "David B. Steinman",
+    "text": "David B. Steinman. He gave it a deep truss and an open grid in the road, so that wind passes through, after studying why the first Tacoma Narrows Bridge had failed.",
+    "src": "ascemackinac"
+   },
+   "cost": {
+    "short": "$70.3 million to build, $99.8 million in bonds",
+    "text": "Building it cost $70,268,500. The bonds for the whole project came to $99.8 million.",
+    "src": "mackinaccost"
+   },
+   "died": {
+    "short": "5",
+    "text": "Five workers died during construction.",
+    "src": "mackinachistory"
+   },
+   "owner": {
+    "short": "Mackinac Bridge Authority",
+    "text": "The Mackinac Bridge Authority, a state agency of Michigan, runs it.",
+    "src": "mackinac"
+   }
   },
   {
    "slug": "chesapeake-bay-bridge",
@@ -536,8 +703,23 @@
     [
      "The lower level opened on August 29, 1962.",
      "gwb"
+    ],
+    [
+     "On national holidays it flies what the Port Authority calls the largest free-flying American flag in the world.",
+     "gwb"
     ]
-   ]
+   ],
+   "by": {
+    "short": "Othmar H. Ammann",
+    "text": "Othmar H. Ammann, the Swiss-born chief engineer of the Port Authority. His light design saved nearly $10 million and left room for the lower level that came later.",
+    "src": "ascegwb"
+   },
+   "owner": {
+    "short": "Port Authority of New York and New Jersey",
+    "text": "The Port Authority of New York and New Jersey.",
+    "src": "gwb"
+   },
+   "at": "between Upper Manhattan and Fort Lee, New Jersey"
   },
   {
    "slug": "manhattan-bridge",
@@ -572,7 +754,21 @@
      "It carries seven lanes of traffic and four subway tracks.",
      "manhattan"
     ]
-   ]
+   ],
+   "connects": {
+    "text": "It connects Chinatown in Manhattan with Downtown Brooklyn.",
+    "src": "manhattan"
+   },
+   "by": {
+    "short": "Leon Moisseiff, with the architects Carrère and Hastings",
+    "text": "Several engineers worked on it over ten years. Leon Moisseiff made the calculations, the first for a big suspension bridge to use the deflection theory, and the architects Carrère and Hastings gave it its look.",
+    "src": "ascemanhattan"
+   },
+   "owner": {
+    "short": "City of New York",
+    "text": "The city of New York. Its Department of Transportation looks after it.",
+    "src": "manhattan"
+   }
   },
   {
    "slug": "williamsburg-bridge",
@@ -615,7 +811,21 @@
      "It was the longest suspension bridge in the world when it opened.",
      "williamsburg"
     ]
-   ]
+   ],
+   "connects": {
+    "text": "It connects Manhattan with Brooklyn.",
+    "src": "williamsburg"
+   },
+   "by": {
+    "short": "L. L. Buck, with the architect Henry Hornbostel",
+    "text": "Most of it is the work of the chief engineer, L. L. Buck. The architect Henry Hornbostel also had a hand in the design.",
+    "src": "ascewilliamsburg"
+   },
+   "owner": {
+    "short": "City of New York",
+    "text": "The city of New York. Its Department of Transportation looks after it.",
+    "src": "williamsburg"
+   }
   },
   {
    "slug": "queensboro-bridge",
@@ -655,8 +865,30 @@
     ]
    ],
    "begun": "1901",
-   "nospan": true,
-   "type": "cantilever truss bridge"
+   "span": {
+    "ft": 1182,
+    "src": "ascequeensboro"
+   },
+   "type": "cantilever truss bridge",
+   "connects": {
+    "text": "It connects Manhattan with Queens and passes over Roosevelt Island.",
+    "src": "queensboro"
+   },
+   "by": {
+    "short": "Gustav Lindenthal, with the architect Henry Hornbostel",
+    "text": "Gustav Lindenthal, the city’s bridge commissioner, reworked an earlier design, and the architect Henry Hornbostel added the ornament.",
+    "src": "ascequeensboro"
+   },
+   "cost": {
+    "short": "About $18 million",
+    "text": "About $18 million, including $4.6 million for the land.",
+    "src": "queensboro"
+   },
+   "owner": {
+    "short": "City of New York",
+    "text": "The city of New York. Its Department of Transportation looks after it.",
+    "src": "queensboro"
+   }
   },
   {
    "slug": "sunshine-skyway-bridge",
@@ -676,6 +908,11 @@
    },
    "span": {
     "ft": 1200,
+    "src": "figg"
+   },
+   "by": {
+    "short": "FIGG Bridge Group",
+    "text": "The FIGG Bridge Group designed it.",
     "src": "figg"
    }
   },
@@ -712,7 +949,25 @@
      "cbbt"
     ]
    ],
-   "type": "chain of trestles and bridges with two tunnels"
+   "type": "chain of trestles and bridges with two tunnels",
+   "connects": {
+    "text": "It connects Virginia’s Eastern Shore with Virginia Beach and Norfolk.",
+    "src": "cbbthistory"
+   },
+   "cost": {
+    "short": "$200 million in bonds (first crossing)",
+    "text": "The first crossing was paid for with $200 million in bonds, sold to private investors in 1960.",
+    "src": "cbbthistory"
+   },
+   "owner": {
+    "short": "Chesapeake Bay Bridge and Tunnel District",
+    "text": "The Chesapeake Bay Bridge and Tunnel District, a public body of Virginia.",
+    "src": "cbbt"
+   },
+   "named": {
+    "text": "After the bay it crosses. Since 1987 its official name is the Lucius J. Kellam Jr. Bridge–Tunnel.",
+    "src": "cbbthistory"
+   }
   },
   {
    "slug": "bixby-creek-bridge",
@@ -775,7 +1030,11 @@
    ],
    "item": "Q771404",
    "langs": 36,
-   "wiki": "San_Francisco%E2%80%93Oakland_Bay_Bridge"
+   "wiki": "San_Francisco%E2%80%93Oakland_Bay_Bridge",
+   "connects": {
+    "text": "It connects San Francisco with Oakland by way of Yerba Buena Island.",
+    "src": "ascebay"
+   }
   },
   {
    "slug": "lake-pontchartrain-causeway",
@@ -811,7 +1070,17 @@
     "note": "under the fixed high rise",
     "src": "causewayabout"
    },
-   "aboveText": "Most of it runs only about 10 feet above the lake. A fixed high rise 8 miles from the south shore leaves boats 50 feet, and there is a drawbridge 8 miles from the north shore."
+   "aboveText": "Most of it runs only about 10 feet above the lake. A fixed high rise 8 miles from the south shore leaves boats 50 feet, and there is a drawbridge 8 miles from the north shore.",
+   "owner": {
+    "short": "Greater New Orleans Expressway Commission",
+    "text": "The Greater New Orleans Expressway Commission runs it.",
+    "src": "causeway"
+   },
+   "by": {
+    "short": "Palmer and Baker, engineers",
+    "text": "The engineers of Palmer and Baker. They made the piles, caps and decks all alike, so that the bridge could go together as on an assembly line.",
+    "src": "causewayasce"
+   }
   },
   {
    "slug": "new-river-gorge-bridge",
@@ -889,7 +1158,12 @@
      "It has 264 spans and was the longest continuous concrete segmental bridge in the world when it was finished.",
      "sevenmile"
     ]
-   ]
+   ],
+   "by": {
+    "short": "FIGG Bridge Group",
+    "text": "The FIGG Bridge Group designed it.",
+    "src": "sevenmile"
+   }
   },
   {
    "slug": "mario-cuomo-bridge",
@@ -933,13 +1207,14 @@
     "note": "in Arizona",
     "src": "havasu"
    },
-   "facts": [
+   "type": "concrete bridge faced with the stone of the old London Bridge",
+   "ask": [
     [
-     "John Rennie's bridge was finished in London in 1831. In 1968 its stone facing was sold to Robert McCulloch for 2.46 million dollars and rebuilt here around a concrete frame.",
+     "How did London Bridge get to Arizona?",
+     "Robert McCulloch bought its stone facing in 1968 for 2.46 million dollars and had it rebuilt at Lake Havasu City around a concrete frame. The bridge, by John Rennie, had stood in London since 1831.",
      "havasu"
     ]
-   ],
-   "type": "concrete bridge faced with the stone of the old London Bridge"
+   ]
   },
   {
    "slug": "verrazzano-narrows-bridge",
@@ -966,8 +1241,25 @@
     [
      "Its main span was the longest in the world in 1964 and is still the longest in the United States.",
      "verrazzano"
+    ],
+    [
+     "The road hangs 12 feet lower in summer than in winter, because the steel cables stretch in the heat.",
+     "verrazzano"
     ]
-   ]
+   ],
+   "connects": {
+    "text": "It connects Brooklyn with Staten Island, from Fort Hamilton to Fort Wadsworth.",
+    "src": "verrazzano"
+   },
+   "named": {
+    "text": "After Giovanni da Verrazzano, who in 1524 was the first European explorer to sail into New York Harbor.",
+    "src": "verrazzano"
+   },
+   "owner": {
+    "short": "MTA Bridges and Tunnels runs it",
+    "text": "MTA Bridges and Tunnels, part of New York’s Metropolitan Transportation Authority, runs it.",
+    "src": "verrazzano"
+   }
   },
   {
    "slug": "tacoma-narrows-bridge",
@@ -1049,7 +1341,13 @@
     "yes": true,
     "text": "Yes. The walkway is open every day, weather permitting, from 6 a.m. to 8 p.m. from October to April and to 9 p.m. from May to September.",
     "src": "drpawalk"
-   }
+   },
+   "owner": {
+    "short": "Delaware River Port Authority",
+    "text": "The Delaware River Port Authority of Pennsylvania and New Jersey.",
+    "src": "drpabf"
+   },
+   "at": "between Philadelphia and Camden, New Jersey"
   },
   {
    "slug": "bronx-whitestone-bridge",
@@ -1061,6 +1359,11 @@
    ],
    "opened": {
     "when": "1939-04-29",
+    "src": "whitestone"
+   },
+   "owner": {
+    "short": "MTA Bridges and Tunnels runs it",
+    "text": "MTA Bridges and Tunnels, part of New York’s Metropolitan Transportation Authority, runs it.",
     "src": "whitestone"
    }
   },
@@ -1080,6 +1383,20 @@
    "length": {
     "ft": 11194,
     "note": "approaches included",
+    "src": "coronado"
+   },
+   "by": {
+    "short": "Robert Mosher, architect",
+    "text": "The architect was Robert Mosher.",
+    "src": "coronado"
+   },
+   "cost": {
+    "short": "$50 million",
+    "text": "$50 million.",
+    "src": "coronado"
+   },
+   "connects": {
+    "text": "It connects San Diego with Coronado.",
     "src": "coronado"
    }
   },
@@ -1208,7 +1525,12 @@
      "delaware"
     ]
    ],
-   "nonav": true
+   "nonav": true,
+   "owner": {
+    "short": "Delaware River and Bay Authority",
+    "text": "The Delaware River and Bay Authority.",
+    "src": "delaware"
+   }
   },
   {
    "slug": "commodore-barry-bridge",
@@ -1241,7 +1563,12 @@
      "A 220-million-dollar rehabilitation is under way until early 2028.",
      "drpacb"
     ]
-   ]
+   ],
+   "owner": {
+    "short": "Delaware River Port Authority",
+    "text": "The Delaware River Port Authority of Pennsylvania and New Jersey.",
+    "src": "drpacb"
+   }
   },
   {
    "slug": "throgs-neck-bridge",
@@ -1250,6 +1577,11 @@
    "over": "the East River",
    "opened": {
     "when": "1961",
+    "src": "throgs"
+   },
+   "owner": {
+    "short": "MTA Bridges and Tunnels runs it",
+    "text": "MTA Bridges and Tunnels, part of New York’s Metropolitan Transportation Authority, runs it.",
     "src": "throgs"
    }
   },
@@ -1281,7 +1613,12 @@
      "The westbound bridge followed on May 20, 2018. They replaced a bridge of 1928.",
      "goethals"
     ]
-   ]
+   ],
+   "owner": {
+    "short": "Port Authority of New York and New Jersey",
+    "text": "The Port Authority of New York and New Jersey.",
+    "src": "goethals"
+   }
   },
   {
    "slug": "bridge-of-the-gods",
@@ -1335,7 +1672,12 @@
      "Its engineer, David Steinman, designed some 400 bridges and said he loved this one best.",
      "stjohns"
     ]
-   ]
+   ],
+   "by": {
+    "short": "David B. Steinman",
+    "text": "David B. Steinman, who later designed the Mackinac Bridge.",
+    "src": "stjohns"
+   }
   },
   {
    "slug": "walt-whitman-bridge",
@@ -1362,7 +1704,13 @@
     "yes": false,
     "text": "No. It has lanes for vehicles only.",
     "src": "drpaww"
-   }
+   },
+   "owner": {
+    "short": "Delaware River Port Authority",
+    "text": "The Delaware River Port Authority of Pennsylvania and New Jersey.",
+    "src": "drpaww"
+   },
+   "at": "between Philadelphia and Gloucester City, New Jersey"
   },
   {
    "slug": "edmund-pettus-bridge",
@@ -1536,7 +1884,21 @@
      "The top of its arch is 325 feet above the water.",
      "bayonne"
     ]
-   ]
+   ],
+   "connects": {
+    "text": "It connects Bayonne, New Jersey, with Staten Island, New York.",
+    "src": "ascebayonne"
+   },
+   "by": {
+    "short": "Othmar H. Ammann",
+    "text": "Othmar H. Ammann, whose George Washington Bridge had opened less than a month earlier.",
+    "src": "ascebayonne"
+   },
+   "owner": {
+    "short": "Port Authority of New York and New Jersey",
+    "text": "The Port Authority of New York and New Jersey.",
+    "src": "bayonne"
+   }
   },
   {
    "slug": "pennybacker-bridge",
@@ -1545,7 +1907,8 @@
    "over": "Lake Austin",
    "aka": [
     "360 Bridge"
-   ]
+   ],
+   "at": "in Austin, Texas"
   },
   {
    "slug": "atchafalaya-basin-bridge",
@@ -1577,13 +1940,31 @@
     "when": "1874-07-04",
     "src": "eads"
    },
-   "nospan": true,
+   "span": {
+    "ft": 520,
+    "src": "nbi"
+   },
    "facts": [
     [
-     "It took seven years and 7 million dollars to build.",
+     "It was the first bridge in the United States with piers sunk on large pneumatic caissons.",
      "eadsbridge"
     ]
-   ]
+   ],
+   "by": {
+    "short": "James B. Eads",
+    "text": "James Buchanan Eads designed and built it, and it carries his name.",
+    "src": "eadsbridge"
+   },
+   "cost": {
+    "short": "$7 million",
+    "text": "Seven million dollars, over seven years.",
+    "src": "eadsbridge"
+   },
+   "died": {
+    "short": "14",
+    "text": "Fourteen men died of caisson disease, the bends, during construction.",
+    "src": "eadsbridge"
+   }
   },
   {
    "slug": "pulaski-skyway",
@@ -1611,7 +1992,8 @@
    "over": "the Savannah River",
    "aka": [
     "Savannah Bridge"
-   ]
+   ],
+   "at": "at Savannah, Georgia"
   },
   {
    "slug": "brent-spence-bridge",
@@ -1754,7 +2136,12 @@
      "John A. Roebling designed it before the Brooklyn Bridge, and it served as the model.",
      "kyhist"
     ]
-   ]
+   ],
+   "by": {
+    "short": "John A. Roebling",
+    "text": "John A. Roebling, who took it as the model for his Brooklyn Bridge 16 years later.",
+    "src": "asceroebling"
+   }
   },
   {
    "slug": "wheeling-suspension-bridge",
@@ -1783,6 +2170,10 @@
     [
      "It is the oldest major long-span suspension bridge in the world and has been a National Historic Landmark since 1975.",
      "wheeling"
+    ],
+    [
+     "A storm destroyed the first bridge five years after it opened. It was rebuilt by 1856 on the same stone towers.",
+     "ascewheeling"
     ]
    ]
   },
@@ -1911,7 +2302,12 @@
      "A suspension span, a truss span and a lift span meet on Randalls Island. With the viaduct, ramps and approaches they add up to 14 miles.",
      "rfk"
     ]
-   ]
+   ],
+   "owner": {
+    "short": "MTA Bridges and Tunnels runs it",
+    "text": "MTA Bridges and Tunnels, part of New York’s Metropolitan Transportation Authority, runs it.",
+    "src": "rfk"
+   }
   },
   {
    "slug": "long-beach-international-gateway",
@@ -2002,7 +2398,21 @@
      "It cost 4.7 billion US dollars.",
      "howefreep"
     ]
-   ]
+   ],
+   "owner": {
+    "short": "Canada and the State of Michigan",
+    "text": "Canada and the state of Michigan own it together. Canada paid for it up front, about 6.4 billion Canadian dollars, and gets the money back from the tolls.",
+    "src": "gordieowner"
+   },
+   "cost": {
+    "short": "About 6.4 billion Canadian dollars",
+    "text": "About 6.4 billion Canadian dollars, or 4.7 billion US dollars.",
+    "src": "gordieowner"
+   },
+   "named": {
+    "text": "After Gordie Howe, the Canadian hockey player who made his career with the Detroit Red Wings.",
+    "src": "gordiename"
+   }
   },
   {
    "slug": "ambassador-bridge",
@@ -2051,7 +2461,22 @@
      "It was built with private money and has been a private business since.",
      "ambassador"
     ]
-   ]
+   ],
+   "by": {
+    "short": "McClintic-Marshall Company",
+    "text": "The McClintic-Marshall Company of Pittsburgh engineered and built it. The financier Joseph A. Bower raised the money.",
+    "src": "ambassador"
+   },
+   "cost": {
+    "short": "$23.5 million, privately financed",
+    "text": "$23.5 million, all of it private money.",
+    "src": "ambassador"
+   },
+   "owner": {
+    "short": "The Moroun family, through the Detroit International Bridge Company",
+    "text": "The Moroun family of Michigan, through the Detroit International Bridge Company and the Canadian Transit Company. It is a private business, not a public bridge.",
+    "src": "ambowner"
+   }
   },
   {
    "slug": "royal-gorge-bridge",
@@ -2079,8 +2504,8 @@
     "src": "royalgorge"
    },
    "opened": {
-    "when": "1929",
-    "src": "royalgorge"
+    "when": "1929-12-08",
+    "src": "royalgorgeabout"
    },
    "facts": [
     [
@@ -2090,8 +2515,27 @@
     [
      "It stands in Royal Gorge Bridge and Park, which charges admission.",
      "royalgorge"
+    ],
+    [
+     "Its deck has 1,257 wooden planks. A crew of about 80 put the bridge up in six months.",
+     "royalgorgeabout"
     ]
-   ]
+   ],
+   "begun": "1929-06-05",
+   "span": {
+    "ft": 880,
+    "src": "royalgorgeabout"
+   },
+   "foot": {
+    "yes": true,
+    "text": "Yes. The bridge is part of a park, and admission covers the walk across.",
+    "src": "royalgorge"
+   },
+   "owner": {
+    "short": "Cañon City",
+    "text": "Cañon City owns the bridge and the land around it. A private company runs the park under a long lease.",
+    "src": "royalgorgeabout"
+   }
   },
   {
    "slug": "francis-scott-key-bridge",

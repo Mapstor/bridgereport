@@ -1,0 +1,19 @@
+{
+ "_about": "Viaducts in the inventory, for scripts/build_trestles.py. names: record id -> the name people use, where the file has only a road and a note such as 'CHINA BASIN VIADUCT' in another field. not: records that mention a viaduct but are something else.",
+ "names": {
+  "FL-860478": "Interstate 595 viaduct",
+  "TX-022200000814516": "Interstate 820 express lanes viaduct",
+  "CA-29 0269": "Crosstown Freeway Viaduct",
+  "FL-150290": "State Road 690 viaduct",
+  "CA-53 2733": "Harbor Freeway carpool lane viaduct",
+  "FL-874027": "NW 25th Street Viaduct",
+  "WA-089348000000000": "Spokane Street Viaduct",
+  "OR-08332 001 02866": "Medford Viaduct",
+  "MD-300000BCW596012": "Interstate 95 viaduct over Herring Run",
+  "NY-000000001051000": "Interstate 690 viaduct",
+  "WA-0007954A0000000": "Interstate 90 viaduct, Spokane",
+  "OR-09382 002 04131": "Eagle Creek Viaduct",
+  "TN-47I00400061": "Interstate 40 viaduct, Knoxville"
+ },
+ "not": []
+}

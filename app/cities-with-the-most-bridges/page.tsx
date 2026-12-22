@@ -3,7 +3,6 @@ import { join } from 'path';
 import type { Metadata } from 'next';
 import { formatNumber, stateNameMap } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { pageMeta } from '@/lib/page-meta';
 import { SITE } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
@@ -13,6 +12,8 @@ import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, Notes, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
+import { CC_BY, dataset } from '@/lib/schema';
 
 const URL = `${SITE}/cities-with-the-most-bridges`;
 
@@ -44,6 +45,7 @@ export function generateMetadata(): Metadata {
     title: 'Cities With the Most Bridges: The US Top 100, Counted',
     description: `${a.name} has the most highway bridges of any US city, ${formatNumber(a.all)}, ahead of ${b.name} and ${c.name}. The top 100, bridges over water and per person, and Pittsburgh's rank.`,
     url: URL,
+    picture: PIC.city,
   });
 }
 
@@ -118,11 +120,12 @@ export default function CitiesWithTheMostBridgesPage() {
         headline="Cities with the most bridges in the United States"
         description={`The 100 US cities with the most highway bridges, led by ${first.name} with ${formatNumber(first.all)}.`}
         url={URL}
+        picture={PIC.city}
         crumbs={crumbs}
         faq={faq}
         extra={[
           { '@type': 'ItemList', name: 'US cities by number of highway bridges', numberOfItems: top.length, itemListOrder: 'https://schema.org/ItemListOrderDescending', itemListElement: top.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: full(c, names), url: SITE + path(c) })) },
-          { '@type': 'Dataset', name: 'Highway bridges by US city', description: 'Highway bridges and large culverts inside the limits of each US city, 2025 National Bridge Inventory, with those over water, 500 feet or longer and rated poor.', url: URL, dateModified: CONTENT_LASTMOD, creator: { '@id': `${SITE}/#organization` }, license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true, distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/bridges-by-city.csv` }] },
+          dataset({ url: URL, csv: '/data/bridges-by-city.csv', license: CC_BY, name: 'Highway bridges by US city', description: 'Highway bridges and large culverts inside the limits of each US city, 2025 National Bridge Inventory, with those over water, 500 feet or longer and rated poor.', measured: ['Highway bridges', 'Bridges over water', 'Bridges 500 feet or longer', 'Bridges rated poor'], keywords: ['cities with the most bridges'] }),
         ]}
       />
       <PageHead

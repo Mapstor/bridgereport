@@ -315,8 +315,128 @@ function swing({ W, H, small }: Size): Art {
   };
 }
 
-const DRAW: Record<string, (z: Size) => Art> = { suspension, 'cable-stayed': stayed, truss, arch, beam, cantilever, swing };
-const SHAPE: Record<string, [number, number]> = { suspension: [400, 230], 'cable-stayed': [400, 230], truss: [380, 220], arch: [420, 250], beam: [340, 210], cantilever: [380, 220], swing: [420, 270] };
+/** a trestle: from the side a row of braced frames in a valley, beside it one frame from the front */
+function trestle({ W, H, small }: Size): Art {
+  const road = H * 0.24;
+  const split = small ? W : W * 0.64; // a phone gets the side view alone, over the frame
+  const h1 = small ? H * 0.52 : H;
+  const floor = h1 * 0.93;
+  const ground = (x: number) => { const u = Math.abs(x / split - 0.5) * 2; return road + (floor - road) * Math.min(1, Math.max(0, 1.12 - u ** 2.6 * 1.25)); };
+  const step = small ? 34 : 62;
+  const deep = small ? 5 : 9;
+  const bents: number[] = [];
+  for (let x = split / 2 - Math.floor(split / 2 / step) * step; x < split; x += step) if (ground(x) - road > deep * 2.4) bents.push(x);
+  const legs: string[] = [];
+  const girts: string[] = [];
+  bents.forEach((x, i) => {
+    legs.push(`M${r(x)},${r(road + deep)}V${r(ground(x))}`);
+    const next = bents[i + 1];
+    if (next == null) return;
+    const storey = small ? 34 : 56;
+    for (let y = road + deep + storey; y < Math.min(ground(x), ground(next)) - 6; y += storey) {
+      girts.push(`M${r(x)},${r(y)}H${r(next)}`);
+      if (i % 2 === 0) girts.push(`M${r(x)},${r(y)}L${r(next)},${r(y - storey)}M${r(x)},${r(y - storey)}L${r(next)},${r(y)}`);
+    }
+  });
+  const land = `M0,${r(road + deep)}${Array.from({ length: 41 }, (_, i) => `L${r((split * i) / 40)},${r(Math.max(road + deep, ground((split * i) / 40)))}`).join('')}V${r(h1)}H0Z`;
+  // the frame from the front: four posts, the outer ones leaning, cap above and sill below
+  const cx = small ? W * 0.5 : W * 0.84;
+  const top = small ? h1 + H * 0.1 : road;
+  const foot = small ? H * 0.95 : floor;
+  const half = (y: number) => (small ? 34 : 52) + ((y - top) / (foot - top)) * (small ? 40 : 66);
+  const cap = top + (small ? 9 : 16);
+  const posts = [-1, -0.38, 0.38, 1].map((k) => `M${r(cx + k * half(cap))},${r(cap)}L${r(cx + k * half(foot))},${r(foot)}`).join('');
+  const levels = [cap, cap + (foot - cap) / 2, foot];
+  const sway = [0, 1].map((i) => { const [a, b] = [levels[i], levels[i + 1]]; return `M${r(cx - half(a))},${r(a)}L${r(cx + half(b))},${r(b)}M${r(cx + half(a))},${r(a)}L${r(cx - half(b))},${r(b)}`; }).join('');
+  const w = small ? 4 : 7;
+  // points on the frame for the balloons: a brace a quarter of the way down, the right-hand post
+  const brace: [number, number] = [cx - half(cap) + 0.25 * (half(cap) + half(levels[1])), cap + 0.25 * (levels[1] - cap)];
+  const leg = (y: number): [number, number] => [cx + half(y), y];
+  const b0 = bents[Math.floor(bents.length / 2)];
+  const b1 = bents[Math.floor(bents.length / 2) + 1] ?? b0;
+  return {
+    art: (
+      <>
+        <Block d={land} />
+        <Ink d={girts.join('')} w={small ? 1 : 1.5} />
+        <Ink d={legs.join('')} w={small ? 2.6 : 5} />
+        <Ink d={`M0,${r(road + deep / 2)}H${r(split)}`} w={deep} />
+        <Ink d={`M0,${r(road - (small ? 2.5 : 4))}H${r(split)}`} w={small ? 2 : 3} />
+        <Flow d={bents.filter((_, i) => i % 2 === 1).map((x) => `M${r(x)},${r(road + deep)}V${r(ground(x))}`).join('')} w={small ? 2 : 3} />
+        <Block d={small ? `M${r(cx - 100)},${r(foot + 3)}H${r(cx + 100)}V${H}H${r(cx - 100)}Z` : `M${r(cx - 150)},${r(foot + 5)}H${r(cx + 150)}V${H}H${r(cx - 150)}Z`} />
+        <Ink d={sway} w={small ? 1.4 : 2.4} />
+        <Ink d={posts} w={w} />
+        <Ink d={`M${r(cx - half(cap) - 8)},${r(cap)}H${r(cx + half(cap) + 8)}M${r(cx - half(levels[1]) - 4)},${r(levels[1])}H${r(cx + half(levels[1]) + 4)}M${r(cx - half(foot) - 8)},${r(foot)}H${r(cx + half(foot) + 8)}`} w={w * 1.1} />
+        <Ink d={[-0.62, -0.42, 0.42, 0.62].map((k) => { const x = cx + k * half(cap); const s0 = small ? 6 : 10; return `M${r(x - s0 / 2)},${r(cap - w / 2 - s0)}h${s0}v${s0}h${-s0}z`; }).join('')} w={1.2} fill="#fff" />
+        <Ink d={`M${r(cx - half(cap) - (small ? 10 : 18))},${r(cap - w / 2 - (small ? 8.5 : 14))}H${r(cx + half(cap) + (small ? 10 : 18))}`} w={small ? 4 : 7} />
+        <Ink d={[-0.5, 0.5].map((k) => `M${r(cx + k * half(cap))},${r(cap - w / 2 - (small ? 10 : 17))}v${small ? -4 : -8}`).join('')} w={small ? 3 : 5} />
+      </>
+    ),
+    marks: small
+      ? [
+          [b0, road + H * 0.12, W * 0.38, H * 0.045],
+          [cx - half(cap), cap, W * 0.16, h1 + H * 0.05],
+          [...leg(levels[1] + H * 0.07), W * 0.88, H * 0.8],
+          [...brace, W * 0.12, H * 0.74],
+          [(b0 + b1) / 2, road + deep / 2, W * 0.62, H * 0.045],
+          [cx + half(cap), cap - 12, W * 0.86, h1 + H * 0.05],
+        ]
+      : [
+          [b0, road + H * 0.2, W * 0.255, H * 0.09],
+          [cx - half(cap) - 4, cap, W * 0.7, H * 0.13],
+          [...leg(levels[1] + H * 0.12), W * 0.965, H * 0.72],
+          [...brace, W * 0.7, H * 0.56],
+          [(b0 + b1) / 2, road + deep / 2, W * 0.4, H * 0.09],
+          [cx + half(cap) + 14, cap - 16, W * 0.955, H * 0.13],
+        ],
+  };
+}
+
+/** a viaduct: many equal spans across a valley, each pair of arches leaning on the pier between them */
+function viaduct({ W, H, small }: Size): Art {
+  const road = H * 0.2;
+  const n = small ? 5 : 8;
+  const a = W * 0.075;
+  const z = W * 0.925;
+  const step = (z - a) / n;
+  const pier = small ? 12 : 26;
+  const rise = step / 2 - pier / 2;
+  const spring = road + (small ? 12 : 20) + rise;
+  const floor = H * 0.9;
+  const ground = (x: number) => { const u = Math.abs(x / W - 0.5) * 2; return Math.min(floor, spring + 6 + (floor - spring) * Math.max(0, 1.18 - u ** 2 * 1.35)); };
+  const arches = Array.from({ length: n }, (_, i) => a + i * step);
+  const holes = arches.map((x) => { const [l, e] = [x + pier / 2, x + step - pier / 2]; return `M${r(l)},${r(H)}V${r(spring)}A${r(rise)},${r(rise)} 0 0 1 ${r(e)},${r(spring)}V${r(H)}Z`; }).join('');
+  const land = `M0,${r(road + 10)}H${r(W * 0.045)}L${r(a + pier)},${r(spring + 8)}${Array.from({ length: 33 }, (_, i) => { const x = a + pier + ((z - a - 2 * pier) * i) / 32; return `L${r(x)},${r(ground(x))}`; }).join('')}L${r(z - pier)},${r(spring + 8)}L${r(W * 0.955)},${r(road + 10)}H${W}V${H}H0Z`;
+  const mid = arches[Math.floor(n / 2)];
+  const flow = arches.slice(1).map((x) => `M${r(x + step / 2)},${r(spring - rise - 5)}Q${r(x + pier * 0.4)},${r(spring - rise * 0.75)} ${r(x)},${r(spring + 8)}M${r(x - step / 2)},${r(spring - rise - 5)}Q${r(x - pier * 0.4)},${r(spring - rise * 0.75)} ${r(x)},${r(spring + 8)}M${r(x)},${r(spring + 8)}V${r(ground(x) + 4)}`).join('');
+  return {
+    art: (
+      <>
+        <path d={`M0,${r(road)}H${W}V${H}H0Z${holes}`} fillRule="evenodd" fill="#e9edf1" stroke={INK} strokeWidth={small ? 1.3 : 2} />
+        <path d={land} fill="#d5dce3" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={`M${r(W * 0.43)},${r(floor + 3)}h${r(W * 0.14)}v${r(H * 0.05)}h${r(-W * 0.14)}z`} fill="#b9d0de" />
+        <Ink d={`M0,${r(road)}H${W}`} w={small ? 5 : 9} />
+        <Flow d={flow} w={small ? 1.8 : 2.8} />
+      </>
+    ),
+    marks: small
+      ? [
+          [mid, (spring + ground(mid)) / 2, W * 0.36, H * 0.83],
+          [mid + step / 2, spring - rise, W * 0.6, H * 0.07],
+          [mid - step / 2, road, W * 0.3, H * 0.07],
+          [W * 0.03, road + 20, W * 0.09, H * 0.62],
+        ]
+      : [
+          [mid, (spring + ground(mid)) / 2 + 6, W * 0.435, H * 0.78],
+          [mid + step / 2, spring - rise - 2, W * 0.6, H * 0.08],
+          [mid - step / 2, road, W * 0.38, H * 0.08],
+          [W * 0.035, road + 40, W * 0.1, H * 0.78],
+        ],
+  };
+}
+
+const DRAW: Record<string, (z: Size) => Art> = { suspension, 'cable-stayed': stayed, truss, arch, beam, cantilever, swing, trestle, viaduct };
+const SHAPE: Record<string, [number, number]> = { suspension: [400, 230], 'cable-stayed': [400, 230], truss: [380, 220], arch: [420, 250], beam: [340, 210], cantilever: [380, 220], swing: [420, 270], trestle: [440, 460], viaduct: [430, 240] };
 
 function Balloons({ marks, small }: { marks: Mark[]; small: boolean }) {
   const R = small ? 9.5 : 15;

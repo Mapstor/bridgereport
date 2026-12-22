@@ -4,7 +4,6 @@ import { coveredPage } from '@/lib/covered';
 import { getStateName, getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
 import { builtOf, materialRows, ownerRows } from '@/lib/codes';
 import { getInkMap } from '@/lib/inkmap';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
 import { bestKnown, calledInTitle, shortInTitle, type KnownBridge } from '@/lib/best-known';
 import { longText } from '@/lib/famous';
@@ -26,6 +25,9 @@ import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crum
 import { RatingRuler, ConditionSplit, LineBars } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 import type { StateSummary } from '@/types';
+import { statePicture } from '@/lib/pictures';
+import { breadcrumbs, dataset, faqPage, FHWA, webPage } from '@/lib/schema';
+import { pageMeta } from '@/lib/page-meta';
 
 // ISR — state data refreshes annually with NBI release. 24h revalidate is plenty.
 export const revalidate = 86400;
@@ -84,13 +86,7 @@ export async function generateMetadata({ params }: { params: Promise<{ abbr: str
   ];
   const description = lead + (tails.find((t) => t && (lead + t).length <= 160) ?? '');
   const url = `${SITE}/state/${abbr.toLowerCase()}`;
-  return {
-    title: { absolute: title },
-    description,
-    alternates: { canonical: url },
-    openGraph: { title, description, type: 'website', url },
-    twitter: { card: 'summary_large_image', title, description },
-  };
+  return pageMeta({ title, description, url, picture: statePicture(s.stateName) });
 }
 
 function JsonLd({ s, place, crumbs, faq, longest, description }: { s: StateSummary; place: string; crumbs: Crumb[]; faq: [string, string][]; longest: Crossing[]; description: string }) {
@@ -98,35 +94,12 @@ function JsonLd({ s, place, crumbs, faq, longest, description }: { s: StateSumma
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'WebPage',
-        '@id': url,
-        url,
-        name: `Highway bridges in ${place}`,
-        description,
-        about: { '@type': 'State', name: s.stateName },
-        author: { '@id': `${SITE}/#author` },
-        publisher: { '@id': `${SITE}/#organization` },
-        isPartOf: { '@id': `${SITE}/#website` },
-        dateModified: CONTENT_LASTMOD,
-        primaryImageOfPage: `${url}/opengraph-image`,
-      },
-      {
-        '@type': 'Dataset',
-        '@id': `${url}#dataset`,
-        name: `${s.stateName} bridge inventory 2025`,
+      webPage({ url, name: `Highway bridges in ${place}`, description, picture: statePicture(s.stateName), about: { '@type': 'State', name: s.stateName } }),
+      dataset({
+        url, creator: FHWA, name: `${s.stateName} bridge inventory 2025`, place: { '@type': 'State', name: s.stateName },
         description: `The ${formatNumber(s.total)} highway bridges of ${s.stateName} in the 2025 National Bridge Inventory, with condition ratings, year built, length, traffic and position, by county and city.`,
-        url,
-        dateModified: CONTENT_LASTMOD,
-        temporalCoverage: '2025',
-        isAccessibleForFree: true,
-        license: 'https://www.usa.gov/government-works',
-        creator: { '@type': 'GovernmentOrganization', name: 'Federal Highway Administration', url: 'https://highways.dot.gov/' },
-        publisher: { '@id': `${SITE}/#organization` },
-        isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi.cfm',
-        spatialCoverage: { '@type': 'State', name: s.stateName },
-        variableMeasured: ['Condition rating', 'Structurally deficient status', 'Average daily traffic', 'Year built', 'Structure length', 'Main material'],
-      },
+        measured: ['Condition rating', 'Structurally deficient status', 'Average daily traffic', 'Year built', 'Structure length', 'Main material'],
+      }),
       ...(longest.length
         ? [
             {
@@ -138,8 +111,8 @@ function JsonLd({ s, place, crumbs, faq, longest, description }: { s: StateSumma
             },
           ]
         : []),
-      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-      { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: SITE + c.href } : {}) })) },
+      faqPage(faq),
+      breadcrumbs(crumbs, url),
     ],
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;

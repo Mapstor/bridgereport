@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
-import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
 import { PageHead, Band, TextLink } from '@/components/look/Sheet';
+import { pageMeta } from '@/lib/page-meta';
+import { PIC } from '@/lib/pictures';
+import { breadcrumbs, webPage } from '@/lib/schema';
 
 const URL = 'https://www.bridgereport.org/contact';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Contact BridgeReport.org' },
-  description: 'Email BridgeReport.org about a data error, a broken page, press or a research question.',
-  alternates: { canonical: URL },
-};
+const title = 'Contact BridgeReport.org';
+const description = 'Email BridgeReport.org about a data error, a broken page, press or a research question.';
+
+export const metadata: Metadata = pageMeta({ title, description, url: URL });
 
 export default function ContactPage() {
   const crumbs = [{ label: 'Home', href: '/' }, { label: 'Contact' }];
   return (
     <>
-      <BreadcrumbJsonLd items={crumbs} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': [webPage({ url: URL, name: title, description, picture: PIC.us, type: 'ContactPage' }), breadcrumbs(crumbs, URL)] }) }} />
       <PageHead
         crumbs={crumbs}
         title={

@@ -1,0 +1,140 @@
+{
+ "_about": "Well-known railroad trestles and viaducts for /types-of-bridges/trestle and /viaduct. ft: length; high: above the ground or the stream; every figure from the linked page (read 2026-12-22).",
+ "trestle": [
+  {
+   "name": "Goat Canyon Trestle",
+   "where": "San Diego County, California",
+   "year": 1933,
+   "longText": "597 to 750 ft",
+   "highText": "186 to 200 ft",
+   "note": "A curved timber trestle of redwood, often called the largest wooden one in the world. The sources do not agree on its size.",
+   "src": {
+    "name": "Wikipedia, with its sources",
+    "url": "https://en.wikipedia.org/wiki/Goat_Canyon_Trestle"
+   }
+  },
+  {
+   "name": "Tulip Trestle",
+   "where": "Greene County, Indiana",
+   "year": 1906,
+   "ft": 2300,
+   "about": true,
+   "high": 157,
+   "note": "Steel, on 18 towers, and also called the Greene County Viaduct. The longest railroad trestle in the country when it opened; coal trains still use it.",
+   "src": {
+    "name": "SAH Archipedia",
+    "url": "https://sah-archipedia.org/buildings/IN-01-055-0058"
+   }
+  },
+  {
+   "name": "Moodna Viaduct",
+   "where": "Orange County, New York",
+   "year": 1909,
+   "ft": 3200,
+   "high": 193,
+   "note": "Steel. The highest and longest railroad trestle east of the Mississippi, say the engineers who inspect it. Commuter and freight trains cross it.",
+   "src": {
+    "name": "STV, its engineers",
+    "url": "https://stvinc.com/project/moodna-and-woodbury-viaducts-rehabilitation/"
+   }
+  },
+  {
+   "name": "Kinzua Bridge",
+   "where": "McKean County, Pennsylvania",
+   "year": 1882,
+   "ft": 2053,
+   "high": 302,
+   "note": "The highest and longest railroad bridge in the world when it was built. A tornado took 11 of its 20 towers in 2003; the part left standing is a walkway in a state park.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/kinzua-railway-viaduct"
+   }
+  },
+  {
+   "name": "High Trestle Trail Bridge",
+   "where": "Madrid, Iowa",
+   "year": 2011,
+   "ft": 2640,
+   "about": true,
+   "high": 130,
+   "note": "A bridge for walkers and cyclists on the 22 concrete piers of a railroad bridge over the Des Moines River.",
+   "src": {
+    "name": "Iowa Natural Heritage Foundation",
+    "url": "https://www.inhf.org/what-we-do/protection/high-trestle-trail"
+   }
+  }
+ ],
+ "viaduct": [
+  {
+   "name": "Carrollton Viaduct",
+   "where": "Baltimore, Maryland",
+   "year": 1829,
+   "ft": 312,
+   "high": 51,
+   "note": "The first stone railroad viaduct in the United States.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/carrollton-viaduct"
+   }
+  },
+  {
+   "name": "Thomas Viaduct",
+   "where": "Elkridge and Relay, Maryland",
+   "year": 1835,
+   "ft": 614,
+   "high": 60,
+   "note": "The first stone railroad viaduct in the country with more than one arch: eight of about 58 feet each, laid on a curve by the engineer Benjamin H. Latrobe Jr.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/thomas-viaduct-railroad-bridge"
+   }
+  },
+  {
+   "name": "Canton Viaduct",
+   "where": "Canton, Massachusetts",
+   "year": 1835,
+   "ft": 615,
+   "high": 70,
+   "note": "Granite, and slightly curved. Trains between Boston and New York have used it ever since.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/canton-viaduct"
+   }
+  },
+  {
+   "name": "Starrucca Viaduct",
+   "where": "Lanesboro, Pennsylvania",
+   "year": 1848,
+   "high": 110,
+   "note": "Eighteen stone arches of 50 feet each. 800 workers built it in about a year.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/starrucca-viaduct"
+   }
+  },
+  {
+   "name": "Kinzua Viaduct",
+   "where": "McKean County, Pennsylvania",
+   "year": 1882,
+   "ft": 2053,
+   "high": 302,
+   "note": "Iron, later steel, on towers like a trestle. Put up in 94 days; part of it fell in a tornado in 2003.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/kinzua-railway-viaduct"
+   }
+  },
+  {
+   "name": "Tunkhannock Viaduct",
+   "where": "Nicholson, Pennsylvania",
+   "year": 1915,
+   "ft": 2375,
+   "high": 240,
+   "note": "The largest concrete bridge in the world when it was finished. Almost half of it is underground. Freight trains still cross it.",
+   "src": {
+    "name": "American Society of Civil Engineers",
+    "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/tunkhannock-viaduct"
+   }
+  }
+ ]
+}

@@ -1,34 +1,13 @@
 import type { Metadata } from 'next';
 import { PageHead } from '@/components/look/Sheet';
 import Link from '@/components/Link';
+import { pageMeta } from '@/lib/page-meta';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Terms of Use — BridgeReport.org Bridge Data Platform' },
+export const metadata: Metadata = pageMeta({
+  title: 'Terms of Use — BridgeReport.org Bridge Data Platform',
   description: 'Terms of Use for BridgeReport.org. Read the terms and conditions governing your use of our bridge infrastructure data website.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org/terms',
-  },
-  openGraph: {
-    title: 'Terms of Use - BridgeReport.org',
-    description: 'Terms of Use for BridgeReport.org. Read the terms and conditions governing your use of our bridge infrastructure data website.',
-    url: 'https://www.bridgereport.org/terms',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Terms of Use - BridgeReport.org',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Terms of Use - BridgeReport.org',
-    description: 'Terms of Use for BridgeReport.org. Read the terms and conditions governing your use of our bridge infrastructure data website.',
-    images: ['/og-image.png'],
-  },
-};
+  url: 'https://www.bridgereport.org/terms',
+});
 
 function TermsJsonLd() {
   const breadcrumbSchema = {

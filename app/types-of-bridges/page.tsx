@@ -5,7 +5,7 @@ import { HUB_DIAGRAM } from '@/lib/diagrams';
 import { bridgeTypes, family, FAMILIES, type Family } from '@/lib/bridge-types';
 import { pageMeta } from '@/lib/page-meta';
 import { spanFacts, type Crossing } from '@/lib/state-lists';
-import { typeData, typeUrl, type TypeSlug } from '@/lib/type-data';
+import { rowData, typeData, typeUrl, type RowSlug, type TypeSlug } from '@/lib/type-data';
 import { SITE, bridgePath } from '@/lib/urls';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
@@ -14,6 +14,8 @@ import Diagrams from '@/components/look/Diagrams';
 import Questions from '@/components/look/Questions';
 import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC, TYPE_PICTURE } from '@/lib/pictures';
+import PagePicture from '@/components/look/PagePicture';
 
 const URL = `${SITE}/types-of-bridges`;
 
@@ -21,6 +23,7 @@ export const metadata: Metadata = pageMeta({
   title: 'Types of Bridges, With Drawings and How Many the US Has',
   description: 'How beam, truss, arch, suspension, cable-stayed and movable bridges work, each one drawn, with how many the US has and the longest of each type.',
   url: URL,
+  picture: PIC.types,
 });
 
 const pct = (a: number, b: number) => {
@@ -99,13 +102,14 @@ export default function TypesOfBridgesPage() {
     ['Which type of bridge spans the farthest?', `The suspension bridge. The ${susp1.title} in New York reaches ${ft(susp1)} between its towers, the ${susp2.title} ${ft(susp2)}. ${howe ? `The longest cable-stayed span on the continent, the ${howe.name} between Detroit and Windsor, is ${formatNumber(howe.ft)} feet.` : ''}`],
     ['Which type of bridge is in the worst condition?', `The through truss: ${pct(thru.poor, thru.n)} of the ${formatNumber(thru.n)} still in the inventory are rated poor, against ${pct(f.beam.poor + f.culvert.poor, plain)} of beams and culverts. They are old: the average one dates from ${thru.year}.`],
     ['What is the difference between a suspension and a cable-stayed bridge?', 'In a suspension bridge the main cables hang in a curve between the towers and are anchored in the ground at both ends; the deck hangs from them on vertical ropes. In a cable-stayed bridge straight cables run from the towers directly to the deck, and nothing needs anchoring on shore.'],
+    ['What is the difference between a trestle and a viaduct?', 'Both are rows of short spans. A trestle stands on open braced frames, called bents; a viaduct stands on piers of stone, concrete or steel. The names overlap in practice.'],
     ['What is the strongest type of bridge?', `No type is strongest at every distance. The typical span in the inventory shows what each is trusted with: ${girder.span} feet for girders, ${thru.span} for through trusses, ${design('Arch - Thru').span} for through arches, ${design('Suspension').span} for suspension bridges and ${design('Cable-Stayed').span} for cable-stayed ones.`],
   ];
   const crumbs = [{ label: 'Home', href: '/' }, { label: 'Types of Bridges' }];
 
   return (
     <>
-      <PageJsonLd headline="Types of bridges, with drawings and counts" description="How each type of bridge works, drawn and counted across all US highway bridges." url={URL} crumbs={crumbs} faq={faq} pictures={[HUB_DIAGRAM]} />
+      <PageJsonLd headline="Types of bridges, with drawings and counts" description="How each type of bridge works, drawn and counted across all US highway bridges." url={URL} picture={PIC.types} crumbs={crumbs} faq={faq} diagrams={[HUB_DIAGRAM]} />
       <PageHead
         crumbs={crumbs}
         title={
@@ -229,6 +233,22 @@ export default function TypesOfBridgesPage() {
             A pipe or concrete box under the road with earth on top. The inventory counts one as a bridge when its opening, measured along the road, is longer than 20 feet. Few people would call it a bridge, but it makes up {pct(f.culvert.n, total)} of the national count.
           </p>
         </Type>
+      </Band>
+
+      <Band title="Trestles and viaducts" lede={<p className="m-0">Two names for bridges on a long row of short spans, whatever their type. The inventory has no code for them.</p>}>
+        <div className="grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2">
+          {([
+            ['trestle', 'Trestle bridge', <>Short beams on a row of braced frames, called bents. Railroads crossed many valleys on them. {formatNumber(rowData('trestle').n)} timber ones still carry roads, and {pct(rowData('trestle').poor, rowData('trestle').n)} of those are rated poor.</>, 'Parts of a trestle, and the best-known railroad trestles'],
+            ['viaduct', 'Viaduct', <>Many like spans on piers, over a valley or a city rather than a river. The longest road bridge that goes by the name, the {rowData('viaduct').longest[0].title}, runs {(rowData('viaduct').longest[0].lengthFt / 5280).toFixed(1)} miles.</>, 'Viaduct or trestle, and the longest viaducts in the US'],
+          ] as [RowSlug, string, ReactNode, string][]).map(([slug, name, text, more]) => (
+            <div key={slug} id={slug} className="flex scroll-mt-20 flex-col gap-3 text-lg leading-normal text-ink-2">
+              <PagePicture p={TYPE_PICTURE[slug]} />
+              <h3 className="m-0 font-cond text-[28px] font-bold leading-tight text-ink"><TextLink href={typeUrl(slug)}>{name}</TextLink></h3>
+              <p className="m-0">{text}</p>
+              <p className="m-0"><TextLink href={typeUrl(slug)}>{more}</TextLink></p>
+            </div>
+          ))}
+        </div>
       </Band>
 
       <Band

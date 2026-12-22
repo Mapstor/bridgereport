@@ -12,6 +12,8 @@ import Questions from '@/components/look/Questions';
 import ToScaleRows, { type ScaleRow } from '@/components/look/ToScaleRows';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb } from '@/components/look/Sheet';
 import type { Metadata } from 'next';
+import { PIC } from '@/lib/pictures';
+import { pageMeta } from '@/lib/page-meta';
 
 // Longest bridges of one state. The data moves with the yearly inventory release.
 export const revalidate = 86400;
@@ -42,13 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
       `${lead} The ${n} longest, mapped.`,
     ].find((t) => t.length <= 160) ?? lead;
   const url = `${SITE}/longest-bridges/${state.toLowerCase()}`;
-  return {
-    title: { absolute: title },
-    description,
-    alternates: { canonical: url },
-    openGraph: { title, description, type: 'website', url },
-    twitter: { card: 'summary_large_image', title, description },
-  };
+  return pageMeta({ title, description, url, picture: PIC.longest });
 }
 
 export default async function LongestInState({ params }: { params: Promise<{ state: string }> }) {
@@ -134,6 +130,7 @@ export default async function LongestInState({ params }: { params: Promise<{ sta
         headline={`Longest Bridges in ${place}`}
         description={`The ${n} longest highway bridges in ${place} by structure length, from the 2025 National Bridge Inventory.`}
         canonicalUrl={url}
+        picture={PIC.longest}
         items={all.map((b) => ({ id: b.id, title: b.title }))}
         listName={`Longest bridges in ${place}`}
         listDescription={`The ${n} longest highway bridges in ${place}, parallel spans counted once, with length, longest span, year built, traffic and condition rating.`}

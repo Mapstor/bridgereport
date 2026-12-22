@@ -15,6 +15,8 @@ import StateBars from '@/components/look/StateBars';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
 import type { RankingBridge } from '@/types';
+import { PIC } from '@/lib/pictures';
+import { pageMeta } from '@/lib/page-meta';
 
 const URL = 'https://www.bridgereport.org/most-trafficked-bridges';
 // The hero counts at the rate of this record: Interstate 405 over Pico and Exposition boulevards, Los Angeles.
@@ -26,13 +28,7 @@ export function generateMetadata(): Metadata {
   const la = b.filter((x) => x.state === 'CA' && /-LA-/.test(x.location || '')).length;
   const title = 'Busiest Bridges in the US: The 500 With the Most Traffic';
   const description = `The ${b.length} busiest US bridges by average daily traffic. California holds ${ca}, ${la} of them in Los Angeles County. Vehicles a day, year and condition of each.`;
-  return {
-    title: { absolute: title },
-    description,
-    alternates: { canonical: URL },
-    openGraph: { title, description, type: 'website', url: URL },
-    twitter: { card: 'summary_large_image', title, description },
-  };
+  return pageMeta({ title, description, url: URL, picture: PIC.busiest });
 }
 
 const href = (b: RankingBridge) => bridgePath(b.id);
@@ -97,13 +93,15 @@ export default function MostTraffickedBridgesPage() {
     .reverse();
   const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Busiest bridges' }];
 
-  // the busiest bridge people know by a name over water, both decks of the George Washington Bridge together
-  const gwb = ['NY-000000005522508', 'NY-000000005522507'].map((id) => getRecord(id)?.adt ?? 0);
+  // the busiest over open water: both states file the count of the whole bridge for each of its two
+  // levels, so the levels are not added up
+  const gwb = getRecord('NJ-3822508')!;
   const faq: [string, string][] = [
     [
       'What is the busiest bridge in the United States?',
-      `Among bridges over water, the George Washington Bridge between New York and New Jersey: ${formatNumber(gwb[0] + gwb[1])} vehicles a day, adding the ${formatNumber(gwb[0])} filed for its upper level and the ${formatNumber(gwb[1])} for its lower. Freeway overpasses in Los Angeles carry about as many: Interstate 405 over Pico and Exposition boulevards is filed at ${formatNumber(hero.adt ?? 0)}.`,
+      `Of the crossings of rivers and bays, the George Washington Bridge between New York and New Jersey: ${formatNumber(gwb.adt ?? 0)} vehicles a day in ${gwb.adtYear} by New Jersey's count. Los Angeles freeways carry about as many: Interstate 405 over Pico and Exposition boulevards is filed at ${formatNumber(hero.adt ?? 0)}.`,
     ],
+    ['What is the busiest bridge in the world?', 'The George Washington Bridge as well, says its owner, the Port Authority of New York and New Jersey. It has eight lanes on the upper level and six on the lower one.'],
     ['Which state has the busiest bridges?', `${stateName[lead]}, with ${leadCount} of the ${N} highest counts${laCounty ? `; ${laCounty} stand in Los Angeles County` : ''}. ${stateName[stateCounts[1][0]]} follows with ${stateCounts[1][1]} and ${stateName[stateCounts[2][0]]} with ${stateCounts[2][1]}.`],
     ['How many US bridges carry more than 300,000 vehicles a day?', `${over300} records in the 2025 National Bridge Inventory, counting each direction of a divided highway as its own record where the state files it so.`],
     ['What does average daily traffic mean?', 'The number of vehicles that cross on an average day of the year, from the latest count or estimate a state filed with the Federal Highway Administration.'],
@@ -115,6 +113,7 @@ export default function MostTraffickedBridgesPage() {
         headline="Most Trafficked Bridges in the United States"
         description={`The ${N} busiest US highway bridges, ranked by average daily traffic in the National Bridge Inventory.`}
         canonicalUrl={URL}
+        picture={PIC.busiest}
         items={bridges}
         listName="Most Trafficked Bridges in the United States"
         measured={['Average daily traffic', 'Condition rating', 'Year built', 'Location']}

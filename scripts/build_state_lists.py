@@ -37,11 +37,15 @@ def longest(bs, n, keep):
     return [r for r in rows if r[0][0] in pages][:keep]
 
 
+# main spans the states file wrong, with a source; the rows keep the filed figure, the pages show both
+FIXED = {i: x["ft"] for i, x in json.load(open("data/curated/span-facts.json"))["fixes"].items()}
+
+
 def spans(bs, n, keep):
     """crossings by main span, longest first; a beam coded by one bank counts when the other bank files the arch it is"""
-    pool = sorted((b for b in bs if b["maxSpanFt"] and b["designType"] not in NOT_A_BRIDGE), key=lambda b: -b["maxSpanFt"])[:n]
+    pool = sorted((b for b in bs if b["maxSpanFt"] and b["designType"] not in NOT_A_BRIDGE), key=lambda b: -FIXED.get(b["id"], b["maxSpanFt"]))[:n]
     groups = [g for g in C.crossings(pool, names) if any(C.plausible_span(b) for b in g)]
-    rows = sorted((row(g) for g in groups), key=lambda r: -(r[8] or 0))
+    rows = sorted((row(g) for g in groups), key=lambda r: -max([FIXED[i] for i in r[0] if i in FIXED] or [r[8] or 0]))
     return [r for r in rows if r[0][0] in pages][:keep]
 
 

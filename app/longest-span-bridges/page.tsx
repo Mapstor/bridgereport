@@ -13,15 +13,18 @@ import ToScaleRows, { type ScaleRow } from '@/components/look/ToScaleRows';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import EveryState from '@/components/look/EveryState';
 import Questions from '@/components/look/Questions';
+import Diagrams from '@/components/look/Diagrams';
+import { LIST_DIAGRAMS } from '@/lib/diagrams';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, hide } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 const url = `${SITE}/longest-span-bridges`;
 const title = 'Longest Suspension Bridges in the US & 100 Longest Spans';
 const description =
   'The longest suspension bridge in the US is the Verrazzano-Narrows, 4,260 feet between towers. The 100 longest spans by type, to scale, and the longest in each state.';
 
-export const metadata: Metadata = pageMeta({ title, description, url });
+export const metadata: Metadata = pageMeta({ title, description, url, picture: PIC.spans });
 
 const KIND: Record<string, string> = {
   Suspension: 'Suspension',
@@ -152,6 +155,8 @@ export default function LongestSpanBridgesPage() {
         headline="Longest suspension bridges and longest bridge spans in the United States"
         description={description}
         canonicalUrl={url}
+        picture={PIC.spans}
+        csv="/data/longest-spans.csv"
         items={filed.map((x) => ({ id: x.key, title: x.title }))}
         listName="The 100 longest bridge spans in the United States"
         measured={['Main span length', 'Structure length', 'Year built', 'Design', 'Location']}
@@ -323,6 +328,10 @@ export default function LongestSpanBridgesPage() {
             </>,
           ]}
         />
+      </Band>
+
+      <Band title="The ten longest spans, as a picture" lede={<p className="m-0">For a class, a report or another site.</p>}>
+        <Diagrams items={[LIST_DIAGRAMS.spans]} page="/longest-span-bridges" />
       </Band>
 
       <Questions title="Questions about long-span bridges" faq={faq}>

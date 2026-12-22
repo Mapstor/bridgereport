@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import Analytics from '@/components/Analytics';
 import Clarity from '@/components/Clarity';
 import { AdProvider, StickyFooterAd } from '@/components/ads';
+import { AUTHOR, ORG } from '@/lib/schema';
 
 // Look D type (DESIGN.md): Barlow for text, Barlow Condensed for headings and numbers, declared in
 // globals.css. The four that the first screen is set in are asked for ahead, or lines break anew when
@@ -35,10 +36,10 @@ export const metadata: Metadata = {
     description: 'Condition ratings, size, age and traffic for every US highway bridge in the 2025 National Bridge Inventory, by state, city and bridge.',
     images: [
       {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'BridgeReport.org - America\'s Bridge Infrastructure Data',
+        url: '/pictures/us-bridges-map.png',
+        width: 1600,
+        height: 900,
+        alt: 'Map of the United States with a dot for every highway bridge, those rated poor in red',
       },
     ],
   },
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'BridgeReport.org — America\'s 624,193 Highway Bridges',
     description: 'Condition ratings for every US highway bridge in the 2025 National Bridge Inventory.',
-    images: ['/og-image.png'],
+    images: ['/pictures/us-bridges-map.png'],
   },
   robots: {
     index: true,
@@ -67,8 +68,7 @@ export const metadata: Metadata = {
   },
 };
 
-// Site-wide entities, linked by stable @id so page graphs reference them
-// (`author: { '@id': 'https://www.bridgereport.org/#author' }`) instead of redeclaring them.
+// Site-wide entities in full. Page graphs name the same ones by @id, type and name (lib/schema.ts).
 function SiteWideJsonLd() {
   const structuredData = {
     '@context': 'https://schema.org',
@@ -90,7 +90,7 @@ function SiteWideJsonLd() {
         },
         address: { '@type': 'PostalAddress', streetAddress: 'Smolnik 62', postalCode: '2342', addressLocality: 'Ruse', addressCountry: 'SI' },
         contactPoint: { '@type': 'ContactPoint', contactType: 'data corrections', url: `${CANONICAL_DOMAIN}/contact` },
-        founder: { '@id': `${CANONICAL_DOMAIN}/#author` },
+        founder: AUTHOR,
         description: 'Publishes the federal National Bridge Inventory as pages for every state, place and long bridge in the United States.',
       },
       {
@@ -111,10 +111,10 @@ function SiteWideJsonLd() {
         '@id': `${CANONICAL_DOMAIN}/#website`,
         url: CANONICAL_DOMAIN,
         name: 'BridgeReport.org',
-        alternateName: ['Bridge Report', 'BridgeReport'],
+        alternateName: ['Bridge Report', 'BridgeReport', 'Bridge Reports'],
         inLanguage: 'en-US',
         description: 'Condition ratings for every US highway bridge in the 2025 National Bridge Inventory.',
-        publisher: { '@id': `${CANONICAL_DOMAIN}/#organization` },
+        publisher: ORG,
       },
     ],
   };

@@ -15,6 +15,8 @@ import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import { RatingRuler, ConditionSplit } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
+import { PIC } from '@/lib/pictures';
+import { dataset, FHWA, webPage } from '@/lib/schema';
 
 export const metadata: Metadata = pageMeta({
   title: 'Bridge Reports: Condition Ratings of All 624,193 US Bridges',
@@ -22,42 +24,21 @@ export const metadata: Metadata = pageMeta({
   url: 'https://www.bridgereport.org',
 });
 
-// JSON-LD structured data — Organization + WebSite (with SearchAction) are emitted
-// by the root layout via SiteWideJsonLd. The homepage only adds the Dataset entity.
+// Organization, author and WebSite come from the root layout; the home page adds itself and the data.
 function JsonLd() {
-  const structuredData = {
+  const url = 'https://www.bridgereport.org';
+  const graph = {
     '@context': 'https://schema.org',
-    '@type': 'Dataset',
-    '@id': 'https://www.bridgereport.org/#dataset',
-    name: 'US National Bridge Inventory Data',
-    description: 'The 624,193 highway bridges of the 2025 National Bridge Inventory with their condition ratings, size, age and traffic.',
-    url: 'https://www.bridgereport.org',
-    license: 'https://www.usa.gov/government-works',
-    creator: {
-      '@type': 'GovernmentOrganization',
-      name: 'Federal Highway Administration',
-      url: 'https://www.fhwa.dot.gov/',
-    },
-    temporalCoverage: '2025',
-    spatialCoverage: {
-      '@type': 'Place',
-      name: 'United States of America',
-    },
-    variableMeasured: [
-      'Bridge condition ratings',
-      'Structural deficiency status',
-      'Average daily traffic',
-      'Year built',
-      'Construction materials',
+    '@graph': [
+      webPage({ url, name: 'Bridge reports: condition ratings of all US bridges', picture: PIC.us }),
+      dataset({
+        url, creator: FHWA, csv: '/data/bridges-by-state.csv', name: 'US National Bridge Inventory data',
+        description: 'The 624,193 highway bridges of the 2025 National Bridge Inventory with their condition ratings, size, age and traffic.',
+        measured: ['Bridge condition ratings', 'Structural deficiency status', 'Average daily traffic', 'Year built', 'Construction materials'],
+      }),
     ],
   };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;
 }
 
 const NAME_TO_ABBR: Record<string, string> = {};

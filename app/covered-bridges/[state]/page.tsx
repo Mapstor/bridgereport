@@ -15,6 +15,7 @@ import Counter from '@/components/look/Counter';
 import Questions from '@/components/look/Questions';
 import { LineBars } from '@/components/look/Ratings';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
+import { PIC } from '@/lib/pictures';
 
 export const revalidate = 86400;
 
@@ -46,6 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
     title: `Covered Bridges in ${name}: Map and List of All ${l.length}`,
     description: `${l.length} covered bridges stand in ${name}${l.some((b) => b.status === 1) ? `, ${l.filter((b) => b.status === 1).length} of them open to cars` : ''}. ${top.length > 1 && top[0].count > top[1].count ? `${top[0].name} has the most, ${top[0].count}. ` : ''}${oldest ? `The oldest is ${theBridge(oldest)}, ${oldest.year}.` : ''}`,
     url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
+    picture: PIC.covered,
   });
 }
 

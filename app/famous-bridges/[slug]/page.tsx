@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatNumber, formatPct, getState, stateNameMap } from '@/lib/data';
 import { pageMeta } from '@/lib/page-meta';
-import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, longText, NBI, recordOf, tollAsFiled, type Famous, type Figure, type Source } from '@/lib/famous';
-import { besideIt, crossing, famousDescription, famousHeadline, famousQuestions, famousTitle } from '@/lib/famous-text';
+import { allFamous, byHeight, dateText, famous, famousPath, feet, longBoth, longText, NBI, recordOf, tollAsFiled, type Figure, type Source } from '@/lib/famous';
+import { besideIt, buildTime, crossing, famousDescription, famousHeadline, famousQuestions, famousTitle, kindWord, ownerFiled, whereIs } from '@/lib/famous-text';
 import { monthYear, STATUS } from '@/lib/bridge-text';
 import { typePath } from '@/lib/bridge-types';
 import { compare } from '@/lib/compare';
@@ -29,27 +29,21 @@ import { RatingRows } from '@/components/look/Ratings';
 import { Band, Fig, Notes, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
 import ToScaleRows from '@/components/look/ToScaleRows';
 import s from '@/components/look/look.module.css';
+import { famousDiagrams } from '@/lib/diagrams';
+import { famousPicture } from '@/lib/pictures';
+import Diagrams from '@/components/look/Diagrams';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allFamous().map((f) => ({ slug: f.slug }));
 
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const ORD = ['', 'longest', 'second longest', 'third longest', 'fourth longest', 'fifth longest', 'sixth longest', 'seventh longest', 'eighth longest', 'ninth longest', 'tenth longest'];
-const kindWord = (f: Famous) => {
-  if (f.type) return f.type;
-  if (f.kind === 'suspension') return 'suspension bridge';
-  if (f.kind === 'stayed') return 'cable-stayed bridge';
-  if (f.kind === 'archDeck' || f.kind === 'archThru') return 'arch bridge';
-  if (f.kind === 'trussDeck' || f.kind === 'trussThru') return 'truss bridge';
-  const d = f.design ?? '';
-  return d === 'Floating' ? 'floating bridge' : /box/i.test(d) ? 'box girder bridge' : d === 'Orthotropic' ? 'steel girder bridge' : /girder|beam/i.test(d) ? 'girder bridge' : 'bridge';
-};
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const f = famous((await params).slug);
   if (!f) return { title: 'Bridge not found' };
   const b = recordOf(f);
-  return pageMeta({ title: famousTitle(f, b), description: famousDescription(f, b), url: SITE + famousPath(f) });
+  return pageMeta({ title: famousTitle(f, b), description: famousDescription(f, b), url: SITE + famousPath(f), picture: famousPicture(f, kindWord(f)) });
 }
 
 function From({ src }: { src: Source }) {
@@ -72,6 +66,8 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   const t = crossing(f);
   const town = f.city ? cityByFips(st, f.city) : null;
   const own = f.why ? f.length.src : NBI;
+  const picture = famousPicture(f, kindWord(f));
+  const drawn = famousDiagrams(f, [`${longText(f.length)} long`, f.tower ? `towers ${feet(f.tower.ft)} tall` : '', f.deck ? `${feet(f.deck.ft)} above ${f.deck.above}` : '', f.span && f.span.ft >= 200 ? `main span ${feet(Math.round(f.span.ft))}` : '', f.year ? `${f.opened ? 'opened' : 'built'} ${f.year}` : ''].filter(Boolean).join(', '), picture);
 
   // the drawing: towers or canyon to scale where the heights are known, else the deck to scale
   const great: Great = {
@@ -80,9 +76,14 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
   };
   const how = drawable(great, !f.keep && (f.kind === 'suspension' || f.kind === 'stayed' || !!f.deck));
 
+  const say = f.said;
+  const took = buildTime(f);
+  // twin spans and decks are filed apart, and not every state counts them alike: said where one record is all
+  const lanes = f.records.length === 1 && !f.gone && !f.now ? f.records[0].lanes : null;
   const row = (label: string, value: React.ReactNode, src: Source): [string, React.ReactNode, Source] => [label, value, src];
   const fig = (x: Figure) => feet(x.ft);
   const rows: [string, React.ReactNode, Source][] = [
+    row('Where', whereIs(f).replace(/^.*? crosses /, 'Across '), say.connects?.src ?? own),
     row('Length', <>{longBoth(f.length)}{f.length.note ? `, ${f.length.note}` : ''}</>, f.length.src),
     ...(f.filedFt ? [row('Length as filed', feet(f.filedFt), NBI)] : []),
     ...(f.tower ? [row(`${f.kind === 'suspension' || f.kind === 'stayed' ? 'Towers' : 'Height'} above the ${/ground/.test(f.tower.note ?? '') ? 'ground' : 'water'}`, <>{fig(f.tower)}{f.tower.note && !/ground/.test(f.tower.note) ? `, ${f.tower.note}` : ''}</>, f.tower.src)] : []),
@@ -92,6 +93,13 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
     ...(f.begun ? [row('Work began', dateText(f.begun), f.opened?.src ?? own)] : []),
     ...(f.opened ? [row('Opened', <>{dateText(f.opened.when)}{f.opened.note ? ` (${f.opened.note})` : ''}</>, f.opened.src)] : f.year ? [row('Built, as filed', f.years.join(' and '), NBI)] : []),
     ...(f.adt ? [row('Vehicles a day', <>{f.adt.total ? 'About ' : ''}{formatNumber(f.adt.n)}{f.adt.total ? ` (${f.adt.total})` : f.adt.year ? ` (${f.adt.year})` : ''}</>, f.adt.src)] : []),
+    ...(took ? [row('Time to build', cap(took), f.opened!.src)] : []),
+    ...(say.by ? [row('Designed by', say.by.short ?? say.by.text, say.by.src)] : []),
+    ...(say.cost ? [row('Cost', say.cost.short ?? say.cost.text, say.cost.src)] : []),
+    ...(say.died ? [row('Workers who died', say.died.short ?? say.died.text, say.died.src)] : []),
+    ...(say.owner ? [row('Owner', say.owner.short ?? say.owner.text, say.owner.src)] : ownerFiled(f, b) ? [row('Owner, as filed', ownerFiled(f, b), NBI)] : []),
+    ...(say.color ? [row('Color', say.color.short ?? say.color.text, say.color.src)] : []),
+    ...(lanes ? [row('Lanes', String(lanes), NBI)] : []),
     row('Type', f.design && typePath(f.design) ? <TextLink href={typePath(f.design)!}>{cap(kindWord(f))}</TextLink> : cap(kindWord(f)), f.type ? f.opened?.src ?? own : own),
     ...(f.toll ? [row('Toll', f.toll.text, f.toll.src)] : f.why || f.gone || !tollAsFiled(f) ? [] : [row('Toll', tollAsFiled(f), NBI)]),
     ...(f.foot ? [row('On foot', f.foot.text, f.foot.src)] : []),
@@ -145,8 +153,10 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
         headline={famousHeadline(f)}
         description={famousDescription(f, b)}
         url={url}
+        picture={picture}
         crumbs={crumbs}
         faq={faq}
+        diagrams={drawn}
         extra={[
           {
             '@type': 'Bridge',
@@ -310,6 +320,10 @@ export default async function FamousBridgePage({ params }: { params: Promise<{ s
           <NearbyTable near={near.filter((x) => !f.ids.includes(x.bridge.id))} />
         </Band>
       )}
+
+      <Band title={`${cap(f.ref)} in pictures`} lede={<p className="m-0">Ours, drawn for this page. The one with the figures is to scale; the other shows the kind of bridge and its setting.</p>}>
+        <Diagrams items={drawn} page={famousPath(f)} />
+      </Band>
 
       <Questions title={`Questions about ${f.ref}`} faq={faq}>
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">

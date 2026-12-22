@@ -2,7 +2,6 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import type { Metadata } from 'next';
 import { formatNumber, formatPct, getAllStates, getNational, stateNameMap } from '@/lib/data';
-import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { pageMeta } from '@/lib/page-meta';
 import { RATING_SCALE } from '@/lib/ratings';
 import { SITE } from '@/lib/urls';
@@ -13,6 +12,8 @@ import Questions from '@/components/look/Questions';
 import { LineBars } from '@/components/look/Ratings';
 import { PageHead, Band, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
+import { CC_BY, dataset } from '@/lib/schema';
 
 const URL = `${SITE}/national-bridge-inventory`;
 const NBI = 'https://www.fhwa.dot.gov/bridge/nbi.cfm';
@@ -25,6 +26,7 @@ export const metadata: Metadata = pageMeta({
   title: 'National Bridge Inventory (NBI): Look Up Any US Bridge',
   description: 'Look up any of the 624,193 bridges in the 2025 National Bridge Inventory (NBI) by state, road, water or name, and see what each item and rating means.',
   url: URL,
+  picture: PIC.lookup,
 });
 
 interface Inventory {
@@ -104,25 +106,15 @@ export default function NationalBridgeInventoryPage() {
         headline="National Bridge Inventory: look up any US bridge"
         description="Search the 2025 National Bridge Inventory and read what its items, ratings and codes mean, with counts by state."
         url={URL}
+        picture={PIC.lookup}
         crumbs={crumbs}
         faq={faq}
         extra={[
-          {
-            '@type': 'Dataset',
-            '@id': `${URL}#dataset`,
-            name: 'National Bridge Inventory 2025, by state',
+          dataset({
+            url: URL, csv: '/data/bridges-by-state.csv', license: CC_BY, name: 'National Bridge Inventory 2025, by state',
             description: `Counts from the 2025 National Bridge Inventory for each state: ${formatNumber(n.total)} highway bridges by condition, posted, closed and fracture critical, with average age and traffic.`,
-            url: URL,
-            isBasedOn: NBI,
-            dateModified: CONTENT_LASTMOD,
-            creator: { '@id': `${SITE}/#organization` },
-            license: 'https://creativecommons.org/licenses/by/4.0/',
-            isAccessibleForFree: true,
-            spatialCoverage: { '@type': 'Place', name: 'United States' },
-            temporalCoverage: '2025',
-            variableMeasured: ['Highway bridges', 'Condition', 'Posted bridges', 'Closed bridges', 'Fracture-critical bridges', 'Average year built', 'Average daily traffic'],
-            distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/bridges-by-state.csv` }],
-          },
+            measured: ['Highway bridges', 'Condition', 'Posted bridges', 'Closed bridges', 'Fracture-critical bridges', 'Average year built', 'Average daily traffic'], keywords: ['NBI'],
+          }),
         ]}
       />
       <PageHead

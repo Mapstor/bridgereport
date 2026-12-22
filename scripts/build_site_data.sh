@@ -23,6 +23,8 @@ python3 scripts/build_famous.py "$ZIP" "$GEO" ${EXTRA:+"$EXTRA"} | tail -1 | cut
 [ -n "$EXTRA" ] && python3 scripts/build_stats.py "$ZIP" "$EXTRA" | tail -1 | cut -c1-200
 # the pages about one bridge type, and their dot maps (needs: pip install cairocffi pillow)
 python3 scripts/build_types.py "$ZIP" "$GEO" | tail -1 | cut -c1-200
+# trestles and viaducts, the two kinds that the inventory has no code for
+python3 scripts/build_trestles.py "$ZIP" | tail -1 | cut -c1-200
 # phone versions of the maps (render_ink_maps.py runs in refresh_nbi.sh, before this)
 python3 scripts/small_maps.py
 # roads people drive for their bridges (Florida Keys, Oregon coast, Big Sur)

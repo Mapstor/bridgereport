@@ -5,6 +5,8 @@ import { getNational, formatNumber, formatPct } from '@/lib/data';
 import { PageHead, tableClass } from '@/components/look/Sheet';
 import { RatingRuler } from '@/components/look/Ratings';
 import Link from '@/components/Link';
+import { PIC } from '@/lib/pictures';
+import { article, breadcrumbs, drawing, webPage } from '@/lib/schema';
 
 const H2 = 'm-0 mb-5 border-t-2 border-ink pt-8 font-cond text-[32px] font-bold leading-tight md:text-[36px]';
 const H3 = 'mb-3 mt-8 font-cond text-[24px] font-bold';
@@ -36,114 +38,30 @@ const REFS: [string, string, string][] = [
   ['https://www.fhwa.dot.gov/highwayhistory/national_bridge_inspection_standards.cfm', 'FHWA Highway History: National Bridge Inspection Standards', 'the Silver Bridge and the 1971 standards'],
 ];
 
+const URL = 'https://www.bridgereport.org/methodology';
+const DESCRIPTION = 'What the 0–9 bridge condition ratings mean, how good, fair, poor and structurally deficient are set, and how this site reads the National Bridge Inventory.';
+
 export const metadata: Metadata = pageMeta({
   title: 'Bridge Condition Ratings Explained: 0 to 9, Good, Fair, Poor',
-  description: 'What the 0–9 bridge condition ratings mean, how good, fair, poor and structurally deficient are set, and how this site reads the National Bridge Inventory.',
-  url: 'https://www.bridgereport.org/methodology',
-  siteCard: true,
+  description: DESCRIPTION,
+  url: URL,
+  picture: PIC.lookup,
 });
 
 function MethodologyJsonLd() {
-  const breadcrumbSchema = {
+  const headline = 'Bridge condition ratings explained';
+  const graph = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: 'https://www.bridgereport.org',
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Methodology',
-        item: 'https://www.bridgereport.org/methodology',
-      },
+    '@graph': [
+      webPage({ url: URL, name: headline, description: DESCRIPTION, picture: PIC.lookup }),
+      article({
+        url: URL, headline, description: DESCRIPTION, type: 'TechArticle', images: [drawing(PIC.lookup)],
+        extra: { about: ['National Bridge Inventory', 'Bridge inspection', 'Bridge condition ratings'].map((name) => ({ '@type': 'Thing', name })) },
+      }),
+      breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Methodology' }], URL),
     ],
   };
-
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    '@id': 'https://www.bridgereport.org/methodology',
-    headline: 'Data Methodology - BridgeReport.org',
-    description: 'Where BridgeReport.org figures come from: the FHWA National Bridge Inventory, the 0–9 condition ratings, good, fair and poor, structurally deficient, and the checks on each list.',
-    url: 'https://www.bridgereport.org/methodology',
-    author: { '@id': 'https://www.bridgereport.org/#organization' },
-    publisher: { '@id': 'https://www.bridgereport.org/#organization' },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': 'https://www.bridgereport.org/methodology',
-    },
-    about: [
-      { '@type': 'Thing', name: 'National Bridge Inventory' },
-      { '@type': 'Thing', name: 'Bridge Inspection' },
-      { '@type': 'Thing', name: 'Infrastructure Data' },
-    ],
-    isPartOf: { '@id': 'https://www.bridgereport.org/#website' },
-  };
-
-  const datasetSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Dataset',
-    name: 'BridgeReport.org Bridge Data',
-    description: 'Condition, size, age and traffic of US highway bridges, read from the FHWA National Bridge Inventory.',
-    url: 'https://www.bridgereport.org',
-    license: 'https://www.usa.gov/government-works',
-    creator: {
-      '@type': 'Organization',
-      name: 'BridgeReport.org',
-    },
-    distribution: {
-      '@type': 'DataDownload',
-      encodingFormat: 'text/html',
-      contentUrl: 'https://www.bridgereport.org',
-    },
-    temporalCoverage: '2025',
-    spatialCoverage: {
-      '@type': 'Place',
-      name: 'United States',
-    },
-    variableMeasured: [
-      {
-        '@type': 'PropertyValue',
-        name: 'Bridge Condition Rating',
-        description: 'Condition ratings for deck, superstructure, and substructure on a 0-9 scale',
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'Bridge Classification',
-        description: 'Good, Fair, or Poor classification based on lowest component rating',
-      },
-    ],
-    isBasedOn: {
-      '@type': 'Dataset',
-      name: 'National Bridge Inventory',
-      url: 'https://www.fhwa.dot.gov/bridge/nbi.cfm',
-      creator: {
-        '@type': 'GovernmentOrganization',
-        name: 'Federal Highway Administration',
-      },
-    },
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(datasetSchema) }}
-      />
-    </>
-  );
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;
 }
 
 export default function MethodologyPage() {

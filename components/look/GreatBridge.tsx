@@ -69,9 +69,9 @@ function Dim({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: numbe
   );
 }
 
-function Label({ x, y, anchor = 'middle', size, bold = false, red = false, children }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; size: number; bold?: boolean; red?: boolean; children: ReactNode }) {
+function Label({ x, y, anchor = 'middle', size, bold = false, red = false, halo, children }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; size: number; bold?: boolean; red?: boolean; /** the colour behind it, to keep lines off the letters */ halo?: string; children: ReactNode }) {
   return (
-    <text x={r(x)} y={r(y)} textAnchor={anchor} fontFamily={FONT} fontSize={size} fontWeight={bold ? 700 : 400} fill={red ? RED : '#3b4652'} className={s.gbDim}>
+    <text x={r(x)} y={r(y)} textAnchor={anchor} fontFamily={FONT} fontSize={size} fontWeight={bold ? 700 : 400} fill={red ? RED : '#3b4652'} className={s.gbDim} {...(halo ? { stroke: halo, strokeWidth: 7, strokeLinejoin: 'round', paintOrder: 'stroke' } : {})}>
       {children}
     </text>
   );
@@ -139,13 +139,13 @@ function Towers({ b, W, fs, tall }: { b: Great; W: number; fs: number; tall: num
         {n(T)} ft
       </Label>
       <Dim x1={a} y1={r(wl + fs * 1.1)} x2={z} y2={r(wl + fs * 1.1)} />
-      <Label x={W / 2} y={wl + fs * 2.7} size={fs * 1.05} bold>
+      <Label x={W / 2} y={wl + fs * 2.7} size={fs * 1.05} bold halo="#e3ecf2">
         {n(b.span)} ft between the towers
       </Label>
       {b.under && under * k > fs * 1.6 && (
         <>
           <path d={`M${r(W / 2)},${wl}V${r(road + 3)}`} stroke={RED} strokeWidth="1.5" strokeDasharray="4 3" className={s.gbDim} />
-          <Label x={W / 2 + fs * 0.5} y={(wl + road) / 2 + fs * 0.45} anchor="start" size={fs * 0.95} red>
+          <Label x={W / 2 + fs * 0.5} y={(wl + road) / 2 + fs * 0.45} anchor="start" size={fs * 0.95} red halo="#fff">
             {n(b.under)} ft
           </Label>
         </>

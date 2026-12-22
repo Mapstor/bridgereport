@@ -62,6 +62,8 @@ export interface Famous {
   states: string[];
   /** "San Francisco, California" */
   place: string;
+  /** "between Philadelphia and Camden, New Jersey", where the place alone does not say it */
+  at: string | null;
   /** Census place it stands in */
   city: string | null;
   lat: number;
@@ -104,19 +106,25 @@ export interface Famous {
   ask: { q: string; a: string; src: Source | null }[];
   /** how high it runs, where one clearance does not say it */
   aboveText: string | null;
+  /** what people ask most about the best-known ones, each with its source */
+  said: Partial<Record<Said, { short: string | null; text: string; src: Source }>>;
 }
+export type Said = 'by' | 'connects' | 'cost' | 'died' | 'owner' | 'named' | 'color';
+const SAID: Said[] = ['by', 'connects', 'cost', 'died', 'owner', 'named', 'color'];
 
 type Num = { ft?: number; mi?: number; note?: string; src: string; above?: string };
 interface Cur {
   slug: string; name: string; main: string | null; over: string; call?: string; type?: string; aka?: string[]; keep?: boolean;
   out?: { why: string }; now?: { q: string; text: string; lead: string; rest: string; src: string }; gone?: boolean; begun?: string; toll?: { text: string; src: string };
-  say?: Famous['say']; ask?: [string, string, string][]; aboveText?: string; noadt?: boolean;
+  at?: string; say?: Famous['say']; ask?: [string, string, string][]; aboveText?: string; noadt?: boolean;
   length?: Num; span?: Num; tower?: Num; deck?: Num; under?: Num;
   opened?: { when: string; note?: string; src: string };
   adt?: { n: number; year?: number; total?: string; src: string };
   foot?: { yes: boolean; part?: boolean; text: string; src: string };
   facts?: [string, string][];
+  by?: Answer; connects?: Answer; cost?: Answer; died?: Answer; owner?: Answer; named?: Answer; color?: Answer;
 }
+interface Answer { short?: string; text: string; src: string }
 interface Listed { name: string; slug?: string; ft?: number; src?: string; where?: string; year?: number; design?: string; span?: number; length?: number; above?: string; note?: string; about?: boolean }
 interface CurFile { sources: Record<string, Source>; bridges: Cur[]; tall: Listed[]; high: Listed[] }
 type Rec = [string, string | null, string | null, number | null, number | null, number | null, number | null, number | null, FamousRecord['cond'], string | null, string | null, string | null, 0 | 1, number | null];
@@ -172,6 +180,7 @@ export function allFamous(): Famous[] {
       keep: !!c.keep,
       states: r.states,
       place: `${city ? `${city}, ` : county ? `${county}, ` : ''}${names[st] ?? st}`,
+      at: c.at ?? null,
       city: r.city,
       lat: r.lat,
       lon: r.lon,
@@ -202,6 +211,7 @@ export function allFamous(): Famous[] {
       say: c.say ?? {},
       ask: (c.ask ?? []).map(([q, a, s]) => ({ q, a, src: s ? sources[s] : null })),
       aboveText: c.aboveText ?? null,
+      said: Object.fromEntries(SAID.flatMap((k) => (c[k] ? [[k, { short: c[k]!.short ?? null, text: c[k]!.text, src: sources[c[k]!.src] }]] : []))),
     };
   });
   return all;

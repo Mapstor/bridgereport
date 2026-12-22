@@ -6,10 +6,11 @@ import { allFamous, famousPath } from '@/lib/famous';
 import { DIAGRAMS } from '@/lib/diagrams';
 import { getInkMap } from '@/lib/inkmap';
 import { pageMeta } from '@/lib/page-meta';
-import { share, TYPE_SLUGS, typeData, typeUrl, type TypeBridge, type TypeSlug } from '@/lib/type-data';
+import { ROW_SLUGS, rowData, share, TYPE_SLUGS, typeData, typeUrl, type RowSlug, type TypeBridge, type TypeSlug } from '@/lib/type-data';
 import { SITE } from '@/lib/urls';
 import { getUsMap } from '@/lib/albers';
 import { Movables, TYPES, type Facts } from '@/components/types/content';
+import RowPage, { ROWS } from '@/components/types/RowPage';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import PageJsonLd from '@/components/PageJsonLd';
 import Diagrams from '@/components/look/Diagrams';
@@ -22,19 +23,22 @@ import TypeParts from '@/components/look/TypeParts';
 import { DecadeBars } from '@/components/look/TypeExtras';
 import { Band, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { TYPE_PICTURE } from '@/lib/pictures';
 
 export const dynamicParams = false;
-export const generateStaticParams = () => TYPE_SLUGS.map((type) => ({ type }));
+export const generateStaticParams = () => [...TYPE_SLUGS, ...ROW_SLUGS].map((type) => ({ type }));
 
 const isType = (t: string): t is TypeSlug => (TYPE_SLUGS as readonly string[]).includes(t);
+const isRow = (t: string): t is RowSlug => (ROW_SLUGS as readonly string[]).includes(t);
 const KIND: Record<string, string> = { 'Movable - Bascule': 'Bascule', 'Movable - Lift': 'Lift', 'Movable - Swing': 'Swing', 'Truss - Thru': 'Through', 'Truss - Deck': 'Deck', 'Arch - Deck': 'Deck arch', 'Arch - Thru': 'Through arch' };
 const OFF = new Set(['AK', 'HI', 'PR', 'GU', 'VI']);
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }): Promise<Metadata> {
   const { type } = await params;
+  if (isRow(type)) return pageMeta({ title: ROWS[type].title, description: ROWS[type].description(rowData(type)), url: SITE + typeUrl(type), picture: TYPE_PICTURE[type] });
   if (!isType(type)) return { title: 'Not found' };
   const d = typeData(type);
-  return pageMeta({ title: TYPES[type].title(d), description: TYPES[type].description(d), url: SITE + typeUrl(type) });
+  return pageMeta({ title: TYPES[type].title(d), description: TYPES[type].description(d), url: SITE + typeUrl(type), picture: TYPE_PICTURE[type] });
 }
 
 function Name({ b }: { b: TypeBridge }) {
@@ -56,6 +60,7 @@ function List({ items }: { items: ReactNode[] }) {
 
 export default async function BridgeTypePage({ params }: { params: Promise<{ type: string }> }) {
   const { type } = await params;
+  if (isRow(type)) return <RowPage slug={type} />;
   if (!isType(type)) notFound();
   const c = TYPES[type];
   const d = typeData(type);
@@ -101,9 +106,10 @@ export default async function BridgeTypePage({ params }: { params: Promise<{ typ
         headline={c.title(d)}
         description={c.description(d)}
         url={url}
+        picture={TYPE_PICTURE[type]}
         crumbs={crumbs}
         faq={faq}
-        pictures={DIAGRAMS[type]}
+        diagrams={DIAGRAMS[type]}
         extra={[{ '@type': 'ItemList', name: `The longest ${lower} in the United States by main span`, numberOfItems: top.length, itemListElement: top.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.title, ...(b.href?.startsWith('/') ? { url: SITE + b.href } : {}) })) }]}
       />
       <PageHead crumbs={crumbs} title={c.headline(d)} lede={<p className="m-0">{c.lede}</p>}>
@@ -272,6 +278,7 @@ export default async function BridgeTypePage({ params }: { params: Promise<{ typ
           <TextLink href="/types-of-bridges">All types of bridges</TextLink>
           <TextLink href="/compare-bridges">Compare two bridges</TextLink>
           {TYPE_SLUGS.filter((x) => x !== type).map((x) => <TextLink key={x} href={typeUrl(x)}>{TYPES[x].plural}</TextLink>)}
+          {ROW_SLUGS.map((x) => <TextLink key={x} href={typeUrl(x)}>{ROWS[x].plural}</TextLink>)}
           <TextLink href="/covered-bridges">Covered bridges</TextLink>
         </p>
       </Questions>

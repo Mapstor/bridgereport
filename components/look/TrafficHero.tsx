@@ -43,11 +43,7 @@ export default function TrafficHero({ adt, name, place }: { adt: number; name: s
             .reverse()
             .map((i) => (
               <span key={i} className={s.wheel}>
-                <span className={`${s.col} tally${i}`}>
-                  {range(11).map((d) => (
-                    <span key={d}>{d % 10}</span>
-                  ))}
-                </span>
+                <span className={`${s.reel} tally${i}`} />
               </span>
             ))}
         </span>

@@ -6,10 +6,13 @@
 import { allFamous, famousPath } from '@/lib/famous';
 import { allRivers, riverPath } from '@/lib/rivers';
 import { roadPath } from '@/lib/roads';
-import { DIAGRAMS, HUB_DIAGRAM } from '@/lib/diagrams';
+import { DIAGRAMS, famousImages, HUB_DIAGRAM, LIST_DIAGRAMS } from '@/lib/diagrams';
+import { TYPE_PICTURE } from '@/lib/pictures';
 import { allDrives, drivePath } from '@/lib/drives';
 import { urlset } from '@/lib/sitemap';
-import { TYPE_SLUGS, typeUrl } from '@/lib/type-data';
+import { ROW_SLUGS, TYPE_SLUGS, typeUrl } from '@/lib/type-data';
+
+const TYPES = [...TYPE_SLUGS, ...ROW_SLUGS];
 
 // built once, at deploy
 export const dynamic = 'force-static';
@@ -39,11 +42,18 @@ export async function GET() {
     roadPath('oregon-coast'),
     roadPath('big-sur'),
     '/types-of-bridges',
-    ...TYPE_SLUGS.map(typeUrl),
+    ...TYPES.map(typeUrl),
     '/cities-with-the-most-bridges',
     '/national-bridge-inventory',
     '/methodology',
     '/about',
     '/contact',
-  ], { '/types-of-bridges': [HUB_DIAGRAM.src], ...Object.fromEntries(TYPE_SLUGS.map((t) => [typeUrl(t), DIAGRAMS[t].map((x) => x.src)])) });
+  ], {
+    '/longest-bridges': [LIST_DIAGRAMS.longest.src],
+    '/longest-span-bridges': [LIST_DIAGRAMS.spans.src],
+    '/tallest-bridges': [LIST_DIAGRAMS.tallest.src, LIST_DIAGRAMS.highest.src],
+    '/types-of-bridges': [HUB_DIAGRAM.src, ...TYPES.map((t) => TYPE_PICTURE[t].src)],
+    ...Object.fromEntries(TYPES.map((t) => [typeUrl(t), DIAGRAMS[t].map((x) => x.src)])),
+    ...Object.fromEntries(allFamous().map((f) => [famousPath(f), famousImages(f.slug)])),
+  });
 }

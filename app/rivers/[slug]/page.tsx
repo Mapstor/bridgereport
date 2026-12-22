@@ -14,6 +14,7 @@ import Questions from '@/components/look/Questions';
 import RiverMap from '@/components/look/RiverMap';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allRivers().map((r) => ({ slug: r.slug }));
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { r, long, old } = f;
   const lead = `Every road bridge over the ${r.name} in order, source to mouth: ${r.rows.length} crossings with length, year built, traffic and condition.`;
   const tail = [` The longest is ${say(long[0])}, the oldest ${say(old[0])}.`, ` The longest is ${say(long[0])}.`, ` With a map.`].find((t) => (lead + t).length <= 160) ?? '';
-  return pageMeta({ title: `${r.name} Bridges: All ${r.rows.length} in Order, With a Map`, description: lead + tail, url: SITE + riverPath(r) });
+  return pageMeta({ title: `${r.name} Bridges: All ${r.rows.length} in Order, With a Map`, description: lead + tail, url: SITE + riverPath(r), picture: PIC.river });
 }
 
 function Five({ title, rows, value }: { title: string; rows: RiverCrossing[]; value: (b: RiverCrossing) => string }) {
@@ -109,6 +110,7 @@ export default async function RiverPage({ params }: { params: Promise<{ slug: st
         headline={`${r.name} bridges, in order from source to mouth`}
         description={`The ${n} road bridges over the ${r.name}, with length, year built, traffic and condition.`}
         url={url}
+        picture={PIC.river}
         crumbs={crumbs}
         faq={faq}
         extra={[

@@ -14,6 +14,8 @@ import Questions from '@/components/look/Questions';
 import { DecadeBars } from '@/components/look/TypeExtras';
 import { Band, Fig, PageHead, TextLink, TitleBlock, hide, tableClass } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
+import { PIC } from '@/lib/pictures';
+import { dataset } from '@/lib/schema';
 
 const URL = `${SITE}/us-bridge-statistics`;
 const n = formatNumber;
@@ -28,6 +30,7 @@ export const metadata: Metadata = (() => {
     title: TITLE,
     description: `${n(d.total)} bridges, ${d.age} years old on average, ${pct(d.poor, d.total)} in poor condition, ${bn(d.crossings)} crossings a day. US bridge statistics from the 2025 federal inventory, with tables.`,
     url: URL,
+    picture: PIC.statistics,
   });
 })();
 
@@ -96,9 +99,10 @@ export default function UsBridgeStatisticsPage() {
         headline={TITLE}
         description={`National figures from the ${d.year} National Bridge Inventory: number, condition, age, traffic, owners, length and material of US bridges.`}
         url={URL}
+        picture={PIC.statistics}
         crumbs={crumbs}
         faq={faq}
-        extra={[{ '@type': 'Dataset', '@id': `${URL}#dataset`, name: `US bridge statistics ${d.year}`, description: `Bridges in the United States by road class, owner, decade built, length, traffic and material, with the share rated poor and the share of daily crossings. From the ${d.year} National Bridge Inventory of the Federal Highway Administration.`, url: URL, creator: { '@id': `${SITE}/#organization` }, temporalCoverage: String(d.year), spatialCoverage: { '@type': 'Place', name: 'United States' }, isBasedOn: 'https://www.fhwa.dot.gov/bridge/nbi/ascii.cfm', isAccessibleForFree: true, license: 'https://www.usa.gov/government-works', distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE}/data/us-bridge-statistics.csv` } }]}
+        extra={[dataset({ url: URL, csv: '/data/us-bridge-statistics.csv', name: `US bridge statistics ${d.year}`, description: `Bridges in the United States by road class, owner, decade built, length, traffic and material, with the share rated poor and the share of daily crossings. From the ${d.year} National Bridge Inventory of the Federal Highway Administration.`, measured: ['Highway bridges', 'Share rated poor', 'Daily crossings', 'Median year built', 'Total length'], keywords: ['bridge statistics', 'US infrastructure'] })]}
       />
       <PageHead
         crumbs={crumbs}
