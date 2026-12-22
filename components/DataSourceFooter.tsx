@@ -19,7 +19,10 @@ export default function DataSourceFooter({ generatedAt, release = 2025 }: DataSo
             >
               National Bridge Inventory {release}
             </a>
-            , as published by the Bureau of Transportation Statistics
+            , as published by the Bureau of Transportation Statistics.{' '}
+            <a href="/national-bridge-inventory" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">
+              What the inventory holds, and how to look up a record
+            </a>
           </p>
 
           <div className="space-y-2 text-ink-2">

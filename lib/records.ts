@@ -15,6 +15,8 @@ export interface BridgeRecord extends Bridge {
   /** place among the state's 100 longest / busiest, when it is one of them */
   rankLength: number | null;
   rankAdt: number | null;
+  /** the year in the inventory, where yearBuilt comes from a better source (data/meta/years.json) */
+  yearFiled: number | null;
 }
 
 type Row = (string | number | null)[];
@@ -119,6 +121,7 @@ function expand(id: string, row: Row, at: Record<string, number>): BridgeRecord 
     city: v('city'),
     rankLength: v('rankLength'),
     rankAdt: v('rankAdt'),
+    yearFiled: v('yearFiled'),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 // what a bridge, city or state page reads: records (17 MB), cities (38 MB), names and lookups (9 MB)
-const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json'];
+const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/covered.json'];
 
 const LIST_CARD = ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'];
 
@@ -128,7 +128,7 @@ const nextConfig: NextConfig = {
     '/bridge/[state]/[id]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
     '/embed/bridge/[state]/[id]': BRIDGE_FILES,
     '/embed/state/[abbr]': ['./data/states/*.json'],
-    '/state/[abbr]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/geo/*.json', './data/rankings/rankings_meta.json', './data/covered.json'],
+    '/state/[abbr]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/geo/*.json', './data/rankings/rankings_meta.json'],
     '/longest-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/crossings.json', './data/geo/*.json'],
     '/longest-bridges/[state]/opengraph-image': LIST_CARD,
     '/worst-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/rankings/*.json', './data/geo/*.json'],

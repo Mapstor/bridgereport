@@ -365,6 +365,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           <TextLink href={`/state/${st}`}>{isDC ? 'District of Columbia bridges' : `${stateName} bridges`}</TextLink>
           <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {stateName}</TextLink>
+          <TextLink href="/cities-with-the-most-bridges">Cities with the most bridges</TextLink>
           <TextLink href="/bridges-near-me">Bridges near me</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>

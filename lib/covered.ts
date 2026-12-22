@@ -49,6 +49,10 @@ export function allCovered(): Covered[] {
   return all;
 }
 
+let byId: Map<string, Covered> | null = null;
+/** the covered bridge a record belongs to */
+export const coveredRecord = (id: string): Covered | null => (byId ??= new Map(allCovered().flatMap((b) => b.ids.map((i) => [i, b] as const)))).get(id) ?? null;
+
 export const coveredIn = (st: string): Covered[] => allCovered().filter((b) => b.states.includes(st.toUpperCase()));
 
 export interface CoveredState {

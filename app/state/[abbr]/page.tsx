@@ -166,6 +166,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
   const topMaterial = materials[0];
   const versus = state.poorPct < national.poorPct ? 'below' : state.poorPct > national.poorPct ? 'above' : 'equal to';
   const hasLong = longest.length >= 5;
+  const oldestYear = oldest[0]?.year ?? state.oldestYear;
 
   const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, { label: 'States', href: '/rankings' }, { label: isDC ? 'Washington, D.C.' : state.stateName }];
 
@@ -188,7 +189,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
       `${formatPct(state.poorPct)}: ${formatNumber(state.poor)} of ${formatNumber(state.total)} have a main element rated 4 or lower. The national figure is ${formatPct(national.poorPct)}.`,
     ],
     ...(!isDC && counties.length > 2 && mostCounty ? [[`Which ${name} ${unit} has the most bridges?`, `${mostCounty.name}, with ${formatNumber(mostCounty.total)}. ${linked[0] ? `Among cities it is ${linked[0].name}, with ${formatNumber(linked[0].total)} inside its limits.` : ''}`.trim()] as [string, string]] : []),
-    [`How old are the bridges in ${name}?`, `The average one was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest still in use is filed as built in ${state.oldestYear}.`],
+    [`How old are the bridges in ${name}?`, `The average one was built in ${state.avgYearBuilt}, about ${avgAge} years ago. The oldest still in use ${oldest[0] ? `is ${refTo(oldest[0])}, built in ${oldestYear}` : `is filed as built in ${oldestYear}`}.`],
   ];
   const summary = `${formatNumber(state.total)} highway bridges in ${name}, ${formatNumber(state.poor)} rated poor: the longest, busiest, oldest and lowest-rated, every ${unit} and city.`;
 
@@ -430,7 +431,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
               is {nationalAvgAge} years.
             </>,
             <>
-              The oldest bridge on record dates from <Fig>{state.oldestYear}</Fig>; the newest was finished in {state.newestYear}.
+              The oldest bridge on record dates from <Fig>{oldestYear}</Fig>; the newest was finished in {state.newestYear}.
             </>,
             <>
               A bridge here carries <Fig>{formatNumber(state.avgAdt)}</Fig> vehicles a day on average, against {formatNumber(national.avgAdt)}{' '}

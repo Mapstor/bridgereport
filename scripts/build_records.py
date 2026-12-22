@@ -18,7 +18,7 @@ import nbi_common as C  # noqa: E402
 FIELDS = ["countyFips", "location", "featuresIntersected", "facilityCarried", "lat", "lon", "routePrefix", "routeNumber", "owner", "yearBuilt", "yearReconstructed", "material",
           "designType", "lanesOn", "lanesUnder", "maxSpanM", "lengthM", "deckWidthM", "roadwayWidthM", "adt", "adtYear", "truckPct", "futureAdt", "deckCondition",
           "superstructureCondition", "substructureCondition", "culvertCondition", "channelCondition", "lowestRating", "operatingRating", "inventoryRating", "toll", "historical",
-          "scourCritical", "detourKm", "status", "deckArea", "inspect", "city", "rankLength", "rankAdt"]
+          "scourCritical", "detourKm", "status", "deckArea", "inspect", "city", "rankLength", "rankAdt", "yearFiled"]
 
 recs = C.load_records(sys.argv[1])
 names, curated = C.load_names()

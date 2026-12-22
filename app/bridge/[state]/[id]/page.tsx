@@ -6,6 +6,8 @@ import { nameInfo, sameName, commonName } from '@/lib/names';
 import { label, labels, underName } from '@/lib/labels';
 import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
+import { typePath } from '@/lib/bridge-types';
+import { coveredIn, coveredPage, coveredRecord } from '@/lib/covered';
 import { getInkMap } from '@/lib/inkmap';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
@@ -189,7 +191,11 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
     .map((k) => getRecord(k))
     .filter((k): k is BridgeRecord => !!k && k.lat != null && b.lat != null && Math.hypot((k.lat - b.lat) * 69, ((k.lon ?? 0) - (b.lon ?? 0)) * 54) < 12);
 
+  const design = typePath(b.designTypeName);
+  const covered = coveredRecord(b.id);
   const facts: React.ReactNode[] = [];
+  if (covered && coveredPage(b.state))
+    facts.push(<>It is one of <Fig>{coveredIn(b.state).length}</Fig> covered bridges still standing in {b.stateName}. <TextLink href={`/covered-bridges/${st}`}>See them all, mapped</TextLink></>);
   if (stateData) {
     if (b.rankLength) facts.push(<>By length it is <Fig>No. {b.rankLength}</Fig> of the {formatNumber(stateData.total)} bridges in {b.stateName}. <TextLink href="/longest-bridges">The longest in the country</TextLink></>);
     if (b.rankAdt) facts.push(<>By traffic it is <Fig>No. {b.rankAdt}</Fig> in {b.stateName}, on the counts the state files.</>);
@@ -254,10 +260,10 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
             rows={[
               ['Road, as filed', b.facilityCarried],
               ['Crossing, as filed', b.featuresIntersected],
-              ['Year built', b.yearBuilt],
+              ['Year built', b.yearFiled ? `${b.yearBuilt} (${b.yearFiled} as filed)` : b.yearBuilt],
               ['Year reconstructed', b.yearReconstructed],
               ['Material', b.materialName],
-              ['Design', b.designTypeName],
+              ['Design', design ? <TextLink key="design" href={design}>{b.designTypeName}</TextLink> : b.designTypeName],
               ['Owner', b.ownerName],
               ['County', t.county],
             ]}
@@ -390,6 +396,7 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
           {t.city && <TextLink href={cityPath(t.city)}>All bridges in {t.city.name}</TextLink>}
           <TextLink href={`/state/${st}`}>{b.stateName} bridges</TextLink>
+          <TextLink href={`/state/${st}#find`}>Search {b.stateName} bridges</TextLink>
           <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {b.stateName}</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>

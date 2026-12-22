@@ -35,7 +35,7 @@ COVERED, GONE = "Q1825472", {"Q56556915", "Q111050392"}  # covered bridge; demol
 TRUSS = {"09", "10", "11", "12"}
 miles = lambda a, b, c, d: math.hypot((a - c) * 69, (b - d) * 53)  # noqa: E731
 
-recs = C.load_records(sys.argv[1])
+recs = C.load_records(sys.argv[1], as_filed=True)
 by_id = {r["id"]: r for r in recs}
 names, _ = C.load_names()
 matched = {}  # item -> records the name matcher tied to it
@@ -140,6 +140,11 @@ for n, a in enumerate(out):
         elif a[5] and b[5] and miles(a[5], a[6], b[5], b[6]) < 0.03:
             print("same spot:", a[0], a[2], a[1], "|", b[0], b[2], b[1])
 json.dump(out, open("data/covered.json", "w"), separators=(",", ":"), ensure_ascii=False)
+
+# years that differ from the filed ones, for the records, the oldest and the historic lists
+better = {i: b[7] for b in out if b[7] for i in b[1] if by_id[i]["yearBuilt"] and abs(by_id[i]["yearBuilt"] - b[7]) >= 2}
+json.dump(better, open("data/meta/years.json", "w"), separators=(",", ":"))
+print(len(better), "records with a better year than the filed one")
 
 F = ("id", "structureNumber", "state", "stateName", "countyFips", "facilityCarried", "featuresIntersected", "location", "yearBuilt", "lengthFt", "maxSpanFt", "conditionCategory",
      "lowestRating", "historical", "historicalName", "lat", "lon", "designTypeName", "adt")

@@ -16,10 +16,17 @@ import process_nbi as P  # noqa: E402
 csv.field_size_limit(10**9)
 
 
-def load_records(zip_path):
+def sourced_years():
+    """record id -> year built from a better source than the inventory (data/meta/years.json, written by build_covered.py)"""
+    return json.load(open("data/meta/years.json")) if os.path.exists("data/meta/years.json") else {}
+
+
+def load_records(zip_path, as_filed=False):
     """every record of the release as parse_bridge dicts, coordinates from public/spatial-index.json
-    (positions that failed the cleaning are None), plus inspect = (year, month) of item 90"""
+    (positions that failed the cleaning are None), plus inspect = (year, month) of item 90.
+    A year known better from another source replaces the filed one, which moves to yearFiled."""
     pos = {e[0]: (e[2], e[3]) for e in json.load(open("public/spatial-index.json"))}
+    better = {} if as_filed else sourced_years()
     z = zipfile.ZipFile(zip_path)
     out = []
     with z.open(z.infolist()[0]) as f:
@@ -31,6 +38,8 @@ def load_records(zip_path):
             if not b:
                 continue
             b["lat"], b["lon"] = pos.get(b["id"], (None, None))
+            if b["id"] in better:
+                b["yearFiled"], b["yearBuilt"] = b["yearBuilt"], better[b["id"]]
             m = re.fullmatch(r"(\d{1,2})(\d\d)", row[ii].strip())  # MMYY, leading zero dropped
             b["inspect"] = None
             if m and 1 <= int(m.group(1)) <= 12:

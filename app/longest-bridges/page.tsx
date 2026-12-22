@@ -286,6 +286,7 @@ export default function LongestBridgesPage() {
           <TextLink href="/longest-span-bridges">Longest spans</TextLink>
           <TextLink href="/most-trafficked-bridges">Busiest bridges</TextLink>
           <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
+          <TextLink href="/types-of-bridges">Types of bridges</TextLink>
           <TextLink href="/rankings">Bridges by state</TextLink>
         </p>
       </Questions>

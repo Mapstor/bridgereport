@@ -36,6 +36,12 @@ export const FAMILIES: Record<string, string[]> = {
   stayed: ['Cable-Stayed'],
 };
 
+/** where a design is explained on /types-of-bridges */
+export const typePath = (design: string | null | undefined): string | null => {
+  const f = Object.entries(FAMILIES).find(([, l]) => l.includes(design ?? ''))?.[0];
+  return f ? `/types-of-bridges#${f}` : null;
+};
+
 let data: { total: number; periods: [number, number][]; designs: Map<string, DesignStats> } | null = null;
 
 export function bridgeTypes() {
