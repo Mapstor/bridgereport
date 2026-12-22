@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/page-meta';
 import { getNational, formatNumber, formatPct } from '@/lib/data';
 import { PageHead, tableClass } from '@/components/look/Sheet';
 import { RatingRuler } from '@/components/look/Ratings';
@@ -47,33 +48,12 @@ const REFS: [string, string, string][] = [
   ['https://www.fhwa.dot.gov/highwayhistory/national_bridge_inspection_standards.cfm', 'FHWA Highway History: National Bridge Inspection Standards', 'the Silver Bridge and the 1971 standards'],
 ];
 
-export const metadata: Metadata = {
-  title: { absolute: 'Methodology: How BridgeReport Reads the National Bridge Inventory' },
-  description: 'Where BridgeReport.org figures come from: the FHWA National Bridge Inventory, the 0–9 condition ratings, good, fair and poor, structurally deficient, and the checks on each list.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org/methodology',
-  },
-  openGraph: {
-    title: 'Data Methodology - BridgeReport.org',
-    description: 'Where BridgeReport.org figures come from: the FHWA National Bridge Inventory, the 0–9 condition ratings, good, fair and poor, structurally deficient, and the checks on each list.',
-    url: 'https://www.bridgereport.org/methodology',
-    type: 'article',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Data Methodology - BridgeReport.org',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Data Methodology - BridgeReport.org',
-    description: 'Where BridgeReport.org figures come from: the FHWA National Bridge Inventory, the 0–9 condition ratings, good, fair and poor, structurally deficient, and the checks on each list.',
-    images: ['/og-image.png'],
-  },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'National Bridge Inventory Data and Condition Ratings Explained',
+  description: 'What the 0–9 bridge condition ratings mean, how good, fair, poor and structurally deficient are set, and how this site reads the National Bridge Inventory.',
+  url: 'https://www.bridgereport.org/methodology',
+  siteCard: true,
+});
 
 function MethodologyJsonLd() {
   const breadcrumbSchema = {

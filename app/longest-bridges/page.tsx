@@ -1,221 +1,171 @@
-import fs from 'fs';
-import path from 'path';
-import dynamicImport from 'next/dynamic';
-import Link from '@/components/Link';
 import type { Metadata } from 'next';
-import { getBridgeRanking, formatNumber } from '@/lib/data';
+import { getAllStateAbbrs, getStateName, formatNumber } from '@/lib/data';
 import { getUsMap, getRegionLand } from '@/lib/albers';
+import { getRecord } from '@/lib/records';
+import { nationalLongest, stateLists, longestIn, lengthPhrase, lengthNotes, refTo, type Crossing } from '@/lib/state-lists';
+import { SITE, bridgePath } from '@/lib/urls';
 import RankingJsonLd from '@/components/RankingJsonLd';
+import CrossingTable from '@/components/CrossingTable';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import DriveHero from '@/components/look/DriveHero';
 import ToScaleRows, { type ScaleRow } from '@/components/look/ToScaleRows';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Closeup, { type CloseupDot } from '@/components/look/Closeup';
 import StateBars from '@/components/look/StateBars';
+import Questions from '@/components/look/Questions';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, type Crumb, hide } from '@/components/look/Sheet';
 import s from '@/components/look/look.module.css';
-import type { RankingBridge } from '@/types';
-
-const RankingTable = dynamicImport(() => import('@/components/RankingTable'), {
-  loading: () => <div className="h-96 animate-pulse bg-[#f5f7f9]" />,
-});
 
 const MI = 5280;
-const URL = 'https://www.bridgereport.org/longest-bridges';
-
-// count from the data, so the title follows the list after each NBI refresh
-const N_LONGEST = getBridgeRanking('longest_bridges').length;
+const url = `${SITE}/longest-bridges`;
+const title = 'Longest Bridges in the US: The 100 Longest, Drawn to Scale';
+const description =
+  'The longest bridge in the US is the Lake Pontchartrain Causeway, 24.1 miles. The 100 longest by length, on a map, plus the longest bridge in every state.';
 
 export const metadata: Metadata = {
-  title: { absolute: `Longest Bridges in the US: ${N_LONGEST} Ranked and Drawn to Scale` },
-  description:
-    `The Lake Pontchartrain Causeway runs 24.1 miles. See the ${N_LONGEST} longest US highway bridges ranked, drawn to one scale and mapped, from federal inspection data.`,
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'Longest Bridges in the US, Drawn to Scale',
-    description: `The ${N_LONGEST} longest US highway bridges, ranked and mapped from the National Bridge Inventory.`,
-    type: 'website',
-    url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Longest bridges in the US - BridgeReport.org' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Longest Bridges in the US, Drawn to Scale',
-    description: `The ${N_LONGEST} longest US highway bridges, ranked and mapped from the National Bridge Inventory.`,
-    images: ['/og-image.png'],
-  },
+  title: { absolute: title },
+  description,
+  alternates: { canonical: url },
+  openGraph: { title, description, type: 'website', url },
+  twitter: { card: 'summary_large_image', title, description },
 };
 
-interface Crossing {
-  name: string;
-  ids: string[];
-  sectionIds?: string[];
-  note?: string;
-}
-
-const STATE_NAME: Record<string, string> = {};
-
-function bridgeHref(b: RankingBridge) {
-  return `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
-}
-
-function loadCrossings(): Crossing[] {
-  const raw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'curated', 'longest-crossings.json'), 'utf-8'));
-  return raw.crossings;
-}
+const placeName = (st: string) => (st === 'DC' ? 'Washington, D.C.' : getStateName(st) ?? st);
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const miles = (b: Crossing) => b.lengthFt / MI;
+const statesOf = (b: Crossing) => [...new Set(b.ids.map((i) => i.slice(0, 2)))];
 
 export default function LongestBridgesPage() {
-  const bridges = getBridgeRanking('longest_bridges');
-  const byId = new Map(bridges.map((b) => [b.id, b]));
-  for (const b of bridges) STATE_NAME[b.state] = b.stateName;
+  const all = nationalLongest();
+  const N = all.length;
+  const ten = all.slice(0, 10);
+  const top = all[0];
+  const names: Record<string, string> = Object.fromEntries(getAllStateAbbrs().map((st) => [st, placeName(st)]));
 
-  // The ten longest crossings: curated names, every figure read from the records
-  const crossings = loadCrossings()
-    .map((c) => {
-      const recs = c.ids.map((id) => byId.get(id)).filter((b): b is RankingBridge => !!b && !!b.lengthFt);
-      if (!recs.length) return null;
-      const rep = recs.reduce((a, b) => ((b.lengthFt ?? 0) > (a.lengthFt ?? 0) ? b : a));
-      const sections = (c.sectionIds ?? []).map((id) => byId.get(id)).filter((b): b is RankingBridge => !!b);
-      const sectionMiles = sections.length ? Math.max(...sections.map((b) => (b.lengthFt ?? 0) / MI)) : 0;
-      const years = [...new Set(recs.map((b) => b.yearBuilt).filter(Boolean))].sort();
-      return {
-        ...c,
-        rep,
-        recs,
-        miles: (rep.lengthFt ?? 0) / MI,
-        feet: rep.lengthFt ?? 0,
-        years: years.join(', '),
-        note: sectionMiles ? `a second section runs ${sectionMiles.toFixed(1)} mi` : undefined,
-      };
-    })
-    .filter((c): c is NonNullable<typeof c> => !!c);
-  const top = crossings[0];
-  const highlightIds = new Set(crossings.flatMap((c) => [...c.ids, ...(c.sectionIds ?? [])]));
+  const rows: ScaleRow[] = ten.map((b, i) => ({
+    rank: i + 1,
+    name: b.title,
+    state: statesOf(b).map((x) => names[x]).join(', '),
+    miles: miles(b),
+    feet: b.lengthFt,
+    href: bridgePath(b.id),
+    note: b.sections ? `filed as ${b.sections} records end to end` : undefined,
+  }));
 
-  // Facts for the general notes
-  const N = bridges.length;
-  const over10 = bridges.filter((b) => (b.lengthFt ?? 0) >= 10 * MI);
-  const over10States = [...new Set(over10.map((b) => b.stateName))];
-  const totalMiles = bridges.reduce((sum, b) => sum + (b.lengthFt ?? 0), 0) / MI;
-  const poor = bridges.filter((b) => b.conditionCategory === 'poor').length;
-  const stateCounts = Object.entries(
-    bridges.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {})
-  ).sort((a, b) => b[1] - a[1]);
-  const [lead, leadCount] = stateCounts[0];
-  const topStateCount = stateCounts.find(([st]) => st === top.rep.state)?.[1] ?? 0;
-  const tenAllIn = new Set(bridges.slice(0, 10).map((b) => b.stateName));
+  // facts for the notes
+  const over10 = all.filter((b) => miles(b) >= 10);
+  const over3 = all.filter((b) => miles(b) >= 3);
+  const sum = all.reduce((a, b) => a + miles(b), 0);
+  const poor = all.filter((b) => b.rating != null && b.rating <= 4);
+  const per = new Map<string, number>();
+  for (const b of all) for (const st of statesOf(b)) per.set(st, (per.get(st) ?? 0) + 1);
+  const byState = [...per].sort((a, b) => b[1] - a[1]);
+  const oldest = all.filter((b) => b.year).reduce((a, b) => ((b.year as number) < (a.year as number) ? b : a));
+
+  // the longest bridge of every state
+  const perState = getAllStateAbbrs()
+    .map((st) => ({ st, name: names[st], list: stateLists(st)?.longest ?? [] }))
+    .filter((x) => x.list.length && x.list[0].lengthFt >= 500)
+    .map((x) => ({ ...x, ...longestIn(x.list) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   // US dot map (contiguous states), drawn at build time
   const usMap = getUsMap();
   const offMap = new Set(['AK', 'HI', 'PR', 'GU', 'VI']);
-  const mapped = bridges
-    .map((b, i) => ({ b, rank: i + 1 }))
-    .filter(({ b }) => b.lat != null && b.lon != null && !offMap.has(b.state));
+  const mapped = all.map((b, i) => ({ b, rank: i + 1 })).filter(({ b }) => b.lat != null && b.lon != null && !offMap.has(b.id.slice(0, 2)));
   const dots: MapDot[] = mapped
     .map(({ b, rank }) => {
       const [x, y] = usMap.project(b.lon as number, b.lat as number);
-      const miles = (b.lengthFt ?? 0) / MI;
-      return {
-        key: b.id,
-        href: bridgeHref(b),
-        title: `${b.facilityCarried} over ${b.featuresIntersected}, ${b.stateName}: ${miles.toFixed(1)} mi`,
-        x,
-        y,
-        r: 1.4 + Math.sqrt(miles) * 1.55,
-        highlight: highlightIds.has(b.id),
-        enter: ((N - rank) / N) * 70,
-      };
+      return { key: b.id, href: bridgePath(b.id), title: `${rank}. ${b.title}: ${lengthPhrase(b.lengthFt)}`, x, y, r: 2.2 + Math.sqrt(miles(b)) * 1.9, highlight: rank <= 10, enter: ((N - rank) / N) * 70 };
     })
     .reverse(); // shortest first, longest drawn on top
-  const topEnds = top.recs.filter((b) => b.lat != null && b.lon != null);
-  const topMid = topEnds.length
-    ? usMap.project(
-        topEnds.reduce((a, b) => a + (b.lon as number), 0) / topEnds.length,
-        topEnds.reduce((a, b) => a + (b.lat as number), 0) / topEnds.length
-      )
-    : null;
 
-  // Southeast Louisiana close-up
+  // Southeast Louisiana close-up; the Causeway's two records carry its two ends
   const region = getRegionLand('se-louisiana-land.json');
   const [vx, vy, vw, vh] = region.viewBox.split(' ').map(Number);
+  const byKey = new Map(all.map((b) => [b.id, b]));
   const closeDots: CloseupDot[] = dots
     .filter((d) => d.x >= vx - 2 && d.x <= vx + vw + 2 && d.y >= vy - 2 && d.y <= vy + vh + 2)
-    .map((d) => {
-      const b = byId.get(d.key)!;
-      return { key: d.key, x: d.x, y: d.y, r: 0.35 + Math.sqrt((b.lengthFt ?? 0) / MI) * 0.22, highlight: d.highlight };
-    });
-  const ends = [...topEnds].sort((a, b) => (a.lat as number) - (b.lat as number));
-  const south = ends.length ? usMap.project(ends[0].lon as number, ends[0].lat as number) : null;
-  const north = ends.length ? usMap.project(ends[ends.length - 1].lon as number, ends[ends.length - 1].lat as number) : null;
+    .map((d) => ({ key: d.key, x: d.x, y: d.y, r: 0.35 + Math.sqrt(miles(byKey.get(d.key)!)) * 0.22, highlight: d.highlight }));
+  const ends = top.ids
+    .map((i) => getRecord(i))
+    .filter((r) => r?.lat != null && r?.lon != null)
+    .sort((a, b) => (a!.lat as number) - (b!.lat as number));
+  const south = ends.length ? usMap.project(ends[0]!.lon as number, ends[0]!.lat as number) : null;
+  const north = ends.length > 1 ? usMap.project(ends[ends.length - 1]!.lon as number, ends[ends.length - 1]!.lat as number) : null;
+  const mid = south && north ? [(south[0] + north[0]) / 2, (south[1] + north[1]) / 2] : null;
 
-  const rows: ScaleRow[] = crossings.map((c, i) => ({
-    rank: i + 1,
-    name: c.name,
-    state: c.rep.stateName,
-    miles: c.miles,
-    feet: c.feet,
-    href: bridgeHref(c.rep),
-    note: c.note,
-  }));
+  const guinness = lengthNotes('LA')[0];
+  const cbbt = lengthNotes('VA')[0];
+  const both = (b: Crossing) => `${miles(b).toFixed(1)} miles (${formatNumber(Math.round(b.lengthFt))} feet)`;
 
-  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Longest Bridges' }];
-  const cond = (b: RankingBridge) => (b.conditionCategory ? b.conditionCategory[0].toUpperCase() + b.conditionCategory.slice(1) : '—');
+  const span = (id: string) => formatNumber(Math.round(getRecord(id)?.maxSpanFt ?? 0));
+  const faq: [string, string][] = [
+    ['What is the longest bridge in the United States?', `${cap(refTo(top))} in Louisiana: ${both(top)} across Lake Pontchartrain, between Metairie and Mandeville. Its two parallel spans were built in ${top.built.replace(', ', ' and ')}.`],
+    ['What are the ten longest bridges in the US?', `${ten.map((b, i) => `${i + 1}. ${b.title} (${statesOf(b).join('/')}), ${miles(b).toFixed(1)} miles`).join('; ')}.`],
+    ['Is the Chesapeake Bay Bridge–Tunnel longer?', 'From shore to shore it measures 17.6 miles, but two tunnels interrupt it, so it is not one bridge. Its longest unbroken trestle is 4.6 miles.'],
+    [
+      'What is the longest suspension bridge in the US?',
+      `By main span, the Verrazzano-Narrows Bridge in New York: ${span('NY-000000005521217')} feet in the inventory. The Mackinac Bridge in Michigan is longer overall, 3.6 miles, with a main span of ${span('MI-000000000002456')} feet.`,
+    ],
+    ['Which state has the most long bridges?', `${names[byState[0][0]]}: ${byState[0][1]} of the ${N} longest. ${names[byState[1][0]]} has ${byState[1][1]} and ${names[byState[2][0]]} ${byState[2][1]}.`],
+    ['How is the length of a bridge measured?', 'Here it is structure length in the National Bridge Inventory: the deck from abutment to abutment. Bridges filed as several records end to end are added up; parallel spans count once.'],
+  ];
+  const crumbs: Crumb[] = [{ label: 'Home', href: '/' }, { label: 'Longest bridges' }];
 
   return (
     <>
       <RankingJsonLd
         headline="Longest Bridges in the United States"
-        description={`The ${N} longest highway bridges in the United States, ranked by total length from the National Bridge Inventory.`}
-        canonicalUrl={URL}
-        items={bridges}
-        listName="Longest Bridges in the United States"
-        measured={['Structure length', 'Year built', 'Average daily traffic', 'Condition rating', 'Location']}
-        listDescription={`Top ${N} longest highway bridges in the United States by total length`}
-        itemListOrder="Descending"
-        breadcrumbItems={breadcrumbItems}
+        description={`The ${N} longest highway bridges in the United States by structure length, and the longest bridge in every state, from the 2025 National Bridge Inventory.`}
+        canonicalUrl={url}
+        items={all.map((b) => ({ id: b.id, title: b.title }))}
+        listName="Longest bridges in the United States"
+        listDescription={`The ${N} longest highway bridges in the United States, sections joined and parallel spans counted once, with length, longest span, year built, traffic and condition rating.`}
+        measured={['Structure length', 'Longest span', 'Year built', 'Average daily traffic', 'Condition rating']}
+        breadcrumbItems={crumbs}
+        faq={faq}
       />
 
-      <header className={s.grid}>
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-[18px] px-6 pb-9 pt-8">
-          <nav aria-label="Breadcrumb" className="text-[15px] text-ink-2">
-            <Link href="/" className="underline decoration-1 underline-offset-2 hover:text-pencil">Home</Link>
-            <span className="mx-2">/</span>
-            <span>Longest Bridges</span>
-          </nav>
-          <h1 className="m-0 max-w-[1000px] font-cond text-[36px] font-bold leading-[1.02] md:text-[60px]">
-            The longest bridge in the United States is the {top.name}: {top.miles.toFixed(1)}&nbsp;miles end to end.
-          </h1>
-          <p className="m-0 max-w-[800px] text-[19px] leading-normal text-ink-2 md:text-[20px]">
-            Two parallel spans cross open water between Metairie and Mandeville, Louisiana. The federal bridge inventory
-            lists the {top.rep.location.toLowerCase().includes('north') ? 'northbound' : 'longer'} span at{' '}
-            {formatNumber(Math.round(top.feet))} feet, abutment to abutment.
+      <PageHead
+        crumbs={crumbs}
+        title={
+          <>
+            The longest bridge in the United States is the {top.title}: {miles(top).toFixed(1)}&nbsp;miles end to end.
+          </>
+        }
+        lede={
+          <p className="m-0">
+            Two parallel spans cross open water between Metairie and Mandeville, Louisiana. The federal inventory lists the longer one at{' '}
+            {formatNumber(Math.round(top.lengthFt))} feet, abutment to abutment, and{' '}
+            <a href={guinness.url} target="_blank" rel="noopener" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">Guinness World Records</a>{' '}
+            has it as the longest continuous bridge over water in the world.
           </p>
-          <DriveHero
-            miles={Math.round(top.miles * 10) / 10}
-            feet={Math.round(top.feet)}
-            fromLabel="Metairie, south shore"
-            toLabel="Mandeville, north shore"
-            ariaName={top.name}
-          />
-        </div>
-      </header>
+        }
+      >
+        <DriveHero miles={Math.round(miles(top) * 10) / 10} feet={Math.round(top.lengthFt)} fromLabel="Metairie, south shore" toLabel="Mandeville, north shore" ariaName={top.title} />
+      </PageHead>
 
-      <section className="border-t-2 border-ink">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 py-10">
-          <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">The ten longest crossings, drawn to one scale</h2>
-          <p className="m-0 mb-2.5 max-w-[820px] text-lg leading-normal text-ink-2">
-            A divided highway is filed as two bridges, one per direction; each line is the longer of the two. Piers are drawn
-            schematically.
+      <Band
+        title="The ten longest bridges in the US, drawn to one scale"
+        lede={
+          <p className="m-0">
+            Bridges the inventory files in pieces are joined here, and parallel spans count once at the longer one&apos;s length. Piers are drawn schematically.
           </p>
-          <ToScaleRows rows={rows} />
-        </div>
-      </section>
+        }
+      >
+        <ToScaleRows rows={rows} />
+        <p className="m-0 mt-3 max-w-[860px] border-l-4 border-ink pl-4 text-lg leading-normal text-ink-2">
+          {cbbt.text}{' '}
+          <a href={cbbt.url} target="_blank" rel="noopener" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">{cbbt.source}</a>
+        </p>
+      </Band>
 
       <section className="border-t-2 border-ink">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-1.5 px-6 pb-2 pt-10">
-          <h2 className="m-0 font-cond text-[30px] font-bold md:text-[36px]">Where the long bridges stand</h2>
-          <p className="m-0 max-w-[820px] text-lg leading-normal text-ink-2">
-            Each dot is one of the {N} longest bridges in the inventory, sized by length; select one to open its record. Red
-            dots are the ten longest crossings.
+          <h2 className="m-0 font-cond text-[30px] font-bold leading-tight md:text-[36px]">Where the long bridges stand</h2>
+          <p className="m-0 max-w-[860px] text-lg leading-normal text-ink-2">
+            Each dot is one of the {N} longest, sized by length; select one to open its record. The ten longest are red.
           </p>
         </div>
         <figure className={`${s.map} mx-auto max-w-[1180px] px-6 pt-2`}>
@@ -224,25 +174,20 @@ export default function LongestBridgesPage() {
             height={usMap.height}
             statesPath={usMap.statesPath}
             dots={dots}
-            label={topMid ? { x: topMid[0], y: topMid[1], line1: top.name.replace(/ Causeway$/, ''), line2: `${top.name.endsWith('Causeway') ? 'Causeway, ' : ''}${top.miles.toFixed(1)} mi` } : undefined}
+            label={mid ? { x: mid[0], y: mid[1], line1: 'Lake Pontchartrain', line2: `Causeway, ${miles(top).toFixed(1)} mi` } : undefined}
             ariaLabel={`Map of the contiguous United States with ${dots.length} of the longest bridges as dots, clustered along the Gulf Coast`}
           />
-          <figcaption className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2.5 text-[15px] text-ink-2">
-            <span className="flex items-center gap-2">
-              <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#c62828" /></svg>The ten longest crossings
-            </span>
-            <span className="flex items-center gap-2">
-              <svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#17212b" fillOpacity=".42" /></svg>Other long bridges
-            </span>
-            <span>Dot size runs from 1 to {Math.round(top.miles)} miles. {N - dots.length} records outside the contiguous states are not drawn.</span>
+          <figcaption className="pt-2.5 text-[15px] text-ink-2">
+            Dot size runs from {miles(all[N - 1]).toFixed(0)} to {Math.round(miles(top))} miles.
+            {N > dots.length ? ` ${N - dots.length} outside the contiguous states or without a usable position ${N - dots.length === 1 ? 'is' : 'are'} not drawn.` : ''}
           </figcaption>
         </figure>
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-10 px-6 pb-11 pt-9 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3">
             <h3 className="m-0 font-cond text-[28px] font-bold">Southeast Louisiana, up close</h3>
             <p className="m-0 text-[17px] leading-normal text-ink-2">
-              The Causeway (red line) runs north across Lake Pontchartrain from Metairie to Mandeville. Interstates 10 and 55 cross
-              the swamps and spillways around it on miles of elevated deck.
+              The Causeway (red line) runs north across Lake Pontchartrain. Interstates 10 and 55 cross the swamps and spillways around it on
+              miles of elevated deck, which is why Louisiana holds the four longest bridges in the country.
             </p>
             {south && north && (
               <Closeup
@@ -258,130 +203,94 @@ export default function LongestBridgesPage() {
           </div>
           <div className="flex flex-col gap-3.5">
             <h3 className="m-0 font-cond text-[28px] font-bold">Which states hold them</h3>
-            <p className="m-0 text-[17px] leading-normal text-ink-2">
-              Of the {N} longest records. {top.rep.stateName} has the longest; {STATE_NAME[lead]} has the most.
-            </p>
-            <StateBars
-              bars={stateCounts.slice(0, 5).map(([st, count]) => ({
-                name: STATE_NAME[st],
-                href: `/state/${st.toLowerCase()}`,
-                count,
-                highlight: st === top.rep.state,
-              }))}
-            />
+            <p className="m-0 text-[17px] leading-normal text-ink-2">Of the {N} longest. A bridge between two states counts for both.</p>
+            <StateBars bars={byState.slice(0, 8).map(([st, count]) => ({ name: names[st], href: `/longest-bridges/${st.toLowerCase()}`, count, highlight: st === top.id.slice(0, 2) }))} />
           </div>
         </div>
       </section>
 
-      <section className="border-y border-rule bg-[#f5f7f9]">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-[18px] px-6 py-10">
-          <h2 className="m-0 font-cond text-[32px] font-bold">General notes</h2>
-          <ol className="m-0 grid grid-cols-1 gap-x-12 gap-y-3.5 pl-[22px] text-lg leading-normal md:grid-cols-2">
-            <li>
-              <strong className="font-cond text-[22px]">{over10.length}</strong> bridge records run longer than 10 miles.{' '}
-              {over10States.length === 1 ? `All ${over10.length === 4 ? 'four' : over10.length} are in ${over10States[0]}.` : `They are in ${over10States.join(', ')}.`}
-            </li>
-            <li>
-              The {N} longest records add up to <strong className="font-cond text-[22px]">{formatNumber(Math.round(totalMiles))}</strong> miles of
-              deck.
-            </li>
-            <li>
-              {STATE_NAME[lead]} holds <strong className="font-cond text-[22px]">{leadCount}</strong> of the {N}, more than any state.{' '}
-              {top.rep.stateName} holds {topStateCount}
-              {tenAllIn.size === 1 ? `, including all ten of the longest records.` : '.'}
-            </li>
-            <li>
-              <strong className="font-cond text-[22px]">{poor}</strong> of the {N} were rated poor at their last inspection.
-            </li>
-          </ol>
-        </div>
-      </section>
+      <Band
+        id="list"
+        title={`The ${N} longest bridges in the United States`}
+        lede={<p className="m-0">Structure length, abutment to abutment, from the 2025 National Bridge Inventory. The rating is the lowest of the bridge&apos;s main elements on a 0–9 scale; 4 or lower is poor.</p>}
+      >
+        <CrossingTable rows={all} cols={['state', 'length', 'span', 'built', 'adt', 'rating']} stateNames={names} />
+      </Band>
 
-      <section>
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-6 py-10">
-          <h2 className="m-0 font-cond text-[32px] font-bold">Schedule of crossings</h2>
-          <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={s.table} style={{ minWidth: 760 }}>
-              <thead>
-                <tr>
-                  <th scope="col" style={{ width: '6%' }}>No.</th>
-                  <th scope="col" style={{ width: '34%' }}>Crossing</th>
-                  <th scope="col" style={{ width: '13%' }}>State</th>
-                  <th scope="col" style={{ width: '11%', textAlign: 'right' }}>Miles</th>
-                  <th scope="col" style={{ width: '13%', textAlign: 'right' }}>Feet</th>
-                  <th scope="col" style={{ width: '11%' }}>Condition</th>
-                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Built</th>
+      <Band
+        id="by-state"
+        title="The longest bridge in every state"
+        lede={<p className="m-0">Bridges over water lead where an elevated road is longer; the last column names the road. Select a state for its 100 longest.</p>}
+      >
+        <div className="overflow-x-auto border-t-2 border-ink">
+          <table className={`${s.table} ${s.schedule} ${hide(4)}`} style={{ minWidth: 760 }}>
+            <thead>
+              <tr>
+                <th scope="col" style={{ width: '17%' }}>State</th>
+                <th scope="col" style={{ width: '38%' }}>Longest bridge</th>
+                <th scope="col" className={s.r} style={{ width: '14%' }}>Length</th>
+                <th scope="col" style={{ width: '31%' }}>Longer elevated road</th>
+              </tr>
+            </thead>
+            <tbody>
+              {perState.map((x) => (
+                <tr key={x.st}>
+                  <th scope="row">
+                    <a href={`/longest-bridges/${x.st.toLowerCase()}`}>{x.name}</a>
+                  </th>
+                  <td>
+                    <a href={bridgePath(x.lead.id)}>{x.lead.title}</a>
+                  </td>
+                  <td className={s.r}>
+                    {formatNumber(Math.round(x.lead.lengthFt))} ft
+                    {x.lead.lengthFt >= 2640 && <span className={s.under}>{miles(x.lead).toFixed(1)} mi</span>}
+                  </td>
+                  <td>{x.longer ? `${x.longer.title}, ${lengthPhrase(x.longer.lengthFt)}` : '—'}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {crossings.map((c, i) => (
-                  <tr key={c.name}>
-                    <td>{i + 1}</td>
-                    <th scope="row" style={{ fontWeight: 600 }}>
-                      <Link href={bridgeHref(c.rep)} className="underline decoration-1 underline-offset-2 hover:text-pencil">{c.name}</Link>
-                    </th>
-                    <td>{c.rep.stateName}</td>
-                    <td style={{ textAlign: 'right', fontWeight: 700 }}>{c.miles.toFixed(1)}</td>
-                    <td style={{ textAlign: 'right' }}>{formatNumber(Math.round(c.feet))}</td>
-                    <td style={c.rep.conditionCategory === 'poor' ? { color: '#c62828', fontWeight: 600 } : undefined}>{cond(c.rep)}</td>
-                    <td style={{ textAlign: 'right' }}>{c.years || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
+      </Band>
 
-      <section className="border-t-2 border-ink">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-3 px-6 py-10">
-          <h2 className="m-0 font-cond text-[32px] font-bold">All {N} records</h2>
-          <p className="m-0 text-lg text-ink-2">
-            Every bridge in the list, longest first, as filed in the inventory. Search by road, crossing, place or state.
-          </p>
-          <RankingTable
-            bridges={bridges}
-            valueColumn="lengthFt"
-            valueLabel="Length"
-            formatType="feet"
-            sortAscending={false}
-            showDescription={true}
-            descriptionType="longest"
-          />
-        </div>
-      </section>
+      <Band panel title="General notes">
+        <Notes
+          items={[
+            <>
+              <Fig>{over10.length}</Fig> crossings run longer than 10 miles, and all are in Louisiana. <Fig>{over3.length}</Fig> run longer than three.
+            </>,
+            <>
+              End to end, the {N} longest would reach <Fig>{formatNumber(Math.round(sum))}</Fig> miles.
+            </>,
+            <>
+              <Fig>{poor.length}</Fig> of the {N} have a main element rated poor.
+            </>,
+            <>
+              The oldest on the list is <TextLink href={bridgePath(oldest.id)}>{refTo(oldest)}</TextLink>, built in <Fig>{oldest.year}</Fig>.
+            </>,
+            <>
+              Length is not span. A causeway can run for miles on spans of 50 feet; the <TextLink href="/longest-span-bridges">longest spans</TextLink> belong to suspension
+              bridges whose decks are far shorter.
+            </>,
+            <>
+              The inventory files a divided highway as two bridges and some long crossings as several. It lists the Atchafalaya Basin Bridge as seven records end to end; here it is one.
+            </>,
+            <>Published lengths can differ by a mile or so, mostly over where an approach ends. These are the lengths states file with the Federal Highway Administration.</>,
+            <>Railroad bridges, footbridges and tunnels are not in the inventory, so none are ranked here.</>,
+          ]}
+        />
+      </Band>
 
-      <section className="border-t-2 border-ink">
-        <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-6 py-10 text-lg leading-relaxed text-ink-2">
-          <h2 className="m-0 font-cond text-[32px] font-bold text-ink">How the inventory measures a bridge</h2>
-          <p className="m-0 max-w-[860px]">
-            Length here is the structure length in the National Bridge Inventory: deck length from abutment to abutment. It is not
-            the main span, the longest stretch between two supports. A causeway can be miles long on spans of a few dozen feet,
-            while a suspension bridge reaches thousands of feet between towers on a much shorter deck.
-          </p>
-          <p className="m-0 max-w-[860px]">
-            The inventory files some crossings in pieces. Interstate 55 through the Manchac Swamp appears as two long sections,
-            and the I-10 crossing of the Atchafalaya Basin as several. Divided highways appear twice, once per direction. The
-            ranking keeps every record as filed; the drawing above joins the directions of each crossing.
-          </p>
-          <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/longest-span-bridges" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">Longest spans</Link>
-            <Link href="/most-trafficked-bridges" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">Most trafficked bridges</Link>
-            <Link href="/oldest-bridges" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">Oldest bridges</Link>
-            <Link href="/rankings" className="text-ink underline decoration-1 underline-offset-2 hover:text-pencil">State rankings</Link>
-          </p>
-        </div>
-      </section>
+      <Questions title="Questions about the longest bridges" faq={faq}>
+        <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
+          <TextLink href="/longest-span-bridges">Longest spans</TextLink>
+          <TextLink href="/most-trafficked-bridges">Busiest bridges</TextLink>
+          <TextLink href="/oldest-bridges">Oldest bridges</TextLink>
+          <TextLink href="/rankings">Bridges by state</TextLink>
+        </p>
+      </Questions>
 
-      <section className="border-t-2 border-ink">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-2 px-6 text-[15px] leading-snug md:grid-cols-[2fr_2fr_1fr_1fr]">
-          <div className="border-r border-[#c9d2db] py-4 pr-4"><div className="text-ink-3">Drawing</div><div className="font-cond text-xl font-bold">Longest bridges in the U.S.</div></div>
-          <div className="py-4 pl-4 md:border-r md:border-[#c9d2db] md:pr-4"><div className="text-ink-3">Source</div><div>FHWA National Bridge Inventory 2025</div></div>
-          <div className="border-r border-[#c9d2db] py-4 pr-4 md:pl-4"><div className="text-ink-3">Scale</div><div className="font-semibold">As shown</div></div>
-          <div className="py-4 pl-4"><div className="text-ink-3">Records</div><div className="font-semibold">{N}</div></div>
-        </div>
-      </section>
-
+      <TitleBlock drawing="Longest bridges in the U.S." sheet={N} />
       <DataSourceFooter />
     </>
   );

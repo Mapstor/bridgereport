@@ -4,10 +4,13 @@
  */
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { commonName } from '@/lib/names';
+import { label } from '@/lib/labels';
 import { SITE, bridgePath } from '@/lib/urls';
 
 interface RankingItem {
   id: string;
+  /** as the page prints it; else the bridge's name or its road over crossing */
+  title?: string;
   facilityCarried?: string | null;
   featuresIntersected?: string | null;
 }
@@ -30,6 +33,8 @@ interface RankingJsonLdProps {
   measured?: string[];
   /** place the list covers */
   place?: string;
+  /** questions answered on the page, as printed there */
+  faq?: [string, string][];
 }
 
 export default function RankingJsonLd({
@@ -43,11 +48,12 @@ export default function RankingJsonLd({
   breadcrumbItems,
   measured,
   place = 'United States',
+  faq,
 }: RankingJsonLdProps) {
   const listItems = items.slice(0, 100).map((item, index) => ({
     '@type': 'ListItem',
     position: index + 1,
-    name: commonName(item.id) ?? ([item.facilityCarried, item.featuresIntersected].filter(Boolean).join(' over ') || 'Bridge'),
+    name: item.title ?? commonName(item.id) ?? label(item.id, item.facilityCarried ?? null, item.featuresIntersected ?? null),
     url: SITE + bridgePath(item.id),
   }));
 
@@ -94,6 +100,7 @@ export default function RankingJsonLd({
             },
           ]
         : []),
+      ...(faq?.length ? [{ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : []),
       ...(breadcrumbItems
         ? [
             {

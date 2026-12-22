@@ -10,6 +10,6 @@
     { "name": "Koocanusa Bridge", "ids": ["MT-011401000000046"], "place": "Lake Koocanusa, Montana", "water": true, "caution": "The inventory gives this deck truss a main span almost as long as the whole bridge; the figure is shown as filed." },
     { "name": "San Francisco–Oakland Bay Bridge, west spans", "ids": ["CA-34 0003"], "place": "San Francisco–Yerba Buena Island, California", "water": true },
     { "name": "Bronx–Whitestone Bridge", "ids": ["NY-000000005521229"], "place": "The Bronx–Queens, New York", "water": true },
-    { "name": "Delaware Memorial Bridges", "ids": ["DE-1737A056", "DE-1737B056"], "place": "New Castle, Delaware–Pennsville, New Jersey", "water": true }
+    { "name": "Delaware Memorial Bridge", "ids": ["DE-1737A056", "DE-1737B056"], "place": "New Castle, Delaware–Pennsville, New Jersey", "water": true }
   ]
 }

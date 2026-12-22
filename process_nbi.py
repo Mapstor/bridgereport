@@ -19,8 +19,6 @@ OUTPUT:
   ├── national.json                    # National summary stats
   ├── states/TX.json                   # Per-state summaries (52 files)
   ├── counties/TX/201.json             # Per-county summaries (~3,143 files)
-  ├── cities/TX/35000.json             # Per-city summaries  
-  ├── bridges/TX/structure_id.json     # Individual bridge records (~623K files)
   ├── rankings/
   │   ├── worst_states.json            # States ranked by % deficient
   │   ├── best_states.json
@@ -209,8 +207,8 @@ def plausible_adt(b):
     return not (lanes and adt / lanes > LANE_DAY_MAX)
 
 
-# Full bridge pages (data/bridges) are published for bridges this long and longer; shorter
-# bridges on a list get a minimal page from the list record. Same set as before the refresh.
+# Every bridge this long and longer gets a page (scripts/build_records.py), as do covered bridges,
+# bridges on a list and bridges with a name.
 PAGE_MIN_FT = 500
 
 # Covered bridges: wood or timber with a truss or arch design (the inventory has no "covered"
@@ -778,64 +776,7 @@ def main():
     print(f"  ✅ {county_count:,} county files")
     print()
     
-    # ─── PASS 5: City summaries ───
-    print("━━━ PASS 5: City/place summaries ━━━")
-    
-    city_count = 0
-    
-    for st_abbr in sorted(by_city.keys()):
-        makedirs(f"{OUTPUT_DIR}/cities/{st_abbr}")
-        
-        for pfips in sorted(by_city[st_abbr].keys()):
-            bridges = by_city[st_abbr][pfips]
-            if len(bridges) < 2:  # Skip places with only 1 bridge
-                continue
-            
-            stats = aggregate_stats(bridges)
-            stats["state"] = st_abbr
-            stats["stateName"] = STATE_NAMES.get(st_abbr, "")
-            stats["placeFips"] = pfips
-            
-            # Bridge list for city page
-            stats["bridges"] = [{
-                "id": b["id"],
-                "structureNumber": b["structureNumber"],
-                "facilityCarried": b["facilityCarried"],
-                "featuresIntersected": b["featuresIntersected"],
-                "location": b["location"],
-                "yearBuilt": b["yearBuilt"],
-                "lowestRating": b["lowestRating"],
-                "conditionCategory": b["conditionCategory"],
-                "adt": b["adt"],
-                "lengthFt": b["lengthFt"],
-            } for b in sorted(bridges, key=lambda x: x.get("lowestRating") or 99)]
-            
-            write_json(f"{OUTPUT_DIR}/cities/{st_abbr}/{pfips}.json", stats)
-            city_count += 1
-    
-    print(f"  ✅ {city_count:,} city/place files")
-    print()
-    
-    # ─── PASS 6: Individual bridge files ───
-    print("━━━ PASS 6: Individual bridge files ━━━")
-    
-    bridge_count = 0
-    for st_abbr in sorted(by_state.keys()):
-        makedirs(f"{OUTPUT_DIR}/bridges/{st_abbr}")
-        
-        for bridge in by_state[st_abbr]:
-            if (bridge.get("lengthFt") or 0) < PAGE_MIN_FT and not is_covered(bridge):
-                continue
-            # Sanitize structure number for filename
-            safe_id = bridge["structureNumber"].replace("/", "_").replace("\\", "_").replace(" ", "_")
-            write_json(f"{OUTPUT_DIR}/bridges/{st_abbr}/{safe_id}.json", bridge)
-            bridge_count += 1
-        
-        if bridge_count % 50000 == 0:
-            print(f"  Written {bridge_count:,} bridge files...")
-    
-    print(f"  ✅ {bridge_count:,} bridge files")
-    print()
+    # City pages: scripts/build_cities.py (by position). Bridge records: scripts/build_records.py.
     
     # ─── PASS 7: Rankings ───
     print("━━━ PASS 7: Rankings ━━━")
@@ -902,7 +843,7 @@ def main():
     
     # ─── Summary ───
     elapsed = time.time() - start_time
-    total_files = len(by_state) + county_count + city_count + bridge_count + 7 + 3 + 1
+    total_files = len(by_state) + county_count + 7 + 3 + 1
     
     print("━" * 60)
     print(f"✅ COMPLETE in {elapsed:.0f}s")
@@ -910,8 +851,6 @@ def main():
     print(f"  Total bridges:   {len(all_bridges):>10,}")
     print(f"  State files:     {len(by_state):>10,}")
     print(f"  County files:    {county_count:>10,}")
-    print(f"  City files:      {city_count:>10,}")
-    print(f"  Bridge files:    {bridge_count:>10,}")
     print(f"  Ranking files:   {7:>10,}")
     print(f"  Meta files:      {3:>10,}")
     print(f"  ─────────────────────────")

@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// what a bridge, city or state page reads: records (17 MB), cities (38 MB), names and lookups (9 MB)
+const BRIDGE_FILES = ['./data/national.json', './data/records/*.json', './data/cities/*.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json'];
+
+const LIST_CARD = ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'];
+
 const nextConfig: NextConfig = {
   // Title, description and canonical always go out in <head>. Next streams them into the body
   // for browsers and for Googlebot, which then only sees them if it runs our scripts.
@@ -115,26 +120,28 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
   },
 
-  // Ensure data files are included in all serverless function bundles
-  // (needed for getMinimalBridge() which reads state JSONs from bridge detail routes,
-  // and for city pages which read place names + per-city bridge JSONs)
+  // Data files read at request time (not at build) have to be named here, or Vercel leaves them
+  // out of the function. A missing entry shows up as 404s or empty tables in production only.
   outputFileTracingIncludes: {
-    '/bridge/[state]/[id]': ['./data/states/**/*.json', './data/rankings/**/*.json', './data/meta/retained.json', './data/meta/redirects.json'],
-    '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json'],
-    // Per-state city index (53 files) instead of per-city files (21K files) — 21K files
-    // exceeded Vercel's tracing capacity and silently dropped from the bundle. Built by
-    // scripts/build-cities-index.js as a prebuild step.
-    '/city/[state]/[slug]': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
-    // Lazy-load route serves the full bridges array for a city when user clicks
-    // "Show all" — same data dependency as the city page itself.
-    '/api/cities/[state]/[slug]/bridges': ['./data/cities-index/**/*.json', './data/meta/**/*.json'],
+    '/bridge/[state]': ['./data/records/*.json', './data/states/*.json', './data/meta/redirects.json', './data/meta/all_codes.json'],
+    '/bridge/[state]/[id]': BRIDGE_FILES,
+    '/bridge/[state]/[id]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
+    '/embed/bridge/[state]/[id]': BRIDGE_FILES,
+    '/embed/state/[abbr]': ['./data/states/*.json'],
+    '/state/[abbr]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/geo/*.json', './data/rankings/rankings_meta.json'],
+    '/longest-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/crossings.json', './data/geo/*.json'],
+    '/longest-bridges/[state]/opengraph-image': LIST_CARD,
+    '/worst-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/rankings/*.json', './data/geo/*.json'],
+    '/worst-bridges/[state]/opengraph-image': LIST_CARD,
+    '/covered-bridges/[state]': [...BRIDGE_FILES, './data/rankings/covered_bridges.json', './data/geo/*.json'],
+    '/covered-bridges/[state]/opengraph-image': [...LIST_CARD, './data/rankings/covered_bridges.json'],
+    '/state/[abbr]/opengraph-image': ['./data/states/*.json', './data/state-lists/*.json', './data/cities/*.json', './data/curated/*.json', './data/meta/*.json', './data/fonts/*.woff'],
+    '/city/[state]/[slug]': BRIDGE_FILES,
+    '/city/[state]/[slug]/opengraph-image': [...BRIDGE_FILES, './data/fonts/*.woff'],
+    '/api/cities/[state]/[slug]/bridges': BRIDGE_FILES,
+    '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json', './data/meta/bridge-names.json', './data/curated/*.json'],
     // Bridges Near Me reads the spatial index server-side (was a 44 MB browser download)
     '/api/bridges/nearby': ['./public/spatial-index.json', './data/meta/page-ids.json'],
-  },
-
-  // Enable experimental features for better performance
-  experimental: {
-    optimizePackageImports: ['recharts', 'lucide-react'],
   },
 
   // Compress responses

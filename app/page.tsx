@@ -1,44 +1,26 @@
 import Link from '@/components/Link';
 import { getNational, getAllStates, getBridgeRanking, formatNumber, formatPct } from '@/lib/data';
+import { citiesOf, cityPath } from '@/lib/cities';
+import { commonName } from '@/lib/names';
+import { pageMeta } from '@/lib/page-meta';
+import { recordTitle } from '@/lib/record-rows';
+import { getRecord } from '@/lib/records';
+import { wholeBridge } from '@/lib/sections';
+import { bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import { statePaths } from '@/lib/albers';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import InkMap from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import { RatingRuler, ConditionSplit } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
 
-// Lazy load the pie chart (client component with Recharts)
-export const metadata: Metadata = {
-  title: 'US Bridge Conditions: 624,193 Bridges Rated (2025 Inventory)',
-  description:
-    'Condition ratings for all 624,193 US highway bridges in the 2025 National Bridge Inventory, by state, city and bridge, with the worst-rated, longest and busiest.',
-  alternates: {
-    canonical: 'https://www.bridgereport.org',
-  },
-  openGraph: {
-    title: 'US Bridge Conditions: 624,193 Bridges Rated (2025 Inventory)',
-    description:
-      'Condition ratings for all 624,193 US highway bridges in the 2025 National Bridge Inventory, by state, city and bridge, with the worst-rated, longest and busiest.',
-    type: 'website',
-    url: 'https://www.bridgereport.org',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'BridgeReport.org - America\'s Bridge Infrastructure Data',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'US Bridge Conditions: 624,193 Bridges Rated (2025 Inventory)',
-    description: 'Condition ratings for all 624,193 US highway bridges in the 2025 National Bridge Inventory.',
-    images: ['/og-image.png'],
-  },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'Bridge Reports: Condition Ratings of All 624,193 US Bridges',
+  description: 'Condition rating, length, age and traffic of every US highway bridge, from the 2025 National Bridge Inventory. By state, city and name, with the longest and worst.',
+  url: 'https://www.bridgereport.org',
+});
 
 // JSON-LD structured data — Organization + WebSite (with SearchAction) are emitted
 // by the root layout via SiteWideJsonLd. The homepage only adds the Dataset entity.
@@ -80,6 +62,13 @@ function JsonLd() {
 
 const NAME_TO_ABBR: Record<string, string> = {};
 
+// bridges people look up by name, with the record that holds the main span
+const KNOWN = [
+  'CA-27 0052', 'NY-000000002240019', 'MI-000000000002456', 'NY-000000005522508', 'CA-34 0003', 'NY-000000005521218', 'LA-625230123900731', 'FL-150189', 'MD-300000AAZ050013', 'FL-900101',
+  'WA-0003418A0000000', 'WV-00000000010A214', 'CA-57 0857', 'CA-44 0019', 'SC-000000000009824', 'OR-07949C009 00241', 'NY-000000002240027', 'NY-000000005516342', 'MO-12992', 'KY-059B00048N',
+  'NJ-4500010', 'RI-000000000009000', 'NV-B2704', 'MA-B166009PMDOTNBI', 'LA-611700071000001', 'OR-06497 123 00091', 'MA-CEPNEDMA2510001', 'NY-000000005516290',
+];
+
 function Index({ items }: { items: { href: string; title: string; text: string }[] }) {
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-x-12 p-0 md:grid-cols-2">
@@ -117,8 +106,10 @@ export default function Home() {
     : [];
   const states = [...allStates].filter((x) => x.total > 0).sort((a, b) => b.poorPct - a.poorPct);
   const maxPct = Math.max(...states.map((x) => x.poorPct));
-  const avgAge = new Date().getFullYear() - national.avgYearBuilt;
-  const lead = states[0];
+  const avgAge = 2026 - national.avgYearBuilt;
+  const lead = states.find((x) => !['VI', 'PR', 'GU'].includes(x.state)) ?? states[0];
+  const known = KNOWN.map((id) => getRecord(id)).filter((b): b is NonNullable<typeof b> => !!b);
+  const cities = allStates.flatMap((x) => citiesOf(x.state).slice(0, 12)).sort((a, b) => b.total - a.total).slice(0, 36);
 
   return (
     <>
@@ -157,9 +148,9 @@ export default function Home() {
       <Band title="Look up a bridge">
         <Index
           items={[
-            { href: '/bridges-near-me', title: 'Bridges near me', text: 'The highway bridges closest to where you are, with their latest ratings.' },
-            { href: '/rankings', title: 'States ranked', text: 'Every state by the share of its bridges rated poor.' },
-            { href: '/worst-condition-bridges', title: 'Worst condition', text: 'The lowest-rated bridges in the country.' },
+            { href: '/bridges-near-me', title: 'Bridges near me', text: 'The bridges closest to where you are, on a map, with their latest ratings.' },
+            { href: '/rankings', title: 'Number of bridges by state', text: 'Which state has the most bridges, and the most for its population.' },
+            { href: '/worst-condition-bridges', title: 'Worst bridges in America', text: 'Every bridge rated 0 to 3, and the ones still open to traffic.' },
             { href: '/methodology', title: 'How the ratings work', text: 'What inspectors score, and what good, fair and poor mean.' },
           ]}
         />
@@ -169,12 +160,12 @@ export default function Home() {
         title="States by share rated poor"
         lede={
           <p className="m-0">
-            {lead.stateName} has the highest share, {formatPct(lead.poorPct)}. Select a state for its bridges, counties and worst-rated list.
+            {lead.stateName} has the highest share of the 50 states, {formatPct(lead.poorPct)}. Select a state for its bridges, counties and worst-rated list.
           </p>
         }
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 640 }}>
+          <table className={`${tableClass} ${hide(3)}`} style={{ minWidth: 640 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '26%' }}>State</th>
@@ -188,7 +179,7 @@ export default function Home() {
                 <tr key={st.state}>
                   <th scope="row" style={{ fontWeight: 600 }}>
                     <Link href={`/state/${st.state.toLowerCase()}`} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                      {st.stateName}
+                      {st.state === 'DC' ? 'Washington, D.C.' : st.stateName}
                     </Link>
                   </th>
                   <td style={{ textAlign: 'right' }}>{formatNumber(st.total)}</td>
@@ -210,14 +201,46 @@ export default function Home() {
       <Band title="Record bridges">
         <Index
           items={[
-            { href: '/longest-bridges', title: 'Longest bridges', text: 'The 500 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
-            { href: '/longest-span-bridges', title: 'Longest spans', text: 'The longest stretches between two supports, led by the Verrazzano-Narrows.' },
-            { href: '/most-trafficked-bridges', title: 'Most trafficked', text: 'The bridges that carry the most vehicles a day.' },
-            { href: '/oldest-bridges', title: 'Oldest bridges', text: `The 500 oldest in the inventory, back to ${oldestYear}.` },
-            { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places.' },
-            { href: '/covered-bridges', title: 'Covered bridges', text: 'Timber truss and arch bridges, the inventory’s nearest match to covered bridges.' },
+            { href: '/longest-bridges', title: 'Longest bridges in the US', text: 'The 100 longest, drawn to one scale. The Lake Pontchartrain Causeway leads at 24.1 miles.' },
+            { href: '/longest-span-bridges', title: 'Longest suspension bridges', text: 'The 100 longest spans: suspension, cable-stayed, arch and truss.' },
+            { href: '/most-trafficked-bridges', title: 'Busiest bridges', text: 'The 500 that carry the most vehicles a day.' },
+            { href: '/oldest-bridges', title: 'Oldest bridges in America', text: `The 500 oldest, back to ${oldestYear}, and the oldest in every state.` },
+            { href: '/historic-bridges', title: 'Historic bridges', text: 'Bridges on the National Register of Historic Places, by state.' },
+            { href: '/covered-bridges', title: 'Covered bridges by state', text: 'Covered bridges on public roads, mapped, with names and ages.' },
           ]}
         />
+      </Band>
+
+      <Band title="Well-known bridges" lede={<p className="m-0">Length from end to end and year built, as states file them. Each has its inspection record.</p>}>
+        <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2">
+          {known.map((b) => (
+            <li key={b.id} className="flex break-inside-avoid items-baseline justify-between gap-4 border-b border-rule py-2 text-[17px]">
+              <a href={bridgePath(b.id)} className="font-semibold underline decoration-1 underline-offset-2 hover:text-pencil">
+                {commonName(b.id) ?? recordTitle(b)}
+              </a>
+              <span className="flex-none text-right tabular-nums text-ink-2">
+                {`${formatNumber(Math.round(wholeBridge(b.id)?.lengthFt ?? b.lengthFt ?? 0))} ft`}
+                {b.yearBuilt ? `, ${b.yearBuilt}` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      <Band title="Cities with the most bridges" lede={<p className="m-0">Highway bridges and large culverts inside the city limits. Select a city for its map, its longest and its lowest-rated bridges.</p>}>
+        <ul className="m-0 list-none gap-x-10 p-0 sm:columns-2 lg:columns-3">
+          {cities.map((c) => (
+            <li key={`${c.state}${c.slug}`} className="flex break-inside-avoid items-baseline justify-between gap-3 border-b border-rule py-1.5 text-[17px]">
+              <span>
+                <a href={cityPath(c)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                  {c.name}
+                </a>
+                {c.state !== 'DC' && <span className="text-ink-3">, {c.state}</span>}
+              </span>
+              <span className="tabular-nums text-ink-2">{formatNumber(c.total)}</span>
+            </li>
+          ))}
+        </ul>
       </Band>
 
       <Band
@@ -230,7 +253,7 @@ export default function Home() {
         }
       >
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 760 }}>
+          <table className={`${tableClass} ${hide(3, 5)}`} style={{ minWidth: 760 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '5%' }}>No.</th>
@@ -246,10 +269,10 @@ export default function Home() {
                 <tr key={b.id}>
                   <td>{i + 1}</td>
                   <th scope="row" style={{ fontWeight: 600 }}>
-                    <Link href={`/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                      {b.facilityCarried}
-                      <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
-                    </Link>
+                    <a href={bridgePath(b.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                      {recordTitle(b)}
+                    </a>
+                    <span className="block text-[14px] font-normal text-ink-3 sm:hidden">{b.stateName}</span>
                   </th>
                   <td>{b.stateName}</td>
                   <td style={{ textAlign: 'right', color: '#c62828', fontWeight: 700 }}>{b.lowestRating ?? '—'}</td>

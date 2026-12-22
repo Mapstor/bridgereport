@@ -1,0 +1,112 @@
+{
+ "_about": "Bridges the inventory files as several records end to end. Each line lists one direction's records in order, end meeting end by their recorded positions; the crossing's length is the sum along the longer line. Read by scripts/nbi_common.py and lib/sections.ts.",
+ "crossings": [
+  {
+   "name": "I-55 Manchac Swamp Bridge",
+   "lines": [
+    [
+     "LA-624804520100002",
+     "LA-625304529000002",
+     "LA-625304529000582"
+    ],
+    [
+     "LA-624804520100001",
+     "LA-625304529000001",
+     "LA-625304529000581"
+    ]
+   ]
+  },
+  {
+   "name": "Atchafalaya Basin Bridge",
+   "lines": [
+    [
+     "LA-035004500609931",
+     "LA-035004500614371",
+     "LA-035004500614951",
+     "LA-035004500619091",
+     "LA-612404500700001",
+     "LA-612404500700141",
+     "LA-612404500700651"
+    ],
+    [
+     "LA-035004500609932",
+     "LA-035004500614952",
+     "LA-612404500700652"
+    ]
+   ]
+  },
+  {
+   "name": "I-10 Bonnet Carré Spillway Bridge",
+   "lines": [
+    [
+     "LA-624804501312071",
+     "LA-024504501400002"
+    ],
+    [
+     "LA-624804501312072",
+     "LA-024504501400001"
+    ]
+   ]
+  },
+  {
+   "name": "Astoria–Megler Bridge",
+   "lines": [
+    [
+     "OR-07949F00900341",
+     "OR-07949C009 00241",
+     "OR-07949E00900254",
+     "OR-07949B009 00028",
+     "OR-07949A009 00000"
+    ],
+    [
+     "WA-0007666D0000000",
+     "WA-0007666C0000000",
+     "WA-0007666B0000000"
+    ]
+   ]
+  },
+  {
+   "name": "Pulaski Skyway",
+   "lines": [
+    [
+     "NJ-0704150",
+     "NJ-0901150"
+    ]
+   ]
+  },
+  {
+   "name": "John James Audubon Bridge",
+   "lines": [
+    [
+     "LA-613900000610283",
+     "LA-616300000610292",
+     "LA-616300000610286"
+    ]
+   ]
+  },
+  {
+   "name": "Veterans' Glass City Skyway",
+   "lines": [
+    [
+     "OH-4805844",
+     "OH-4805909",
+     "OH-4806107"
+    ],
+    [
+     "OH-4805836",
+     "OH-4805909",
+     "OH-4806115"
+    ]
+   ]
+  },
+  {
+   "name": "Yaquina Bay Bridge",
+   "lines": [
+    [
+     "OR-01820 009 14168",
+     "OR-01820B009 14182"
+    ]
+   ]
+  }
+ ]
+}

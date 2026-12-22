@@ -1,27 +1,9 @@
-/**
- * Layout for embeddable widgets
- * No header/footer - self-contained for iframe embedding
- */
-
-import '../globals.css';
-
+// Cards for other sites, shown in an iframe. The site's header and footer are hidden around them
+// by the [data-embed] rule in globals.css.
 export const metadata = {
-  robots: {
-    index: false, // Don't index embed pages
-    follow: true,
-  },
+  robots: { index: false, follow: true },
 };
 
-export default function EmbedLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <body className="bg-transparent">
-        {children}
-      </body>
-    </html>
-  );
+export default function EmbedLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

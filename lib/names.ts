@@ -1,35 +1,69 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 
-// Common names of well-known bridges, by NBI record id, from the curated files
-// (longest crossings, longest spans, historic names). The inventory itself carries
-// only the road and the feature crossed.
-let cache: Map<string, string> | null = null;
+// Names of bridges by NBI record id. The inventory itself carries only the road and the feature
+// crossed. Curated files win (longest crossings, longest spans, historic names, known bridges tied
+// by hand); then data/meta/bridge-names.json, matched from Wikidata and the USGS place-name file
+// by scripts/build_names.py.
+export interface NameInfo {
+  name: string;
+  /** c: curated by hand, w: Wikidata, g: USGS Geographic Names Information System */
+  source: 'c' | 'w' | 'g';
+  /** Wikidata item */
+  q?: string;
+  /** English Wikipedia article title */
+  wiki?: string;
+}
 
-function load(): Map<string, string> {
+// "David McCullough (16th Street) Bridge" and "David McCullough Bridge" are one name
+const plain = (n: string) => n.replace(/ \([^)]*\)/g, '').replace(/s$/, '');
+
+let cache: { byId: Map<string, NameInfo>; byName: Map<string, string[]> } | null = null;
+
+function load() {
   if (cache) return cache;
-  const m = new Map<string, string>();
-  const read = (f: string) => {
+  const byId = new Map<string, NameInfo>();
+  const read = (...f: string[]) => {
     try {
-      return JSON.parse(readFileSync(path.join(process.cwd(), 'data', 'curated', f), 'utf8'));
+      return JSON.parse(readFileSync(path.join(process.cwd(), 'data', ...f), 'utf8'));
     } catch {
       return null;
     }
   };
+  const matched = (read('meta', 'bridge-names.json') ?? {}) as Record<string, { n: string; s: 'w' | 'g'; q?: string; w?: string }>;
+  const none = new Set<string>(); // records whose match was wrong: an empty name in known-bridges.json
+  const curate = (id: string, name: string) => {
+    if (!name) none.add(id);
+    else if (!byId.has(id)) byId.set(id, { name, source: 'c', ...(matched[id] && plain(matched[id].n) === plain(name) ? { q: matched[id].q, wiki: matched[id].w } : {}) });
+  };
   for (const f of ['longest-crossings.json', 'longest-spans.json']) {
-    for (const c of read(f)?.crossings ?? []) {
-      for (const id of [...(c.ids ?? []), ...(c.sectionIds ?? [])]) if (!m.has(id)) m.set(id, c.name);
-    }
+    for (const c of read('curated', f)?.crossings ?? []) for (const id of [...(c.ids ?? []), ...(c.sectionIds ?? [])]) curate(id, c.name);
   }
-  for (const [id, name] of Object.entries((read('historic-names.json')?.names ?? {}) as Record<string, string>)) {
-    if (!m.has(id)) m.set(id, name);
+  for (const f of ['historic-names.json', 'known-bridges.json']) {
+    for (const [id, name] of Object.entries((read('curated', f)?.names ?? {}) as Record<string, string>)) curate(id, name);
   }
-  cache = m;
-  return m;
+  for (const [id, v] of Object.entries(matched)) if (!byId.has(id) && !none.has(id)) byId.set(id, { name: v.n, source: v.s, q: v.q, wiki: v.w });
+  const byName = new Map<string, string[]>();
+  for (const [id, v] of byId) {
+    const k = `${id.slice(0, 2)}|${v.name}`;
+    byName.set(k, [...(byName.get(k) ?? []), id]);
+  }
+  cache = { byId, byName };
+  return cache;
+}
+
+export function nameInfo(id: string): NameInfo | null {
+  return load().byId.get(id) ?? null;
 }
 
 export function commonName(id: string): string | null {
-  return load().get(id) ?? null;
+  return nameInfo(id)?.name ?? null;
+}
+
+/** other records in the same state that carry the same name (parallel spans, sections; may include namesakes elsewhere in the state) */
+export function sameName(id: string): string[] {
+  const n = nameInfo(id);
+  return n ? (load().byName.get(`${id.slice(0, 2)}|${n.name}`) ?? []).filter((x) => x !== id) : [];
 }
 
 // Coding Guide design names (item 43B) as they read in a sentence

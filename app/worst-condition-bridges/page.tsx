@@ -1,15 +1,18 @@
-import Link from '@/components/Link';
 import type { Metadata } from 'next';
-import { getWorstConditionStats, getBridgeRanking, getBridgeRankingPaginated, getNational, formatNumber } from '@/lib/data';
+import { adtHolds, getWorstConditionStats, getBridgeRanking, getNational, getState, stateNameMap, formatNumber, formatPct } from '@/lib/data';
+import { pageMeta } from '@/lib/page-meta';
+import { recordRef, recordRows, recordTitle } from '@/lib/record-rows';
+import { bridgePath } from '@/lib/urls';
 import type { RankingBridge } from '@/types';
 import { getInkMap } from '@/lib/inkmap';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import DataSourceFooter from '@/components/DataSourceFooter';
-import PaginatedRankingTable from '@/components/PaginatedRankingTable';
+import RecordList from '@/components/RecordList';
+import Questions from '@/components/look/Questions';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
 import StateBars from '@/components/look/StateBars';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 
 const URL = 'https://www.bridgereport.org/worst-condition-bridges';
 
@@ -28,24 +31,11 @@ function facts() {
 export function generateMetadata(): Metadata {
   const { stats, carryCrit } = facts();
   const total = formatNumber(stats.total);
-  return {
-    title: { absolute: 'Worst Condition Bridges in America: Every Bridge Rated 0–3' },
-    description: `The ${total} US highway bridges rated 3 or lower on the federal 0–9 condition scale: serious, critical, imminent failure or failed. Most rated 0–2 are closed; ${formatNumber(carryCrit)} still carry traffic.`,
-    alternates: { canonical: URL },
-    openGraph: {
-      title: 'Worst Condition Bridges in America',
-      description: `The ${total} US highway bridges rated 0–3 on the federal condition scale, mapped and listed.`,
-      type: 'website',
-      url: URL,
-      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Worst condition bridges in America - BridgeReport.org' }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'Worst Condition Bridges in America',
-      description: `The ${total} US highway bridges rated 0–3 on the federal condition scale.`,
-      images: ['/og-image.png'],
-    },
-  };
+  return pageMeta({
+    title: 'Worst Bridges in America: Every US Bridge Rated 0 to 3',
+    description: `${total} US highway bridges score 3 or lower on the federal 0–9 scale. ${formatNumber(carryCrit)} rated 0 to 2 still carry traffic. The busiest, on a map and by state.`,
+    url: URL,
+  });
 }
 
 const WORDS: Record<number, string> = { 0: 'Failed', 1: '"Imminent" failure', 2: 'Critical', 3: 'Serious' };
@@ -57,9 +47,8 @@ export default function WorstConditionBridgesPage() {
   const { stats, crit, closedCrit, tempCrit, carryCrit } = facts();
   const national = getNational();
   const all = getBridgeRanking('worst_condition');
-  const { bridges: initialBridges, total: initialTotal } = getBridgeRankingPaginated('worst_condition', 50);
   const { total, rating0, rating1, rating2, rating3 } = stats;
-  const href = (b: { state: string; id: string }) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
+  const href = (b: { id: string }) => bridgePath(b.id);
 
   const map = getInkMap('US');
   const marks: InkMark[] = map
@@ -67,16 +56,34 @@ export default function WorstConditionBridgesPage() {
         .filter((b) => (b.lowestRating ?? 3) <= 2 && carrying(b) && b.lat != null && b.lon != null)
         .map((b) => {
           const [x, y] = map.project(b.lon as number, b.lat as number);
-          return { key: b.id, x, y, href: href(b), title: `${b.facilityCarried} over ${b.featuresIntersected}, ${b.stateName}: rated ${b.lowestRating} (${WORDS[b.lowestRating ?? 3] ?? ''})`, r: 4.5, fill: '#17212b' };
+          return { key: b.id, x, y, href: href(b), title: `${recordTitle(b)}, ${b.stateName}: rated ${b.lowestRating} (${WORDS[b.lowestRating ?? 3] ?? ''})`, r: 4.5, fill: '#17212b' };
         })
         .filter((m) => m.x >= 0 && m.y >= 0 && m.x <= map.w && m.y <= map.h)
     : [];
-  const failed = all.filter((b) => b.lowestRating === 0).slice(0, 25);
-  const stateName: Record<string, string> = {};
-  for (const b of all) stateName[b.state] = b.stateName;
-  const stateCounts = Object.entries(all.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {})).sort((a, b) => b[1] - a[1]);
-  const busy = all.filter((b) => carrying(b) && (b.adt ?? 0) >= 10000).length;
-  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Worst Condition Bridges' }];
+  const failed = all.filter((b) => b.lowestRating === 0 && adtHolds(b)).slice(0, 15);
+  const names = stateNameMap();
+  const low = all.reduce<Record<string, number>>((acc, b) => ((acc[b.state] = (acc[b.state] ?? 0) + 1), acc), {});
+  const states = Object.keys(names)
+    .map((st) => ({ st, name: names[st], d: getState(st), low: low[st] ?? 0 }))
+    .filter((x): x is typeof x & { d: NonNullable<typeof x.d> } => !!x.d && x.d.total > 0 && !['VI', 'GU'].includes(x.st))
+    .sort((a, b) => b.d.poorPct - a.d.poorPct);
+  const stateCounts = [...states].sort((a, b) => b.low - a.low);
+  const open = all.filter((b) => (b.lowestRating ?? 9) <= 2 && carrying(b) && adtHolds(b)).sort((a, b) => (b.adt ?? 0) - (a.adt ?? 0));
+  const busy = all.filter((b) => carrying(b) && adtHolds(b) && (b.adt ?? 0) >= 10000).length;
+  const breadcrumbItems = [{ label: 'Home', href: '/' }, { label: 'Worst bridges' }];
+  const most = [...states].sort((a, b) => b.d.poor - a.d.poor)[0];
+  const faq: [string, string][] = [
+    [
+      'What is the worst bridge in America?',
+      `By rating, ${formatNumber(rating0)} bridges share the lowest score, 0, and ${formatNumber(stats.closed?.[0] ?? 0)} of those are closed. The busiest one rated 2 or lower and still open is ${recordRef(open[0])} in ${open[0].stateName}, with ${formatNumber(open[0].adt ?? 0)} vehicles a day.`,
+    ],
+    [
+      'What percentage of US bridges are unsafe?',
+      `The federal inventory has no "unsafe" label. ${formatPct(national?.poorPct ?? 0)} of bridges, ${formatNumber(national?.poor ?? 0)} of ${formatNumber(national?.total ?? 0)}, are rated poor, which means a main part has deteriorated. A bridge that cannot carry legal loads must be posted with a weight limit or closed.`,
+    ],
+    ['Which state has the worst bridges?', `By share, ${states[0].name}: ${formatPct(states[0].d.poorPct)} of its bridges are rated poor, ahead of ${states[1].name} at ${formatPct(states[1].d.poorPct)}. By number, ${most.name} has the most, ${formatNumber(most.d.poor)}.`],
+    ['What do bridge condition ratings mean?', 'Inspectors score the deck, superstructure, substructure or culvert from 9 (excellent) to 0 (failed). The lowest score sets the category: 7 to 9 is good, 5 or 6 is fair, 4 or lower is poor. This page starts at 3, "serious".'],
+  ];
 
   return (
     <>
@@ -90,6 +97,7 @@ export default function WorstConditionBridgesPage() {
         listDescription={`${formatNumber(total)} US highway bridges with the lowest condition ratings`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}
+        faq={faq}
       />
 
       <PageHead
@@ -122,7 +130,7 @@ export default function WorstConditionBridgesPage() {
 
       <Band title="By rating">
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 640 }}>
+          <table className={`${tableClass} ${hide(5)}`} style={{ minWidth: 640 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '10%' }}>Rating</th>
@@ -166,7 +174,7 @@ export default function WorstConditionBridgesPage() {
           }
         >
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 860 }}>
+            <table className={`${tableClass} ${hide(3, 4, 5)}`} style={{ minWidth: 860 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '40%' }}>Bridge</th>
@@ -181,10 +189,9 @@ export default function WorstConditionBridgesPage() {
                 {failed.map((b) => (
                   <tr key={b.id}>
                     <th scope="row" style={{ fontWeight: 600 }}>
-                      <Link href={href(b)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
-                        {b.facilityCarried}
-                        <span className="font-normal text-ink-2"> over {b.featuresIntersected}</span>
-                      </Link>
+                      <a href={href(b)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                        {recordTitle(b)}
+                      </a>
                     </th>
                     <td>{b.stateName}</td>
                     <td>{b.status ? STATUS[b.status] ?? b.status : '—'}</td>
@@ -202,8 +209,8 @@ export default function WorstConditionBridgesPage() {
       <section className="border-t-2 border-ink">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2">
           <div className="flex flex-col gap-4">
-            <h2 className="m-0 font-cond text-[30px] font-bold">Which states hold them</h2>
-            <StateBars bars={stateCounts.slice(0, 6).map(([st, c], i) => ({ name: stateName[st], href: `/worst-bridges/${st.toLowerCase()}`, count: c, highlight: i === 0 }))} />
+            <h2 className="m-0 font-cond text-[30px] font-bold">States with the most</h2>
+            <StateBars bars={stateCounts.slice(0, 6).map((x, i) => ({ name: x.name, href: `/worst-bridges/${x.st.toLowerCase()}`, count: x.low, highlight: i === 0 }))} />
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="m-0 font-cond text-[30px] font-bold">General notes</h2>
@@ -221,8 +228,39 @@ export default function WorstConditionBridgesPage() {
         </div>
       </section>
 
-      <Band title={`All ${formatNumber(total)} records`} lede={<p className="m-0">Lowest rating first, as filed. Search by road, crossing, place or state.</p>}>
-        <PaginatedRankingTable rankingType="worst_condition" valueColumn="lowestRating" valueLabel="Rating" formatType="rating" showDescription={true} descriptionType="condition" initialBridges={initialBridges} initialTotal={initialTotal} />
+      <Band id="list" title="Rated 0 to 2 and still open" lede={<p className="m-0">Critical or worse, yet carrying traffic at the last inspection, most of them under a weight limit. Busiest first.</p>}>
+        <RecordList rows={recordRows(open, (b) => formatNumber(b.adt ?? 0))} valueLabel="Vehicles a day" stateNames={names} />
+      </Band>
+
+      <Band id="by-state" title="Worst bridges by state" lede={<p className="m-0">By share of bridges rated poor. Each state&apos;s page lists its lowest-rated and busiest poor bridges, by county.</p>}>
+        <div className="overflow-x-auto border-t-2 border-ink">
+          <table className={`${tableClass} ${hide(4)}`} style={{ minWidth: 560 }}>
+            <thead>
+              <tr>
+                <th scope="col">State</th>
+                <th scope="col" style={{ width: '18%', textAlign: 'right' }}>Rated poor</th>
+                <th scope="col" style={{ width: '18%', textAlign: 'right' }}>Share</th>
+                <th scope="col" style={{ width: '18%', textAlign: 'right' }}>Rated 0–3</th>
+                <th scope="col" style={{ width: '18%', textAlign: 'right' }}>All bridges</th>
+              </tr>
+            </thead>
+            <tbody>
+              {states.map((x) => (
+                <tr key={x.st}>
+                  <th scope="row" style={{ fontWeight: 600 }}>
+                    <a href={`/worst-bridges/${x.st.toLowerCase()}`} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                      {x.name}
+                    </a>
+                  </th>
+                  <td style={{ textAlign: 'right' }}>{formatNumber(x.d.poor)}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 700 }}>{formatPct(x.d.poorPct)}</td>
+                  <td style={{ textAlign: 'right' }}>{formatNumber(x.low)}</td>
+                  <td style={{ textAlign: 'right' }}>{formatNumber(x.d.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </Band>
 
       <Band title="What this list covers">
@@ -239,6 +277,8 @@ export default function WorstConditionBridgesPage() {
           </p>
         </div>
       </Band>
+
+      <Questions title="Questions about America's worst bridges" faq={faq} />
 
       <TitleBlock drawing="Bridges rated 0–3, U.S." sheet={formatNumber(total)} scale="Map not to scale" />
       <DataSourceFooter />

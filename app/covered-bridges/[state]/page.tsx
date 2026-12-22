@@ -8,10 +8,13 @@ import {
 } from '@/lib/data';
 import { BreadcrumbJsonLd } from '@/components/Breadcrumbs';
 import DataSourceFooter from '@/components/DataSourceFooter';
+import { pageMeta } from '@/lib/page-meta';
+import { recordTitle } from '@/lib/record-rows';
+import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import InkMap, { type InkMark } from '@/components/look/InkMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import type { Metadata } from 'next';
 
 // ISR — covered bridge data refreshes with NBI release.
@@ -44,58 +47,32 @@ export async function generateMetadata({
   if (count === 0) {
     return {
       title: `No Covered Bridges in ${stateName}`,
-      description: `${stateName} has no timber truss or arch bridges in the National Bridge Inventory.`,
+      description: `No covered bridge in ${stateName} is in the National Bridge Inventory.`,
       robots: { index: false, follow: true },
     };
   }
 
-  return {
-    title: { absolute: `Covered Bridges in ${stateName}: ${count} Timber Truss Bridges Mapped` },
-    description: `Map and list of the ${count} timber truss and arch bridges in ${stateName} in the federal highway inventory, the closest match it has to covered bridges, with year built and condition.`,
-    alternates: {
-      canonical: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
-    },
-    openGraph: {
-      title: `Covered Bridges in ${stateName}`,
-      description: `Explore ${count} covered bridges in ${stateName} with condition ratings and locations.`,
-      type: 'website',
-      url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
-      images: [
-        {
-          url: '/og-image.png',
-          width: 1200,
-          height: 630,
-          alt: `Covered Bridges in ${stateName} - BridgeReport.org`,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `Covered Bridges in ${stateName}`,
-      description: `Explore ${count} covered bridges in ${stateName} with condition ratings and locations.`,
-      images: ['/og-image.png'],
-    },
-  };
+  const dated = bridges.filter((b) => b.yearBuilt).sort((x, y) => (x.yearBuilt ?? 0) - (y.yearBuilt ?? 0))[0];
+  return pageMeta({
+    title: `Covered Bridges in ${stateName}: ${count === 1 ? 'the One' : `All ${count}`} on Public Roads`,
+    description: `Map and list of the ${count === 1 ? 'covered bridge' : `${count} covered bridges`} on ${stateName}'s public roads, with names, year built and condition.${dated ? ` The oldest is the ${recordTitle(dated).replace(/^the /i, '')}, ${dated.yearBuilt}.` : ''}`,
+    url: `https://www.bridgereport.org/covered-bridges/${state.toLowerCase()}`,
+  });
 }
 
 // JSON-LD
 function StateJsonLd({
   stateName,
-  stateAbbr,
   bridges,
 }: {
   stateName: string;
-  stateAbbr: string;
   bridges: Array<{ id: string; facilityCarried: string | null; featuresIntersected: string | null }>;
 }) {
-  const stateLower = stateAbbr.toLowerCase();
   const itemListElement = bridges.slice(0, 100).map((b, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    name: b.facilityCarried
-      ? (b.featuresIntersected ? `${b.facilityCarried} over ${b.featuresIntersected}` : b.facilityCarried)
-      : 'Covered Bridge',
-    url: `https://www.bridgereport.org/bridge/${stateLower}/${b.id}`,
+    name: recordTitle(b),
+    url: SITE + bridgePath(b.id),
   }));
 
   const structuredData = {
@@ -130,8 +107,8 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
     { label: 'Covered Bridges', href: '/covered-bridges' },
     { label: stateName },
   ];
-  const href = (id: string) => `/bridge/${st}/${encodeURIComponent(id)}`;
-  const name = (b: { facilityCarried: string | null; featuresIntersected: string | null }) => `${b.facilityCarried || 'Unnamed road'}${b.featuresIntersected ? ` over ${b.featuresIntersected}` : ''}`;
+  const href = bridgePath;
+  const name = recordTitle;
   const dated = bridges.filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
   const rows = dated.concat(bridges.filter((b) => !b.yearBuilt));
   const oldest = dated[0];
@@ -155,7 +132,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
     return (
       <>
         <BreadcrumbJsonLd items={breadcrumbs} />
-        <PageHead crumbs={breadcrumbs} title={<>{stateName} has no timber truss or arch bridges in the highway inventory.</>} lede={<p className="m-0">The inventory has no field for covered bridges; this site counts timber trusses and arches, how covered bridges are built.</p>}>
+        <PageHead crumbs={breadcrumbs} title={<>{stateName} has no covered bridge in the highway inventory.</>} lede={<p className="m-0">The inventory covers bridges on public roads. Covered bridges kept for walkers, or on private land, are not in it.</p>}>
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2 text-lg">
             <TextLink href="/covered-bridges">Covered bridges in every state</TextLink>
             <TextLink href={`/state/${st}`}>All {stateName} bridges</TextLink>
@@ -169,38 +146,38 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
   return (
     <>
       <BreadcrumbJsonLd items={breadcrumbs} />
-      <StateJsonLd stateName={stateName} stateAbbr={stateAbbr} bridges={rows} />
+      <StateJsonLd stateName={stateName} bridges={rows} />
 
       <PageHead
         crumbs={breadcrumbs}
         title={
           <>
-            {stateName} has {bridges.length} timber truss {bridges.length === 1 ? 'bridge' : 'and arch bridges'} in the highway inventory
-            {oldest ? `; the oldest dates from ${oldest.yearBuilt}` : ''}.
+            {stateName} has {bridges.length} covered {bridges.length === 1 ? 'bridge' : 'bridges'} on public roads
+            {oldest && bridges.length > 1 ? `; the oldest dates from ${oldest.yearBuilt}` : ''}.
           </>
         }
         lede={
           <p className="m-0">
-            The National Bridge Inventory has no field for a covered bridge, so this page counts its closest match: highway bridges filed as wood or timber trusses
-            or arches. They are the red dots on the map of {stateName}&apos;s bridges.
+            They are the red dots on the map of {stateName}&apos;s bridges. Covered bridges kept for walkers only, or on private land, are not in the National Bridge
+            Inventory and are not counted here.
           </p>
         }
       >
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
-          <Counter value={bridges.length} name="coveredState" duration={2} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${bridges.length} timber truss and arch bridges`} />
-          <span className="text-[24px] text-pencil md:text-[32px]">timber truss and arch {bridges.length === 1 ? 'bridge' : 'bridges'}</span>
+          <Counter value={bridges.length} name="coveredState" duration={2} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${bridges.length} covered bridges on public roads`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">covered {bridges.length === 1 ? 'bridge' : 'bridges'} on public roads</span>
         </div>
         {map && (
           <figure className="m-0 flex flex-col gap-3">
-            <InkMap map={map} priority showPoor={false} markDelay={0.4} marks={marks} alt={`Map of ${stateName}'s bridges with ${marks.length} timber truss and arch bridges in red`} />
-            <figcaption className="text-[15px] text-ink-2">Red: timber truss and arch bridges with coordinates ({marks.length} of {bridges.length}); select one to open its record.</figcaption>
+            <InkMap map={map} priority showPoor={false} markDelay={0.4} marks={marks} alt={`Map of ${stateName}'s bridges with ${marks.length} covered bridges in red`} />
+            <figcaption className="text-[15px] text-ink-2">Red: covered bridges with coordinates ({marks.length} of {bridges.length}); select one to open its record.</figcaption>
           </figure>
         )}
       </PageHead>
 
       <Band title={`All ${bridges.length}, oldest first`}>
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 820 }}>
+          <table className={`${tableClass} ${hide(4, 5, 6)}`} style={{ minWidth: 820 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '8%' }}>Built</th>
@@ -245,7 +222,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
               <Fig>{poor}</Fig> were rated poor at their last inspection.
             </>,
             <>
-              A few uncovered timber trusses may be counted here, and covered bridges filed under another design are not.
+              The inventory has no field for a roof: each bridge was matched by name and position with Wikidata and the National Register.
             </>,
           ]}
         />
@@ -256,7 +233,7 @@ export default async function StateCoveredBridgesPage({ params }: { params: Prom
         </p>
       </Band>
 
-      <TitleBlock drawing={`Timber truss and arch bridges, ${stateName}`} sheet={bridges.length} scale="Map not to scale" />
+      <TitleBlock drawing={`Covered bridges on public roads, ${stateName}`} sheet={bridges.length} scale="Map not to scale" />
       <DataSourceFooter />
     </>
   );

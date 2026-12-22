@@ -2,44 +2,35 @@ import Link from '@/components/Link';
 import type { Metadata } from 'next';
 import { getAllCoveredBridges, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
+import { pageMeta } from '@/lib/page-meta';
+import { recordTitle } from '@/lib/record-rows';
+import { bridgePath } from '@/lib/urls';
 import RankingJsonLd from '@/components/RankingJsonLd';
 import ExpandableSection from '@/components/ExpandableSection';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import DotMap, { type MapDot } from '@/components/look/DotMap';
 import Counter from '@/components/look/Counter';
-import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, hide } from '@/components/look/Sheet';
 import { LineBars } from '@/components/look/Ratings';
 import type { RankingBridge, ConditionCategory } from '@/types';
 
 const URL = 'https://www.bridgereport.org/covered-bridges';
 
-export const metadata: Metadata = {
-  title: { absolute: 'Covered Bridges in America: 419 Timber Truss Bridges Mapped by State' },
-  description:
-    'Map and list of the 419 timber truss and arch bridges in the federal highway inventory, the closest match it has to covered bridges. Pennsylvania has the most.',
-  alternates: { canonical: URL },
-  openGraph: {
-    title: 'Covered Bridges in America, Mapped',
-    description: 'The 419 timber truss and arch bridges in the National Bridge Inventory, by state, with condition and year built.',
-    type: 'website',
+export function generateMetadata(): Metadata {
+  const { total, byState } = getAllCoveredBridges();
+  return pageMeta({
+    title: `Covered Bridges by State: ${total} on Public Roads, Mapped`,
+    description: `${byState[0].stateName} has the most covered bridges on public roads, ${byState[0].count} of ${total} in the federal inventory. Every one by state, with its name, year built and condition.`,
     url: URL,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Covered bridges in America - BridgeReport.org' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Covered Bridges in America, Mapped',
-    description: 'The 419 timber truss and arch bridges in the National Bridge Inventory, by state.',
-    images: ['/og-image.png'],
-  },
-};
+  });
+}
 
 export const revalidate = 86400;
 
 export default function CoveredBridgesPage() {
   const { total, byState, bridges } = getAllCoveredBridges();
-  const href = (b: { state: string; id: string }) => `/bridge/${b.state.toLowerCase()}/${encodeURIComponent(b.id)}`;
-  const name = (b: { facilityCarried: string | null; featuresIntersected: string | null }) =>
-    `${b.facilityCarried || 'Unnamed road'}${b.featuresIntersected ? ` over ${b.featuresIntersected}` : ''}`;
+  const href = (b: { id: string }) => bridgePath(b.id);
+  const name = recordTitle;
   const dated = bridges.filter((b) => b.yearBuilt).sort((a, b) => (a.yearBuilt ?? 0) - (b.yearBuilt ?? 0));
   const oldest = dated[0];
   const ten = dated.slice(0, 10);
@@ -78,13 +69,13 @@ export default function CoveredBridgesPage() {
   return (
     <>
       <RankingJsonLd
-        headline="Covered Bridges in America"
-        description={`The ${total} timber truss and arch bridges in the National Bridge Inventory, oldest first.`}
+        headline="Covered Bridges by State"
+        description={`The ${total} covered bridges in the National Bridge Inventory, oldest first.`}
         canonicalUrl={URL}
         items={asRanking}
-        listName="Timber truss and arch bridges in the United States"
+        listName="Covered bridges on public roads in the United States"
         measured={['Length', 'Year built', 'Condition rating', 'Location']}
-        listDescription={`${total} timber truss and arch highway bridges, oldest first`}
+        listDescription={`${total} covered bridges on public roads, oldest first`}
         itemListOrder="Ascending"
         breadcrumbItems={breadcrumbItems}
       />
@@ -93,20 +84,19 @@ export default function CoveredBridgesPage() {
         crumbs={breadcrumbItems}
         title={
           <>
-            {first.stateName} has the most covered bridges in the highway inventory: {first.count} of {total} timber truss bridges.
+            {first.stateName} has the most covered bridges on public roads: {first.count} of the {total} in the federal highway inventory.
           </>
         }
         lede={
           <p className="m-0">
-            The National Bridge Inventory has no field for a covered bridge; its closest match is a timber truss or timber arch, and that is what
-            this page counts. {second.stateName} has {second.count} and {third.stateName} {third.count}. The oldest, in {oldest.stateName}, dates from{' '}
-            {oldest.yearBuilt}.
+            {second.stateName} has {second.count} and {third.stateName} {third.count}. The oldest, in {oldest.stateName}, dates from {oldest.yearBuilt}. Covered bridges kept
+            for walkers only are not in the inventory, so they are not counted here.
           </p>
         }
       >
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-cond font-bold">
-          <Counter value={total} name="covered" duration={2.6} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${total} timber truss and arch bridges`} />
-          <span className="text-[24px] text-pencil md:text-[32px]">timber truss and arch bridges</span>
+          <Counter value={total} name="covered" duration={2.6} className="text-[56px] leading-none text-pencil md:text-[88px]" label={`${total} covered bridges on public roads`} />
+          <span className="text-[24px] text-pencil md:text-[32px]">covered bridges on public roads</span>
         </div>
         <figure className="m-0 flex flex-col gap-2">
           <DotMap
@@ -116,7 +106,7 @@ export default function CoveredBridgesPage() {
             statesPath={usMap.statesPath}
             dots={dots}
             label={oldest.lat != null ? { x: ox, y: oy, line1: `Oldest: ${oldest.stateName}`, line2: `built ${oldest.yearBuilt}` } : undefined}
-            ariaLabel={`Map of the contiguous United States with ${dots.length} timber truss bridges as dots, clustered in Pennsylvania, Vermont, Ohio and Indiana`}
+            ariaLabel={`Map of the contiguous United States with ${dots.length} covered bridges as dots, clustered in Pennsylvania, Vermont, Ohio and Indiana`}
           />
           <figcaption className="text-[15px] text-ink-2">Dots drop in oldest first. Red: the ten oldest. Select a dot to open its record.</figcaption>
         </figure>
@@ -124,7 +114,7 @@ export default function CoveredBridgesPage() {
 
       <Band title="The ten oldest">
         <div className="overflow-x-auto border-t-2 border-ink">
-          <table className={tableClass} style={{ minWidth: 780 }}>
+          <table className={`${tableClass} ${hide(4, 5)}`} style={{ minWidth: 780 }}>
             <thead>
               <tr>
                 <th scope="col" style={{ width: '9%' }}>Built</th>
@@ -185,7 +175,7 @@ export default function CoveredBridgesPage() {
       <Band title={`All ${total}, oldest first`} lede={<p className="m-0">Every record as filed. Undated records are at the end.</p>}>
         <ExpandableSection visibleCount={50} totalCount={bridges.length} label="bridges">
           <div className="overflow-x-auto border-t-2 border-ink">
-            <table className={tableClass} style={{ minWidth: 860 }}>
+            <table className={`${tableClass} ${hide(4, 5, 6)}`} style={{ minWidth: 860 }}>
               <thead>
                 <tr>
                   <th scope="col" style={{ width: '8%' }}>Built</th>
@@ -220,9 +210,9 @@ export default function CoveredBridgesPage() {
       <Band title="What counts here">
         <div className="flex max-w-[860px] flex-col gap-4 text-lg leading-relaxed text-ink-2">
           <p className="m-0">
-            The inventory records what a bridge is made of and how it is built, not whether it has a roof. This list takes every highway bridge filed as
-            wood or timber with a truss or arch design, which is how covered bridges are built. A few uncovered timber trusses may be included, and
-            covered bridges filed under another design, or closed to road traffic, are not.
+            The inventory records what a bridge is made of and how it is built, not whether it has a roof. Each bridge here was matched by name and
+            position with Wikidata&apos;s covered bridges and the National Register of Historic Places. Covered bridges that were bypassed and kept for
+            walkers, or stand on private land, have no record in the inventory and are missing from this list.
           </p>
           <p className="m-0 flex flex-wrap gap-x-6 gap-y-2">
             <TextLink href="/historic-bridges">Historic bridges</TextLink>
@@ -232,7 +222,7 @@ export default function CoveredBridgesPage() {
         </div>
       </Band>
 
-      <TitleBlock drawing="Timber truss and arch bridges, U.S." sheet={total} scale="Map not to scale" />
+      <TitleBlock drawing="Covered bridges on public roads, U.S." sheet={total} scale="Map not to scale" />
       <DataSourceFooter />
     </>
   );

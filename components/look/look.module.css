@@ -86,6 +86,33 @@
 .table th, .table td { padding: 10px 12px; border-bottom: 1px solid #c9d2db; text-align: left; }
 .table thead th { border-bottom: 2px solid #17212b; font-family: var(--font-barlow-cond), 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; }
 
+/* long schedules: cell styles by class, so a hundred rows stay light */
+.schedule tbody th { font-weight: 600; }
+.schedule a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.schedule a:hover { color: #c62828; }
+.table .r { text-align: right; }
+.table .bad { color: #c62828; font-weight: 700; }
+@media (max-width: 640px) {
+  .schedule { font-size: 15px; }
+  .table thead th { font-size: 15px; line-height: 1.2; }
+  .table .wide { display: none; }
+  .table td.r, .table td[style*='right'] { white-space: nowrap; }
+  /* a phone shows the name and the figure the table is about; the rest is on the bridge's page */
+  .table { min-width: 0 !important; }
+  .table th, .table td { padding: 9px 7px; }
+  .table th:first-child, .table td:first-child { padding-left: 0; }
+  .table th:last-child, .table td:last-child { padding-right: 0; }
+  .h3 tr > :nth-child(3) { display: none; }
+  .h4 tr > :nth-child(4) { display: none; }
+  .h5 tr > :nth-child(5) { display: none; }
+  .h6 tr > :nth-child(6) { display: none; }
+  .h7 tr > :nth-child(7) { display: none; }
+  .h8 tr > :nth-child(8) { display: none; }
+  .h9 tr > :nth-child(9) { display: none; }
+}
+@media (min-width: 641px) { .table .narrow { display: none; } }
+.under { display: block; font-size: 14px; font-weight: 400; color: #4b5866; }
+
 /* clickable state outlines over an ink map */
 .region { fill: transparent; stroke: transparent; stroke-width: 2; cursor: pointer; }
 .region:hover, a:focus-visible > .region { stroke: #c62828; fill: rgba(198, 40, 40, 0.06); }

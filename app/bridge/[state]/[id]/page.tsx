@@ -1,289 +1,91 @@
 import { notFound, permanentRedirect } from 'next/navigation';
-import { getBridge, getMinimalBridge, getBridgeRedirect, getCountyName, formatNumber } from '@/lib/data';
-import { commonName, designPhrase } from '@/lib/names';
+import Link from '@/components/Link';
+import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
+import { getRecord, nearbyRecords, type BridgeRecord } from '@/lib/records';
+import { nameInfo, sameName, commonName } from '@/lib/names';
+import { label, labels, underName } from '@/lib/labels';
+import { bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
 import { getInkMap } from '@/lib/inkmap';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
-import BridgeElevation, { kindOf } from '@/components/look/BridgeElevation';
+import BridgeElevation from '@/components/look/BridgeElevation';
 import InkMap from '@/components/look/InkMap';
-import { PageHead, Band, TitleBlock, TextLink, tableClass } from '@/components/look/Sheet';
+import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
 import { RatingRows } from '@/components/look/Ratings';
 import type { Metadata } from 'next';
-import type { Bridge, RankingBridge } from '@/types';
 
-// Use dynamic rendering to avoid memory issues during build (623K+ pages)
+// 73,675 pages: rendered on request, not at build
 export const dynamic = 'force-dynamic';
 
-function rawId(id: string): string {
+const decode = (id: string) => {
   try {
     return decodeURIComponent(id);
   } catch {
     return id;
   }
-}
+};
 
-/** The record behind a URL, whatever form the id was linked in (encoded, unprefixed, underscores for spaces). */
-function findRecord(state: string, id: string): { full: Bridge | null; minimal: RankingBridge | null; asked: string } {
-  const raw = rawId(id);
+/** the full id a URL asks for, whatever form it was linked in */
+function askedId(state: string, id: string): string {
+  const raw = decode(id);
   // old links carried the state's FIPS number: /bridge/39/OH-1537229
   const ST = /^\d\d$/.test(state) && /^[A-Za-z]{2}-/.test(raw) ? raw.slice(0, 2).toUpperCase() : state.toUpperCase();
-  const asked = raw.toUpperCase().startsWith(`${ST}-`) ? `${ST}-${raw.slice(3)}` : `${ST}-${raw}`;
-  const full = getBridge(ST, asked);
-  return { full, minimal: full ? null : getMinimalBridge(ST, asked), asked };
+  return raw.toUpperCase().startsWith(`${ST}-`) ? `${ST}-${raw.slice(3)}` : `${ST}-${raw}`;
 }
 
-// Dynamic metadata
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ state: string; id: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ state: string; id: string }> }): Promise<Metadata> {
   const { state, id } = await params;
-  const found = findRecord(state, id);
-  const bridge = found.full ?? found.minimal;
-
-  if (!bridge) {
-    return {
-      title: 'Bridge Not Found',
-    };
-  }
-
-  // Tight title pattern (~50–60 chars typical) — drops "| BridgeReport.org" template
-  // suffix because canonical/OG already identify the source. Google truncates titles
-  // around 60 chars; the prior 100+ char form was getting cut mid-state.
-  const facility = bridge.facilityCarried || 'Bridge';
-  const features = bridge.featuresIntersected;
-  const known = commonName(bridge.id);
-  const shortTitle = known
-    ? `${known}, NBI record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()} | ${bridge.stateName}`
-    : features
-      ? `${facility} over ${features} | ${bridge.stateName}`
-      : `${facility} | ${bridge.stateName}`;
-  const description = `${known ? `${known}, filed as ${facility}` : facility} in ${bridge.location || bridge.stateName}. Built ${bridge.yearBuilt || 'unknown'}. Condition: ${bridge.conditionCategory || 'unknown'}. Average daily traffic: ${bridge.adt ? formatNumber(bridge.adt) : 'N/A'}.`;
-
-  // Note: no `openGraph.images` or `twitter.images` here. Next.js auto-detects the
-  // file-convention `opengraph-image.tsx` co-located in this route segment, which
-  // generates a per-bridge dynamic OG image. Metadata fields would override the file
-  // convention, so we omit them and let the dynamic image win for both OG and Twitter
-  // (Twitter falls back to og:image when twitter:image is unset).
+  const b = getRecord(askedId(state, id));
+  if (!b) return { title: 'Bridge not found' };
+  const t = bridgeText(b);
+  // no images here: opengraph-image.tsx in this folder draws the share card
   return {
-    title: { absolute: shortTitle },
-    description,
-    alternates: { canonical: SITE + bridgePath(bridge.id) },
-    openGraph: {
-      title: shortTitle,
-      description,
-      type: 'article',
-      url: SITE + bridgePath(bridge.id),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: shortTitle,
-      description,
-    },
+    title: { absolute: t.metaTitle },
+    description: t.metaDescription,
+    alternates: { canonical: SITE + bridgePath(b.id) },
+    openGraph: { title: t.metaTitle, description: t.metaDescription, type: 'article', url: SITE + bridgePath(b.id) },
+    twitter: { card: 'summary_large_image', title: t.metaTitle, description: t.metaDescription },
   };
 }
 
-interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
-
-// Combined JSON-LD with @graph for Bridge + FAQ + BreadcrumbList.
-function BridgePageJsonLd({ bridge, countyName, breadcrumbItems }: { bridge: Bridge; countyName: string | null; breadcrumbItems: BreadcrumbItem[] }) {
-  const url = SITE + bridgePath(bridge.id);
-  const known = commonName(bridge.id);
-  const bridgeName = known ?? `${bridge.facilityCarried || 'Bridge'} over ${bridge.featuresIntersected || 'Unknown'}`;
-  const currentYear = new Date().getFullYear();
-  const bridgeAge = bridge.yearBuilt ? currentYear - bridge.yearBuilt : null;
-
-  const faqQuestions = bridgeFaq(bridge, countyName, known).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
-
-  const graphData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      // Bridge schema
-      {
-        '@type': 'Bridge',
-        '@id': url,
-        name: bridgeName,
-        description: `${bridgeName} in ${countyName && countyName !== bridge.stateName ? `${countyName}, ` : ''}${bridge.stateName}. ${bridge.materialName || ''} ${bridge.designTypeName || ''} structure${bridge.yearBuilt ? ` built in ${bridge.yearBuilt}` : ''}. Current condition: ${bridge.conditionCategory || 'unknown'}.${bridge.adt ? ` Carries ${formatNumber(bridge.adt)} vehicles daily.` : ''}`,
-        url,
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: bridge.location || countyName || undefined,
-          addressRegion: bridge.stateName,
-          addressCountry: 'US',
-        },
-        ...(bridge.lat && bridge.lon ? {
-          geo: {
-            '@type': 'GeoCoordinates',
-            latitude: bridge.lat,
-            longitude: bridge.lon,
-          },
-        } : {}),
-        ...(bridge.yearBuilt && { foundingDate: String(bridge.yearBuilt) }),
-        ...(bridgeAge && {
-          additionalProperty: [
-            {
-              '@type': 'PropertyValue',
-              name: 'Age',
-              value: `${bridgeAge} years`,
-            },
-            {
-              '@type': 'PropertyValue',
-              name: 'Condition Rating',
-              value: bridge.conditionCategory || 'Unknown',
-            },
-            ...(bridge.lowestRating !== null ? [{
-              '@type': 'PropertyValue',
-              name: 'NBI Rating',
-              value: bridge.lowestRating,
-              minValue: 0,
-              maxValue: 9,
-            }] : []),
-            ...(bridge.adt ? [{
-              '@type': 'PropertyValue',
-              name: 'Average Daily Traffic',
-              value: bridge.adt,
-              unitText: 'vehicles per day',
-            }] : []),
-            ...(bridge.lengthFt ? [{
-              '@type': 'PropertyValue',
-              name: 'Total Length',
-              value: Math.round(bridge.lengthFt),
-              unitCode: 'FOT',
-              unitText: 'feet',
-            }] : []),
-          ],
-        }),
-        isAccessibleForFree: true,
-        publicAccess: true,
-      },
-      // FAQ schema
-      {
-        '@type': 'FAQPage',
-        mainEntity: faqQuestions,
-      },
-      // BreadcrumbList schema
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems.map((item, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: item.label,
-            ...(item.href ? { item: `https://www.bridgereport.org${item.href}` } : {}),
-          })),
-      },
-    ],
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(graphData) }}
-    />
-  );
-}
-
-
-// JSON-LD for MinimalBridgePage. RankingBridge has fewer fields than Bridge
-// (no truckPct/conditions per component, etc.) but still enough for Bridge entity,
-// a 2-question FAQ, and the BreadcrumbList — better than zero schema.
-function MinimalBridgePageJsonLd({ bridge, countyName, breadcrumbItems }: { bridge: RankingBridge; countyName: string | null; breadcrumbItems: BreadcrumbItem[] }) {
-  const facility = bridge.facilityCarried || 'Bridge';
-  const features = bridge.featuresIntersected || 'crossing';
-  const known = commonName(bridge.id);
-  const bridgeName = known ?? `${facility} over ${features}`;
-  const url = SITE + bridgePath(bridge.id);
-
-  const faq = bridgeFaq(bridge, countyName, known).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
-
+function JsonLd({ b, t, crumbs, faq }: { b: BridgeRecord; t: BridgeText; crumbs: Crumb[]; faq: [string, string][] }) {
+  const url = SITE + bridgePath(b.id);
+  const info = nameInfo(b.id);
+  const prop = (name: string, value: string | number | null | undefined, more: object = {}) => (value == null || value === '' ? [] : [{ '@type': 'PropertyValue', name, value, ...more }]);
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Bridge',
-        '@id': url,
-        name: bridgeName,
-        description: `${bridgeName} in ${countyName && countyName !== bridge.stateName ? `${countyName}, ` : ''}${bridge.stateName}.${bridge.yearBuilt ? ` Built in ${bridge.yearBuilt}.` : ''} Current condition: ${bridge.conditionCategory || 'unknown'}.`,
+        '@id': `${url}#bridge`,
+        name: t.title,
+        ...(t.known ? { alternateName: t.filed } : {}),
+        description: t.metaDescription,
         url,
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: bridge.location || countyName || undefined,
-          addressRegion: bridge.stateName,
-          addressCountry: 'US',
-        },
-        ...(bridge.lat != null && bridge.lon != null
-          ? { geo: { '@type': 'GeoCoordinates', latitude: bridge.lat, longitude: bridge.lon } }
-          : {}),
-        ...(bridge.yearBuilt ? { foundingDate: String(bridge.yearBuilt) } : {}),
-        ...(bridge.lowestRating !== null || bridge.lengthFt
-          ? {
-              additionalProperty: [
-                ...(bridge.conditionCategory ? [{ '@type': 'PropertyValue', name: 'Condition Rating', value: bridge.conditionCategory }] : []),
-                ...(bridge.lowestRating !== null ? [{ '@type': 'PropertyValue', name: 'NBI Rating', value: bridge.lowestRating, minValue: 0, maxValue: 9 }] : []),
-                ...(bridge.lengthFt ? [{ '@type': 'PropertyValue', name: 'Total Length', value: Math.round(bridge.lengthFt), unitCode: 'FOT', unitText: 'feet' }] : []),
-              ],
-            }
-          : {}),
-        isAccessibleForFree: true,
-        publicAccess: true,
+        identifier: { '@type': 'PropertyValue', propertyID: 'NBI structure number', value: b.structureNumber.trim() },
+        address: { '@type': 'PostalAddress', addressLocality: t.city?.name ?? t.county ?? undefined, addressRegion: b.state, addressCountry: 'US' },
+        ...(b.lat != null && b.lon != null ? { geo: { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lon } } : {}),
+        containedInPlace: { '@type': 'State', name: b.stateName, url: `${SITE}/state/${b.state.toLowerCase()}` },
+        ...(info?.q ? { sameAs: [`https://www.wikidata.org/wiki/${info.q}`, ...(info.wiki ? [`https://en.wikipedia.org/wiki/${encodeURIComponent(info.wiki.replace(/ /g, '_'))}`] : [])] } : {}),
+        additionalProperty: [
+          ...prop('Year built', b.yearBuilt),
+          ...prop('Structure length', b.lengthFt ? Math.round(b.lengthFt) : null, { unitCode: 'FOT' }),
+          ...prop('Longest span', b.maxSpanFt ? Math.round(b.maxSpanFt) : null, { unitCode: 'FOT' }),
+          ...prop('Average daily traffic', b.adt, { unitText: 'vehicles per day' }),
+          ...prop('Lowest condition rating', b.lowestRating, { minValue: 0, maxValue: 9 }),
+          ...prop('Condition', b.conditionCategory),
+        ],
       },
-      { '@type': 'FAQPage', mainEntity: faq },
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       {
         '@type': 'BreadcrumbList',
-        itemListElement: breadcrumbItems.map((item, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: item.label,
-            ...(item.href ? { item: `https://www.bridgereport.org${item.href}` } : {}),
-          })),
+        itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, ...(c.href ? { item: SITE + c.href } : {}) })),
       },
     ],
   };
-
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />;
 }
-
-type AnyBridge = Pick<Bridge, 'facilityCarried' | 'featuresIntersected' | 'conditionCategory' | 'lowestRating' | 'yearBuilt' | 'adt' | 'location' | 'stateName'> & {
-  yearReconstructed?: number | null;
-  truckPct?: number | null;
-  adtYear?: number | null;
-  lat?: number | null;
-  lon?: number | null;
-};
-
-// Questions answered on the page and in its FAQ schema (same text in both places).
-function bridgeFaq(b: AnyBridge, countyName: string | null, known?: string | null): [string, string][] {
-  const name = known ? `the ${known.replace(/^the /i, '')}` : b.facilityCarried || 'This bridge';
-  const age = b.yearBuilt ? new Date().getFullYear() - b.yearBuilt : null;
-  const out: [string, string][] = [
-    [
-      `What condition is ${name} in?`,
-      `${name[0].toUpperCase()}${name.slice(1)} is rated ${b.conditionCategory ?? 'unrated'} in the National Bridge Inventory${b.lowestRating != null ? `, with a lowest element rating of ${b.lowestRating} on the 0–9 scale` : ''}.`,
-    ],
-  ];
-  if (b.yearBuilt && age != null) out.push([`How old is ${name}?`, `It was built in ${b.yearBuilt}, ${age} years ago${b.yearReconstructed ? `, and reconstructed in ${b.yearReconstructed}` : ''}.`]);
-  if (b.adt) out.push([`How much traffic does ${name} carry?`, `About ${formatNumber(b.adt)} vehicles a day${b.adtYear ? ` (${b.adtYear} count)` : ''}${b.truckPct ? `, ${b.truckPct}% of them trucks` : ''}.`]);
-  out.push([
-    `Where is ${name}?`,
-    `${b.location ? `${b.location}, ` : ''}${countyName ? `${countyName}, ` : ''}${b.stateName}${b.lat != null && b.lon != null ? ` (${b.lat.toFixed(5)}, ${b.lon.toFixed(5)})` : ''}.`,
-  ]);
-  return out;
-}
-
-const STATUS: Record<string, string> = {
-  A: 'Open, no restriction',
-  B: 'Open; load posting recommended but not in place',
-  D: 'Open with temporary shoring or supports',
-  E: 'Open on a temporary structure',
-  G: 'New structure, not yet open',
-  K: 'Closed to all traffic',
-  P: 'Posted for load',
-  R: 'Posted for another restriction (speed or number of vehicles)',
-};
 
 function scour(code: string | null | undefined) {
   if (!code) return null;
@@ -296,8 +98,9 @@ function scour(code: string | null | undefined) {
   return code;
 }
 
-const cap = (t: string | null | undefined) => (t ? t[0].toUpperCase() + t.slice(1) : '—');
+const capital = (t: string) => t[0].toUpperCase() + t.slice(1);
 const ft = (v: number | null | undefined) => (v ? `${formatNumber(Math.round(v))} ft` : null);
+const both = (f: number | null, m: number | null) => (f ? `${formatNumber(Math.round(f))} ft (${m?.toFixed(1)} m)` : null);
 const tons = (t: number | null | undefined) => (t != null ? `${t.toFixed(1)} metric tons (${(t * 1.10231).toFixed(1)} US tons)` : null);
 
 function Rows({ title, rows }: { title: string; rows: [string, React.ReactNode][] }) {
@@ -320,28 +123,7 @@ function Rows({ title, rows }: { title: string; rows: [string, React.ReactNode][
   );
 }
 
-function Lede({ b, countyName, filedAs }: { b: AnyBridge & { lengthFt: number | null; materialName?: string | null; designTypeName?: string | null; structurallyDeficient?: boolean }; countyName: string | null; filedAs?: string | null }) {
-  const kind = kindOf(b.designTypeName);
-  const what = kind === 'culvert' ? 'culvert' : 'bridge';
-  const mat = b.materialName && b.materialName !== 'Other' ? `${b.materialName.toLowerCase()} ` : '';
-  const design = kind !== 'culvert' && designPhrase(b.designTypeName) ? `${designPhrase(b.designTypeName)} ` : '';
-  return (
-    <p className="m-0">
-      {b.lengthFt ? `A ${formatNumber(Math.round(b.lengthFt))}-foot ` : 'A '}
-      {mat}
-      {design}
-      {what} in {countyName ? `${countyName}, ` : ''}
-      {b.stateName}
-      {b.yearBuilt ? `, built in ${b.yearBuilt}` : ''}. At its latest inspection it was rated{' '}
-      <strong className={b.conditionCategory === 'poor' ? 'text-pencil' : 'text-ink'}>{b.conditionCategory ?? 'unrated'}</strong>
-      {b.lowestRating != null ? `: its lowest element scored ${b.lowestRating} of 9` : ''}.
-      {b.structurallyDeficient ? ' That makes it structurally deficient: a main element rated 4 or lower.' : ''}
-      {filedAs ? ` The inventory files it as ${filedAs}.` : ''}
-    </p>
-  );
-}
-
-function WhereItStands({ b, href }: { b: { state: string; stateName: string; lat: number | null; lon: number | null; facilityCarried: string; lat6?: string }; href: string }) {
+function StateSpot({ b, name }: { b: BridgeRecord; name: string }) {
   const map = getInkMap(b.state);
   if (!map || b.lat == null || b.lon == null) return null;
   const [x, y] = map.project(b.lon, b.lat);
@@ -351,208 +133,165 @@ function WhereItStands({ b, href }: { b: { state: string; stateName: string; lat
       map={map}
       showPoor={false}
       markDelay={0.4}
-      marks={[{ key: 'this', x, y, href, title: `${b.facilityCarried}, ${b.stateName}`, r: 7 }]}
+      marks={[{ key: 'this', x, y, href: bridgePath(b.id), title: `${name}, ${b.stateName}`, r: 7 }]}
       alt={`Map of ${b.stateName} with its ${formatNumber(map.mapped)} mapped bridges as dots and this bridge marked in red`}
     />
   );
 }
 
-function Questions({ faq }: { faq: [string, string][] }) {
-  return (
-    <dl className="m-0 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2">
-      {faq.map(([q, a]) => (
-        <div key={q}>
-          <dt className="font-cond text-[22px] font-bold leading-tight">{q}</dt>
-          <dd className="m-0 mt-1.5 text-lg leading-normal text-ink-2">{a}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function MinimalBridgePage({ bridge, countyName }: { bridge: RankingBridge; countyName: string | null }) {
-  const st = bridge.state.toLowerCase();
-  const href = bridgePath(bridge.id);
-  const filed = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
-  const known = commonName(bridge.id);
-  const name = known ?? filed;
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: bridge.stateName, href: `/state/${st}` },
-    ...(countyName ? [{ label: countyName }] : []),
-    { label: known ?? (bridge.facilityCarried || 'Bridge') },
-  ];
-  const faq = bridgeFaq(bridge, countyName, known);
-  return (
-    <>
-      <MinimalBridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} />
-      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
-        {bridge.lengthFt ? (
-          <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt ?? null} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
-        ) : null}
-      </PageHead>
-
-      <Band title="The record" lede={<p className="m-0">The main fields of this bridge&apos;s record. Full records, with element and load ratings, are published for bridges 500 feet and longer and for covered bridges.</p>}>
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-          <Rows
-            title="Construction"
-            rows={[
-              ['Year built', bridge.yearBuilt],
-              ['Material', bridge.materialName],
-              ['Design', bridge.designTypeName],
-            ]}
-          />
-          <Rows
-            title="Size and use"
-            rows={[
-              ['Total length', ft(bridge.lengthFt)],
-              ['Longest span', ft(bridge.maxSpanFt)],
-              ['Vehicles a day', bridge.adt ? formatNumber(bridge.adt) : null],
-              ['Lowest element rating', bridge.lowestRating != null ? `${bridge.lowestRating} of 9` : null],
-              ['Condition', cap(bridge.conditionCategory)],
-            ]}
-          />
-        </div>
-      </Band>
-
-      {bridge.lat != null && bridge.lon != null && (
-        <Band title="Where it stands">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <SingleBridgeMap lat={bridge.lat} lon={bridge.lon} condition={bridge.conditionCategory} facilityCarried={bridge.facilityCarried} featuresIntersected={bridge.featuresIntersected} height={340} />
-              <p className="m-0 text-[15px] text-ink-2">
-                {bridge.lat.toFixed(5)}, {bridge.lon.toFixed(5)}
-              </p>
-            </div>
-            <WhereItStands b={bridge} href={href} />
-          </div>
-        </Band>
-      )}
-
-      <Band title="Questions">
-        <Questions faq={faq} />
-        <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          <TextLink href={`/state/${st}`}>All {bridge.stateName} bridges</TextLink>
-          <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {bridge.stateName}</TextLink>
-          <TextLink href="/bridges-near-me">Bridges near me</TextLink>
-        </p>
-      </Band>
-
-      <TitleBlock drawing={name} sheet={bridge.id} scale="Length to scale" />
-      <DataSourceFooter />
-    </>
-  );
-}
+const underOf = (o: { id: string; facilityCarried: string | null; featuresIntersected: string | null }, name: string) => {
+  const { road, over } = labels(o.id, o.facilityCarried, o.featuresIntersected);
+  return underName(name, road, over);
+};
 
 export default async function BridgePage({ params }: { params: Promise<{ state: string; id: string }> }) {
   const { state, id } = await params;
-  const { full: bridge, minimal, asked } = findRecord(state, id);
-  const record = bridge ?? minimal;
-  if (!record) {
+  const asked = askedId(state, id);
+  const b = getRecord(asked);
+  if (!b) {
     // a bridge that left the inventory and was replaced points to its replacement
     const target = getBridgeRedirect(asked);
     if (target) permanentRedirect(bridgePath(target));
     notFound();
   }
-  // One URL per bridge, built from the record's own id. The same record also answered without
-  // the state prefix, with an upper-case state and with underscores for spaces, each with a
-  // self canonical (duplicate pages).
-  const canonicalPath = bridgePath(record.id);
-  if (`/bridge/${state}/${encodeURIComponent(rawId(id))}` !== canonicalPath) permanentRedirect(canonicalPath);
-  if (!bridge) return <MinimalBridgePage bridge={record as RankingBridge} countyName={getCountyName(record.state, record.countyFips)} />;
+  // One URL per bridge, built from the record's own id. The same record also answered without the
+  // state prefix, with an upper-case state and with underscores for spaces (duplicate pages).
+  const path = bridgePath(b.id);
+  if (`/bridge/${state}/${encodeURIComponent(decode(id))}` !== path) permanentRedirect(path);
 
-  const countyName = getCountyName(bridge.state, bridge.countyFips);
-  const st = bridge.state.toLowerCase();
-  const href = canonicalPath;
-  const filed = `${bridge.facilityCarried || 'Bridge'}${bridge.featuresIntersected ? ` over ${bridge.featuresIntersected}` : ''}`;
-  const known = commonName(bridge.id);
-  const name = known ?? filed;
-  const breadcrumbItems = [
+  const t = bridgeText(b);
+  const st = b.state.toLowerCase();
+  const stateData = getState(b.state);
+  const faq = bridgeQuestions(b, t);
+  const seen = monthYear(b.inspect);
+  const crumbs: Crumb[] = [
     { label: 'Home', href: '/' },
-    { label: bridge.stateName, href: `/state/${st}` },
-    ...(countyName ? [{ label: countyName }] : []),
-    { label: known ?? (bridge.facilityCarried || 'Bridge') },
+    { label: b.stateName, href: `/state/${st}` },
+    ...(t.city ? [{ label: t.city.name, href: cityPath(t.city) }] : t.county ? [{ label: t.county }] : []),
+    { label: t.known ? trimPart(t) : t.road },
   ];
-  const faq = bridgeFaq(bridge, countyName, known);
+
   const r = (v: string | null) => (v != null && /^\d$/.test(v) ? Number(v) : null);
   const main = [
-    { label: 'Deck', value: r(bridge.deckCondition) },
-    { label: 'Superstructure', value: r(bridge.superstructureCondition) },
-    { label: 'Substructure', value: r(bridge.substructureCondition) },
-    ...(r(bridge.culvertCondition) != null ? [{ label: 'Culvert', value: r(bridge.culvertCondition) }] : []),
-  ].filter((x) => x.value != null || x.label !== 'Culvert');
-  const lowestVal = Math.min(...main.map((x) => x.value ?? 10));
+    { label: 'Deck', value: r(b.deckCondition) },
+    { label: 'Superstructure', value: r(b.superstructureCondition) },
+    { label: 'Substructure', value: r(b.substructureCondition) },
+    { label: 'Culvert', value: r(b.culvertCondition) },
+  ].filter((x) => x.value != null);
+  const lowest = Math.min(...main.map((x) => x.value ?? 10));
   const ratingRows = [
-    ...main.map((x) => ({ ...x, lowest: x.value === lowestVal && lowestVal < 10 })),
-    ...(r(bridge.channelCondition) != null ? [{ label: 'Channel (not counted)', value: r(bridge.channelCondition) }] : []),
+    ...main.map((x) => ({ ...x, lowest: x.value === lowest && main.length > 1 })),
+    ...(r(b.channelCondition) != null ? [{ label: 'Channel (not counted)', value: r(b.channelCondition) }] : []),
   ];
-  const status = bridge.status ? STATUS[bridge.status] ?? bridge.status : null;
+
+  const near = nearbyRecords(b, 8);
+  const kin = sameName(b.id)
+    .map((k) => getRecord(k))
+    .filter((k): k is BridgeRecord => !!k && k.lat != null && b.lat != null && Math.hypot((k.lat - b.lat) * 69, ((k.lon ?? 0) - (b.lon ?? 0)) * 54) < 12);
+
+  const facts: React.ReactNode[] = [];
+  if (stateData) {
+    if (b.rankLength) facts.push(<>By length it is <Fig>No. {b.rankLength}</Fig> of the {formatNumber(stateData.total)} bridges in {b.stateName}. <TextLink href="/longest-bridges">The longest in the country</TextLink></>);
+    if (b.rankAdt) facts.push(<>By traffic it is <Fig>No. {b.rankAdt}</Fig> in {b.stateName}, on the counts the state files.</>);
+    if (b.conditionCategory === 'poor')
+      facts.push(<>It is one of <Fig>{formatNumber(stateData.poor)}</Fig> {b.stateName} bridges rated poor, {formatPct(stateData.poorPct)} of the state&apos;s total. <TextLink href={`/worst-bridges/${st}`}>See the whole list</TextLink></>);
+    else if (b.conditionCategory)
+      facts.push(<><Fig>{formatPct(b.conditionCategory === 'good' ? stateData.goodPct : stateData.fairPct)}</Fig> of {b.stateName} bridges share its {b.conditionCategory} rating; {formatPct(stateData.poorPct)} are rated poor.</>);
+    if (b.yearBuilt) facts.push(<>Built in <Fig>{b.yearBuilt}</Fig>; the average {b.stateName} bridge dates from {stateData.avgYearBuilt}.</>);
+    if (b.adt) facts.push(<>It carries <Fig>{formatNumber(b.adt)}</Fig> vehicles a day, against an average of {formatNumber(stateData.avgAdt)} for a {b.stateName} bridge.</>);
+  }
 
   return (
     <>
-      <BridgePageJsonLd bridge={bridge} countyName={countyName} breadcrumbItems={breadcrumbItems} />
-      <PageHead crumbs={breadcrumbItems} title={name} lede={<Lede b={bridge} countyName={countyName} filedAs={known ? `${filed}, record ${bridge.id.slice(bridge.id.indexOf('-') + 1).trim()}` : null} />}>
-        {bridge.lengthFt ? (
-          <BridgeElevation lengthFt={bridge.lengthFt} maxSpanFt={bridge.maxSpanFt} design={bridge.designTypeName} feature={bridge.featuresIntersected} name={name} />
-        ) : null}
-        {status && bridge.status !== 'A' && (
-          <p className="m-0 border-l-4 border-pencil pl-3 text-lg font-semibold text-pencil">Status in the inventory: {status}.</p>
-        )}
-      </PageHead>
-
-      <Band
-        title="Inspection ratings"
+      <JsonLd b={b} t={t} crumbs={crumbs} faq={faq} />
+      <PageHead
+        crumbs={crumbs}
+        title={t.known ? <>{t.title}{t.part && t.part.endsWith('bound') ? `, ${t.part}` : ''}</> : t.title}
         lede={
           <p className="m-0">
-            Inspectors score each main element from 0 (failed) to 9 (excellent). The bridge takes its rating from the lowest of them: 7–9 good,
-            5–6 fair, 4 or lower poor. The channel score is recorded but not counted.
+            {t.known ? `${t.filed}: ${describe(b, t.isCulvert)}` : capital(describe(b, t.isCulvert))} in {t.place}
+            {b.yearBuilt ? `, built in ${b.yearBuilt}` : ''}.{' '}
+            {b.lowestRating != null ? (
+              <>
+                {seen ? `Inspected in ${seen}, it` : 'It'} is rated <strong className={b.conditionCategory === 'poor' ? 'text-pencil' : 'text-ink'}>{b.conditionCategory}</strong>: its lowest element scored {b.lowestRating} of 9
+                {b.structurallyDeficient ? ', which makes it structurally deficient' : ''}.
+              </>
+            ) : (
+              'The 2025 inventory carries no condition rating for it.'
+            )}
           </p>
         }
       >
-        <RatingRows rows={ratingRows} />
-      </Band>
+        {b.lengthFt ? <BridgeElevation lengthFt={b.lengthFt} maxSpanFt={b.maxSpanFt} design={b.designTypeName} feature={b.featuresIntersected} name={t.title} /> : null}
+        {b.status && b.status !== 'A' && STATUS[b.status] && (
+          <p className="m-0 border-l-4 border-pencil pl-3 text-lg font-semibold text-pencil">Filed in the 2025 inventory as {STATUS[b.status]}.</p>
+        )}
+      </PageHead>
 
-      <Band title="The record" lede={<p className="m-0">As filed in the 2025 National Bridge Inventory, structure number {bridge.structureNumber}.</p>}>
+      {ratingRows.length > 0 && (
+        <Band
+          title="Inspection ratings"
+          lede={
+            <p className="m-0">
+              {b.lowestRating != null && (
+                <>
+                  Its lowest score, {b.lowestRating}, means {RATING_MEANS[b.lowestRating]}.{' '}
+                </>
+              )}
+              Inspectors score each main element from 0 (failed) to 9 (excellent), and the bridge takes its rating from the lowest: 7–9 good, 5–6 fair, 4 or
+              lower poor.
+            </p>
+          }
+        >
+          <RatingRows rows={ratingRows} />
+        </Band>
+      )}
+
+      <Band title="The record" lede={<p className="m-0">As filed in the 2025 National Bridge Inventory, structure number {b.structureNumber.trim()}.</p>}>
         <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
           <Rows
             title="Construction"
             rows={[
-              ['Year built', bridge.yearBuilt],
-              ['Year reconstructed', bridge.yearReconstructed],
-              ['Material', bridge.materialName],
-              ['Design', bridge.designTypeName],
-              ['Owner', bridge.ownerName],
+              ['Road, as filed', b.facilityCarried],
+              ['Crossing, as filed', b.featuresIntersected],
+              ['Year built', b.yearBuilt],
+              ['Year reconstructed', b.yearReconstructed],
+              ['Material', b.materialName],
+              ['Design', b.designTypeName],
+              ['Owner', b.ownerName],
+              ['County', t.county],
             ]}
           />
           <Rows
             title="Dimensions"
             rows={[
-              ['Total length', bridge.lengthFt ? `${formatNumber(Math.round(bridge.lengthFt))} ft (${bridge.lengthM?.toFixed(1)} m)` : null],
-              ['Longest span', bridge.maxSpanFt ? `${formatNumber(Math.round(bridge.maxSpanFt))} ft (${bridge.maxSpanM?.toFixed(1)} m)` : null],
-              ['Deck width', ft(bridge.deckWidthFt)],
-              ['Deck area', bridge.deckArea ? `${formatNumber(Math.round(bridge.deckArea))} sq m` : null],
-              ['Lanes on / under', bridge.lanesOn != null ? `${bridge.lanesOn} / ${bridge.lanesUnder ?? 0}` : null],
+              ['Total length', both(b.lengthFt, b.lengthM)],
+              ['Longest span', both(b.maxSpanFt, b.maxSpanM)],
+              ['Deck width', ft(b.deckWidthFt)],
+              ['Deck area', b.deckArea ? `${formatNumber(Math.round(b.deckArea * 10.7639))} sq ft (${formatNumber(Math.round(b.deckArea))} sq m)` : null],
+              ['Lanes on / under', b.lanesOn ? `${b.lanesOn} / ${b.lanesUnder ?? 0}` : null],
             ]}
           />
           <Rows
             title="Traffic"
             rows={[
-              ['Vehicles a day', bridge.adt ? `${formatNumber(bridge.adt)}${bridge.adtYear ? ` (${bridge.adtYear})` : ''}` : null],
-              ['Trucks', bridge.truckPct != null ? `${bridge.truckPct}%` : null],
-              ['Projected vehicles a day', bridge.futureAdt ? formatNumber(bridge.futureAdt) : null],
-              ['Route', bridge.routePrefixName ? `${bridge.routePrefixName}${bridge.routeNumber && bridge.routeNumber !== '0' ? ` ${bridge.routeNumber}` : ''}` : null],
-              ['Toll', bridge.toll ? 'Yes' : 'No'],
+              ['Vehicles a day', b.adt ? `${formatNumber(b.adt)}${b.adtYear ? ` (${b.adtYear})` : ''}` : null],
+              ['Trucks', b.truckPct != null ? `${b.truckPct}%` : null],
+              ['Projected vehicles a day', b.futureAdt ? formatNumber(b.futureAdt) : null],
+              ['Route', b.routePrefixName !== 'Other' ? `${b.routePrefixName}${b.routeNumber && b.routeNumber !== '0' ? ` ${b.routeNumber}` : ''}` : null],
+              ['Toll', b.toll ? 'Yes' : 'No'],
             ]}
           />
           <Rows
             title="Load and status"
             rows={[
-              ['Operating rating', tons(bridge.operatingRating)],
-              ['Inventory rating', tons(bridge.inventoryRating)],
-              ['Status', status],
-              ['Scour', scour(bridge.scourCritical)],
-              ['Detour if closed', bridge.detourKm ? `${Math.round(bridge.detourKm * 0.621371)} mi (${bridge.detourKm} km)` : null],
-              ['Historic register', bridge.historicalName],
+              ['Status', b.status && STATUS[b.status] ? capital(STATUS[b.status]) : null],
+              ['Last inspection', seen],
+              ['Operating rating', tons(b.operatingRating)],
+              ['Inventory rating', tons(b.inventoryRating)],
+              ['Scour', scour(b.scourCritical)],
+              ['Detour if closed', b.detourKm && b.detourKm < 199 ? `${Math.max(1, Math.round(b.detourKm * 0.621371))} mi (${b.detourKm} km)` : null],
+              ['Historic register', b.historicalName],
             ]}
           />
         </div>
@@ -562,33 +301,106 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
         </p>
       </Band>
 
-      {bridge.lat != null && bridge.lon != null && (
+      {facts.length > 0 && (
+        <Band panel title={`How it compares in ${b.stateName}`}>
+          <Notes items={facts} />
+        </Band>
+      )}
+
+      {b.lat != null && b.lon != null && (
         <Band title="Where it stands">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             <div className="flex flex-col gap-2">
-              <SingleBridgeMap lat={bridge.lat} lon={bridge.lon} condition={bridge.conditionCategory} facilityCarried={bridge.facilityCarried} featuresIntersected={bridge.featuresIntersected} height={340} />
+              <SingleBridgeMap lat={b.lat} lon={b.lon} condition={b.conditionCategory} facilityCarried={t.road} featuresIntersected={t.over} height={340} />
               <p className="m-0 text-[15px] text-ink-2">
-                {bridge.location ? `${bridge.location} · ` : ''}
-                {bridge.lat.toFixed(5)}, {bridge.lon.toFixed(5)}
+                {b.location ? `${b.location} · ` : ''}
+                {b.lat.toFixed(5)}, {b.lon.toFixed(5)}
               </p>
             </div>
-            <WhereItStands b={bridge} href={href} />
+            <StateSpot b={b} name={t.title} />
+          </div>
+        </Band>
+      )}
+
+      {kin.length > 0 && t.known && (
+        <Band title={`Other records of the ${t.known.replace(/^the /i, '')}`} lede={<p className="m-0">Parallel spans, approaches and the same bridge&apos;s sections are filed separately.</p>}>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-lg">
+            {kin.slice(0, 10).map((k) => (
+              <li key={k.id}>
+                <TextLink href={bridgePath(k.id)}>{label(k.id, k.facilityCarried, k.featuresIntersected)}</TextLink>
+                <span className="text-ink-2">
+                  : {k.lengthFt ? `${formatNumber(Math.round(k.lengthFt))} ft` : 'length not filed'}
+                  {k.yearBuilt ? `, built in ${k.yearBuilt}` : ''}
+                  {k.conditionCategory ? `, ${k.conditionCategory}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Band>
+      )}
+
+      {near.length > 0 && (
+        <Band title="Bridges nearby" lede={<p className="m-0">The closest bridges with a record here, by straight-line distance. <TextLink href="/bridges-near-me">Find the ones closest to you</TextLink></p>}>
+          <div className="overflow-x-auto border-t-2 border-ink">
+            <table className={`${tableClass} ${hide(3, 4)}`} style={{ minWidth: 700 }}>
+              <thead>
+                <tr>
+                  <th scope="col" style={{ width: '50%' }}>Bridge</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Distance</th>
+                  <th scope="col" style={{ width: '10%', textAlign: 'right' }}>Built</th>
+                  <th scope="col" style={{ width: '16%', textAlign: 'right' }}>Vehicles a day</th>
+                  <th scope="col" style={{ width: '12%', textAlign: 'right' }}>Rating</th>
+                </tr>
+              </thead>
+              <tbody>
+                {near.map(({ bridge: o, miles }) => {
+                  const nm = commonName(o.id);
+                  return (
+                    <tr key={o.id}>
+                      <th scope="row" style={{ fontWeight: 600 }}>
+                        <Link href={bridgePath(o.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">
+                          {nm ?? label(o.id, o.facilityCarried, o.featuresIntersected)}
+                        </Link>
+                        {nm && underOf(o, nm) && <span className="block text-[14px] font-normal text-ink-3">{underOf(o, nm)}</span>}
+                      </th>
+                      <td style={{ textAlign: 'right' }}>{miles < 0.1 ? '<0.1' : miles.toFixed(1)} mi</td>
+                      <td style={{ textAlign: 'right' }}>{o.yearBuilt ?? '—'}</td>
+                      <td style={{ textAlign: 'right' }}>{o.adt ? formatNumber(o.adt) : '—'}</td>
+                      <td style={{ textAlign: 'right', color: o.conditionCategory === 'poor' ? '#c62828' : undefined, fontWeight: o.conditionCategory === 'poor' ? 700 : undefined }}>
+                        {o.lowestRating != null ? `${o.lowestRating}, ${o.conditionCategory}` : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </Band>
       )}
 
       <Band title="Questions">
-        <Questions faq={faq} />
+        <dl className="m-0 grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2">
+          {faq.map(([q, a]) => (
+            <div key={q}>
+              <dt className="font-cond text-[22px] font-bold leading-tight">{q}</dt>
+              <dd className="m-0 mt-1.5 text-lg leading-normal text-ink-2">{a}</dd>
+            </div>
+          ))}
+        </dl>
         <p className="m-0 mt-2 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          <TextLink href={`/state/${st}`}>All {bridge.stateName} bridges</TextLink>
-          <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {bridge.stateName}</TextLink>
-          <TextLink href="/bridges-near-me">Bridges near me</TextLink>
+          {t.city && <TextLink href={cityPath(t.city)}>All bridges in {t.city.name}</TextLink>}
+          <TextLink href={`/state/${st}`}>{b.stateName} bridges</TextLink>
+          <TextLink href={`/worst-bridges/${st}`}>Worst bridges in {b.stateName}</TextLink>
           <TextLink href="/methodology">How the ratings work</TextLink>
         </p>
       </Band>
 
-      <TitleBlock drawing={name} sheet={bridge.structureNumber} scale="Length to scale" />
+      <TitleBlock drawing={t.title} sheet={b.structureNumber.trim()} scale="Length to scale" />
       <DataSourceFooter />
     </>
   );
+}
+
+function trimPart(t: BridgeText): string {
+  return `${t.known}${t.part?.endsWith('bound') ? `, ${t.part}` : ''}`;
 }

@@ -2,15 +2,14 @@
 > Handoff file. Read §0–§5 and the last 10 entries of §6 before any work. Rules: devlog skill (.claude/skills/devlog/SKILL.md).
 
 ## §0 Resume here
-_last update: 2026-12-21 · BRG-030_
+_last update: 2026-12-22 · BRG-032_
 - Step: all pages in look D, live 2026-12-15 (PR #4 + PR #5) · canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e (boards D + D-phone)
-- Phase: live; look D on every page type except /embed/*
-- Last confirmed: BRG-029 MERGE12 — PR #12 merged a18bc16 (analytics gate, full name links, one URL per bridge, longest count, click fixes) — live
-- In flight: BRG-030 SEOPLUMB (branch claude/seo-wave1): sitemaps, robots, canonicals, schema, footer links
-- SEO plan (owner 2026-12-21: "everything … superb rankings"): wave 1 plumbing (BRG-030) → wave 2 data layer (names, city limits, full records for every page) and existing pages → wave 3 new pages for proven demand
-- Next action: wave 2 after BRG-030 is live · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date; apply to Raptive about 2027-01-15 if clean
-- Waiting on owner (Raptive): OK to read GA4 again (bot share after the firewall); then apply about 2027-01-15. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
-- Open questions: headshot for the About page (byline added in text, no photo yet)? · Raptive application timing? · project folder / box / port on the Macs?
+- Phase: live; SEO work in three waves (owner 2026-12-21: "everything … superb rankings")
+- Last confirmed: BRG-030 SEOPLUMB — PR #13 merged (sitemaps, robots, canonicals, schema, footer) — live 2026-12-21
+- In flight: BRG-032 SEOWAVE2 (branch claude/seo-wave2): names, cities by position, full records, all list and state pages rebuilt for search
+- Next action: wave 3 (branch claude/seo-wave3): every covered bridge + finder, Bridges Near Me server-rendered with place search, river crossings, bridge types, tallest, cities with the most bridges, NBI data hub · 2026-12-28 GA4 check (owner OK 2026-12-21, scheduled task): bot share after the firewall, clean-window date
+- Waiting on owner (Raptive): apply about 2027-01-15 if GA4 is clean. Done: firewall CN/SG/HK deny 2026-12-21; owner read the 30 review pages 2026-12-17; mailbox confirmed 2026-12-16; Terms law = Slovenia 2026-12-16
+- Open questions: headshot for the About page (byline added in text, no photo yet)? · project folder / box / port on the Macs?
 
 ## §1 Site card
 - Domain · status · Raptive: www.bridgereport.org · live · not live (components/ads gated by NEXT_PUBLIC_ADS_ENABLED; no ads served)
@@ -18,12 +17,12 @@ _last update: 2026-12-21 · BRG-030_
 - Author (byline · credentials · sameAs): ? (currently "BridgeReport.org")
 - Repo origin · branch: github.com/Mapstor/bridgereport · main
 - Project folder · box project · preview port: ? · ? · ?
-- Stack · Node: Next.js 15 App Router, TypeScript, Tailwind 3, Leaflet/react-leaflet, Recharts · Node 24.x on Vercel
-- Commands: dev `npm run dev` · build `npm run build` (prebuild builds data/cities-index; 8 GB heap) · lint `npm run lint` · cross-browser smoke `tests/browser-check.mjs` (GitHub Actions on branch ci/browser-check, against production) · look D check `tests/lookd-check.mjs` (Actions on push to preview/**, dev server in the runner; shots force-pushed to branch ci/lookd-shots)
+- Stack · Node: Next.js 15 App Router, TypeScript, Tailwind 3, Leaflet/react-leaflet · Node 24.x on Vercel
+- Commands: dev `npm run dev` · build `npm run build` (8 GB heap) · lint `npm run lint` · cross-browser smoke `tests/browser-check.mjs` (GitHub Actions on branch ci/browser-check, against production) · look D check `tests/lookd-check.mjs` (Actions on push to preview/**, dev server in the runner; shots force-pushed to branch ci/lookd-shots)
 - Deploy: Vercel project bridgereport (prj_v0cY8tpfQvrUI3teOMpMg3dxJqIK), team marko-visics-projects, auto-deploy from main; previews SSO-protected
 - Analytics / Search Console / Bing / Clarity: GA4 G-X717PR12L8 (property 531399892) · GSC URL-prefix https://www.bridgereport.org/ on moving.data.systems · Bing verified 2026-12-14 (meta tag; codes in app/layout.tsx + public/BingSiteAuth.xml), sitemap-index.xml submitted to Bing and GSC 2026-12-14 · Clarity project zsvcwas3lp, custom tags browser_lang / english
-- Data sources: FHWA NBI 2024 (process_nbi.py → data/); corrections from BTS NTAD NBI feature service (as of 2024-06-27): scripts/fix_nbi_units_coords.py, scripts/fix_nbi_unmatched.py, NBI_FIX_REPORT.md
-- Key paths: app/ routes · components/look/* (look D kit) · lib/inkmap.ts + scripts/render_ink_maps.py → public/maps/*.webp · scripts/build_page_ids.py → data/meta/page-ids.json · components/*Map.tsx (Leaflet) · lib/data.ts · data/ (bridges, states, rankings, cities-index, national.json) · public/spatial-index.json (617,615 rows) · app/api/bridges/nearby · scripts/
+- Data sources: FHWA NBI 2025 via BTS NTAD (branch ci/nbi-2025-raw; more columns — clearances, fracture critical, navigation — on ci/nbi-2025-extra) · Wikidata CC0, USGS GNIS 2021, Census places/population/ZIP gazetteer, NPS National Register, Natural Earth (branch ci/geo-sources) · covered bridge lists (ci/covered-sources, facts only)
+- Key paths: app/ routes · components/look/* (look D kit) · lib/names.ts, lib/labels.ts, lib/record-rows.ts (what a bridge is called) · lib/cities.ts, lib/state-lists.ts · data/records (every bridge with a page), data/cities, data/state-lists, data/rankings, data/covered.json, data/curated (hand-checked facts with sources) · scripts/build_site_data.sh · lib/inkmap.ts + public/maps/*.webp · public/spatial-index.json (617,615 rows) · app/api/bridges/nearby
 - Skills in repo: .claude/skills/devlog
 - Design system: DESIGN.md · PRODUCT.md (look D, picked 2026-12-14)
 - Other plans / ledgers: PROJECT_SPEC.md · CC_PROMPTS.md · NBI_FIX_REPORT.md
@@ -38,7 +37,7 @@ _last update: 2026-12-21 · BRG-030_
 - D-06 · portfolio rule · Bing/GSC resubmission only at the site's finishing line (owner made an exception on 2026-12-14: verify + first sitemap-index submit now)
 - D-07 · 2026-12-14 · Every-bridge maps are pre-rendered WebP (scripts/render_ink_maps.py), poor layer separate and swept in by CSS — 617K points can't be SVG or Leaflet markers
 - D-08 · 2026-12-14 · Near Me links only bridges with a page (hasPage from the API) — most short bridges have no record page
-- D-09 · 2026-12-14 · Ranking pages say what they cover (covered = timber truss/arch) instead of implying more than the data holds
+- D-09 · 2026-12-14 · Ranking pages say what they cover instead of implying more than the data holds
 - D-10 · 2026-12-15 · Traffic, oldest, historic and worst-condition lists come from all 624,193 NBI records (scripts/build_full_rankings.py via .github/workflows/nbi-rankings.yml); longest_span unchanged (every span ≥563 ft was already in it)
 - D-11 · 2026-12-15 · Plausibility rules, stated on the pages: ADT 999999 out; ADT above 57,600 a lane (HCM base capacity 2,400/h × 24) out; year built before the material (steel/concrete <1870, prestressed <1940) out of oldest/historic
 - D-13 · 2026-12-16 · Every page names the release it reads (DataSourceFooter release prop, TitleBlock source; default 2025)
@@ -51,15 +50,24 @@ _last update: 2026-12-21 · BRG-030_
 - D-16 · 2026-12-16 · Terms governed by Slovenian law, court in Maribor, consumer protections of the user's country kept (owner's decision; operator is Moving Data Systems d.o.o.)
 - D-17 · 2026-12-16 · Bridge pages of well-known bridges use the common name from data/curated (longest crossings, longest spans, historic names) in H1, title, schema and FAQ; the lede says how the inventory files it
 - D-15 · 2026-12-16 · Bridge URLs survive releases (scripts/carry_pages.py): a bridge that had a page and is still in the inventory keeps it (data/meta/retained.json); one that left gets a 308 to its replacement when one is clear (new structure, same county + feature, same road or built in the last 10 years; data/meta/redirects.json), else 404
+- D-23 · 2026-12-22 · Names come from Wikidata and GNIS, matched to records on evidence (build_names.py); data/curated wins. A covered bridge's name goes only to the record that is that bridge (nbi_common.covered_itself), never to the road bridge beside it
+- D-24 · 2026-12-21 · Cities by position in Census place limits, not NBI item 4; clean slugs (/city/tx/houston), old ones 308; a page needs 2+ bridges, the sitemap 25+
+- D-25 · 2026-12-21 · "Longest" counts whole crossings: twin spans, approaches and the same bridge filed by two states are one; the bridge over water leads over an elevated road
+- D-26 · 2026-12-21 · Main spans that are really totals or tunnels are dropped (plausible_span); a corrected span needs a source in data/curated/span-facts.json
+- D-27 · 2026-12-21 · 1800, 1850 and 1900 are stand-ins for "unknown": out of the oldest lists unless the bridge is named or on the Register; impossible traffic counts are listed in rankings meta and never shown
+- D-28 · 2026-12-22 · Covered bridges = Wikidata + National Register + state lists joined to the inventory (scripts/build_covered.py); the "timber truss" proxy is retired (it held about 65 uncovered bridges and missed 130)
+- D-29 · 2026-12-21 · /rankings answers "number of bridges by state"; condition by state stays in its table
 - D-12 · 2026-12-15 · Worst-condition list carries item 41 status; maps and the homepage table show only bridges still carrying traffic (A B D P R) — most rated 0–1 are closed (K) or bypassed by a temporary bridge (E)
 
 ## §3 Rejected — don't re-propose
 - 2026-12-14 · Looks A, B, C as whole looks — owner took B's sheet with A's drive and C's map
 
 ## §4 Gotchas & hard rules
-- Data pipeline is scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → build-cities-index.js → render_ink_maps.py → build_page_ids.py); raw zip from .github/workflows/nbi-2025-raw.yml (branch ci/nbi-2025-raw). Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
+- Data pipeline: scripts/refresh_nbi.sh <raw zip> <git ref of the previous data> (process_nbi.py → build_full_rankings.py → carry_pages.py → build_spatial_index.py → render_ink_maps.py), then scripts/build_site_data.sh <raw zip> <ci/geo-sources checkout> (names → covered → cities → records → state lists, ~5 min); the second alone after any change in data/curated. Superseded, do not run: fix_nbi_units_coords.py, fix_nbi_unmatched.py, filter-bridges.js, generate-covered-bridges.ts, generate-spatial-index.ts
 - process_nbi.py (fixed 2026-12-16): SSss seconds, metres not tenths, years ≤1800 kept, ADT 999999 out of averages, oldestYear by the material rule, newestYear ≤ NBI_YEAR; full pages = length ≥ 500 ft or covered (wood truss/arch)
-- vercel.json buildCommand `next build` skips npm prebuild — data/cities-index must stay committed
+- next build fetches Google Fonts; where they are blocked, set NEXT_FONT_GOOGLE_MOCKED_RESPONSES to a file that serves npm Barlow files
+- data/bridges is gone: a page reads data/records/<ST>.json; next.config.ts outputFileTracingIncludes must name every data file a route reads, or the page 500s on Vercel only
+- Wikidata positions of small bridges can be 10+ miles off and a few hold a neighbour's; data/curated/covered.json "at" overrides them
 - Never fetch public/spatial-index.json in the browser (44 MB) — use /api/bridges/nearby
 - Rankings JSON are static top-N lists — after any data patch, re-sort and drop outliers (culverts, floating bridges)
 - Vercel runtime logs keep 1 day on Pro; previews are SSO-protected, so CI browser checks run against production
@@ -75,7 +83,7 @@ _last update: 2026-12-21 · BRG-030_
 
 - robots.txt must never block /_next/ or /static/ (it did until 2026-12-21: Google could not load CSS or scripts). tests/seo-check.mjs guards this, sitemap addresses, canonicals and redirects; it runs inside lookd-check
 - Links use components/Link.tsx (no viewport prefetch), never next/link directly: prefetch made thousands of ?_rsc= requests
-- Page addresses come from lib/urls.ts bridgePath(record.id); file names in data/bridges are not ids (spaces became underscores)
+- Page addresses come from lib/urls.ts bridgePath(record.id)
 
 - Clarity project zsvcwas3lp: owner added mossmart doo as admin 2026-12-21, so the review works from the Chrome login
 - Clarity masks digits in recordings and heatmaps (▫, ↔ where numbers are) — not a site bug
@@ -83,18 +91,11 @@ _last update: 2026-12-21 · BRG-030_
 ## §5 Backlog (priority order)
 - [Raptive] Owner human review, top pages (log date + URLs here): /, /longest-bridges, /bridges-near-me, /longest-span-bridges, /most-trafficked-bridges, /oldest-bridges, /historic-bridges, /worst-condition-bridges, /covered-bridges, /rankings, /methodology, /about, /state/tx, /state/ca, /state/pa, /state/ny, /state/la, /state/ia, /worst-bridges/ia, /worst-bridges/pa, /city/tx/houston-city, /city/ny/new-york-city, /covered-bridges/pa, /bridge/la/LA-625230123900732, /bridge/ny/NY-000000005521217, /bridge/ca/CA-27%200052, /bridge/pa/PA-000000000038406, /bridge/la/LA-022600000020407, /contact, /privacy
 - [Raptive risk] ~45,000 minimal bridge pages (record table only) are indexable, not in sitemaps; if review or GSC shows thin-content trouble, noindex them (keep follow)
-- [P2] 146 city pages of 2024 no longer exist (place now has fewer than 2 bridges); they 404 — consider redirects to the state page
 - [P2] Bridge pages: show the inspection date (item 90 is fetched, not yet published)
-- [P3] lib/trends*.ts and data/trends are unused since the estimated trend was removed
 - [P3] Embed widgets (/embed/*) still in the old look
-- [P2] Historic: per-state lists or all 1,898 Register bridges (the page shows the 500 oldest)
 - [P1] Watch /longest-bridges CTR after the new title (was 46.6K impressions, 0.3% CTR, pos 7)
 - [P2] City tables and waffle: most listed bridges have no page (Fort Scott: 1 of 9); rows without one no longer highlight on hover; a real fix needs coordinates in data/cities to link each row to a map point
 - [P1] New bot crawl in Clarity Dec 18–21: 7,194 sessions in 3 days, 1 s, 99% Chrome, US 2,331 + BR 500 + VN 427 + CO 342 + EC 313 — check GA4 (owner OK needed) and include in the firewall decision
-- [P1] Fix process_nbi.py parsers (§4) before the next NBI refresh
-- [P1] 2026-12-18: recheck GSC sitemap-index.xml status (showed Couldn't fetch right after submit)
-- [P2] Verify page-copy claims against primary sources (e.g. "over 40,000 vehicles daily" on /longest-bridges)
-- [P2] Author identity per raptive-ready (byline, About, Person schema)
 - [P2] Portfolio: other sites using CARTO tiles likely watermarked
 
 ## §6 Log (append-only, newest at bottom)
@@ -246,3 +247,11 @@ _last update: 2026-12-21 · BRG-030_
 - 2026-04 · 33 commits: initial build (Apr 6), sitemaps + JSON-LD @graph, GA4 + GSC verification, SEO bug waves, ISR for state/city pages, cities-index per state, OG images, security headers, /sitemap.xml removed (Apr 29)
 - 2026-05 · 1 commit: city geo only when bridges cluster tightly (May 4)
 - 2026-12 · 11 commits: BRG-001..BRG-005 (watermark/Clarity/sitemaps, NBI correction, near-me endpoint, browser CI, devlog)
+### 2026-12-21 · BRG-031 SEOREAD · chat (owner's Chrome) · done
+- What: read-only look at Search Console (90 days: 1,630 clicks, 141K impressions, position 8.1; 2,220 of ~37,400 addresses indexed, ~50 fetches a day, 21 external links), Bing (1,500 clicks; 32,900 Copilot citations) and Keyword Planner
+- Notes: biggest page /longest-bridges 73.8K impressions, 0.4% CTR. Demand a month (US): bridges near me 27,100 · covered bridges near me 22,200 · longest bridge in america 18,100 · types of bridges 14,800 · longest by state 11,610 · covered by state 11,780 · national bridge inventory 9,900 · tallest 4,400 + highest 880 · rivers ~14,000 · cities with the most bridges 720 and rising. Low clearance (260) and fracture critical (40) are not worth a page
+### 2026-12-22 · BRG-032 SEOWAVE2 · chat (shell) + Actions · done (branch)
+- What: readable names for 6,556 records; cities by position with clean addresses; full records for every page; whole crossings; /longest-bridges/[state] (51); longest, spans, busiest, oldest, historic, worst, rankings, home, state and city pages rebuilt around the questions people search, with by-state tables and FAQ; light search map (state pages sent up to 9.9 MB); 12 share cards; covered list corrected; ~46 unused components and two API routes removed
+- Files: app/**, components/look/*, components/{RecordList,StatesTable,CrossingTable}.tsx, lib/{names,labels,record-rows,page-meta,state-lists,cities,record-text}.ts, scripts/build_*.py, scripts/nbi_common.py, data/{records,cities,state-lists,covered.json,curated,rankings,meta}, tests/*
+- Verified: tsc 0 errors; production build; seo-check 0 failures; widths 390/1280/1700 on 23 page types, no sideways scroll or page errors; Actions run 50917313130: 125/130, the 5 misses one wrong expectation (/rankings sorted by poor share starts with the Virgin Islands, not Iowa), fixed; run 50923805822 after the covered list was corrected: 125/130, the misses the old covered count of Pennsylvania in the test (74, now 139), fixed
+- Notes: policy pre-flight for the 51 longest-by-state and the city pages answered in chat (own data slice, a map and table per page, no text varied by name only)

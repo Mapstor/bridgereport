@@ -1,0 +1,47 @@
+{
+ "_about": "Notes on how long a bridge is, where the usual answer and the inventory differ. Shown on /longest-bridges/{state}, /longest-bridges and the bridge's own page. Every figure from the linked source, read 2026-12-21.",
+ "states": {
+  "LA": [
+   {
+    "text": "Guinness World Records lists the Causeway as the longest continuous bridge over water in the world.",
+    "source": "Guinness World Records",
+    "url": "https://www.guinnessworldrecords.com/world-records/97851-longest-bridge-over-water-continuous"
+   }
+  ],
+  "VA": [
+   {
+    "text": "The Chesapeake Bay Bridge–Tunnel measures 17.6 miles from shore to shore, but the road dives through two one-mile tunnels on the way, so the inventory files its trestles and bridges separately. The longest unbroken one, trestle C, runs 4.6 miles.",
+    "source": "Chesapeake Bay Bridge and Tunnel District",
+    "url": "https://www.cbbt.com/?p=12"
+   }
+  ],
+  "MI": [
+   {
+    "text": "The Mackinac Bridge Authority gives a total of 26,372 feet, just under five miles, because it adds the 7,129-foot north approach. The inventory measures the steel structure.",
+    "source": "Mackinac Bridge Authority",
+    "url": "https://www.mackinacbridge.org/?p=640"
+   }
+  ],
+  "OR": [
+   {
+    "text": "Oregon's transportation department describes the Astoria–Megler Bridge as over four miles long, the longest continuous truss bridge in North America. The inventory files it as five records on the Oregon side and three on Washington's.",
+    "source": "Oregon Department of Transportation",
+    "url": "https://www.oregon.gov/odot/Projects/OOH/CIP-2026/Pages/2026-00039.aspx"
+   }
+  ],
+  "TX": [
+   {
+    "text": "TxDOT calls the Queen Isabella Causeway to South Padre Island, 12,510 feet, the longest bridge over water that the state owns outright. The longer ones over water in this list reach into Mexico or Louisiana.",
+    "source": "Texas Department of Transportation, bridge facts",
+    "url": "https://texashistory.unt.edu/ark:/67531/metapth637371/m2/1/high_res_d/facts_10.pdf"
+   }
+  ],
+  "WA": [
+   {
+    "text": "Oregon's transportation department describes the Astoria–Megler Bridge as over four miles long, the longest continuous truss bridge in North America. The inventory files it as five records on the Oregon side and three on Washington's.",
+    "source": "Oregon Department of Transportation",
+    "url": "https://www.oregon.gov/odot/Projects/OOH/CIP-2026/Pages/2026-00039.aspx"
+   }
+  ]
+ }
+}

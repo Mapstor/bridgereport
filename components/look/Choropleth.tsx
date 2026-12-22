@@ -17,11 +17,32 @@ export const POOR_BINS: [number, string, string][] = [
   [Infinity, '#9e1c1c', '12% or more'],
 ];
 
-const fillFor = (v: number) => POOR_BINS.find(([max]) => v < max)![1];
+export const COUNT_BINS: [number, string, string][] = [
+  [5000, '#eef1f4', 'under 5,000'],
+  [10000, '#ccd6de', '5,000–10,000'],
+  [15000, '#9caebd', '10,000–15,000'],
+  [25000, '#5d7488', '15,000–25,000'],
+  [Infinity, '#17212b', '25,000 or more'],
+];
 
-// States shaded by the share of bridges rated poor; they ink in worst first.
-export default function Choropleth({ width, height, regions, label }: { width: number; height: number; regions: ChoroRegion[]; label: string }) {
+// States shaded by a figure; they ink in from the highest down.
+export default function Choropleth({
+  width,
+  height,
+  regions,
+  label,
+  bins = POOR_BINS,
+  legend = 'Share rated poor',
+}: {
+  width: number;
+  height: number;
+  regions: ChoroRegion[];
+  label: string;
+  bins?: [number, string, string][];
+  legend?: string;
+}) {
   const n = regions.length;
+  const fillFor = (v: number) => bins.find(([max]) => v < max)![1];
   return (
     <div className="flex flex-col gap-3">
       <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label} className="block h-auto w-full">
@@ -33,8 +54,8 @@ export default function Choropleth({ width, height, regions, label }: { width: n
         ))}
       </svg>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px] text-ink-2" aria-hidden="true">
-        <span className="font-semibold text-ink">Share rated poor</span>
-        {POOR_BINS.map(([, c, t]) => (
+        <span className="font-semibold text-ink">{legend}</span>
+        {bins.map(([, c, t]) => (
           <span key={t} className="flex items-center gap-2">
             <span className="inline-block h-3.5 w-5 border border-ink" style={{ background: c }} />
             {t}

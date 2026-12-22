@@ -28,3 +28,9 @@ body {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
+
+/* cards for other sites (/embed): the card alone, without the site around it */
+body:has([data-embed]) > header,
+body:has([data-embed]) > footer {
+  display: none;
+}

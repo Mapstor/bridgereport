@@ -4,6 +4,14 @@ import Link from '@/components/Link';
 import { useState } from 'react';
 import { STATES } from '@/lib/states';
 
+const MENU: [string, string][] = [
+  ['/longest-bridges', 'Longest'],
+  ['/rankings', 'Bridges by State'],
+  ['/covered-bridges', 'Covered Bridges'],
+  ['/bridges-near-me', 'Near Me'],
+];
+const linkCls = 'text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil';
+
 export default function Header() {
   const [isStatesOpen, setIsStatesOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -19,33 +27,11 @@ export default function Header() {
 
           {/* Desktop Navigation */}
           <nav aria-label="Site" className="hidden md:flex items-center space-x-6">
-            <Link
-              href="/"
-              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-            >
-              Home
-            </Link>
-
-            <Link
-              href="/rankings"
-              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-            >
-              Rankings
-            </Link>
-
-            <Link
-              href="/covered-bridges"
-              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-            >
-              Covered Bridges
-            </Link>
-
-            <Link
-              href="/bridges-near-me"
-              className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-            >
-              Near Me
-            </Link>
+            {MENU.map(([href, label]) => (
+              <Link key={href} href={href} className={linkCls}>
+                {label}
+              </Link>
+            ))}
 
             {/* States Dropdown */}
             <div className="relative">
@@ -105,34 +91,11 @@ export default function Header() {
         {isMobileMenuOpen && (
           <div className="md:hidden py-4 border-t border-rule">
             <nav className="flex flex-col space-y-3">
-              <Link
-                href="/"
-                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Home
-              </Link>
-              <Link
-                href="/rankings"
-                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Rankings
-              </Link>
-              <Link
-                href="/covered-bridges"
-                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Covered Bridges
-              </Link>
-              <Link
-                href="/bridges-near-me"
-                className="text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                Near Me
-              </Link>
+              {MENU.map(([href, label]) => (
+                <Link key={href} href={href} className={linkCls} onClick={() => setIsMobileMenuOpen(false)}>
+                  {label === 'Longest' ? 'Longest Bridges' : label}
+                </Link>
+              ))}
               <div className="pt-2 border-t border-rule">
                 <p className="text-sm font-semibold text-ink mb-2">States</p>
                 <div className="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto">
