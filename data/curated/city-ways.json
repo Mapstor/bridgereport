@@ -1,5 +1,5 @@
 {
- "_about": "Which bridge goes where, for the cities people ask that about. Rows: [from and to, or the water in order; the water crossed (empty when the first field names it); record ids, one per bridge, with a label after | where the record has no name of its own, and its year after a second | where it has no page; the question the row answers, if people type it]. The ids are checked against the inventory by lib/city-ways.ts; names, years and links come from the records. Which places a bridge joins follows from its position and road.",
+ "_about": "lead: the bridges a city is known for, where the count of articles puts others first. tables and cities: which bridge goes where, for the cities people ask that about. Rows: [from and to, or the water in order; the water crossed (empty when the first field names it); record ids, one per bridge, with a label after | where the record has no name of its own, and its year after a second | where it has no page; the question the row answers, if people type it]. The ids are checked against the inventory by lib/city-ways.ts; names, years and links come from the records. Which places a bridge joins follows from its position and road.",
  "tables": {
   "new-york": {
    "title": "Which bridge goes where",
@@ -232,6 +232,12 @@
     ["Downtown, going downstream", "Cumberland River", ["TN-19I00240119|I-24 bridge", "TN-19053330001", "TN-19M32440001", "TN-19SR0060015|James Robertson Parkway bridge", "TN-19L32580001", "TN-19I00650145"], "What are the bridges in downtown Nashville, in order?"]
    ]
   }
+ },
+ "lead": {
+  "FL-45000": ["MacArthur Causeway", "Julia Tuttle Causeway"],
+  "FL-45025": ["MacArthur Causeway", "Julia Tuttle Causeway"],
+  "LA-55000": ["Crescent City Connection", "Danziger Bridge"],
+  "MN-58000": ["Smith Avenue High Bridge", "Robert Street Bridge"]
  },
  "cities": {
   "NY-51000": "new-york",

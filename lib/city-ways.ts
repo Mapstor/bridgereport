@@ -35,12 +35,17 @@ export interface Ways {
 interface File {
   tables: Record<string, { title: string; lede: string; rows: [string, string, string[], string | null][] }>;
   cities: Record<string, string>;
+  lead: Record<string, string[]>;
 }
 let file: File | null = null;
+const read = (): File => (file ??= JSON.parse(readFileSync(join(process.cwd(), 'data', 'curated', 'city-ways.json'), 'utf-8')) as File);
+
+/** the bridges a city is known for, where the count of articles puts others first */
+export const leadOf = (c: City): string[] => read().lead[`${c.state}-${c.fips}`] ?? [];
 
 export function waysOf(c: City): Ways | null {
-  file ??= JSON.parse(readFileSync(join(process.cwd(), 'data', 'curated', 'city-ways.json'), 'utf-8')) as File;
-  const t = file.tables[file.cities[`${c.state}-${c.fips}`]];
+  const f = read();
+  const t = f.tables[f.cities[`${c.state}-${c.fips}`]];
   if (!t) return null;
   const bridge = (entry: string): WayBridge | null => {
     const [id, label, built] = entry.split('|');

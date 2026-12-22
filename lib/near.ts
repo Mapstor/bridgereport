@@ -43,6 +43,13 @@ export function knownBridges(): Known[] {
   return known;
 }
 
+let weights: Map<string, number> | null = null;
+/** how likely people nearby would name a bridge: written about, listed, a sight, long, busy (build_near.py); 0 if it is not known */
+export function fameOf(ids: string[]): number {
+  weights ??= new Map(knownBridges().map((k) => [k[0], k[7]]));
+  return Math.max(0, ...ids.map((i) => weights!.get(i) ?? 0));
+}
+
 export function milesBetween(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const r = Math.PI / 180;
   const a = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
