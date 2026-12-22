@@ -87,7 +87,7 @@ const PAGES = [
   { path: '/rankings', expect: ['Texas has more bridges than any other state', '2\tIowa'], act: async (page) => { await page.getByRole('button', { name: 'Rated poor' }).click(); await page.waitForTimeout(500); } },
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
   { path: '/worst-condition-bridges', expect: ['are rated 3 or lower', 'Worst bridges by state'] },
-  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 200 covered bridges'] },
+  { path: '/covered-bridges/pa', expect: ['Pennsylvania has 200 covered bridges', 'Which covered bridges are closest to Pittsburgh?'] },
   { path: '/covered-bridges/pa/lancaster-county', expect: ['has 29 covered bridges', 'The drive, stop by stop', 'Google Maps: stops 1 to 8'] },
   { path: '/covered-bridges/ia/madison-county', expect: ['Madison County, Iowa, has 6 covered bridges', 'Roseman Covered Bridge', 'Open the drive in Google Maps'] },
   // the box in the header: a name, a place and a misspelling

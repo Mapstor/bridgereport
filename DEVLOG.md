@@ -280,8 +280,8 @@ _last update: 2026-12-22 · BRG-047_
 - Commit: e129fcc39 (pushed: yes)
 
 ### 2026-12-22 · BRG-047 SEOWAVE10 · chat (shell) + Actions · done (branch)
-- What: a city's bridges stand in the order people would name them (fameOf in lib/near.ts: articles, Register, design, length, traffic), so Sacramento leads with the Tower Bridge and Milwaukee with the Hoan Bridge; four cities have their lead set by hand (data/curated/city-ways.json "lead": Miami, Miami Beach, New Orleans, St. Paul); 17 titles changed · covered-bridge state pages answer which covered bridges are closest to the state's big cities, from the positions
-- Files: lib/{near,city-rows,city-ways,covered}.ts, app/{city,covered-bridges}/…, next.config.ts, data/curated/city-ways.json
+- What: a city's bridges stand in the order people would name them (fameOf in lib/near.ts: articles, Register, design, length, traffic), so Sacramento leads with the Tower Bridge and Milwaukee with the Hoan Bridge; four cities have their lead set by hand (data/curated/city-ways.json "lead": Miami, Miami Beach, New Orleans, St. Paul); 17 titles changed · covered-bridge state pages answer which covered bridges are closest to the state's big cities, from the positions · the finder page answers "what bridge am I on" and "which historic bridges are near me"
+- Files: lib/{near,city-rows,city-ways,covered}.ts, app/{city,covered-bridges,bridges-near-me}/…, next.config.ts, data/curated/city-ways.json
 - Verified: all 1,322 indexed city titles and the city lists of 25 states read before and after; tsc and eslint 0 errors; four pages photographed at 390, 1280 and 1700 px, no sideways scroll, no page errors.
 - Unverified: Firefox and Safari until the preview run.
 
