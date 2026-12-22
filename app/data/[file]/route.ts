@@ -3,6 +3,7 @@ import { join } from 'path';
 import { NextResponse } from 'next/server';
 import { getAllStates, stateNameMap } from '@/lib/data';
 import { allCovered, access } from '@/lib/covered';
+import { usStats, type StatRow } from '@/lib/stats';
 import { nationalLongest, nationalSpans, type Crossing } from '@/lib/state-lists';
 import { SITE, bridgePath } from '@/lib/urls';
 
@@ -35,6 +36,15 @@ const FILES: Record<string, () => Cell[][]> = {
     return [
       ['rank', 'city', 'state', 'bridges', 'without_culverts', 'over_water', 'length_500_ft_or_more', 'rated_poor', 'population', 'land_square_miles', 'page'],
       ...rows.map((r, i): Cell[] => [i + 1, r[2], names[r[0]], r[5], r[6], r[7], r[9], r[8], r[3], r[4], `${SITE}/city/${r[0].toLowerCase()}/${r[1]}`]),
+    ];
+  },
+  'us-bridge-statistics.csv': () => {
+    const d = usStats();
+    const part = (name: string, l: StatRow[]): Cell[][] => l.map((r) => [name, r[0] === 1890 && name === 'decade built' ? 'before 1900' : r[0], r[1], ((100 * r[1]) / d.total).toFixed(2), r[2], ((100 * r[2]) / r[1]).toFixed(2), r[3], r[4], r[5], r[6]]);
+    return [
+      ['by', 'group', 'bridges', 'share_percent', 'poor', 'poor_percent', 'closed', 'crossings_a_day', 'median_year_built', 'total_length_miles'],
+      ['all', 'United States', d.total, '100.00', d.poor, ((100 * d.poor) / d.total).toFixed(2), d.closed, d.crossings, d.medianYear, d.miles],
+      ...part('decade built', d.decades), ...part('road', d.roads), ...part('owner', d.owners), ...part('vehicles a day', d.volumes), ...part('length', d.lengths), ...part('material', d.materials),
     ];
   },
   'bridges-by-state.csv': () => {

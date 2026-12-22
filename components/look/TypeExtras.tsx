@@ -119,21 +119,22 @@ export function MovableKind({ kind, label }: { kind: 'bascule' | 'lift' | 'swing
 }
 
 /** how many of those standing were built in each decade */
-export function DecadeBars({ decades, label }: { decades: [number, number][]; label: string }) {
-  const first = Math.max(1870, decades.find(([, n]) => n > 0)?.[0] ?? 1870);
+export function DecadeBars({ decades, label, since, firstLabel }: { decades: [number, number][]; label: string; /** the first column; earlier decades go into it */ since?: number; firstLabel?: string }) {
+  const first = since ?? Math.max(1870, decades.find(([, n]) => n > 0)?.[0] ?? 1870);
   const before = decades.filter(([d]) => d < first).reduce((a, [, n]) => a + n, 0);
   const cols: [string, number][] = [];
   for (let d = first; d <= 2020; d += 10) cols.push([`${d}s`, (decades.find(([x]) => x === d)?.[1] ?? 0) + (d === first ? before : 0)]);
-  if (before) cols[0][0] = `to ${first + 9}`;
+  if (before || firstLabel) cols[0][0] = firstLabel ?? `to ${first + 9}`;
   const max = Math.max(...cols.map((c) => c[1]));
   return (
-    <div className="overflow-x-auto">
-      <ol aria-label={label} className="m-0 flex h-[230px] min-w-[620px] list-none items-end gap-2 border-b-2 border-ink p-0">
-        {cols.map(([d, n]) => (
-          <li key={d} className="flex h-full flex-1 flex-col justify-end text-center">
-            <span className="font-cond text-[17px] font-bold tabular-nums" style={{ color: n === max ? RED : INK }}>{n.toLocaleString('en-US')}</span>
+    <div className="sm:overflow-x-auto">
+      {/* a phone shows every column, with the figure on the tallest and every other decade named */}
+      <ol aria-label={label} className="m-0 flex h-[230px] list-none items-end gap-1 border-b-2 border-ink p-0 sm:min-w-[620px] sm:gap-2">
+        {cols.map(([d, n], i) => (
+          <li key={d} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
+            <span className={`self-center whitespace-nowrap font-cond text-[17px] font-bold tabular-nums ${n === max ? '' : 'max-sm:sr-only'}`} style={{ color: n === max ? RED : INK }}>{n.toLocaleString('en-US')}</span>
             <span aria-hidden="true" className={s.growUp} style={{ height: `${Math.max(1, (n / max) * 150).toFixed(0)}px`, background: n === max ? RED : INK }} />
-            <span className="-mb-7 h-7 pt-1.5 text-[14px] text-ink-2">{d.replace(/^(\d{4})s$/, (_, y) => (Number(y) % 100 === 0 || d === cols[0][0] ? `${y}s` : `’${y.slice(2)}s`))}</span>
+            <span className={`-mb-7 h-7 self-center whitespace-nowrap pt-1.5 text-[14px] text-ink-2 ${i % 2 ? 'max-sm:invisible' : ''}`}>{d.replace(/^(\d{4})s$/, (_, y) => (Number(y) % 100 === 0 || d === cols[0][0] ? `${y}s` : `’${y.slice(2)}s`))}</span>
           </li>
         ))}
       </ol>

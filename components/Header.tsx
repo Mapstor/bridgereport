@@ -13,6 +13,16 @@ const MENU: [string, string, string, boolean?][] = [
   ['/rankings', 'Bridges by State', 'Bridges by State'],
   ['/bridges-near-me', 'Near Me', 'Near Me'],
 ];
+/** a plain link to the search page, so it works before any script has loaded */
+const Search = ({ className }: { className: string }) => (
+  <Link href="/search" aria-label="Search" title="Search" className={`text-ink hover:text-pencil ${className}`}>
+    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path strokeLinecap="round" d="M15.5 15.5L21 21" />
+    </svg>
+  </Link>
+);
+
 const linkCls = 'text-ink text-[17px] font-medium underline decoration-1 underline-offset-4 hover:text-pencil';
 
 export default function Header() {
@@ -29,10 +39,10 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Site" className="hidden md:flex items-center space-x-6">
+          <nav aria-label="Site" className="hidden md:flex items-center space-x-4 whitespace-nowrap lg:space-x-6">
             {MENU.map(([href, label, , wide]) => (
               <Link key={href} href={href} className={`${linkCls} ${wide ? 'hidden lg:inline' : ''}`}>
-                {label}
+                {label === 'Covered Bridges' ? <>Covered<span className="hidden lg:inline"> Bridges</span></> : label}
               </Link>
             ))}
 
@@ -71,14 +81,17 @@ export default function Header() {
                 </div>
               )}
             </div>
+            <Search className="-mr-2 p-2" />
           </nav>
 
-          {/* Mobile menu button */}
+          {/* Search and menu on a phone */}
+          <div className="flex items-center gap-1 md:hidden">
+          <Search className="p-2.5" />
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMobileMenuOpen}
-            className="md:hidden p-2 text-ink hover:text-pencil"
+            className="p-2.5 -mr-2 text-ink hover:text-pencil"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               {isMobileMenuOpen ? (
@@ -88,6 +101,7 @@ export default function Header() {
               )}
             </svg>
           </button>
+          </div>
         </div>
 
         {/* Mobile Navigation */}

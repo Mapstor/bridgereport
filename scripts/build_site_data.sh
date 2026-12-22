@@ -17,6 +17,8 @@ python3 scripts/build_near.py "$ZIP" "$GEO" | tail -2 | cut -c1-120
 python3 scripts/build_famous.py "$ZIP" "$GEO" ${EXTRA:+"$EXTRA"} | tail -1 | cut -c1-200
 # item 92A (fracture critical) is only in the extra columns: branch ci/nbi-2025-extra
 [ -n "$EXTRA" ] && python3 scripts/build_topics.py "$ZIP" "$GEO" "$EXTRA" | tail -2 | cut -c1-200
+# national counts for /us-bridge-statistics
+[ -n "$EXTRA" ] && python3 scripts/build_stats.py "$ZIP" "$EXTRA" | tail -1 | cut -c1-200
 # the pages about one bridge type, and their dot maps (needs: pip install cairocffi pillow)
 python3 scripts/build_types.py "$ZIP" "$GEO" | tail -1 | cut -c1-200
 # river lines: ne_10m_rivers_* unzipped (branch ci/geo-sources) and us-atlas states-10m.json (npm) in one folder

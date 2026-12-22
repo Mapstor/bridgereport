@@ -131,7 +131,7 @@ const nextConfig: NextConfig = {
     '/state/[abbr]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/geo/*.json', './data/rankings/rankings_meta.json'],
     '/longest-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/crossings.json', './data/geo/*.json'],
     '/longest-bridges/[state]/opengraph-image': LIST_CARD,
-    '/worst-bridges/[state]': [...BRIDGE_FILES, './data/state-lists/*.json', './data/rankings/*.json', './data/geo/*.json'],
+    '/worst-bridges/[state]': [...BRIDGE_FILES, './data/inventory.json', './data/state-lists/*.json', './data/rankings/*.json', './data/geo/*.json'],
     '/worst-bridges/[state]/opengraph-image': LIST_CARD,
     '/covered-bridges/[state]': ['./data/covered.json', './data/covered-drives.json', './data/states/*.json', './data/meta/*.json', './data/curated/*.json', './data/geo/*.json'],
     '/covered-bridges/[state]/opengraph-image': [...LIST_CARD, './data/covered.json'],
@@ -147,6 +147,7 @@ const nextConfig: NextConfig = {
     '/api/bridges/state/[abbr]': ['./public/spatial-index.json', './data/meta/page-ids.json', './data/meta/bridge-names.json', './data/curated/*.json'],
     // the bridge finder reads only the files around the point asked for
     '/api/near': ['./data/near/cells/*.gz', './data/near/known.json', './data/meta/bridge-names.json', './data/meta/river-of.json', './data/curated/*.json'],
+    '/search': ['./data/near/known.json', './data/near/places.json', './data/near/zips.json', './data/famous.json', './data/meta/*.json', './data/curated/*.json', './data/states/*.json'],
     '/api/places': ['./data/near/places.json', './data/near/zips.json', './data/states/*.json'],
     // the old finder's address; pages cached before 2026-12-22 still call it
     '/api/bridges/nearby': ['./public/spatial-index.json', './data/meta/page-ids.json'],

@@ -1,0 +1,103 @@
+# DEVLOG archive — bridgereport.org
+> Oldest entries of DEVLOG.md §6, moved here unchanged. Append only.
+
+### 2026-12-14 · BRG-001 WAVE1 · chat (shell) · live
+- What: homepage map without CARTO basemap, states GeoJSON self-hosted, map built once; OSM tile host; Clarity tag; new Bing code; /sitemap.xml → /sitemap-index.xml; fixed sitemap lastmod; Clarity privacy disclosure
+- Files: app/layout.tsx, components/Clarity.tsx, components/NationalBridgeMap.tsx, components/*Map.tsx, next.config.ts, lib/lastmod.ts, app/sitemap*, app/privacy/page.tsx, public/geo/us-states.json, public/BingSiteAuth.xml
+- Verified: tsc --noEmit 0; local render; preview checked in Chrome (no watermark, clarity loaded, 2 msvalidate metas, sitemap redirect)
+- Commit: PR #1 merged 705c30c, production READY
+### 2026-12-14 · BRG-002 NBIFIX · chat (shell) + Actions · live
+- What: corrected coordinates (SSss seconds) and dimensions/ratings (no extra /10) in all data files from BTS NTAD; length averages recomputed; culverts out of longest list, floating bridges out of longest-span; pass 2 for 2,935 unmatched ids; /api/bridges/nearby replaces 44 MB browser download; /longest-bridges ranges and legend in miles
+- Files: scripts/fix_nbi_units_coords.py, scripts/fetch_nbi_ntad.py, scripts/fix_nbi_unmatched.py, .github/workflows/nbi-fix.yml, data/**, public/spatial-index.json, app/api/bridges/nearby/route.ts, app/bridges-near-me/page.tsx, app/longest-bridges/page.tsx, components/LongestBridgesMap.tsx, components/StateBridgeMap.tsx, NBI_FIX_REPORT.md
+- Verified: median length ratio 10.000; Seven Mile 35,868 ft at 24.699,-81.169; Mackinac span 3,801 ft; Causeway 127,269 ft; nearby API returns FL-900101 first; preview checked in Chrome
+- Commit: PR #2 merged 8d9d080, production READY
+### 2026-12-14 · BRG-003 BROWSERS · Actions · done
+- What: Playwright smoke check of production: 6 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7
+- Files: tests/browser-check.mjs, .github/workflows/browser-check.yml (branch ci/browser-check)
+- Verified: 30/30 passed (status 200, expected text, no sideways overflow, no CARTO requests, Clarity loaded, nearby API)
+- Notes: real macOS Safari not run; WebKit on Linux only
+### 2026-12-14 · BRG-004 LOOKS · chat · done
+- What: three looks of /longest-bridges (A guide sign, B elevation sheet, C dot map) on the canvas; owner picked B + A's drive + C's map; built D and D-phone
+- Verified: renders at 390/1280/1700 with real fonts; Play checked in owner's Chrome for A, B, C, D
+- Notes: canvas https://claude.ai/artifact/68mYSCtbJbEdmwHyzbD36e
+### 2026-12-14 · BRG-005 DEVLOG · chat (shell) · done
+- What: DEVLOG.md bootstrap, CLAUDE.md DEVLOG block, devlog skill in repo, DESIGN.md + PRODUCT.md for look D
+- Files: DEVLOG.md, CLAUDE.md, .claude/skills/devlog/SKILL.md, DESIGN.md, PRODUCT.md
+- Verified: docs only; no build-affecting change
+- Notes: Impeccable not available in this session; DESIGN.md written by hand from the canvas
+
+### 2026-12-14 · BRG-006 LOOKD-PAGE1 · chat (shell) · done (preview)
+- What: /longest-bridges rebuilt in look D (drive hero, to-scale rows, build-time SVG dot map with 481 linked dots, SE Louisiana close-up, state bars, notes, schedule, all-records table); site header/footer, ranking table and data-source block restyled; Barlow fonts via next/font; new title/description for CTR
+- Files: app/longest-bridges/page.tsx, components/look/*, lib/albers.ts, data/curated/longest-crossings.json, data/geo/se-louisiana-land.json, app/layout.tsx, tailwind.config.ts, app/globals.css, components/Header.tsx, components/Footer.tsx, components/RankingTable.tsx, components/DataSourceFooter.tsx
+- Verified: tsc --noEmit 0; local render 1280/390 no sideways overflow, no page errors, 481 map links; Vercel preview in owner's Chrome at 1512 px: Barlow fonts loaded, drive runs to 24.1, map dots enter on scroll, title set, Clarity loaded; phone width checked locally only (owner's Chrome window would not resize); Safari/Firefox on this page unverified (previews are SSO-protected)
+- Notes: old intro prose with unsourced figures (40,000 vehicles/day, 1969, 18 mi, 17.6 mi) replaced by an inventory-method section; Leaflet map and BridgeLengthComparison no longer used on this page
+### 2026-12-14 · BRG-007 LOOKD-TEN · chat (shell) + Actions · done (preview)
+- What: ten more pages in look D by GSC impressions: /bridges-near-me, /state/[abbr], /bridge/[state]/[id], /worst-bridges/[state], /longest-span-bridges, /, /methodology, /covered-bridges, /most-trafficked-bridges, /historic-bridges. Every-bridge ink maps (617K dots, poor swept in red), Counter odometer, bridge elevation by structure type with the drive (span mode on longest spans), live traffic tally, year-built timeline, range-ring plan; condition palette sitewide (good ink, fair grey, poor red)
+- Integrity fixes on the way: fabricated 5-year bridge trend removed (page + methodology section); county good/fair bars built from state-wide estimates removed; invented Near Me example users and stale national figures removed; Near Me privacy line corrected (rounded position is sent to the server); deck area labelled sq m; load ratings in metric tons; FAQ schema text = visible text; ranking pages state the 500-ft scope; covered = timber truss/arch proxy stated
+- Function: Near Me linked ~60% of results to 404s; /api/bridges/nearby now flags hasPage from data/meta/page-ids.json and the page links only those; Puerto Rico accepted; GU/VI empty bridge sitemaps dropped from the index
+- Files: app/{page,state/[abbr]/page,bridge/[state]/[id]/page,worst-bridges/[state]/page,longest-span-bridges/page,most-trafficked-bridges/page,historic-bridges/page,covered-bridges/page,methodology/page,bridges-near-me/page,sitemap-index.xml/route,api/bridges/nearby/route}.tsx/ts, components/look/*, lib/inkmap.ts, lib/albers.ts, scripts/render_ink_maps.py, scripts/build_page_ids.py, public/maps/*, data/geo/inkmaps.json, data/meta/page-ids.json, data/curated/{longest-spans,historic-names}.json, tests/lookd-check.mjs, .github/workflows/lookd-check.yml
+- Verified: tsc --noEmit 0 (excluding .next dev artefacts); local renders 1280/390, no sideways overflow, no page errors; preview bridgereport-mhid9knlm in owner's Chrome (fonts, sweep + counter, drive, span drive, live tally, pop-in, timeline, Near Me by map click); Actions lookd-check 60/60: 12 pages × Chromium/Firefox/WebKit desktop, iPhone 13 WebKit, Pixel 7 (status, H1 text, 1 h1, no overflow, ink-map images, no page errors); iPhone shots reviewed. Unverified: real iOS Safari device, Near Me geolocation in his Chrome (map click used)
+- Commit: b469b15 and later on preview/longest-bridges-look-d (pushed: yes, not merged)
+### 2026-12-14 · BRG-008 BING-GSC · chat (owner's Chrome) · done
+- What: owner OK'd doing it now. Bing Webmaster: site verified (meta tag 57C4…), sitemap-index.xml submitted (Bing had discovered it via robots.txt, 33.4K URLs). GSC: sitemap-index.xml submitted; showed "Couldn't fetch" right after submit (fetch check from Chrome: index 200 application/xml, 55 child sitemaps 200)
+- Verified: Bing success panel + sitemap list; GSC sitemap row added; recheck GSC status on 2026-12-18 with the Clarity review
+
+### 2026-12-14 · BRG-009 MERGE4 · chat (shell) · live
+- What: owner approved the ten-page preview; PR #4 merged (251ace3); production build READY; live pages checked in owner's Chrome
+- Verified: lookd-check workflow_dispatch against https://www.bridgereport.org 60/60 (run 49319534317); 16 URLs fetched 200 in Chrome incl. /maps/*.webp and the nearby API (hasPage flag present)
+### 2026-12-14 · BRG-010 LOOKD-REST · chat (shell) + Actions · done (preview)
+- What: look D on city pages (one square per bridge, lowest-rated first), /rankings (choropleth inking worst first), /oldest-bridges (timeline), /worst-condition-bridges (national ink map, the 223 in black), /covered-bridges/[state] (state map), /about (rewritten), /contact, /privacy, /terms, 404 pages; ConditionBadge without pills; ExpandableSection, PaginatedRankingTable, CountyBridgeTable restyled
+- Integrity: About's invented team, multi-year trend and 178M-trips claims removed; byline Marko Visic + company + LinkedIn added (portfolio standard); /rankings per-state generated paragraphs (stale 7.5%, guessed causes) removed; oldest-list era guesses removed; city prose guesses removed; privacy says Near Me sends a rounded position
+- Function: city and state bridge lists linked every bridge, most of which have no page (Houston sample 9/40 404); lib/pages.ts + hasPage in /api/bridges/state and /api/cities make lists link only real pages
+- Verified: tsc 0 (excluding .next); local renders 1280/390, no sideways overflow or page errors; Actions lookd-check 110/110 (22 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7) and iPhone shots reviewed; timeline made sideways-scrollable on phones after the review (labels were ~5 px)
+- Commit: preview/look-d-rest (pushed: yes)
+
+### 2026-12-15 · BRG-011 MERGE5 · chat (shell) · live
+- What: owner approved the rest; PR #5 merged (aba756b); production build READY
+- Verified: lookd-check workflow_dispatch against https://www.bridgereport.org 110/110 (run 49514240407: 22 pages × Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7); in owner's Chrome 14 URLs 200 (404 page 404), Houston city links 30/30 resolve, Barlow loaded, Clarity loaded, no sideways scroll
+
+### 2026-12-15 · BRG-012 FULLRANK · chat (shell) + Actions · done (preview)
+- What: traffic, oldest, historic and worst-condition lists rebuilt from all 624,193 NBI records (were the ~500 ft+ subset); D-10..D-12; pages rewritten from the data (generateMetadata), decade-binned Timeline opening at the right end on phones, worst page with item 41 status (table, top-25 rated 0, 607 black dots = rated 0–2 still carrying traffic), homepage table = lowest-rated still carrying traffic; curated names Frankford Avenue Bridge (1697) and Choate Bridge (1764), sourced in historic-names.json
+- Numbers: traffic floor 246,848, CA 422/500 (LA 302), 50 lane-rule drops; oldest 1697–1879, 185 material drops; historic 500 oldest of 1,898 (1697–1902), 43 drops; worst 9,522 (0: 764, 1: 431, 2: 1,209, 3: 7,118), of 2,404 rated 0–2: 1,589 closed, 208 temporary bridge, 607 carrying
+- Files: scripts/{fetch_nbi_ntad,build_full_rankings}.py, .github/workflows/nbi-rankings.yml, data/rankings/*, data/meta/page-ids.json, data/curated/historic-names.json, app/{page,most-trafficked-bridges/page,oldest-bridges/page,historic-bridges/page,worst-condition-bridges/page}.tsx, components/look/Timeline.tsx, components/{RankingTable,PaginatedRankingTable}.tsx, lib/data.ts, types/index.ts, tests/lookd-check.mjs
+- Verified: nbi-rankings run 49530677033 (fetch + build) ok; tsc 0 (excluding .next); local renders 390/1280/1700 of the four pages, no sideways overflow or page errors; /api/rankings/worst_condition paging ok (9,522); minimal pages for PA-000000000038406 and MA-I010022PQMUNNBI 200; lookd-check run 49533652301 on preview/full-rankings 110/110 (Chromium/Firefox/WebKit desktop, iPhone 13, Pixel 7); iPhone shots of oldest/historic reviewed (Barlow, timeline opens at the bulk)
+- Commit: data/full-rankings (pushed: yes), PR to main; not merged
+- Notes: unverified: page copy has had no anti-slop pass yet; I-80 Berkeley counts (531–550K) kept as filed
+
+### 2026-12-16 · BRG-013 MERGE7 · chat (shell) · live
+- What: owner approved; PR #7 merged (51de748); Vercel production build READY
+- Verified: lookd-check workflow_dispatch on https://www.bridgereport.org 110/110 (run 49763557843); in owner's Chrome the four pages show the new H1s, /api/rankings/worst_condition pages through 9,522, 38/38 sampled bridge links on /worst-condition-bridges return 200, Barlow + Clarity load, no sideways scroll
+
+### 2026-12-16 · BRG-014 PROSE-SOURCING · chat (shell) · done (branch)
+- Found: NTAD = 2025 release (FHWA ascii2025: 624,193; FHWA has no 2026 data as of 2026-12-16) — the new lists and the Dec 14 corrections said 2024; methodology held unsourced or wrong claims (300,000+ short bridges, federal-lands exclusion, G/F/P "2016", SD pre-2018 "deck geometry", 48-month intervals "need FHWA approval", "apples-to-apples historical years", 2–4 week update promise, "fixed-width" delimited file); disclaimer said SD "does not mean ... likely to collapse"; homepage said oldest bridge 1801
+- Fixed: methodology rewritten from primary sources (23 CFR 650.305/650.311, 23 CFR 490.409/SD 2018, FHWA highway history, FHWA ascii2025, BTS NTAD); release labels on the four list pages, minimal bridge pages, footer (release prop); About; corrections note; homepage/state oldest year from the oldest list; StateBars thousands separators
+- Anti-slop: rescore of rendered body prose incl. page heads, 20 URLs: 21 tells before (methodology 8, about 2 TitleBlock placeholders) → 3 after (2 TitleBlock placeholders exempt, 1 literal "elevated"); 1 -ing rider fixed on state pages
+- Verified: tsc 0; number/link guard: every number/href change is an intended factual correction (methodology, labels), none from style edits; FAQ guard: JSON-LD = visible on /state/pa, /state/tx, two bridge pages; renders of /methodology at 390/1280/1700 and / at 390, no sideways scroll or page errors; lookd-check run 49767620748 on preview/prose-pass 110/110
+- Commit: claude/prose-pass (pushed: yes), PR #8; not merged
+
+### 2026-12-16 · BRG-015 MERGE8 · chat (shell) · live
+- What: owner approved; PR #8 merged (b06a957); production READY; in owner's Chrome /methodology Silver Bridge text, / oldest 1697, /state/pa oldest 1697, list-page footers 2025 all live; lookd-check on production dispatched (run 49770940082)
+
+### 2026-12-16 · BRG-016 NBI2025 · chat (shell) + Actions · done (branch)
+- What: whole site rebuilt from the 2025 release: raw fields fetched by nbi-2025-raw workflow (run 49770858770, 624,193 rows); process_nbi.py parser fixes; new scripts refresh_nbi.sh, carry_pages.py, build_spatial_index.py; covered list now from process_nbi (419); Guam pages removed; 2024 → 2025 in copy, metadata, OG images, embeds; Methodology/About describe one release
+- Numbers: 624,193 bridges (was 623,218), poor 41,685 = 6.7% (was 42,080 = 6.8%), oldest 1697, newest 2025; full pages 24,955 (was 24,817); page ids 70,080 (was 67,341); spatial index 622,772 rows
+- URLs: of 67,341 old page ids, 4,960 left the lists: 2,833 kept as minimal pages + 18 full, 2,109 left the inventory → 841 308 redirects to replacements (782 replacements given a page), 1,268 404; 146 city pages gone
+- Verified: tsc 0; national lists identical to PR #7 (worst stats equal, list files unchanged); curated longest crossings and spans all present with the same lengths; dev renders /, /state/pa, a retained page, /worst-condition-bridges at 390/1280 with no sideways scroll or page errors; /bridge/in/IN-1200059 308 → IN-1200182; /state/gu 404; Vercel preview (dpl_HttRrXAHtoGyRj6Cipko7RmeYD5D) READY and checked in owner's Chrome: retained page 200, redirect, nearby API, counts; lookd-check run 49775462347 on preview/nbi-2025 110/110
+- Commit: data/nbi-2025 (pushed: yes), PR #9; not merged
+
+### 2026-12-16 · BRG-017 MERGE9 · chat (shell) · live
+- What: owner approved ("u can merge yourself"); PR #9 merged 904c78b; Vercel production READY; in owner's Chrome: home 624,193 / 41,685, /state/pa, /state/gu 404, retained AZ page 200, Houston 2,428, oldest 1697, IN-1200059 → IN-1200182; 55 child sitemaps, 33,449 URLs; lookd-check on production dispatched (run 49797544925)
+
+### 2026-12-16 · BRG-018 RAPTIVE · chat (shell) · done (branch)
+- Readiness pass: production = main (904c78b); single GA4 (G-X717PR12L8, 1 config call, no GTM) + Clarity; no fabrications found (grep: experts, testimonials, surveys, report cards); outbound methodology refs live (FHWA nbi, Coding Guide page, eCFR 650/490, NTAD hub, FHWA history); embed routes noindex; favicon + apple icon; custom 404; mobile covered by lookd-check (iPhone 13, Pixel 7)
+- Fixed: Privacy named ad partners, ad cookies, share buttons and a US operator that do not exist → now GA4, Clarity, Vercel, OpenStreetMap tiles, no ads, controller Moving Data Systems d.o.o., EEA rights; Terms listed county pages, historical trends and search that do not exist and claimed open bridges are "determined safe" → removed, operator named; About: Person schema (alumniOf, hasCredential, knowsAbout, sameAs), rel="me" LinkedIn, "How this site is made" (AI-assisted drafting, figures from records, sources checked, Marko approves pages); app/manifest.ts
+- Verified: tsc 0; dev renders /about /privacy /terms at 390/1280, no sideways scroll or page errors; /manifest.webmanifest and /icon 200; lookd-check run 49798365993 on preview/raptive-ready 110/110; production after PR #9: lookd-check run 49797544925 110/110
+- Not changed (owner): Terms governing law (Delaware, AAA arbitration)
+- Commit: claude/raptive-ready (pushed: yes), PR #10; not merged (auto mode needs the owner's OK per PR)
+
+### 2026-12-16 · BRG-019 MERGE10 · chat (shell) · live
+- What: owner approved; PR #10 merged b6ac805 (privacy/terms/about/manifest)
+
+### 2026-12-16 · BRG-020 READ30 · chat (shell) · done (branch)
+- What: Terms → Slovenian law, Maribor court, no arbitration/class waiver/jury clauses; Claude read the 30 review pages (prose of each, built HTML) and fixed: famous bridge pages showed only the filed road name (Golden Gate = "U.S. HIGHWAY 101 over GOLDEN GATE-SAN FRAN BAY", Verrazzano = "RTE I278 over 907C…") → common names (lib/names.ts); design names read "movable - bascule", "arch - deck", "truss - thru" → bascule, deck arch, through truss; metric lengths without separators (38791.6 m) → 38,791.6 m; "1 have no usable coordinates" → has; home card "495 longest" → 500, covered card claimed the inventory lists covered bridges → timber truss/arch wording, "Inspectors file a record" → States; longest-span lede "inventory has 500 bridges with spans ≥ 520 ft" → the 500 longest are all ≥ 520 ft
+- Verified: tsc 0; FAQ guard JSON-LD = visible on 5 bridge pages; Googlebot head title "Golden Gate Bridge (U.S. HIGHWAY 101) | California"; unverified: cross-browser CI (pending)

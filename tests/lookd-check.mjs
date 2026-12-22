@@ -58,7 +58,8 @@ const PAGES = [
     await page.locator('input[type=search]').fill('pontchartrain');
     await page.waitForTimeout(1500);
   } },
-  { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor', 'Poor bridges by county'], img: true },
+  { path: '/worst-bridges/ia', expect: ['bridges in Iowa are rated poor', '330 bridges in Iowa are closed to all traffic', 'Poor bridges by county'], img: true },
+  { path: '/bridge/ga/GA-000000026350140', expect: ['Gorman Road Bridge over CSX Railroad', 'closed to all traffic'] },
   { path: '/bridge/la/LA-022600000020407', expect: ['1,543', 'Inspection ratings'] },
   { path: '/bridge/mn/MN-62017', expect: ['Inspection ratings', 'road bridges over the Mississippi River', 'Next downstream'] },
   { path: '/famous-bridges', expect: ['America\'s best-known bridge', 'Brooklyn Bridge', 'Famous bridges by state'] },
@@ -67,8 +68,13 @@ const PAGES = [
   { path: '/famous-bridges/vincent-thomas-bridge', expect: ['closed until March 2028', 'Port of Los Angeles'] },
   { path: '/famous-bridges/gordie-howe-international-bridge', expect: ['722 feet tall', '2,798 feet'] },
   { path: '/tallest-bridges', expect: ['tallest bridge at 746 feet', 'The most room for ships'] },
-  { path: '/city/tx/houston', expect: ['highway bridges in Houston, Texas'] },
-  { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania'] },
+  // picking what scares you reorders the list: by length the Causeway leads
+  { path: '/scariest-bridges', expect: ['scariest bridge is the Astoria–Megler', 'How the points work', '1\nLake Pontchartrain Causeway'], act: async (page) => { await page.getByRole('button', { name: 'Time over water' }).click(); await page.waitForTimeout(500); } },
+  { path: '/us-bridge-statistics', expect: ['If America had 100 bridges', 'The real number is 624,193', 'are posted: heavy trucks'], act: async (page) => { await page.getByText('with a posted weight limit').first().click(); await page.waitForTimeout(500); } },
+  { path: '/city/ny/new-york-city', expect: ['The best-known bridges in New York City', 'drawn to one scale', 'Grand Central Parkway'] },
+  // two bridges to Canada that the inventory does not hold still lead the city's list
+  { path: '/city/mi/detroit', expect: ['highway bridges in Detroit, Michigan', 'Ambassador Bridge', 'Gordie Howe International Bridge'] },
+  { path: '/city/pa/pittsburgh', expect: ['highway bridges in Pittsburgh, Pennsylvania', 'The 446 often quoted'] },
   // a column heading sorts: Iowa has the largest share rated poor
   { path: '/rankings', expect: ['Texas has more bridges than any other state', '2\tIowa'], act: async (page) => { await page.getByRole('button', { name: 'Rated poor' }).click(); await page.waitForTimeout(500); } },
   { path: '/oldest-bridges', expect: ['Frankford Avenue Bridge', 'Choate Bridge', 'The oldest bridge in every state'] },
@@ -76,6 +82,13 @@ const PAGES = [
   { path: '/covered-bridges/pa', expect: ['Pennsylvania has 200 covered bridges'] },
   { path: '/covered-bridges/pa/lancaster-county', expect: ['has 29 covered bridges', 'The drive, stop by stop', 'Google Maps: stops 1 to 8'] },
   { path: '/covered-bridges/ia/madison-county', expect: ['Madison County, Iowa, has 6 covered bridges', 'Roseman Covered Bridge', 'Open the drive in Google Maps'] },
+  // the box in the header: a name, a place and a misspelling
+  { path: '/search', expect: ['Found for “verazano”', 'Verrazzano-Narrows Bridge', 'The closest spelling is'], act: async (page) => {
+    await page.getByLabel('Bridge, city, state, river or ZIP code').fill('verazano');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await page.waitForSelector('text=Found for', { timeout: 60000 });
+  } },
+  { path: '/search?q=golden%20gate', expect: ['Golden Gate Bridge', 'California; 1.7 miles'] },
   { path: '/about', expect: ['Marko Visic'] },
   { path: '/contact', expect: ['info@bridgereport.org'] },
   { path: '/privacy', expect: ['Privacy Policy'] },

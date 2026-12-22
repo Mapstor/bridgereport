@@ -71,7 +71,8 @@ export function readable(t: string): boolean {
 /** the line under a bridge's name: its road and crossing as filed, or only the part that reads as words */
 export function underName(name: string, road: string, over: string): string {
   const bare = (t: string) => t.toLowerCase().replace(/\b(the|bridge|memorial|street|st|avenue|ave|\.)\b/g, '').replace(/[^a-z0-9]/g, '');
-  const same = !!bare(road) && bare(name).includes(bare(road)); // "Liberty Bridge" carries "Liberty Bridge"
+  // "Liberty Bridge" carries "Liberty Bridge"; New York's 900 numbers stand on no sign
+  const same = (!!bare(road) && bare(name).includes(bare(road))) || /^Route 9\d\d[A-Z]?$/.test(road);
   const first = over.split(', ').filter(readable).slice(0, 2).join(', ');
   if (!first) return !same && readable(road) ? road : '';
   if (name.includes(` over ${over}`)) return '';

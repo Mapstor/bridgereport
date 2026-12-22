@@ -133,6 +133,16 @@ export function getRecord(id: string): BridgeRecord | null {
   return real ? expand(real, f.rows[real], f.at) : null;
 }
 
+/** the state's bridges filed as closed to all traffic, busiest first on their last count */
+export function closedIn(st: string): BridgeRecord[] {
+  const f = load(st);
+  if (!f) return [];
+  return Object.entries(f.rows)
+    .filter(([, r]) => r[f.at.status] === 'K')
+    .map(([id, r]) => expand(id, r, f.at))
+    .sort((a, b) => (b.adt ?? 0) - (a.adt ?? 0) || a.id.localeCompare(b.id));
+}
+
 export interface NearbyRecord {
   bridge: BridgeRecord;
   miles: number;

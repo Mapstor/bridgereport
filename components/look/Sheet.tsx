@@ -67,11 +67,11 @@ export function Band({
 
 export function Notes({ items }: { items: ReactNode[] }) {
   return (
-    <ol className="m-0 grid grid-cols-1 gap-x-12 gap-y-3.5 pl-[22px] text-lg leading-normal md:grid-cols-2">
+    <ul className="m-0 grid list-none grid-cols-1 gap-x-12 gap-y-3.5 p-0 text-lg leading-normal md:grid-cols-2">
       {items.map((it, i) => (
         <li key={i}>{it}</li>
       ))}
-    </ol>
+    </ul>
   );
 }
 

@@ -222,4 +222,5 @@
 
 /* figures from the third column on */
 .tail3 th:nth-child(n + 3), .tail3 td:nth-child(n + 3) { text-align: right; }
-.tail3 td { font-variant-numeric: tabular-nums; }
+.tail2 th:nth-child(n + 2), .tail2 td:nth-child(n + 2) { text-align: right; }
+.tail2 td, .tail3 td { font-variant-numeric: tabular-nums; }

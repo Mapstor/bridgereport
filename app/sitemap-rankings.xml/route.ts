@@ -17,6 +17,7 @@ export async function GET() {
   return urlset([
     '',
     '/rankings',
+    '/us-bridge-statistics',
     '/longest-bridges',
     '/longest-span-bridges',
     '/most-trafficked-bridges',
@@ -29,6 +30,7 @@ export async function GET() {
     '/famous-bridges',
     ...allFamous().map(famousPath),
     '/tallest-bridges',
+    '/scariest-bridges',
     '/rivers',
     ...allRivers().map(riverPath),
     '/types-of-bridges',

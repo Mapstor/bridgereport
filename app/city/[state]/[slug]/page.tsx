@@ -3,16 +3,18 @@ import path from 'path';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { adtHolds, getNational, getState, getStateName, formatNumber, formatPct } from '@/lib/data';
 import { cityBySlug, cityPath, cityFull, cityIndexed, citiesOf, movedCity, nearbyCities, type City } from '@/lib/cities';
-import { cityRow, majorBridges, type MajorBridge } from '@/lib/city-rows';
+import { cityRow, cityTitle, majorBridges, type MajorBridge } from '@/lib/city-rows';
+import { famousPath, type Famous } from '@/lib/famous';
 import { label } from '@/lib/labels';
+import { riverOf, riverPath, type River } from '@/lib/rivers';
 import { commonName } from '@/lib/names';
-import { hasBridgePage } from '@/lib/pages';
-import { SITE, bridgePath } from '@/lib/urls';
+import { SITE } from '@/lib/urls';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import Link from '@/components/Link';
 import CityBridgeTable from '@/components/CityBridgeTable';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import CityPlan from '@/components/look/CityPlan';
+import GreatRows from '@/components/look/GreatRows';
 import Counter from '@/components/look/Counter';
 import { PageHead, Band, Notes, Fig, TitleBlock, TextLink, tableClass, type Crumb, hide } from '@/components/look/Sheet';
 import { ConditionSplit, LineBars } from '@/components/look/Ratings';
@@ -32,6 +34,7 @@ export async function generateStaticParams() {
 }
 
 const short = (c: City) => (/^(New York City|Washington, D\.C\.)$/.test(c.name) ? c.name : `${c.name}, ${c.state}`);
+const NUMBER = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const the = (n: string) => n.replace(/^the /i, '');
 const list = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
   if (!c) return { title: 'City not found' };
   const n = formatNumber(c.total);
   const named = majorBridges(c).filter((m) => m.named).slice(0, 3).map((m) => the(m.name));
-  const title = [`Bridges in ${short(c)}: All ${n} Mapped and Rated`, `Bridges in ${short(c)}: All ${n} Rated`, `Bridges in ${short(c)}`].find((t) => t.length <= 62) ?? `Bridges in ${short(c)}`;
+  const title = notesFor(c).find((x) => x.title)?.title ?? cityTitle(c, c.name === 'San Francisco' ? c.name : short(c));
   const lead = `${c.name} has ${n} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, ${c.poor ? `${formatNumber(c.poor)} rated poor` : 'none rated poor'}.`;
   const tail = [
     ...[3, 2, 1].filter((k) => named.length >= k).map((k) => ` ${list(named.slice(0, k))} and the rest: length, age, traffic, condition.`),
@@ -62,6 +65,10 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
 
 interface CityNote {
   text: string;
+  /** also said at the top of the page: a count people quote */
+  lede?: string;
+  /** a page title of its own, where the question is a number */
+  title?: string;
   source: string;
   url: string;
 }
@@ -104,7 +111,7 @@ function JsonLd({ c, full, crumbs, major, faq }: { c: City; full: string; crumbs
               '@type': 'ItemList',
               name: `Best-known bridges in ${full}`,
               numberOfItems: major.length,
-              itemListElement: major.map((m) => ({ '@type': 'ListItem', position: m.no, name: m.name, url: SITE + bridgePath(m.id) })),
+              itemListElement: major.map((m) => ({ '@type': 'ListItem', position: m.no, name: m.name, ...(m.href ? { url: SITE + m.href } : {}) })),
             },
           ]
         : []),
@@ -144,15 +151,32 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
   const oldest = [...every].filter((b) => b[4] && b[4] >= c.oldestYear).sort((a, b) => (a[4] ?? 0) - (b[4] ?? 0))[0];
   const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 
+  // cities with several great cable bridges get them drawn side by side
+  const famous = [...new Set(shownMajor.map((m) => m.famous))].filter((f): f is Famous => !!f && !f.gone);
+  const great = famous.filter((f) => f.tower && f.span && (f.kind === 'suspension' || f.kind === 'stayed'));
+  const onFoot = (ok: (f: Famous) => boolean) => famous.filter((f) => f.foot && ok(f)).map((f) => the(f.name));
+  const [walk, half, none] = [onFoot((f) => f.foot!.yes && !f.foot!.part), onFoot((f) => !!f.foot!.part), onFoot((f) => !f.foot!.yes)];
+  const walking = [walk.length ? `Yes, across the ${list(walk)}.` : '', half.length ? `The ${list(half)} has a path over part of its length.` : '', none.length ? `The ${list(none)} ${none.length === 1 ? 'has' : 'have'} no path.` : ''].filter(Boolean).join(' ');
+  // the big rivers it stands on, with the crossings inside its limits
+  const rivers = new Map<string, { river: River; at: Set<number> }>();
+  for (const b of every) {
+    const hit = riverOf(b[0]);
+    if (hit) rivers.set(hit.river.key, { river: hit.river, at: (rivers.get(hit.river.key)?.at ?? new Set<number>()).add(hit.b.no) });
+  }
+  const onRivers = [...rivers.values()].sort((a, b) => b.at.size - a.at.size);
+  const namedOnes = shownMajor.filter((m) => m.named).map((m) => the(m.name).replace(/, (.+)$/, ' ($1)'));
+
   const notes = notesFor(c);
   const faq: [string, string][] = [
     [
       `How many bridges are in ${c.name}?`,
       `${full} has ${formatNumber(c.total)} highway ${c.total === 1 ? 'bridge' : 'bridges'} inside its limits, by position in the 2025 National Bridge Inventory. That counts public road bridges longer than 20 feet; footbridges and railroad bridges are not in the inventory.${notes[0] ? ` ${notes[0].text}` : ''}`,
     ],
+    ...(namedOnes.length >= 4 ? [[`What are the best-known bridges in ${c.name}?`, `The ${list(namedOnes.slice(0, 10))}${namedOnes.length > 10 ? `, among ${shownMajor.length} listed on this page` : ''}.`] as [string, string]] : []),
     ...(longest?.[7] ? [[`What is the longest bridge in ${c.name}?`, `${cap(refOf(longest))}, ${formatNumber(Math.round(longest[7]))} feet${longest[7] >= 2640 ? ` (${(longest[7] / 5280).toFixed(1)} miles)` : ''}${longest[4] ? `, built in ${longest[4]}` : ''}.`] as [string, string]] : []),
     ...(busiest?.[6] ? [[`What is the busiest bridge in ${c.name}?`, `${cap(refOf(busiest))}, with about ${formatNumber(busiest[6])} vehicles a day on the count filed with the inventory.`] as [string, string]] : []),
     ...(oldest?.[4] ? [[`What is the oldest bridge in ${c.name}?`, `${cap(refOf(oldest))}, filed as built in ${oldest[4]}.`] as [string, string]] : []),
+    ...(walk.length || half.length ? [[`Can you walk across the bridges in ${c.name}?`, walking] as [string, string]] : []),
     [
       `How many bridges in ${c.name} are in poor condition?`,
       c.poor
@@ -190,7 +214,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
             )}
             {c.total > 1 && !c.poor && stateData && stateData.poor > 0 && <>Across {stateName}, {formatPct(stateData.poorPct)} are. </>}
             The count takes in every bridge of the 2025 National Bridge Inventory that stands inside the {limits}: public road bridges longer than 20 feet, so
-            footbridges and railroad bridges are left out.
+            footbridges and railroad bridges are left out.{notes.filter((n) => n.lede).map((n) => ` ${n.lede}`).join('')}
           </p>
         }
       >
@@ -203,7 +227,7 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
           <CityPlan
             outline={c.outline}
             points={c.bridges.map((b) => ({ lon: b[9], lat: b[8], poor: b[5] != null && b[5] <= 4 }))}
-            marks={planMarks.map((m) => ({ no: m.no, lon: m.lon, lat: m.lat, href: bridgePath(m.id), title: m.name }))}
+            marks={planMarks.map((m) => ({ no: m.no, lon: m.lon, lat: m.lat, href: m.href ?? '#all', title: m.name }))}
             label={`Outline of ${full} with one dot for each of its ${formatNumber(c.total)} highway bridges; the ${formatNumber(c.poor)} rated poor are red`}
           />
           <figcaption className="flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-ink-2">
@@ -221,8 +245,8 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
           title={shownMajor.filter((m) => m.named).length >= 2 ? `The best-known bridges in ${c.name}` : `The biggest bridges in ${c.name}`}
           lede={
             <p className="m-0">
-              Bridges with a name of their own and the longest crossings of water. Parallel spans share a row, with the longer span&apos;s length and the busier
-              span&apos;s traffic.
+              {famous.length > 0 ? 'The famous ones first, then other bridges with a name of their own and the longest crossings of water.' : 'Bridges with a name of their own and the longest crossings of water.'} Parallel
+              spans share a row, with the longer span&apos;s length and the busier span&apos;s traffic.
             </p>
           }
         >
@@ -240,11 +264,11 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
               </thead>
               <tbody>
                 {shownMajor.map((m) => (
-                  <tr key={m.id}>
+                  <tr key={m.no}>
                     <td>{m.no}</td>
                     <th scope="row" style={{ fontWeight: 600 }}>
-                      {hasBridgePage(m.id) ? (
-                        <Link href={bridgePath(m.id)} className="underline decoration-1 underline-offset-2 hover:text-pencil">{m.name}</Link>
+                      {m.href ? (
+                        <Link href={m.href} className="underline decoration-1 underline-offset-2 hover:text-pencil">{m.name}</Link>
                       ) : (
                         m.name
                       )}
@@ -259,6 +283,26 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
               </tbody>
             </table>
           </div>
+          {onRivers.length > 0 && (
+            <p className="m-0 max-w-prose text-lg">
+              {onRivers.map(({ river, at }, i) => (
+                <span key={river.key}>
+                  {i > 0 && ' '}
+                  {at.size === 1 ? 'One road bridge here crosses' : `${NUMBER[at.size] ?? at.size} road bridges here cross`} the {river.name}:{' '}
+                  <TextLink href={riverPath(river)}>all {river.rows.length} {river.short} River bridges in order</TextLink>.
+                </span>
+              ))}
+            </p>
+          )}
+        </Band>
+      )}
+
+      {great.length >= 4 && (
+        <Band title={`The great bridges of ${c.name}, drawn to one scale`}>
+          <GreatRows
+            rows={great.map((f) => ({ key: f.slug, name: f.call, href: famousPath(f), stayed: f.kind === 'stayed', span: f.span!.ft, tower: f.tower!.ft, under: f.under?.ft ?? null }))}
+            caption="Towers, main span and clearance to one scale; the side spans are schematic."
+          />
         </Band>
       )}
 

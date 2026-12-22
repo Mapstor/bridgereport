@@ -17,7 +17,7 @@ const BOUND: Record<string, string> = {
   NORTHBOUND: 'northbound', SOUTHBOUND: 'southbound', EASTBOUND: 'eastbound', WESTBOUND: 'westbound',
 };
 const ROAD_END: Record<string, string> = {
-  RD: 'Road', ROA: 'Road', HY: 'Highway', ST: 'Street', STR: 'Street', AVE: 'Avenue', AV: 'Avenue', AVEN: 'Avenue', BLVD: 'Boulevard', BLV: 'Boulevard', DR: 'Drive', LN: 'Lane', LA: 'Lane', HWY: 'Highway', PKWY: 'Parkway',
+  RD: 'Road', ROA: 'Road', HY: 'Highway', ST: 'Street', STR: 'Street', AVE: 'Avenue', AV: 'Avenue', AVEN: 'Avenue', BLVD: 'Boulevard', BLV: 'Boulevard', BVD: 'Boulevard', DR: 'Drive', LN: 'Lane', LA: 'Lane', HWY: 'Highway', PKWY: 'Parkway',
   PKY: 'Parkway', PWY: 'Parkway', CT: 'Court', PL: 'Place', TPK: 'Turnpike', TPKE: 'Turnpike', EXPWY: 'Expressway', EXPY: 'Expressway', EXWAY: 'Expressway', EXPWAY: 'Expressway', FRWY: 'Freeway',
   FWY: 'Freeway', CIR: 'Circle', CSWY: 'Causeway', VIAD: 'Viaduct', BR: 'Bridge', BRG: 'Bridge', BRDG: 'Bridge', BRDGE: 'Bridge', BRIDG: 'Bridge', CONN: 'Connector', TRL: 'Trail', TER: 'Terrace', XING: 'Crossing', PIKE: 'Pike',
 };
@@ -138,11 +138,20 @@ function local(s: string, state: string): string {
       .replace(/\bFR\b$/i, 'FRONTAGE ROAD');
   if (state === 'CO') return s.replace(/\s+ML\b/g, '').replace(/\b([NSEW]B)ND\b/g, '$1').replace(/^IRR\d+\s+/, '');
   if (state === 'PA') return pennsylvania(s);
+  if (state === 'NY') return newYork(s);
   if (state === 'MO')
     return s
       .replace(/^(IS\s+\d+)\s+([NSEW])$/i, '$1 $2B')
+      .replace(/(^|\s)CST\s+/g, '$1') // city street
+      .replace(/(^|\s)CRD\s+(?=(?:[NSEW]{1,2}\s)?\d)/g, '$1COUNTY ROAD ')
+      .replace(/(^|\s)CRD\s+/g, '$1')
+      .replace(/(^|\s)RP\s+(?=(?:IS|US|MO|RT|BU)\s?\d)/g, '$1RAMP ')
+      .replace(/\bIS\s?(\d+)([NSEW])\b/g, 'I-$1 $2B')
+      .replace(/\b(US|MO|RT)\s?(\d+)([NSEW])\b/g, '$1 $2 $3B')
+      .replace(/\bIS\s?(\d+)\b/g, 'I-$1')
       .replace(/^((?:US|MO|RT|RTE)\s+[A-Z0-9]{1,4})\s+[NSEW]$/i, '$1')
-      .replace(/^OR\s+(\d+)\s+[NSEW]$/i, 'OUTER ROAD $1');
+      .replace(/^OR\s+(\d+)\s+[NSEW]$/i, 'OUTER ROAD $1')
+      .replace(/^(.*[A-Z]{2,}\.? (?:RD|ST|AVE|BLVD|DR|LN|PKWY|PL|CT|TRL|WAY|CIR|TER|ROAD|STREET))\.?\s+[NSEW]$/i, '$1');
   if (state === 'KY') return s.replace(/\s+(?:NON[- ]?CARDINAL|CARDINAL|NC)$/i, '');
   if (state === 'AZ')
     return s
@@ -166,6 +175,30 @@ function local(s: string, state: string): string {
       .replace(/^((?:OR|US|I)[- ]?\d+\w?)\s*\((?:HWY|HIGHWAY)\s*\w+\)/i, '$1 ')
       .replace(/\s+CON?$/, ' CONNECTION');
   return s;
+}
+
+// New York files its parkways under reference numbers that no sign shows ("RTE 907M"). The location
+// column of the same records names them: GCP, BRP, TSP, SMRP, HRP …
+const PARKWAYS: Record<string, string> = {
+  '906A': 'I-495 service road', '906B': 'I-495 service road',
+  '907A': 'Cross Island Parkway', '907B': 'Belt Parkway', '907C': 'Belt Parkway', '907D': 'Belt Parkway', '907E': 'Bethpage State Parkway', '907F': 'Pelham Parkway',
+  '907G': 'Bronx River Parkway', '907H': 'Bronx River Parkway', '907K': 'Cross County Parkway', '907L': 'FDR Drive', '907M': 'Grand Central Parkway', '907P': 'Harlem River Drive',
+  '907V': 'Henry Hudson Parkway', '907W': 'Hutchinson River Parkway', '908A': 'Hutchinson River Parkway', '908B': 'Jackie Robinson Parkway', '908C': 'Loop Parkway',
+  '908E': 'Meadowbrook State Parkway', '908F': 'Mosholu Parkway', '908G': 'Northern State Parkway', '908J': 'Robert Moses Causeway', '908K': 'Sunken Meadow State Parkway',
+  '908M': 'Southern State Parkway', '908T': 'Wantagh State Parkway', '947A': 'Lake Ontario State Parkway', '951A': 'LaSalle Expressway', '957A': 'Niagara Scenic Parkway', '957C': 'Niagara Scenic Parkway',
+  '987A': 'Lake Welch Parkway', '987C': 'Palisades Interstate Parkway', '987D': 'Saw Mill River Parkway', '987F': 'Sprain Brook Parkway', '987G': 'Taconic State Parkway', '987H': 'Bear Mountain Parkway',
+};
+function newYork(raw: string): string {
+  const s = raw
+    .replace(/\b(?:(?:RTE?|ROUTE|SH|NY)\.?\s*)?(\d{3}[A-Z])(?:\1\w*|\s?X\w*|\d\w*)?(?=\W|$)/gi, (m, c: string) => PARKWAYS[c.toUpperCase()] ?? m)
+    // the state's reference markers: "495I495IX5C14A04", "22  22 82051019", "86I 14 62013004"
+    .replace(/\b(\d{2,3})I(?:\s*\1I\w*|X\w*)(?=\W|$)/g, 'I-$1')
+    .replace(/\b(?:RTE?|ROUTE)\s+(\d{2,3})I(?=\W|$)/g, 'I-$1')
+    .replace(/\b0*(\d{1,3})([A-Z]?)\s*(?:\d{1,3}[A-Z]?)?\s*\d{4} ?\d{4}(?=\W|$)/g, (_, n: string, x: string) => (x === 'I' ? `I-${n}` : PARKWAYS[n + x] ?? `Route ${n}${x}`))
+    .replace(/\b(\d{2,3})I\b(?: X\b)?/g, 'I-$1')
+    .replace(/\b((?:[A-Z][a-z]+ )+(?:Parkway|Drive|Causeway|Expressway))\s+\1\b/g, '$1');
+  // the field holds 24 characters: a second route cut off at its end says nothing
+  return raw.length >= 23 ? s.replace(/(\S)\s{2,}(?:R|RTE?|ROUTE)\b\.?\s*[A-Z]?\d{0,3}$/i, '$1') : s;
 }
 
 // Pennsylvania's four-digit state routes: 0001 to 0999 carry the signed number, 1000 and up do not
@@ -209,8 +242,17 @@ export function roadName(raw: string | null | undefined, state: string): string 
   let s = tidy(local((raw ?? '').replace(/^IRR(?:A\b|FB\b)?\s*[-/]?\s*(?=[A-Z])/i, '').replace(/\bBIA\s+(RTE|ROUTE)\s+/i, 'BIA $1 '), state));
   if (!s) return 'Unnamed road';
   if (state === 'MA') s = s.replace(/^HWY\s{2,}/i, '');
+  s = s.replace(/([A-Z]{3,})\s{2,}(?=(?:ROAD|RD|STREET|AVENUE|AVE|BOULEVARD|BLVD|DRIVE|LANE|PARKWAY|PKWY|HIGHWAY|HWY|BRIDGE|TURNPIKE)\.?$)/i, '$1 '); // "CLOVE  ROAD"
   const p = [...new Set(parts(s).map((x) => tokens(route(x, state), state, false)))];
-  return p.join(', ').replace(/, (north|south|east|west)bound/g, ' $1bound') || 'Unnamed road';
+  return (
+    p
+      .join(', ')
+      .replace(/, (north|south|east|west)bound/g, ' $1bound')
+      .replace(/^((?:north|south|east|west)bound) ((?:I-|US |[A-Z]{2} |Route )\d+[A-Z]?)$/, '$2 $1') // "WB I 80"
+      .replace(/^FM$/, state === 'IA' ? 'Farm-to-market road' : 'FM')
+      .replace(/^Local$/, 'Local road')
+      .replace(/^No Data Entered$/, 'Unnamed road') || 'Unnamed road'
+  );
 }
 
 /** "BR OF PERKIOMEN CRK" → "Branch of Perkiomen Creek" */
@@ -228,7 +270,7 @@ export function crossingName(raw: string | null | undefined, state: string): str
       .replace(/\bSUSQ?\.?\s*R(IV(ER)?)?\b\.?/gi, 'SUSQUEHANNA RIVER,');
   if (state === 'MT') s = s.replace(/[\s,]+0\d{2}$/, ''); // milepost: "JEFFERSON RIVER  063"
   if (/^R\.?\s?R\.?$/i.test(s)) return 'railroad';
-  const p = parts(s).map((x) => tokens(route(x, state), state, true));
+  const p = [...new Set(parts(s).map((x) => tokens(route(x, state), state, true)))];
   return p.slice(0, 3).join(', ');
 }
 

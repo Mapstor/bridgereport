@@ -18,7 +18,7 @@ export default async function CityCard({ params }: { params: Promise<{ state: st
     where: getStateName(c.state) ?? c.state,
     title: `Bridges in ${c.name}`,
     sub: known.length ? known.slice(0, 2).map((m) => m.name.replace(/^the /i, '')).join(', ') : undefined,
-    design: known[0] ? getRecord(known[0].id)?.designTypeName : null,
+    design: known[0] ? (known[0].id ? getRecord(known[0].id)?.designTypeName : known[0].famous?.design) : null,
     stats: [
       { label: 'Highway bridges', value: formatNumber(c.total) },
       { label: 'Rated poor', value: formatNumber(c.poor), red: c.poor > 0 },

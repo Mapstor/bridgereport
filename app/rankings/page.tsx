@@ -145,6 +145,7 @@ export default function RankingsPage() {
           <TextLink href="/worst-condition-bridges#by-state">Worst bridges by state</TextLink>
           <TextLink href="/covered-bridges">Covered bridges by state</TextLink>
           <TextLink href="/cities-with-the-most-bridges">Cities with the most bridges</TextLink>
+          <TextLink href="/us-bridge-statistics">US bridge statistics</TextLink>
           <TextLink href="/historic-bridges#by-state">Historic bridges by state</TextLink>
         </p>
       </Questions>

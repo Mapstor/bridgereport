@@ -90,6 +90,14 @@ function isWater(r: Raw): boolean {
   return r[0].some((i) => known!.wet.has(i)) || WATER.test(r[3].toUpperCase().replace(/[.,;/&@-]/g, ' '));
 }
 
+/** the filed years of a bridge, with the year it opened in place of the one filed for it where they differ */
+export function openedYears(ids: string[], years: number[]): number[] {
+  const open = ids.map((i) => spanFacts().opened[i]).find(Boolean);
+  if (!open || !years.length) return years;
+  const near = years.reduce((a, y) => (Math.abs(y - open) < Math.abs(a - open) ? y : a), years[0]);
+  return years.map((y) => (y === near ? open : y));
+}
+
 export function crossing(r: Raw): Crossing {
   const ST = r[0][0].slice(0, 2);
   // a bridge both banks filed can carry the other state's text: "SR 0006 TR 6" is Pennsylvania's
@@ -100,9 +108,7 @@ export function crossing(r: Raw): Crossing {
   const county = getCountyName(ST, r[4]);
   const f = spanFacts();
   const fixed = r[0].map((i) => f.fixes[i]).find(Boolean);
-  const open = r[0].map((i) => f.opened[i]).find(Boolean);
-  const near = open ? r[6].reduce((a, y) => (Math.abs(y - open) < Math.abs(a - open) ? y : a), r[6][0]) : 0;
-  const years = open ? r[6].map((y) => (y === near ? open : y)) : r[6];
+  const years = openedYears(r[0], r[6]);
   return {
     id: r[0][0],
     ids: r[0],
