@@ -49,6 +49,30 @@ function load(st: string): StateFile | null {
   return file;
 }
 
+const roads = new Map<string, { I: Set<number>; US: Set<number> }>();
+/** the numbers in a road text that it calls an Interstate or a US highway */
+export function numbersIn(text: string): { I: number[]; US: number[] } {
+  const all = (re: RegExp) => [...text.toUpperCase().matchAll(re)].map((m) => Number(m[1]));
+  return { I: all(/\b(?:INTERSTATE|IH|IS|I)[ -]*0*(\d{1,3})(?!\d)/g), US: all(/\bU\.?S\.?H?[ -]*(?:HWY|HIGHWAY|ROUTE|RTE?)?\.?[ -]*0*(\d{1,3})(?!\d)/g) };
+}
+/** every such number a state's records name: a filed "US 19" in Hawaii has no US highway behind it */
+export function roadsNamedIn(st: string): { I: Set<number>; US: Set<number> } {
+  const key = st.toUpperCase();
+  const known = roads.get(key);
+  if (known) return known;
+  const out = { I: new Set<number>(), US: new Set<number>() };
+  const file = load(key);
+  for (const row of Object.values(file?.rows ?? {})) {
+    for (const f of ['facilityCarried', 'featuresIntersected', 'location']) {
+      const n = numbersIn(String(row[file!.at[f]] ?? ''));
+      n.I.forEach((x) => out.I.add(x));
+      n.US.forEach((x) => out.US.add(x));
+    }
+  }
+  roads.set(key, out);
+  return out;
+}
+
 const spell = (id: string) => id.toUpperCase().replace(/_/g, ' ');
 
 const feet = (m: number | null) => (m ? Math.round(m * 3.28084 * 10) / 10 : null);
@@ -112,7 +136,7 @@ function expand(id: string, row: Row, at: Record<string, number>): BridgeRecord 
     structurallyDeficient: lowest != null && lowest <= 4,
     operatingRating: v('operatingRating'),
     inventoryRating: v('inventoryRating'),
-    toll: v<number>('toll') === 1,
+    toll: v<number>('toll'),
     historical: v('historical'),
     historicalName: codes?.historical[s('historical')] ?? null,
     scourCritical: s('scourCritical'),

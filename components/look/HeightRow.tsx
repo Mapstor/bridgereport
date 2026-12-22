@@ -89,7 +89,7 @@ function Row({ items, what, W, H, fs, names }: { items: HeightItem[]; what: 'tal
         const h = it.ft * k;
         const red = i === 0;
         return (
-          <a key={it.key} href={it.href} className={s.riverPick}>
+          <a key={it.key} href={it.href} className={s.riverPick} tabIndex={-1}>
             <title>{`${it.lines.join(' ')}: ${it.about ? 'about ' : ''}${n(it.ft)} feet`}</title>
             <rect x={r(col * i)} y="0" width={r(col)} height={r(base + foot)} fill="transparent" />
             <g className={s.gbTower} style={{ animationDelay: `${(i * 0.16).toFixed(2)}s` }}>

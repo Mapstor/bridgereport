@@ -29,6 +29,14 @@ CODES = {"deckCondition": "DECK_COND_058", "superstructureCondition": "SUPERSTRU
 PADDED = {"owner", "material", "designType", "routePrefix", "routeNumber", "countyFips"}  # leading zeros are padding
 RATED = ("DECK_COND_058", "SUPERSTRUCTURE_COND_059", "SUBSTRUCTURE_COND_060", "CULVERT_COND_062")
 
+# every code needs its meaning on the pages: tolls coded 4 and 5 stood there as "No", Army and Air Force
+# bridges as "Unknown" until 2026-12-22. The words for tolls, scour, status and registers are in lib/.
+_codes = json.load(open("data/meta/all_codes.json"))
+TABLES = {"owner": (_codes["owners"], "OWNER_022", 2), "material": (_codes["materials"], "STRUCTURE_KIND_043A", 1), "design": (_codes["designs"], "STRUCTURE_TYPE_043B", 2),
+          "route prefix": (_codes["routePrefix"], "ROUTE_PREFIX_005B", 1), "register": (set("12345"), "HISTORY_037", 1), "status": (set("ABDEGKPR"), "OPEN_CLOSED_POSTED_041", 1),
+          "scour": (set("NUT0123456789"), "SCOUR_CRITICAL_113", 1), "toll": (set("12345"), "TOLL_020", 1)}
+unknown = {name: collections.Counter() for name in TABLES}
+
 rows, fields = {}, []
 for path in glob.glob("data/records/*.json"):
     d = json.load(open(path, encoding="utf-8"))
@@ -87,7 +95,11 @@ with open(sys.argv[1], encoding="latin-1", newline="") as fh:
             hold(key, f, a, html.unescape(b))
         seen = r["DATE_OF_INSPECT_090"].strip().zfill(4)
         hold(key, "inspect", ours("inspect"), f"20{seen[2:]}-{seen[:2]}" if seen.strip("0") else None)
-        hold(key, "toll", ours("toll"), 1 if r["TOLL_020"].strip() in ("1", "2") else 0)
+        hold(key, "toll", ours("toll"), int(r["TOLL_020"]) if r["TOLL_020"].strip() in ("1", "2", "3", "4", "5") else None)
+        for name, (table, col, width) in TABLES.items():
+            code = html.unescape(r[col].strip())
+            if code and code.zfill(width) not in table:
+                unknown[name][code] += 1
         scores = [int(r[c]) for c in RATED if r[c].strip().isdigit()]
         hold(key, "lowestRating", ours("lowestRating"), min(scores) if scores else None)
         lat, lon = degrees(r["LAT_016"]), degrees(r["LONG_017"])
@@ -96,5 +108,8 @@ with open(sys.argv[1], encoding="latin-1", newline="") as fh:
             hold(key, "position", round(abs(ours("lon")), 3), round(lon, 3), 0.0011)
 
 print(shown["records"], "records held against the file")
+for name, c in unknown.items():
+    if c:
+        print(f"codes of {name} that no table explains:", dict(c))
 for f in sorted(set(same) | set(differs)):
     print(f"{f:26} same {same[f]:6}  left out {empty[f]:6}  differs {differs[f]:4}", *examples[f][:3] if differs[f] else [])

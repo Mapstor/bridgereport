@@ -6,12 +6,13 @@ import { label } from '@/lib/labels';
 import { bridgeHeadline, bridgeMeta, bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
 import { SITE, bridgePath } from '@/lib/urls';
 import { typePath } from '@/lib/bridge-types';
+import { designText, materialText, ownerLabel, registerText, routeText, scourText, tollText } from '@/lib/codes';
 import { coveredIn, coveredPage, coveredRecord } from '@/lib/covered';
 import { driveFor, drivePath } from '@/lib/drives';
 import { famousOf, famousPath } from '@/lib/famous';
 import { riverOf, riverPath, type RiverCrossing } from '@/lib/rivers';
 import { onRoad, roadOf, roadPath } from '@/lib/roads';
-import { NearbyTable, Rows, StateSpot, TwoStates, both, scour, tons } from '@/components/BridgeParts';
+import { NearbyTable, Rows, StateSpot, TwoStates, both, tons } from '@/components/BridgeParts';
 import DataSourceFooter from '@/components/DataSourceFooter';
 import SingleBridgeMap from '@/components/SingleBridgeMap';
 import BridgeElevation from '@/components/look/BridgeElevation';
@@ -236,9 +237,9 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
               ['Crossing, as filed', b.featuresIntersected],
               ['Year built', b.yearFiled ? `${b.yearBuilt} (${b.yearFiled} as filed)` : b.yearBuilt],
               ['Year reconstructed', b.yearReconstructed],
-              ['Material', b.materialName],
-              ['Design', design ? <TextLink key="design" href={design}>{b.designTypeName}</TextLink> : b.designTypeName],
-              ['Owner', b.ownerName],
+              ['Material', materialText(b)],
+              ['Design', design ? <TextLink key="design" href={design}>{designText(b.designTypeName)}</TextLink> : designText(b.designTypeName)],
+              ['Owner', ownerLabel(b.ownerName)],
               ['County', t.county],
             ]}
           />
@@ -258,8 +259,8 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
               ['Vehicles a day', b.adt ? `${formatNumber(b.adt)}${b.adtYear ? ` (${b.adtYear})` : ''}` : null],
               ['Trucks', b.truckPct != null ? `${b.truckPct}%` : null],
               ['Projected vehicles a day', b.futureAdt ? formatNumber(b.futureAdt) : null],
-              ['Route', b.routePrefixName !== 'Other' ? `${b.routePrefixName}${b.routeNumber && b.routeNumber !== '0' ? ` ${b.routeNumber}` : ''}` : null],
-              ['Toll', b.toll ? 'Yes' : 'No'],
+              ['Route', routeText(b)],
+              ['Toll', tollText(b)],
             ]}
           />
           <Rows
@@ -269,9 +270,9 @@ export default async function BridgePage({ params }: { params: Promise<{ state: 
               ['Last inspection', seen],
               ['Operating rating', tons(b.operatingRating)],
               ['Inventory rating', tons(b.inventoryRating)],
-              ['Scour', scour(b.scourCritical)],
+              ['Flood scour', scourText(b.scourCritical)],
               ['Detour if closed', b.detourKm && b.detourKm < 199 ? `${Math.max(1, Math.round(b.detourKm * 0.621371))} mi (${b.detourKm} km)` : null],
-              ['Historic register', b.historicalName],
+              ['Historic register', registerText(b.historical)],
             ]}
           />
         </div>

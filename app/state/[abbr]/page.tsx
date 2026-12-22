@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import Link from '@/components/Link';
 import { coveredPage } from '@/lib/covered';
 import { getStateName, getState, getNational, getCountyName, formatNumber, formatPct } from '@/lib/data';
+import { builtOf, materialRows, ownerRows } from '@/lib/codes';
 import { getInkMap } from '@/lib/inkmap';
 import { CONTENT_LASTMOD } from '@/lib/lastmod';
 import { citiesOf, cityIndexed, cityPath } from '@/lib/cities';
@@ -188,7 +189,6 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
 
   const sorted = (d: Record<string, number>) => Object.entries(d).sort(([, a], [, b]) => b - a);
   const materials = sorted(state.materials).slice(0, 6);
-  const owners = sorted(state.owners).slice(0, 6);
   const topMaterial = materials[0];
   const versus = state.poorPct < national.poorPct ? 'below' : state.poorPct > national.poorPct ? 'above' : 'equal to';
   const hasLong = longest.length >= 5;
@@ -488,11 +488,11 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-6 py-10 md:grid-cols-2">
           <div className="flex flex-col gap-4">
             <h2 className="m-0 font-cond text-[30px] font-bold">What they are built of</h2>
-            <LineBars rows={materials.map(([k, v]) => ({ label: k, value: v }))} />
+            <LineBars rows={materialRows(state.materials)} />
           </div>
           <div className="flex flex-col gap-4">
             <h2 className="m-0 font-cond text-[30px] font-bold">Who owns them</h2>
-            <LineBars rows={owners.map(([k, v]) => ({ label: k, value: v }))} />
+            <LineBars rows={ownerRows(state.owners)} />
           </div>
         </div>
       </section>
@@ -513,7 +513,7 @@ export default async function StatePage({ params }: { params: Promise<{ abbr: st
             </>,
             topMaterial ? (
               <>
-                <Fig>{formatPct((topMaterial[1] / state.total) * 100)}</Fig> are {topMaterial[0].toLowerCase()}, the most common material.
+                <Fig>{formatPct((topMaterial[1] / state.total) * 100)}</Fig> are {builtOf(topMaterial[0]).toLowerCase()}, the most common material.
               </>
             ) : (
               <>The inventory lists no material breakdown for {name}.</>

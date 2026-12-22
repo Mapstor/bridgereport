@@ -111,7 +111,9 @@ OWNER_CODES = {
     "62":"Bureau of Indian Affairs","63":"Fish and Wildlife",
     "64":"U.S. Forest Service","66":"National Park Service",
     "67":"TVA","68":"Bureau of Land Management","69":"Bureau of Reclamation",
-    "70":"Corps of Engineers","80":"Unknown",
+    "70":"Corps of Engineers","71":"Corps of Engineers (military)","72":"Air Force",
+    "73":"Navy and Marine Corps","74":"Army","75":"NASA",
+    "76":"Metropolitan Washington Airports","80":"Unknown",
 }
 
 CONDITION_LABELS = {
@@ -451,7 +453,7 @@ def parse_bridge(row, col_map):
         "structurallyDeficient": sd,
         "operatingRating": round(op_rating, 1) if op_rating > 0 else None,
         "inventoryRating": round(inv_rating, 1) if inv_rating > 0 else None,
-        "toll": toll == "1" or toll == "2",
+        "toll": int(toll) if toll in ("1", "2", "3", "4", "5") else None,  # item 20 as filed: 3 is the only code without a toll
         "historical": historical,
         "historicalName": HISTORICAL_CODES.get(historical, None),
         "scourCritical": scour,

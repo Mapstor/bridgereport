@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getBridgeRanking, getRankingsMeta, stateNameMap, formatNumber } from '@/lib/data';
 import { getUsMap } from '@/lib/albers';
+import { designText } from '@/lib/codes';
 import { pageMeta } from '@/lib/page-meta';
 import { recordRows, recordTitle } from '@/lib/record-rows';
 import { everyState } from '@/lib/state-lists';
@@ -179,7 +180,7 @@ export default function HistoricBridgesPage() {
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-10 px-6 pb-11 pt-7 md:grid-cols-2">
           <div className="flex flex-col gap-3.5">
             <h3 className="m-0 font-cond text-[28px] font-bold">How they are built</h3>
-            <LineBars rows={designs.slice(0, 7).map(([k, v]) => ({ label: k, value: v }))} />
+            <LineBars rows={designs.slice(0, 7).map(([k, v]) => ({ label: designText(k) ?? 'Another design', value: v }))} />
           </div>
           <Notes
             items={[

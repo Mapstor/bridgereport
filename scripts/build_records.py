@@ -64,7 +64,6 @@ for st, bs in by_state.items():
         if b["id"] not in ids or b["id"] in rows:  # a number filed twice: the first counts
             continue
         b["city"] = city_of.get(b["id"])
-        b["toll"] = 1 if b["toll"] else 0
         if b["adt"] and not C.P.plausible_adt(b):
             b["adt"] = None
         for k in ("lat", "lon"):

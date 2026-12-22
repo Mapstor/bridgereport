@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { dotMarkup, waves } from './dots';
 import s from './look.module.css';
 
 // "Every bridge" map (DESIGN.md): every mapped bridge as an ink dot, then the red pencil
@@ -13,6 +14,8 @@ export interface InkMark {
   r?: number;
   fill?: string;
 }
+
+const MANY = 40;
 
 interface InkMapProps {
   map: { key: string; w: number; h: number };
@@ -68,7 +71,20 @@ export default function InkMap({ map, alt, marks = [], showPoor = true, label, p
       )}
       {(marks.length > 0 || label) && (
         <svg viewBox={`0 0 ${w} ${h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" role={marks.length ? 'group' : undefined} aria-label={marks.length ? 'Marked bridges' : undefined} aria-hidden={marks.length ? undefined : true}>
-          {marks.map((m, i) => (
+          {/* one after another; many of them in waves, or the last would wait half a minute */}
+          {marks.length > MANY && (
+            <g className="pointer-events-auto" fill="#c62828" stroke="#fff" strokeWidth="1.5">
+              {waves(marks.map((m, i) => ({ ...m, i })), (m) => m.i / marks.length).map((w) => (
+                <g
+                  key={w.at}
+                  className={s.landIn}
+                  style={{ animationDelay: `${(markDelay + w.at * 3).toFixed(2)}s` }}
+                  dangerouslySetInnerHTML={{ __html: dotMarkup(w.dots.map((m) => ({ href: m.href, title: m.title, cx: m.x, cy: m.y, r: m.r ?? 5, fill: m.fill }))) }}
+                />
+              ))}
+            </g>
+          )}
+          {marks.length <= MANY && marks.map((m, i) => (
             <a key={m.key} href={m.href} aria-label={m.title} className="pointer-events-auto">
               <title>{m.title}</title>
               <circle

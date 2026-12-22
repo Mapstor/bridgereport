@@ -1,3 +1,4 @@
+import { dotMarkup, RED, waves } from './dots';
 import s from './look.module.css';
 
 export interface MapDot {
@@ -19,39 +20,29 @@ interface DotMapProps {
   label?: { x: number; y: number; line1: string; line2: string };
   ariaLabel: string;
   intro?: boolean; // hero use: dots drop in on load instead of on scroll
-  light?: boolean; // hundreds of dots: all alike, no entry, a third of the markup
+  light?: boolean; // hundreds of dots: all alike, no entry
 }
 
 // Contiguous-US dot map drawn at build time. Each dot links to its bridge page.
-// Dots drop in, shortest first, as the map scrolls into view (where the browser supports it).
+// Dots drop in wave by wave, first in the list first, as the map scrolls into view (where the browser supports it).
 export default function DotMap({ width, height, statesPath, dots, label, ariaLabel, intro = false, light = false }: DotMapProps) {
   return (
     <svg viewBox={`0 0 ${width} ${height + 20}`} role="img" aria-label={ariaLabel} className="block h-auto w-full">
       <path d={statesPath} fill="#eef2f6" stroke="#fff" strokeWidth="1" strokeLinejoin="round" />
-      {light && (
-        <g fill="#17212b" fillOpacity="0.5">
-          {dots.map((d) => (
-            <a key={d.key} href={d.href}>
-              <title>{d.title}</title>
-              <circle cx={Math.round(d.x)} cy={Math.round(d.y)} r={d.r} />
-            </a>
+      {light ? (
+        <g fill="#17212b" fillOpacity="0.5" dangerouslySetInnerHTML={{ __html: dotMarkup(dots.map((d) => ({ ...d, cx: Math.round(d.x), cy: Math.round(d.y) }))) }} />
+      ) : (
+        <g fill="#17212b" fillOpacity="0.42">
+          {waves(dots, (d) => d.enter / 70).map((w) => (
+            <g
+              key={w.at}
+              className={intro ? s.landIn : s.land}
+              style={intro ? { animationDelay: `${(0.6 + w.at * 2.6).toFixed(2)}s` } : { animationRange: `entry ${(w.at * 70).toFixed(1)}% entry ${(w.at * 70 + 25).toFixed(1)}%` }}
+              dangerouslySetInnerHTML={{ __html: dotMarkup(w.dots.map((d) => ({ ...d, cx: d.x, cy: d.y, ...(d.highlight ? RED : {}) }))) }}
+            />
           ))}
         </g>
       )}
-      {!light && dots.map((d) => (
-        <a key={d.key} href={d.href}>
-          <title>{d.title}</title>
-          <circle
-            className={intro ? s.popIn : s.dot}
-            cx={d.x.toFixed(1)}
-            cy={d.y.toFixed(1)}
-            r={d.r.toFixed(1)}
-            fill={d.highlight ? '#c62828' : '#17212b'}
-            fillOpacity={d.highlight ? 0.95 : 0.42}
-            style={intro ? { animationDelay: `${(0.6 + (d.enter / 70) * 2.6).toFixed(2)}s` } : { animationRange: `entry ${d.enter.toFixed(1)}% entry ${(d.enter + 25).toFixed(1)}%` }}
-          />
-        </a>
-      ))}
       {label && (() => {
         const left = label.x > width * 0.75;
         const tx = left ? label.x + 21 : label.x - 21;
