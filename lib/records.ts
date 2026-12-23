@@ -264,6 +264,18 @@ export function aroundHere(b: BridgeRecord, skip: Set<string>, n = 4): { bridge:
     .sort((x, y) => (x.miles ?? 1e9) - (y.miles ?? 1e9));
 }
 
+/** Is this a page people look up, so that Google should keep it? The ones in the sitemap are, and
+ *  every bridge in trouble that carries traffic. Measured in Search Console on 2026-12-22 for the
+ *  three months before: 199 of 17,713 pages of closed, serious or busy poor bridges were opened from
+ *  a search result, and 48 of the 56,000 others, all of which are in the sitemap since. The rest stay
+ *  open to visitors and other search engines and tell Google not to list them. A bridge that closes
+ *  or drops to a serious rating opens by itself with the next data. */
+export function lookedUp(b: BridgeRecord): boolean {
+  const adt = b.adt ?? 0;
+  const low = b.lowestRating ?? 9;
+  return b.status === 'K' || (low <= 3 && adt >= 100) || (low === 4 && adt >= 1000) || getSitemapBridgeIds(b.state).includes(b.id);
+}
+
 /** other records of the same bridge: parallel spans, approaches, sections. A bridge of the same
  *  name elsewhere in the state is not one of them */
 export function kinOf(b: BridgeRecord): BridgeRecord[] {

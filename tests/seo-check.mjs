@@ -73,7 +73,7 @@ async function check(p) {
   const canon = h.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   const want = p === '/' ? SITE : SITE + p;
   if (decode(canon ?? '') !== want) fail(p, `canonical ${canon}`);
-  if (/<meta name="robots" content="[^"]*noindex/.test(h)) fail(p, 'noindex in a sitemap');
+  if (/<meta name="(robots|googlebot)" content="[^"]*noindex/.test(h)) fail(p, 'noindex in a sitemap');
   const h1 = (h.match(/<h1[\s>]/g) || []).length;
   if (h1 !== 1) fail(p, `${h1} h1`);
   const head = h.slice(0, h.indexOf('</head>'));
@@ -104,6 +104,20 @@ for (let i = 0; i < drawn.length; i += 8)
     else await r.arrayBuffer();
   }));
 console.log(`${drawn.length} pictures checked`);
+
+// quiet bridges in fair or good shape tell Google, and only Google, not to list them (lib/records.ts lookedUp);
+// a poor one on a busy road is open though no sitemap names it
+const LISTING = [
+  ['/bridge/mo/MO-7290', false],
+  ['/bridge/ia/IA-000000000361740', false],
+  ['/bridge/pa/PA-000000000008783', true],
+];
+for (const [p, open] of LISTING) {
+  const h = await (await get(p)).text();
+  const google = !/<meta name="googlebot" content="[^"]*noindex/.test(h);
+  if (google !== open) fail(p, open ? 'closed to Google' : 'open to Google');
+  if (/<meta name="robots" content="[^"]*noindex/.test(h)) fail(p, 'closed to every search engine');
+}
 
 const REDIRECTS = [
   ['/bridge/ca/34%200046', '/bridge/ca/CA-34%200046'],
