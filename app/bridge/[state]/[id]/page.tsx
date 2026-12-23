@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from 'next/navigation';
 import { getBridgeRedirect, getState, formatNumber, formatPct } from '@/lib/data';
-import { acrossOf, aroundHere, getRecord, kinOf, lookedUp, nearbyRecords, type BridgeRecord } from '@/lib/records';
+import { acrossOf, aroundHere, getRecord, kinOf, nearbyRecords, type BridgeRecord } from '@/lib/records';
 import { commonName, nameInfo } from '@/lib/names';
 import { label } from '@/lib/labels';
 import { bridgeHeadline, bridgeMeta, bridgeText, bridgeQuestions, describe, monthYear, cityPath, STATUS, RATING_MEANS, type BridgeText } from '@/lib/bridge-text';
@@ -58,8 +58,6 @@ export async function generateMetadata({ params }: { params: Promise<{ state: st
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    // Google only: Bing and Copilot read these pages and send visitors to them
-    ...(lookedUp(b) || (acrossOf(b)?.other && lookedUp(acrossOf(b)!.other)) ? {} : { robots: { index: true, follow: true, googleBot: { index: false, follow: true } } }),
     openGraph: { title, description, type: 'article', url },
     twitter: { card: 'summary_large_image', title, description },
   };
