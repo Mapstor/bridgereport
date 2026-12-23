@@ -1,0 +1,29 @@
+name: Planned work and inspection intervals (NBI 2025)
+
+# Read only from the BTS NTAD copy of the federal bridge inventory; keeps the zip on branch
+# ci/nbi-2025-plans for the bridge pages (owner's yes of 2026-12-23, build on 2027-01-04).
+on:
+  push:
+    branches: [ci/nbi-2025-plans-job]
+
+permissions:
+  contents: write
+
+jobs:
+  plans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          NBI_EXTRA: WORK_PROPOSED_075A,WORK_DONE_BY_075B,IMP_LEN_MT_076,BRIDGE_IMP_COST_094,ROADWAY_IMP_COST_095,TOTAL_IMP_COST_096,YEAR_OF_IMP_097,DATE_OF_INSPECT_090,INSPECT_FREQ_MONTHS_091,FRACTURE_092A,UNDWATER_LOOK_SEE_092B,SPEC_INSPECT_092C,FRACTURE_LAST_DATE_093A,UNDWATER_LAST_DATE_093B,SPEC_LAST_DATE_093C,TEMP_STRUCTURE_103,MAINTENANCE_021,OPEN_CLOSED_POSTED_041,LOWEST_RATING
+        run: python3 fetch_nbi_ntad.py nbi2025_plans.zip && ls -la nbi2025_plans.zip
+      - run: |
+          mkdir /tmp/raw && cp nbi2025_plans.zip /tmp/raw/ && cd /tmp/raw
+          git init -q && git checkout -q -b ci/nbi-2025-plans
+          git config user.name "Marko Visic" && git config user.email "marko.visic7@gmail.com"
+          git add . && git commit -q -m "NBI 2025 release (BTS NTAD): planned work, cost estimates, inspection intervals"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci/nbi-2025-plans
